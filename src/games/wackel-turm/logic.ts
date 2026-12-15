@@ -94,12 +94,12 @@ export function replay(drops: number[], levels: Level[], limitMs: number): Tower
 }
 
 const gauss = (rng: Rng): number => Math.sqrt(-2 * Math.log(Math.max(1e-9, rng.next()))) * Math.cos(6.283185307179586 * rng.next());
-export const BOT_SIGMA = [0, 15, 6.5, 2.2];
+export const BOT_SIGMA = [0, 16, 8.5, 4.2];
 
 /** Bot: pick the first moment where the swinging block is close to an (inaccurately) chosen target. */
 export function planDrop(tw: Tower, levels: Level[], rng: Rng, difficulty: 1 | 2 | 3): number {
   const lv = levels[Math.min(tw.h, levels.length - 1)];
-  const sigma = BOT_SIGMA[difficulty] * (1 + tw.h * 0.03) * (lv.type === 1 ? 1.4 : 1);
+  const sigma = BOT_SIGMA[difficulty] * (1 + tw.h * 0.05) * (lv.type === 1 ? 1.4 : 1);
   const target = tw.cx + gauss(rng) * sigma;
   const react = MIN_HOLD_MS + 60 + rng.next() * (difficulty === 1 ? 500 : difficulty === 2 ? 300 : 160);
   const tol = Math.max(1, lv.speed * 0.004);
