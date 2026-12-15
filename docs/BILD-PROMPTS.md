@@ -4,11 +4,11 @@ Zweck: Du erzeugst Bildbögen, ich schneide daraus die Elemente und baue sie ins
 Gebaut wird erst auf Zuruf. Alles unten ist Englisch, weil Bildmodelle damit besser arbeiten.
 
 ## So gehst du vor
-1. Hänge an jede Generierung **ein Referenzbild** an: ein Screenshot der Kopf-Sticker (Profil-Bildschirm) und des Startbildschirms.
+1. Hänge an jede Generierung **die Referenzbilder** an: Startbildschirm, Lobby, Figur-Auswahl (alle Formen und Gesichter) und Lobby mit mehreren Köpfen. Schreibe im Prompt: "same head style and look as the reference images".
 2. Beginne jeden Prompt mit dem **Stil-Block**, dann folgt der Bogen.
 3. Pro Bogen **ein Bild**, Elemente im festen Raster mit Abstand, nie überlappend.
 4. Hintergrund: einfarbig **Magenta #ff00ff** (lässt sich sauber freistellen), nichts darauf außer den Elementen.
-5. Keine Schrift im Bild (Text setze ich mit Chewy selbst).
+5. Keine Schrift im Bild (Text setze ich mit Titan One selbst).
 
 ## Stil-Block (vor jeden Prompt kopieren)
 > Flat 2D sticker illustration in a cozy chunky cartoon style: soft rounded shapes, thick dark purple-navy outline (#2b2140), a white sticker border around every object, a small hard offset drop shadow, bright but warm colours (pink #ff5a8a, yellow #ffcc33, blue #5b8ef0, green #4dc46a, purple #a46cf2, red #ee4a56), no gradients except a tiny highlight, simple minimal faces with two small eyes and a curved mouth where an object has a face, no text, no letters, no numbers, perfectly centered in its grid cell, solid flat magenta #ff00ff background, consistent line weight and lighting across all items.
