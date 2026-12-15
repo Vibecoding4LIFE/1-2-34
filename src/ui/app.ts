@@ -79,7 +79,7 @@ export class App {
     const back = () => this.goStart();
     if (name === 'settings') { this.goStart(); openSettings(); }
     else if (name === 'controls') { this.goStart(); void import('./controls-editor').then((m) => m.openControlEditor(new URLSearchParams(location.search).get('game') ?? undefined)); }
-    else if (name === 'profile') this.showProfile(null, t('profile.save'), () => back(), back);
+    else if (name === 'profile') this.showProfile(loadProfile(), t('profile.save'), () => back(), back);
     else if (name === 'join') this.showJoin();
     else if (name === 'loading') { const l = createLoadingScreen(); l.progress(0.62); this.router.show(l); }
     else if (name === 'howto') this.showHowto();

@@ -428,8 +428,7 @@ html.q-low .confetti { display: none; } html.q-low body { background: var(--bg);
 .av-hat { position: absolute; left: 50%; top: -.34em; transform: translateX(-50%) rotate(-8deg); line-height: 1; font-style: normal; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(11,3,32,.7)); z-index: 2; }
 .avatar.frame-gold { box-shadow: 0 0 0 4px #ffd23f, 0 0 0 7px var(--ink), 0 6px 0 7px var(--ink); }
 .avatar.frame-neon { box-shadow: 0 0 0 3px #fff, 0 0 12px 5px var(--mint), 0 0 0 6px var(--ink); }
-.avatar.frame-rainbow { box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px transparent; background-image: linear-gradient(var(--c), var(--c)); }
-.avatar.frame-rainbow::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; z-index: -1; background: conic-gradient(#ff3d7f, #ffd23f, #22e3a0, #35c8ff, #9b6bff, #ff3d7f); border: var(--edge) solid var(--ink); }
+.avatar.frame-rainbow { box-shadow: 0 0 0 .06em #ff3d7f, 0 0 0 .12em #ffd23f, 0 0 0 .18em #22e3a0, 0 0 0 .24em #35c8ff, 0 0 0 .3em var(--ink); }
 .avatar.fx-sparkle::after { content: "✨"; position: absolute; right: -.25em; top: -.1em; font-size: .5em; animation: twinkle 1.6s ease-in-out infinite; }
 .avatar.fx-glow { animation: glowpulse 2s ease-in-out infinite; }
 .avatar.fx-flame::after { content: "🔥"; position: absolute; right: -.2em; bottom: -.15em; font-size: .5em; animation: flick .5s ease-in-out infinite alternate; }
@@ -577,3 +576,6 @@ html.tv .hud-text { font-size: 1.4rem; }
 .how-cats { padding: 4px 2px 10px; }
 .howto-page > * { flex: none; } .how-cats { flex: none; }
 @media (orientation: landscape) and (max-height: 520px) { .tile { font-size: .7rem; gap: 2px; padding: 4px 4px; min-width: 0; flex-direction: column; justify-content: center; text-align: center; min-height: 56px; } .tile-row { gap: 6px; } .tile-e { font-size: 1.15rem; } }
+
+/* Offline build (one device vs. bots): hide everything that needs the network */
+html.offline .net-only { display: none !important; }

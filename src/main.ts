@@ -15,6 +15,7 @@ import { t } from './i18n';
 import { registerServiceWorker } from './pwa';
 
 applyDocumentClasses();
+if (import.meta.env.VITE_OFFLINE === '1') document.documentElement.classList.add('offline'); // build:offline (one device vs. bots)
 setLang(getSettings().lang);
 
 const root = document.getElementById('app')!;

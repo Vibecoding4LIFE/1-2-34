@@ -4,9 +4,14 @@ const NS = '1234';
 const VERSION = 'v1';
 const full = (k: string) => `${NS}:${VERSION}:${k}`;
 
+/** Session-only fallback when localStorage cannot be used at all (sandboxed frame, blocked storage):
+ *  the app still remembers the profile and settings until the page is closed. */
+const mem = new Map<string, string>();
+
 export function loadJson<T>(k: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(full(k));
+    let raw: string | null;
+    try { raw = localStorage.getItem(full(k)); } catch { raw = mem.get(full(k)) ?? null; }
     if (raw == null) return fallback;
     const v = JSON.parse(raw) as T;
     return v ?? fallback;
@@ -17,7 +22,9 @@ export function loadJson<T>(k: string, fallback: T): T {
 
 export function saveJson(k: string, v: unknown): boolean {
   try {
-    localStorage.setItem(full(k), JSON.stringify(v));
+    const raw = JSON.stringify(v);
+    mem.set(full(k), raw);
+    localStorage.setItem(full(k), raw);
     return true;
   } catch {
     return false; // private mode / quota
@@ -25,6 +32,7 @@ export function saveJson(k: string, v: unknown): boolean {
 }
 
 export function removeKey(k: string): void {
+  mem.delete(full(k));
   try { localStorage.removeItem(full(k)); } catch { /* ignore */ }
 }
 

@@ -467,7 +467,8 @@ function memoryStorage(): Storage {
 
 export function createSessionFactory(opts: SessionOptions = {}): SessionFactory {
   const nowFn = opts.now ?? Date.now;
-  const storage = opts.storage ?? (typeof localStorage !== 'undefined' ? localStorage : memoryStorage());
+  // Reading `localStorage` itself throws in sandboxed frames without allow-same-origin.
+  const storage = opts.storage ?? (() => { try { return typeof localStorage !== 'undefined' ? localStorage : memoryStorage(); } catch { return memoryStorage(); } })();
   const makeTransport = opts.transport ?? ((me: PlayerId) => new HybridTransport(me, new SupabaseRelay(me)));
 
   /** Player id + joinedAt of this device in this room (survives reloads). */

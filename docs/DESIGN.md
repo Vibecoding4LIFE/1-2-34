@@ -128,8 +128,13 @@ Countdown → für jede Runde: Intro-Karte → Probe (10 s, abschaltbar) → Spi
 
 ## Offene Punkte
 
-- **Hosting: NICHT auf PlayDrop veröffentlichen** (Entscheidung des Nutzers, 2026-12-15). Wo stattdessen gehostet wird,
-  ist offen. Mit eigener Adresse funktioniert der Einladungslink direkt als `…?r=CODE` (QR-Code inklusive).
+- **Hosting: NICHT auf PlayDrop veröffentlichen** (Entscheidung des Nutzers, 2026-12-15). Gewählt: **GitHub Pages**
+  (Workflow `.github/workflows/pages.yml`, baut bei jedem Push auf `main`). Der Einladungslink funktioniert dort direkt als
+  `…?r=CODE` (QR-Code inklusive). Einmalig nötig: Settings → Pages → Source „GitHub Actions“.
+- **Offline-Fassung** (`npm run build:offline` → `dist-offline/index.html`): kein Netz, ein Gerät, echte Spiel-Engine
+  gegen Bots über einen In-Memory-Bus. Für abgeschottete Umgebungen (Claude-Artefakt: kein Supabase, kein WebRTC,
+  kein Service Worker, evtl. kein localStorage → Ersatz im Speicher). Beitreten, Bestenlisten, TV-Modus und Einladungs-
+  Karte sind dort ausgeblendet (`html.offline .net-only`).
 
 ## Eigene Annahmen (vom Nutzer korrigierbar)
 

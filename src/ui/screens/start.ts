@@ -20,13 +20,13 @@ export function createStartScreen(a: StartActions): Screen {
     Array.from({ length: 18 }, (_, i) => h('i', { style: `--i:${i};--x:${(i * 53) % 100}%;--s:${8 + ((i * 7) % 14)}px;--d:${6 + ((i * 3) % 7)}s` })));
   const menu = h('div', { class: 'start-menu' },
     btn(t('start.create'), { kind: 'pink', class: 'big', onClick: a.create }),
-    btn(t('start.join'), { kind: 'yellow', class: 'big', onClick: a.join }),
+    btn(t('start.join'), { kind: 'yellow', class: 'big net-only', onClick: a.join }),
     h('div', { class: 'tile-row' },
-      tile('🏆', t('start.leaderboards'), a.leaderboards),
+      tile('🏆', t('start.leaderboards'), a.leaderboards, 'net-only'),
       tile('📊', t('start.stats'), a.stats),
       tile('⚙️', t('start.settings'), a.settings),
       tile('❓', t('start.howto'), a.howto),
-      tile('📺', t('start.tv'), a.tv, 'tile-tv')));
+      tile('📺', t('start.tv'), a.tv, 'tile-tv net-only')));
   const meBtn = a.me ? h('button', { type: 'button', class: 'me-chip', 'aria-label': t('start.profile'), on: { click: () => { audio.sfx('click'); a.profile(); } } }, avatar(a.me, 34), h('span', null, a.me.name)) : null;
   const el = h('div', { class: 'start' }, confettiBg, meBtn,
     h('div', { class: 'start-hero' }, logo(), h('p', { class: 'tagline' }, t('start.tagline')), a.daily ? dailyCard(a.daily, a.stats) : null),

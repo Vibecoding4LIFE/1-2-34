@@ -37,7 +37,7 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
     : null;
   const qrBtn = btn('QR', { kind: 'ghost', class: 'qr-open', onClick: () => { const big = h('div', { class: 'qr big' }); big.innerHTML = qrSvg(url); openSheet(t('lobby.qrTitle'), h('div', { class: 'qr-sheet' }, big, h('p', null, t('lobby.qrHint', { code: session.code })))); } });
   const nameEl = h('h2', { class: 'lobby-name' });
-  const codeCard = h('section', { class: 'card code-card' },
+  const codeCard = h('section', { class: 'card code-card net-only' },
     nameEl,
     h('div', { class: 'code-row' }, h('div', null, h('span', { class: 'row-label' }, t('lobby.code')), codeEl), eye),
     qrBox,

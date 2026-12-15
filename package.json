@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "e2e": "node tests/e2e/ui-match.mjs",
     "smoke:net": "node tests/e2e/run-smoke.mjs",
-    "e2e:webrtc": "node tests/e2e/webrtc-check.mjs"
+    "e2e:webrtc": "node tests/e2e/webrtc-check.mjs",
+    "build:offline": "tsc --noEmit && vite build --mode offline --outDir dist-offline"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
