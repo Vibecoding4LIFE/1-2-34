@@ -7,7 +7,7 @@
 //   send(to, m)  one player (to === me delivers locally)      sendAll(m)  everybody else ('*')
 //   publish(s)   a sanitised full RoomState (debounced to <= 5/s by the engine)
 
-import { AVATAR_COLORS, AVATAR_EMOJIS, DEFAULT_SETTINGS, resolveDuration } from '../core/defaults';
+import { AVATAR_COLORS, DEFAULT_SETTINGS, resolveDuration } from '../core/defaults';
 import type { GameModule, HostCtx } from '../core/game-api';
 import { buildPlaylist } from '../core/playlist';
 import { createRng, randomSeed } from '../core/rng';
@@ -18,6 +18,7 @@ import { GameRunner } from './game-runner';
 import type { HostAction, ToHost, ToPlayer } from './protocol';
 import { PROTOCOL_VERSION } from './protocol';
 import { cleanName, cleanProfile, cleanSettingsPatch, hashPassword } from './sanitize';
+import { FACE_COUNT, FACE_EMOJIS, SHAPE_COUNT, figureOf, freeLook, lookKey, takenLooks } from '../core/figure';
 import type { LinkBudget } from './transport';
 import { RATES } from './transport';
 
@@ -197,7 +198,7 @@ export class HostEngine {
         break;
       case 'profile':
         // deviceId and the display flag are fixed by the first hello (a client cannot turn itself into a player or a display later).
-        Object.assign(p, cleanProfile(msg.profile), { deviceId: p.deviceId, display: p.display });
+        Object.assign(p, this.withFreeLook(cleanProfile(msg.profile), p.id), { deviceId: p.deviceId, display: p.display });
         this.dirty();
         break;
       case 'react':
@@ -260,7 +261,7 @@ export class HostEngine {
     if (started && !display && !s.settings.allowSpectators) return this.d.send(from, { t: 'denied', reason: 'started' });
     if (!started && !display && this.activePlayers().length >= s.settings.maxPlayers) return this.d.send(from, { t: 'denied', reason: 'full' });
 
-    const player = this.newPlayer(from, cleanProfile(msg.profile), this.present.get(from) ?? this.d.now());
+    const player = this.newPlayer(from, this.withFreeLook(cleanProfile(msg.profile), from), this.present.get(from) ?? this.d.now());
     player.spectator = started || display;
     s.players.push(player);
     this.assignTeams();
@@ -653,6 +654,16 @@ export class HostEngine {
     this.goneSince.delete(id);
   }
 
+  /** Nobody in the room may wear the same shape+colour. A taken look is swapped for the nearest free one (other fields stay). Displays are exempt. */
+  private withFreeLook(profile: Profile, forId: PlayerId): Profile {
+    if (profile.display) return profile;
+    const taken = takenLooks(this.s.players, forId);
+    const fig = figureOf(profile);
+    if (!taken.has(lookKey(fig.shape, profile.color))) return profile;
+    const look = freeLook({ shape: fig.shape, color: profile.color }, taken);
+    return { ...profile, shape: look.shape, color: look.color };
+  }
+
   private newPlayer(id: PlayerId, profile: Profile, joinedAt: number, isBot = false): Player {
     return { ...profile, id, joinedAt, connected: true, ready: isBot || profile.display === true, isBot, muted: false, spectator: profile.display === true };
   }
@@ -665,7 +676,8 @@ export class HostEngine {
     while (this.bots().length < count && this.activePlayers().length < s.settings.maxPlayers) {
       const n = this.bots().length;
       const id = `bot-${Math.floor(Math.random() * 1e9).toString(36)}`;
-      const profile = { name: BOT_NAMES[n % BOT_NAMES.length], emoji: AVATAR_EMOJIS[(n * 3 + 1) % AVATAR_EMOJIS.length], color: AVATAR_COLORS[(n * 5 + 2) % AVATAR_COLORS.length] };
+      const face = (n * 5 + 1) % FACE_COUNT;
+      const profile = this.withFreeLook({ name: BOT_NAMES[n % BOT_NAMES.length], emoji: FACE_EMOJIS[face], face, shape: n % SHAPE_COUNT, color: AVATAR_COLORS[(n * 5 + 2) % AVATAR_COLORS.length] }, id);
       s.players.push(this.newPlayer(id, profile, this.d.now(), true));
     }
     s.settings.fillWithBots = this.bots().length;

@@ -4,6 +4,7 @@ import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createSwipe } from '../../input';
 import { DIRS, SYMBOLS } from './logic';
+import { drawFace } from '../../core/figure-canvas';
 
 interface Snap { st: 0 | 1 | 2 | 3; h: number; e: number; n: number; tk: number[]; o: number[]; lk: 0 | 1; b: number; tl: number }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number }
@@ -219,8 +220,7 @@ export class BombClient implements ClientGame {
       g.beginPath(); g.arc(pos.x, pos.y, r, 0, 7); g.fillStyle = pl.color || '#888'; g.fill();
       g.lineWidth = hold ? 5 : 3; g.strokeStyle = hold ? '#ffd23f' : '#0b0320';
       if (hold) g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]);
-      g.font = `${Math.round(r * 1.15)}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-      g.fillText(pl.emoji, pos.x, pos.y + 1);
+      drawFace(g, pl, pos.x, pos.y, r * 1.25);
       if (out) { g.font = `900 ${Math.round(r * 1.2)}px system-ui`; g.fillStyle = '#ff6b6b'; g.fillText('✖', pos.x, pos.y); }
       g.globalAlpha = out ? 0.5 : 1;
       g.fillStyle = i === this.myIdx ? '#ffd23f' : '#fff';

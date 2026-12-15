@@ -9,6 +9,7 @@ import { FONT, outlinedText } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
 import { MAX_SPEED, SPIN_T, ITEM_NAMES, makeBoxes, newBody, speedFactor, stepBody, type Body } from './logic';
 import { GRASS, TRACKS, buildTrack, pointAt, type Track } from './tracks';
+import { drawFace } from '../../core/figure-canvas';
 
 const STRIDE = 7;   // x, y, vx, vy, angle, flags, d
 const ROAD = ['#3c3f50', '#4a4036', '#5f7a96'];
@@ -314,7 +315,7 @@ export class KartClient implements ClientGame {
     // cockpit with emoji, upright
     g.save(); g.translate(x, y);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill(); g.strokeStyle = '#0b0320'; g.lineWidth = 2.5; g.stroke();
-    g.font = `15px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(p.emoji, 0, 1);
+    drawFace(g, p, 0, 1, 18);
     if (isMe) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.globalAlpha = 0.55 + 0.35 * Math.sin(this.time * 8); g.beginPath(); g.arc(0, 0, 28, 0, 7); g.stroke(); g.globalAlpha = 1; }
     if (shield) { g.strokeStyle = '#7fe0ff'; g.fillStyle = 'rgba(127,224,255,.22)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 30 + Math.sin(this.time * 9) * 2, 0, 7); g.fill(); g.stroke(); g.font = `14px ${FONT}`; g.fillStyle = '#000'; g.fillText('🛡️', 0, -34); }
     if (spin) { g.font = `18px ${FONT}`; g.fillText('💫', 0, -32); }

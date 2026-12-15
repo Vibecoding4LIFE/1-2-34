@@ -3,6 +3,7 @@
 // a shape AND a number, flashes with text, so nothing depends on colour.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
+import { figureEl } from '../../core/figure-dom';
 import {
   ANNOUNCE_MS, CH_SYMBOLS, CHAOS_N, MAX_STEP, MEM_SYMBOLS, REACT_MIN_MS, REACT_MISS_MS, SAMPLE_MS, STAGE_NAMES, STAGE_RULES, WORDS,
   chaosPrompts, circleAt, flashPlan, memLen, memPalette, memShowMs, pathParams, phaseAt, radiusFor, taskStart, timeline, type Prompt, type ShowdownSnapshot, type Timeline,
@@ -154,7 +155,7 @@ export class ShowdownClient implements ClientGame {
     const sig = top.map((i) => `${i}:${sn.sc[i]}:${task ? sn.lv[i] : 0}`).join('|');
     if (sig === this.view.sig) return; this.view.sig = sig;
     void n;
-    this.board.replaceChildren(...top.map((i) => { const c = h('div', 'sd-chip' + (i === this.me ? ' me' : '')); c.append(h('span', '', this.ctx.players[i].emoji), h('span', '', `${sn.sc[i]}`)); c.title = this.ctx.players[i].name; return c; }));
+    this.board.replaceChildren(...top.map((i) => { const c = h('div', 'sd-chip' + (i === this.me ? ' me' : '')); const fe = h('span', ''); fe.append(figureEl(this.ctx.players[i], 24)); c.append(fe, h('span', '', `${sn.sc[i]}`)); c.title = this.ctx.players[i].name; return c; }));
   }
 
   private paintRank(box: HTMLElement, slot: number, finalList = false): void {
@@ -166,7 +167,7 @@ export class ShowdownClient implements ClientGame {
       const pl = this.ctx.players[i], row = h('div', 'sd-row' + (i === this.me ? ' me' : ''));
       row.style.animationDelay = `${k * 70}ms`;
       const d = sn.sc[i] - (this.baseSc[i] ?? 0);
-      row.append(h('span', 'p', String(places[ids.indexOf(i)])), h('span', 'e', pl.emoji), h('span', 'n', pl.name), h('span', 'd', d > 0 ? `+${d}` : ''), h('b', '', String(sn.sc[i])));
+      row.append(h('span', 'p', String(places[ids.indexOf(i)])), (() => { const e = h('span', 'e'); e.append(figureEl(pl, 26)); return e; })(), h('span', 'n', pl.name), h('span', 'd', d > 0 ? `+${d}` : ''), h('b', '', String(sn.sc[i])));
       return row;
     }));
     if (slot >= 0 && !finalList) {

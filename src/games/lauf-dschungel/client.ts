@@ -298,7 +298,7 @@ export class RunClient implements ClientGame {
       const x = X(gh.x), bob = Math.abs(Math.sin(this.time * 12 + i)) * scale * 0.12 * (this.reduced ? 0 : 1);
       if (x < -scale || x > W + scale) { (x < 0 ? left : right).push(i); continue; }
       const r = scale * 0.42;
-      avatar(g, x, gy - r - bob, r, pl[i].color, i % 4, pl[i].emoji, false, this.time, 0.4);
+      avatar(g, x, gy - r - bob, r, pl[i].color, i % 4, pl[i], false, this.time, 0.4);
       if (gh.stumble) { g.font = `${Math.round(scale * 0.4)}px ${FONT}`; g.textAlign = 'center'; g.fillText('💫', x, gy - r * 2.4 - bob); }
     }
     void sm;
@@ -307,7 +307,7 @@ export class RunClient implements ClientGame {
       if (this.ctx.isSpectator && side < 0) return;
       list.sort((a, b) => (side > 0 ? this.ghosts[a].x - this.ghosts[b].x : this.ghosts[b].x - this.ghosts[a].x)).slice(0, 3).forEach((i, k) => {
         const mx = side > 0 ? edgeR - 14 : 18, my = gy - scale * 1.2 - k * 30, dist = Math.round(this.ghosts[i].x - camRef);
-        avatar(g, mx, my, 11, pl[i].color, i % 4, pl[i].emoji, false, this.time, 0.7);
+        avatar(g, mx, my, 11, pl[i].color, i % 4, pl[i], false, this.time, 0.7);
         g.textAlign = side > 0 ? 'right' : 'left'; g.textBaseline = 'middle';
         outlinedText(g, `${dist > 0 ? '+' : ''}${dist}`, side > 0 ? mx - 16 : mx + 16, my, 13);
       });
@@ -324,12 +324,12 @@ export class RunClient implements ClientGame {
     const cy = gy - r - sm.y * scale - bob;
     g.save();
     g.globalAlpha = flick ? 0.45 : 1;
-    if (sliding) { g.translate(px, gy - r * 0.62); g.scale(1.45, 0.62); avatar(g, 0, 0, r, me.color, this.myIdx % 4, me.emoji, true, this.time); }
+    if (sliding) { g.translate(px, gy - r * 0.62); g.scale(1.45, 0.62); avatar(g, 0, 0, r, me.color, this.myIdx % 4, me, true, this.time); }
     else {
       g.translate(px, cy); if (sm.stumble > 0 && !this.reduced) g.rotate(Math.sin(this.time * 18) * 0.25 * (sm.stumble / STUMBLE_T));
       const stretch = sm.y > 0 ? 1 + Math.min(0.18, Math.abs(sm.vy) * 0.015) : 1;
       g.scale(1 / Math.sqrt(stretch), stretch);
-      avatar(g, 0, 0, r, me.color, this.myIdx % 4, me.emoji, true, this.time);
+      avatar(g, 0, 0, r, me.color, this.myIdx % 4, me, true, this.time);
     }
     g.restore();
     if (sm.stumble > 0 && sm.inv > INVULN_T - 0.6) { g.font = `${Math.round(scale * 0.5)}px ${FONT}`; g.textAlign = 'center'; g.fillText('💫', px, cy - r * 1.6); }

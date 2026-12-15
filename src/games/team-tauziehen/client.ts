@@ -6,6 +6,7 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { TEAM_COLORS, TEAM_NAMES } from '../_arena/team-match';
 import { assign, beatMsFor, gradeTap, pmPlan, comboMult, PM_SYMBOLS, type PmPlan } from './logic';
+import { drawFace } from '../../core/figure-canvas';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const SYM = ['▲', '●', '■', '★'];
@@ -192,7 +193,7 @@ export class TugClient implements ClientGame {
       const p = this.ctx.players[i];
       g.fillStyle = p.color; g.strokeStyle = TEAM_COLORS[t]; g.lineWidth = i === this.me ? 4 : 2.5;
       g.beginPath(); g.arc(x + lean, y, sz * 0.5, 0, 6.2832); g.fill(); g.stroke();
-      g.font = `${Math.round(sz * 0.62)}px ${FONT}`; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(p.emoji, x + lean, y + 1);
+      drawFace(g, p, x + lean, y + 1, sz * 0.7);
       g.textBaseline = 'alphabetic';
       if (i === this.me) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.fillText('DU', x + lean, y - sz * 0.5 - 6); }
       if (this.snap && this.snap.k[i] >= 8) { g.font = `14px ${FONT}`; g.fillText('🔥', x + lean, y + sz * 0.5 + 14); }

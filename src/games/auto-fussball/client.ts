@@ -8,6 +8,8 @@ import { assignTeams, G_BALL, G_PLAYER, TEAM_COLORS } from '../_arena/team-match
 import { TeamArenaClient } from '../_arena/team-client';
 import { meta } from './meta';
 import { BOOST_CD, CAR_DAMP, R_BALL, R_CAR, STRIDE, buildWorld, driveCar, steer } from './logic';
+import { drawFace } from '../../core/figure-canvas';
+import type { FigureLike } from '../../core/figure';
 
 export class FussballClient extends TeamArenaClient {
   private cdLocal = 0;
@@ -100,7 +102,7 @@ export class FussballClient extends TeamArenaClient {
         const o = i * STRIDE, p = this.ctx.players[i], t = this.team[i];
         const x = this.px(f[o], f[o + 1]), y = this.py(f[o], f[o + 1]);
         const ang = this.sang(i === this.myIdx ? this.myH : f[o + 4]);
-        this.drawCar(x, y, R_CAR * s, ang, t, p.emoji, i === this.myIdx, this.boosting[i] > 0 || (i === this.myIdx && this.boostLocal > 0));
+        this.drawCar(x, y, R_CAR * s, ang, t, p, i === this.myIdx, this.boosting[i] > 0 || (i === this.myIdx && this.boostLocal > 0));
         if (i === this.myIdx) cooldownRing(g, x, y, R_CAR * s * 1.8, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / BOOST_CD);
       }
     }
@@ -119,7 +121,7 @@ export class FussballClient extends TeamArenaClient {
     g.font = `16px ${FONT}`;
   }
 
-  private drawCar(x: number, y: number, r: number, ang: number, team: number, emoji: string, me: boolean, boost: boolean): void {
+  private drawCar(x: number, y: number, r: number, ang: number, team: number, who: FigureLike, me: boolean, boost: boolean): void {
     const g = this.g;
     g.save(); g.translate(x, y); g.rotate(ang);
     if (boost) { g.fillStyle = 'rgba(255,170,40,.85)'; g.beginPath(); g.moveTo(-r * 1.1, -r * 0.5); g.lineTo(-r * (2.2 + 0.4 * Math.sin(this.time * 40)), 0); g.lineTo(-r * 1.1, r * 0.5); g.closePath(); g.fill(); }
@@ -131,7 +133,7 @@ export class FussballClient extends TeamArenaClient {
     if (team === 0) { g.fillRect(-r * 0.15, -r * 0.8, r * 0.3, r * 1.6); } else { for (let k = -1; k <= 1; k += 2) { g.beginPath(); g.arc(k * r * 0.45, 0, r * 0.17, 0, 6.2832); g.fill(); } }
     g.fillStyle = 'rgba(20,30,60,.8)'; g.fillRect(r * 0.55, -r * 0.6, r * 0.28, r * 1.2);   // windscreen = front
     g.restore();
-    if (r >= 8 && emoji) { g.font = `${Math.round(r * 1.0)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(emoji, x, y); }
+    if (r >= 8) drawFace(g, who, x, y, r * 1.05);
     rim(g, x, y, 0, 0);
   }
 }

@@ -3,6 +3,8 @@
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { fitFont } from '../../core/text-fit';
 import { MAX_DIGITS, type DuelEvent } from './logic';
+import { drawFace } from '../../core/figure-canvas';
+import { figureEl } from '../../core/figure-dom';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const STYLE_ID = 'sd-style';
@@ -115,7 +117,7 @@ export class DuelClient implements ClientGame {
     this.chip = h('span', 'sd-chip', 'Gleich geht\'s los …');
     this.unitChip = h('span', 'sd-chip'); this.unitChip.style.display = 'none';
     this.dots = h('div', 'sd-dots');
-    ctx.players.forEach((p, i) => { const d = h('div', 'sd-dot', p.emoji); d.title = p.name; this.dots.append(d); this.dotEls[i] = d; });
+    ctx.players.forEach((p, i) => { const d = h('div', 'sd-dot'); d.append(figureEl(p, 22)); d.title = p.name; this.dots.append(d); this.dotEls[i] = d; });
     head.append(this.chip, this.unitChip, this.dots);
     this.qEl = h('div', 'sd-q', 'Mach dich bereit!');
     const timer = h('div', 'sd-timer'); this.timerBar = h('i'); timer.append(this.timerBar);
@@ -238,7 +240,7 @@ export class DuelClient implements ClientGame {
       const p = this.ctx.players[i];
       const r = h('div', 'sd-row' + (i === this.me ? ' me' : ''));
       const pos = order.indexOf(i);
-      r.append(h('span', '', e.g[i] < 0 ? '–' : `${pos + 1}.`), h('span', '', p.emoji), h('span', 'nm', i === this.me ? `${p.name} (du)` : p.name), h('span', 'gv', e.g[i] < 0 ? 'keine Antwort' : fmt(e.g[i])), h('b', 'pt', `+${e.p[i]}`));
+      r.append(h('span', '', e.g[i] < 0 ? '–' : `${pos + 1}.`), (() => { const s = h('span', ''); s.append(figureEl(p, 22)); return s; })(), h('span', 'nm', i === this.me ? `${p.name} (du)` : p.name), h('span', 'gv', e.g[i] < 0 ? 'keine Antwort' : fmt(e.g[i])), h('b', 'pt', `+${e.p[i]}`));
       return r;
     });
     this.rowsEl.replaceChildren(...rows);
@@ -323,7 +325,7 @@ export class DuelClient implements ClientGame {
       g.strokeStyle = '#ffffff44'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x, axisY); g.stroke();
       g.fillStyle = p.color; g.strokeStyle = e.i === this.me ? '#fff' : '#0b0320'; g.lineWidth = e.i === this.me ? 4 : 2;
       g.beginPath(); g.arc(x, y, rad * (best ? 1.2 : 1), 0, 6.3); g.fill(); g.stroke();
-      g.font = `${Math.round(rad * 1.1)}px ${FONT}`; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(p.emoji, x, y + 1); g.textBaseline = 'alphabetic';
+      drawFace(g, p, x, y + 1, rad * 1.2);
       g.fillStyle = '#fff'; const vl = fmt(e.v), vs = fitFont(g, vl, Math.min(120, w - 6), 11, 700, FONT, 8), vw = g.measureText(vl).width;
       void vs; g.fillText(vl, Math.max(vw / 2 + 2, Math.min(w - vw / 2 - 2, x)), y - rad - 3);
       if (best) { g.font = `16px ${FONT}`; g.fillText('👑', x, y - rad - 16); }

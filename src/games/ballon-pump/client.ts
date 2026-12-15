@@ -5,6 +5,8 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { mountControls, type Controls } from '../../input';
 import { balloonValue } from './logic';
+import { drawFace } from '../../core/figure-canvas';
+import type { FigureLike } from '../../core/figure';
 
 interface Pl { banked: number; n: number; bid: number; strain: number; bursts: number }
 interface Part { x: number; y: number; vx: number; vy: number; r: number; vr: number; life: number; max: number; c: string; w: number; h: number }
@@ -301,7 +303,7 @@ export class BalloonClient implements ClientGame {
       if (!c) return;
       const p = this.pl[i], v = this.vis[i];
       const r = 9 + 11 * Math.min(1, v.disp / MAX_N);
-      if (v.pop <= 0.6) this.drawBalloon(c.x, c.y + 2, r, pl.color, i, p.strain > 0, v.wob + this.time * 3, 0, pl.emoji, v.pop > 0 ? 0 : 1);
+      if (v.pop <= 0.6) this.drawBalloon(c.x, c.y + 2, r, pl.color, i, p.strain > 0, v.wob + this.time * 3, 0, pl, v.pop > 0 ? 0 : 1);
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = v.bankFlash > 0 ? '#22e3a0' : '#fff';
       fitText(g, String(p.banked), c.x, c.y + 28, 54, 17, { stroke: '#0b0320', lineWidth: 4, family: FONT, minPx: 11 });
@@ -370,7 +372,7 @@ export class BalloonClient implements ClientGame {
       g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.8)'; fitText(g, 'Neuer Ballon …', lay.cx, lay.cy, this.cw() - 40, 20, { family: FONT });
       return;
     }
-    this.drawBalloon(lay.cx + sway, lay.cy, rr, color, i, strain, this.time * 2, strain ? 1 : 0, this.ctx.players[i]?.emoji ?? '', 1, true);
+    this.drawBalloon(lay.cx + sway, lay.cy, rr, color, i, strain, this.time * 2, strain ? 1 : 0, this.ctx.players[i] ?? null, 1, true);
     // value in balloon
     const nn = Math.max(0, Math.round(own ? this.shownN() : this.pl[i].n));
     if (nn > 0) {
@@ -389,7 +391,7 @@ export class BalloonClient implements ClientGame {
   }
 
   /** One balloon. `style` (player index) picks a pattern so colour is never the only cue. */
-  private drawBalloon(x: number, y: number, r: number, color: string, style: number, strain: boolean, ph: number, stretch: number, emoji: string, alpha: number, big = false): void {
+  private drawBalloon(x: number, y: number, r: number, color: string, style: number, strain: boolean, ph: number, stretch: number, who: FigureLike | null, alpha: number, big = false): void {
     const g = this.g;
     const rx = r * (0.9 - stretch * 0.06), ry = r * (1.05 + stretch * 0.1);
     const wob = Math.sin(ph) * (strain ? 0.05 : 0.02);
@@ -414,7 +416,7 @@ export class BalloonClient implements ClientGame {
     g.fillStyle = shade(color, -0.3); g.beginPath(); g.moveTo(0, ry - 1); g.lineTo(-r * 0.14, ry + r * 0.15); g.lineTo(r * 0.14, ry + r * 0.15); g.closePath(); g.fill(); g.stroke();
     // shine
     g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(-rx * 0.4, -ry * 0.45, rx * 0.12, ry * 0.2, -0.5, 0, Math.PI * 2); g.fill();
-    if (emoji && (big ? r > 30 : r >= 12)) { g.font = `${Math.round(r * (big ? 0.5 : 0.8))}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(emoji, 0, big ? ry * 0.52 : 1); }
+    if (who && (big ? r > 30 : r >= 12)) drawFace(g, who, 0, big ? ry * 0.52 : 1, r * (big ? 0.55 : 0.85));
     g.restore();
   }
 

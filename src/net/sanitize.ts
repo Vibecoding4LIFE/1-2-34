@@ -2,6 +2,7 @@
 
 import { ALL_CATEGORIES, AVATAR_COLORS } from '../core/defaults';
 import type { Category, Profile, RoomSettings } from '../core/types';
+import { FACE_EMOJIS, figureOf } from '../core/figure';
 
 export const MAX_NAME = 16;
 // Small deliberate list (German + English); matches inside words are replaced, not the whole name.
@@ -28,7 +29,9 @@ const cosmetic = (v: unknown): string | undefined => (typeof v === 'string' && C
 export function cleanProfile(p: Partial<Profile> | undefined): Profile {
   const color = typeof p?.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : AVATAR_COLORS[0];
   const emoji = typeof p?.emoji === 'string' && p.emoji.length > 0 ? [...p.emoji].slice(0, 4).join('') : '😎';
-  const out: Profile = { name: cleanName(p?.name), emoji, color, hat: cosmetic(p?.hat), frame: cosmetic(p?.frame), fx: cosmetic(p?.fx) };
+  // Shape+face are the truth; the legacy emoji always follows the face. Old clients only send an emoji, which maps onto a shape/face.
+  const fig = figureOf({ emoji, color, shape: p?.shape, face: p?.face });
+  const out: Profile = { name: cleanName(p?.name), emoji: FACE_EMOJIS[fig.face], color, shape: fig.shape, face: fig.face, hat: cosmetic(p?.hat), frame: cosmetic(p?.frame), fx: cosmetic(p?.fx) };
   if (typeof p?.deviceId === 'string' && UUID_RE.test(p.deviceId)) out.deviceId = p.deviceId.toLowerCase();
   if (p?.display === true) out.display = true;
   return out;

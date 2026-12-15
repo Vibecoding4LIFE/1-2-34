@@ -9,7 +9,7 @@ export const de: Record<string, string> = {
   'howto.1': 'Einer erstellt ein Spiel und teilt Link, Code oder QR-Code.', 'howto.2': 'Alle wählen Namen und Avatar und tippen auf Bereit.',
   'howto.3': 'Vor jedem Minispiel gibt es eine kurze Erklärung und 10 Sekunden zum Üben.', 'howto.4': 'Wer gut abschneidet, bekommt Punkte. Im Finale zählen sie doppelt.',
   'howto.5': 'Am Ende gibt es Pokal, Konfetti und einen Titel für jeden.', 'howto.games': 'Die Minispiele',
-  'profile.title': 'Wer bist du?', 'profile.name': 'Dein Name', 'profile.namePh': 'Name eingeben', 'profile.emoji': 'Dein Emoji', 'profile.color': 'Deine Farbe',
+  'profile.shape': 'Form', 'profile.face': 'Gesicht', 'profile.taken': 'Schon vergeben', 'profile.change': 'Figur ändern', 'profile.keepLook': 'Deine Form und Farbe war schon vergeben, du hast eine freie bekommen.', 'profile.title': 'Wer bist du?', 'profile.name': 'Dein Name', 'profile.namePh': 'Name eingeben', 'profile.emoji': 'Dein Emoji', 'profile.color': 'Deine Farbe',
   'profile.random': 'Zufall', 'profile.continue': 'Weiter', 'profile.save': 'Speichern',
   'join.title': 'Beitreten', 'join.lead': 'Gib den 6-stelligen Code ein oder füge den Einladungslink ein.', 'join.code': 'Raumcode', 'join.go': 'Los',
   'join.paste': 'Link einfügen', 'join.password': 'Passwort', 'join.notFound': 'Diesen Raum gibt es nicht. Prüfe den Code.',

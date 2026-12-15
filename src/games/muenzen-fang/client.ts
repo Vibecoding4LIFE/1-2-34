@@ -129,7 +129,7 @@ export class MuenzenClient extends ArenaClient {
         const o = i * STRIDE, p = this.ctx.players[i], fl = this.flags[i];
         const x = this.px(f[o], f[o + 1]), y = this.py(f[o], f[o + 1]), r = R_BODY * s;
         if (fl & F_DASH) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * 0.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - this.svx(f[o + 2], f[o + 3]) * 0.07, y - this.svy(f[o + 2], f[o + 3]) * 0.07); g.stroke(); }
-        avatar(g, x, y, r, p.color, i % 4, p.emoji, i === this.myIdx, this.time, fl & F_IMMUNE ? 0.5 + 0.3 * Math.sin(this.time * 20) : 1);
+        avatar(g, x, y, r, p.color, i % 4, p, i === this.myIdx, this.time, fl & F_IMMUNE ? 0.5 + 0.3 * Math.sin(this.time * 20) : 1);
         if (fl & F_IMMUNE) { g.setLineDash([4, 4]); g.strokeStyle = '#9fe8ff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 1.2, 0, 6.2832); g.stroke(); g.setLineDash([]); }
         // coin count badge
         const cnt = f[o + 4];

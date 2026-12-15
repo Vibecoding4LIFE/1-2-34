@@ -2,6 +2,7 @@
 import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { PENALTY_MS, placeNumbers, type Layout, type Spot } from './logic';
+import { drawFace } from '../../core/figure-canvas';
 
 const HUES = [8, 32, 50, 140, 170, 200, 260, 300];
 const HELP_AFTER_MS = 4000;
@@ -163,7 +164,7 @@ export class HuntView {
       const x = 4 + (i % per) * cw, y = 14 + Math.floor(i / per) * 22;
       const me = i === this.myIdx;
       const frac = Math.min(1, (me ? this.next - 1 : this.prog[i] ?? 0) / this.count);
-      g.fillStyle = '#fff'; g.fillText(p.emoji, x, y);
+      drawFace(g, p, x + 8, y, 18);
       const bx = x + 22, bw = cw - 28;
       g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx, y - 4, bw, 8);
       g.fillStyle = me ? '#ffd23a' : p.color; g.fillRect(bx, y - 4, bw * frac, 8);

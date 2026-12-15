@@ -263,7 +263,7 @@ export class TowerClient implements ClientGame {
       g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; g.setLineDash([6, 8]);
       g.beginPath(); g.moveTo(8, clamped); g.lineTo(W - OVERLAY.right * 0.2, clamped); g.stroke(); g.setLineDash([]);
       const ax = 16 + (drawn & 3) * 24;
-      avatar(g, ax, clamped, 11, players[i].color, i % 4, players[i].emoji, false, this.time, 0.9);
+      avatar(g, ax, clamped, 11, players[i].color, i % 4, players[i], false, this.time, 0.9);
       g.textAlign = 'left'; g.textBaseline = 'middle';
       outlinedText(g, `${off ? '▲ ' : ''}${Math.round(this.hs[i])}`, ax + 14, clamped - 12, 13);
       drawn++;

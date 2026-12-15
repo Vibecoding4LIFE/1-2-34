@@ -145,10 +145,10 @@ export class KoenigClient extends ArenaClient {
           avatar(g, x, y + bob, rad * 0.9, p.color, i % 4, '👻', i === this.myIdx, this.time, 0.45);
         } else if (kind === FALLING) {
           const k = Math.max(0, 1 - this.fallProgress(i, o, f));
-          avatar(g, x, y, rad * (0.35 + 0.65 * k), p.color, i % 4, p.emoji, false, this.time, 0.3 + 0.7 * k);
+          avatar(g, x, y, rad * (0.35 + 0.65 * k), p.color, i % 4, p, false, this.time, 0.3 + 0.7 * k);
         } else {
           if (st & DASHING) { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = rad * 0.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - f[o + 2] * s * 0.07, y - f[o + 3] * s * 0.07); g.stroke(); }
-          avatar(g, x, y, rad, p.color, i % 4, p.emoji, i === this.myIdx, this.time);
+          avatar(g, x, y, rad, p.color, i % 4, p, i === this.myIdx, this.time);
           if (st & DASHING) { g.strokeStyle = '#fff59a'; g.lineWidth = Math.max(2, rad * 0.2); g.beginPath(); g.arc(x, y, rad * 1.25, 0, 6.2832); g.stroke(); }
         }
         if (i === this.myIdx && kind !== FALLING) this.drawCd(x, y, rad, kind === GHOST);

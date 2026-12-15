@@ -586,3 +586,29 @@ html.tv .hud-text { font-size: 1.4rem; }
 
 /* Offline build (one device vs. bots): hide everything that needs the network */
 html.offline .net-only { display: none !important; }
+
+/* ---------- head-sticker figures (shape + colour + face) ---------- */
+.avatar.fig { display: block; background: none; border: 0; box-shadow: none; border-radius: 0; }
+.avatar.fig::before { content: ""; position: absolute; inset: 0; background: var(--c); border: .035em solid var(--ink); box-shadow: 0 0 0 .06em #fff, 0 0 0 .095em var(--ink), 0 .05em 0 .095em var(--ink); }
+.avatar.fig.sh-circle::before { border-radius: 50%; }
+.avatar.fig.sh-squircle::before { border-radius: 34%; }
+.avatar.fig.sh-square::before { border-radius: 12%; }
+.avatar.fig.sh-rhombus::before { border-radius: 16%; transform: rotate(45deg) scale(.72); }
+.fg-face { position: absolute; left: 50%; top: 50%; width: 68%; transform: translate(-50%, -50%); pointer-events: none; user-select: none; -webkit-user-drag: none; z-index: 1; }
+.avatar.fig.sh-rhombus .fg-face { width: 56%; }
+.avatar.fig.sh-square .fg-face { width: 64%; }
+.avatar.fig.off::before { filter: grayscale(1); }
+.avatar.fig.frame-gold::before { box-shadow: 0 0 0 .06em #fff, 0 0 0 .14em #ffd23f, 0 0 0 .18em var(--ink); }
+.avatar.fig.frame-neon::before { box-shadow: 0 0 0 .06em #fff, 0 0 .3em .12em var(--mint), 0 0 0 .13em var(--ink); }
+.avatar.fig.frame-rainbow::before { box-shadow: 0 0 0 .06em #ff3d7f, 0 0 0 .12em #ffd23f, 0 0 0 .18em #22e3a0, 0 0 0 .24em #35c8ff, 0 0 0 .3em var(--ink); }
+.avatar.fig.frame-gold, .avatar.fig.frame-neon, .avatar.fig.frame-rainbow { box-shadow: none; }
+.avatar.fig.fx-glow { animation: none; } .avatar.fig.fx-glow::before { animation: glowpulse 2s ease-in-out infinite; }
+.prof-prev .avatar.fig::before { box-shadow: 0 0 0 .06em #fff, 0 0 0 .095em var(--ink), 0 .09em 0 .095em var(--ink); }
+.pod.first .pod-who .avatar.fig::before { box-shadow: 0 0 0 .06em #fff, 0 0 0 .13em var(--yellow), 0 0 0 .17em var(--ink); }
+html.rm .avatar.fig.fx-glow::before { animation: none; }
+.fig-picker { display: flex; flex-direction: column; gap: 10px; }
+.pick-grid.shapes { grid-template-columns: repeat(4, 1fr); } .pick-grid.faces { grid-template-columns: repeat(6, 1fr); }
+.pick-f { position: relative; aspect-ratio: 1; min-height: 52px; border-radius: 16px; border: var(--edge) solid var(--ink); background: #170a3a; display: grid; place-items: center; box-shadow: 0 3px 0 var(--ink); padding: 0; }
+.pick-f.on { background: var(--yellow); transform: translateY(-2px) scale(1.06); }
+.pick-f.locked { opacity: .4; filter: grayscale(.6); cursor: not-allowed; } .pick-c.locked { filter: grayscale(.8) brightness(.45); cursor: not-allowed; } .pick-c.locked .sym { color: #fff; filter: none; font-size: 1.1rem; } .pick-f .lk { position: absolute; right: 2px; bottom: 0; font-size: .9rem; }
+.pick-c:disabled { cursor: not-allowed; }

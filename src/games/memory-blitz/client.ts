@@ -2,6 +2,7 @@
 // the client plays it back from the shared clock, then collects taps and sends the CUMULATIVE list.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { pitchesFor, type MemEvent } from './logic';
+import { figureEl } from '../../core/figure-dom';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const STYLE_ID = 'mb-style';
@@ -76,7 +77,7 @@ export class MemClient implements ClientGame {
     this.msg = h('div', 'mb-msg', 'Gleich geht\'s los …');
     this.prog = h('div', 'mb-prog');
     const chips = h('div', 'mb-chips');
-    ctx.players.forEach((p, i) => { const c = h('div', 'mb-chip' + (i === this.me ? ' me' : ''), p.emoji); c.title = p.name; c.append(h('b', '', '')); chips.append(c); this.chipEls[i] = c; });
+    ctx.players.forEach((p, i) => { const c = h('div', 'mb-chip' + (i === this.me ? ' me' : '')); c.append(figureEl(p, 28)); c.title = p.name; c.append(h('b', '', '')); chips.append(c); this.chipEls[i] = c; });
     top.append(this.msg, this.prog, chips);
     this.board = h('div', `mb-board p${this.nPads}`);
     for (let i = 0; i < this.nPads; i++) {

@@ -2,6 +2,7 @@
 import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { FALSE_START_MS, MISS_MS, judgeTap } from './logic';
+import { drawFace } from '../../core/figure-canvas';
 
 export interface AmpelSnap {
   r: number; n: number; ph: 0 | 1 | 2 | 3; g: number;
@@ -194,7 +195,7 @@ export class AmpelView {
       const cx = x0 + (i % cols) * cw, cy = top + Math.floor(i / cols) * ch;
       const me = r.p.id === this.ctx.me;
       g.fillStyle = me ? 'rgba(255,210,58,.25)' : 'rgba(255,255,255,.08)'; rr(g, cx + 2, cy, cw - 4, ch - 4, 10); g.fill();
-      g.fillStyle = '#fff'; g.fillText(r.p.emoji, cx + 8, cy + ch / 2 - 1);
+      drawFace(g, r.p, cx + 16, cy + ch / 2 - 1, 22);
       const fs = r.v >= FALSE_START_MS, miss = !fs && r.v >= MISS_MS;
       g.fillStyle = fs ? COL.red : miss ? COL.yellow : '#fff';
       fitText(g, fs ? 'zu früh' : miss ? 'langsam' : `${r.v} ms`, cx + 34, cy + ch / 2 - 1, cw - 40, 17, { weight: 700, minPx: 12 });

@@ -6,6 +6,7 @@ import { fitText } from '../../core/text-fit';
 import { mountControls, type Controls } from '../../input';
 import { isTouch } from '../../ui/dom';
 import { applyTrail, cellsPerSec, DIRS, newTrail, type TrailState } from './logic';
+import { drawFace } from '../../core/figure-canvas';
 
 interface CS {
   alive: boolean; ghost: boolean; dir: number; gen: number;
@@ -319,7 +320,7 @@ export class SchleimClient implements ClientGame {
     g.fillStyle = p?.color ?? '#7dff4f'; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, cp * 0.14);
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
     const [dx, dy] = DIRS[c.dir];
-    if (cp >= 11 && p?.emoji) { g.font = `${Math.round(cp * 0.9)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(p.emoji, x, y + cp * 0.04); }
+    if (cp >= 11 && p) { drawFace(g, p, x, y + cp * 0.04, cp * 1.0); }
     else { // eyes
       g.fillStyle = '#fff';
       for (const s of [-1, 1]) { g.beginPath(); g.arc(x + dx * r * 0.35 - dy * s * r * 0.4, y + dy * r * 0.35 + dx * s * r * 0.4, r * 0.26, 0, 7); g.fill(); }

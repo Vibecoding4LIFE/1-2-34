@@ -5,6 +5,8 @@ import { OVERLAY } from '../../core/ranking';
 import { MAX_POINTS } from './logic';
 import type { QuizEvent } from './logic';
 import { QUIZ_CATS } from './questions';
+import { drawFace } from '../../core/figure-canvas';
+import type { FigureLike } from '../../core/figure';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const SHAPES = ['▲', '●', '■', '◆'];
@@ -249,7 +251,7 @@ export class QuizClient implements ClientGame {
       r.flame += dt * 14; r.pop = Math.max(0, r.pop - dt * 2.5);
       const cx = left + slot * (i + 0.5);
       const cy = base - r.y * (base - top) - rw * 0.8;
-      this.rocket(g, cx, cy, rw, p.color, i === this.me, r, p.emoji, this.answered.has(i));
+      this.rocket(g, cx, cy, rw, p.color, i === this.me, r, p, this.answered.has(i));
       // score label
       g.font = `700 ${Math.max(11, Math.min(14, slot * 0.4))}px ${FONT}`; g.fillStyle = '#fff';
       g.fillText(String(this.scores[i] ?? 0), cx, Math.min(hgt - 4, cy + rw * 1.95 + 12));
@@ -267,7 +269,7 @@ export class QuizClient implements ClientGame {
     g.globalAlpha = 1;
   }
 
-  private rocket(g: CanvasRenderingContext2D, cx: number, cy: number, w: number, color: string, mine: boolean, r: Rocket, emoji: string, locked: boolean): void {
+  private rocket(g: CanvasRenderingContext2D, cx: number, cy: number, w: number, color: string, mine: boolean, r: Rocket, who: FigureLike, locked: boolean): void {
     const hh = w * 1.9, s = 1 + r.pop * 0.18;
     g.save(); g.translate(cx, cy); g.scale(s, s);
     // flame
@@ -285,9 +287,7 @@ export class QuizClient implements ClientGame {
     g.fillStyle = color; g.beginPath(); g.moveTo(0, -hh * 0.62); g.quadraticCurveTo(w * 0.36, -hh * 0.4, w * 0.4, -hh * 0.2); g.lineTo(-w * 0.4, -hh * 0.2); g.quadraticCurveTo(-w * 0.36, -hh * 0.4, 0, -hh * 0.62); g.fill(); g.stroke();
     // window with avatar emoji
     g.fillStyle = '#7fd4ff'; g.beginPath(); g.arc(0, hh * 0.08, w * 0.27, 0, 6.3); g.fill(); g.stroke();
-    g.font = `${Math.round(w * 0.38)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
-    g.fillText(emoji, 0, hh * 0.09 + 1);
-    g.textBaseline = 'alphabetic';
+    drawFace(g, who, 0, hh * 0.09 + 1, w * 0.42);
     g.restore();
     if (mine) { g.fillStyle = '#fff'; g.font = `900 11px ${FONT}`; g.fillText('DU', cx, cy - hh * 0.78); }
     if (locked) { g.font = `12px ${FONT}`; g.fillText('✔', cx + w * 0.8, cy - hh * 0.45); }

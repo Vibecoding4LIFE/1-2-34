@@ -91,7 +91,7 @@ export class HockeyClient extends TeamArenaClient {
         if ((i === this.myIdx ? 1 : 0) !== pass) continue;
         const o = i * STRIDE, p = this.ctx.players[i], t = this.team[i];
         const x = this.px(f[o], f[o + 1]), y = this.py(f[o], f[o + 1]), rad = R_PLAYER * s;
-        avatar(g, x, y, rad, TEAM_COLORS[t], t === 0 ? 1 : 2, p.emoji, i === this.myIdx, this.time);
+        avatar(g, x, y, rad, TEAM_COLORS[t], t === 0 ? 1 : 2, p, i === this.myIdx, this.time);
         teamBadge(g, x - rad * 0.8, y - rad * 0.95, Math.max(3.5, rad * 0.3), t, TEAM_COLORS[t]);
         if (this.flags[i]) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, rad * 1.5, 0, 6.2832); g.stroke(); }
         if (i === this.myIdx) cooldownRing(g, x, y, rad * 1.7, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / SHOT_CD);

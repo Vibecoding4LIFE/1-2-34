@@ -4,6 +4,7 @@
 // the canvas OR two big sliders + FEUER button (keyboard: arrows + space).
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
+import { drawFace } from '../../core/figure-canvas';
 import {
   A_MAX, A_MIN, HW, P_MAX, P_MIN, RH, ROWS, VMAX, groundTime, shellAt, towerX, windFor, wrap, ringLength, type DuelSnapshot,
 } from './logic';
@@ -316,7 +317,7 @@ export class DuelClient implements ClientGame {
       // avatar + marks
       const ar = Math.max(11, 15 * s * 1.1), ay = top - bl - ar - 6;
       g.fillStyle = pl.color; g.strokeStyle = '#0b0320'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, ay, ar, 0, 6.2832); g.fill(); g.stroke();
-      g.font = `${Math.round(ar * 1.3)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(pl.emoji, x, ay + 1); g.textBaseline = 'alphabetic';
+      drawFace(g, pl, x, ay + 1, ar * 1.4);
       if (mine) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.fillText('DU', x, ay - ar - 6); g.fillText('▼', x, ay - ar + 2 + 0); }
       if (sn.ph === 1 && sn.k[i]) { g.fillStyle = '#2ee6a6'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.font = `900 16px ${FONT}`; g.strokeText('✔', x + ar + 6, ay - ar * 0.5); g.fillText('✔', x + ar + 6, ay - ar * 0.5); }
     } else {

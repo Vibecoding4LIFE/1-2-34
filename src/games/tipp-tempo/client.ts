@@ -1,6 +1,7 @@
 // Tipp-Tempo client: DOM only. One huge tap pad, a chip per rival, power-up icons that pop up at host-given spots.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { PU_LIFE_MS, type TipEvent } from './logic';
+import { figureEl } from '../../core/figure-dom';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const FLUSH_MS = 90;
@@ -54,7 +55,7 @@ export class TipClient implements ClientGame {
     ctx.players.forEach((p, i) => {
       const c = h('div', `position:relative;width:62px;height:34px;border-radius:10px;background:#ffffff1c;overflow:hidden;border:2px solid ${i === this.me ? '#fff' : 'transparent'};box-sizing:border-box`);
       const bar = h('i', `position:absolute;left:0;top:0;bottom:0;width:0;background:${p.color};opacity:.55;transition:width .2s`);
-      const em = h('span', 'position:absolute;left:3px;top:1px;font-size:18px;line-height:28px', p.emoji);
+      const em = h('span', 'position:absolute;left:1px;top:0px;line-height:28px'); em.append(figureEl(p, 26));
       const num = h('b', 'position:absolute;right:4px;top:0;font-size:16px;line-height:30px;text-shadow:0 1px 2px #000a', '0');
       const tag = h('span', 'position:absolute;left:2px;bottom:-1px;font-size:11px;line-height:12px', '');
       c.append(bar, em, num, tag);

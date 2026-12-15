@@ -1,5 +1,7 @@
 // Small canvas helpers shared by the arena games. Everything is plain shapes + emoji; no per-frame allocations.
 import { fitFont } from '../../core/text-fit';
+import { drawFigure } from '../../core/figure-canvas';
+import type { FigureLike } from '../../core/figure';
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export function outlinedText(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, fill = '#fff', stroke = '#0b0320', maxWidth = 0): void {
@@ -8,9 +10,11 @@ export function outlinedText(g: CanvasRenderingContext2D, text: string, x: numbe
 }
 
 /** Round avatar. pattern 0..3 draws a different rim decoration so colour is never the only cue. */
-export function avatar(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, pattern: number, emoji: string, me: boolean, t: number, alpha = 1): void {
+export function avatar(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, pattern: number, who: string | FigureLike, me: boolean, t: number, alpha = 1): void {
   g.globalAlpha = alpha;
   if (me) { g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, r * 0.18); g.globalAlpha = alpha * (0.55 + 0.35 * Math.sin(t * 8)); g.beginPath(); g.arc(x, y, r * 1.38, 0, 6.2832); g.stroke(); g.globalAlpha = alpha; }
+  if (typeof who !== 'string') { drawFigure(g, who, x, y, r * 0.88, color); g.globalAlpha = 1; return; } // head sticker: shape + face tell players apart, no pattern rim needed
+  const emoji = who;
   g.fillStyle = color; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, r * 0.16);
   g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.stroke();
   rim(g, x, y, r, pattern);

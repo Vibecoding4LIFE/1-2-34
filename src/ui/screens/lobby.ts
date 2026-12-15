@@ -1,4 +1,7 @@
 import type { Player, RoomState } from '../../core/types';
+import { FACE_EMOJIS, takenLooks } from '../../core/figure';
+import { loadProfile, saveProfile } from '../../core/profile';
+import { createFigurePicker, type FigurePicker } from '../figure-picker';
 import type { Session } from '../../net/session-api';
 import { audio } from '../../audio';
 import { t } from '../../i18n';
@@ -63,6 +66,23 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
       s.teamMode ? chip(t('hs.team'), 'c4') : null, chip(t(`hs.d${s.difficulty}`), 'c5'), s.win.kind === 'firstTo' ? chip(t('lobby.sumFirst', { n: s.win.points }), 'c1') : null);
     setBtn.querySelector('.btn-label')!.textContent = session.isHost() ? t('lobby.editSettings') : t('lobby.viewSettings');
   };
+
+  // ---- own figure: shape+colour combinations worn by others are locked ----------------
+  let figPicker: FigurePicker | null = null;
+  const takenByOthers = () => takenLooks(state.players, session.me);
+  const figBtn = btn('🎭 ' + t('profile.change'), { kind: 'cyan', class: 'fig-btn', onClick: () => {
+    const me = session.meAsPlayer();
+    if (!me) return;
+    const picker = createFigurePicker(me, takenByOthers(), (v) => {
+      const cur = session.meAsPlayer();
+      if (!cur) return;
+      const look = { shape: v.shape, face: v.face, color: v.color, emoji: FACE_EMOJIS[v.face] };
+      session.updateProfile({ name: cur.name, hat: cur.hat, frame: cur.frame, fx: cur.fx, ...look });
+      const saved = loadProfile(); if (saved) saveProfile({ ...saved, ...look }); // keep the device profile in step (name stays as saved)
+    });
+    figPicker = picker;
+    openSheet(t('profile.change'), picker.el, { onClose: () => { figPicker = null; } });
+  } });
 
   // ---- players ------------------------------------------------------------------
   const grid = h('div', { class: 'players' });
@@ -150,7 +170,7 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
   const el = h('div', { class: 'lobby' },
     h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('lobby.leave'), a.leave), h('h1', null, t('lobby.title'))),
     h('div', { class: 'lobby-cols' },
-      h('div', { class: 'lobby-left' }, codeCard, setCard),
+      h('div', { class: 'lobby-left' }, codeCard, setCard, figBtn),
       h('div', { class: 'lobby-right' }, h('div', { class: 'section-h' }, h('h3', null, t('lobby.players')), count), grid)),
     bottom);
 
@@ -161,7 +181,7 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
   render();
   return {
     el,
-    update(s) { state = s; render(); },
+    update(s) { state = s; render(); figPicker?.setTaken(takenByOthers()); },
     shown: () => audio.music('lobby'),
   };
 }

@@ -1,5 +1,6 @@
 // Full-screen game stage: builds the ClientCtx from the Session, mounts the game's ClientGame,
 // runs the rAF loop and draws the HUD (time, own points, live ranking, practice banner).
+import { figureEl } from '../core/figure-dom';
 import { resolveDuration } from '../core/defaults';
 import type { ClientCtx, ClientGame } from '../core/game-api';
 import { getGame } from '../core/registry';
@@ -103,7 +104,7 @@ export function createGameStage(session: Session): Screen {
     if (mine >= 5) rows.push({ p: order[mine], i: mine });
     const places = sharedPlaces(order.map((p) => score(p.id))); // ties share a place
     rank.replaceChildren(...rows.map(({ p, i }) => h('li', { class: p.id === session.me ? 'me' : '', style: `--c:${p.color}` },
-      h('span', { class: 'lr-pos' }, String(places[i])), h('span', { class: 'lr-e' }, p.emoji), h('span', { class: 'lr-n' }, p.name), h('b', null, String(score(p.id))))));
+      h('span', { class: 'lr-pos' }, String(places[i])), h('span', { class: 'lr-e' }, figureEl(p, 22)), h('span', { class: 'lr-n' }, p.name), h('b', null, String(score(p.id))))));
   }
   paintRank(); paintHud();
 
