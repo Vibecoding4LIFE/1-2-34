@@ -7,10 +7,11 @@ import { mkdirSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const port = 5185, out = 'test-results';
 mkdirSync(out, { recursive: true });
-const vite = spawn('node_modules/.bin/vite', ['--config', 'tests/e2e/vite.e2e.config.ts', '--port', String(port), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
-vite.stderr.on('data', (d) => process.stderr.write(d));
-for (let t = 0; t < 60; t++) { try { await fetch(`http://localhost:${port}/`); break; } catch { await new Promise((r) => setTimeout(r, 500)); } }
-const base = `http://localhost:${port}/`;
+// BASE=https://… tests a deployed copy instead of a local dev server.
+const vite = process.env.BASE ? null : spawn('node_modules/.bin/vite', ['--config', 'tests/e2e/vite.e2e.config.ts', '--port', String(port), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
+vite?.stderr.on('data', (d) => process.stderr.write(d));
+if (vite) for (let t = 0; t < 60; t++) { try { await fetch(`http://localhost:${port}/`); break; } catch { await new Promise((r) => setTimeout(r, 500)); } }
+const base = process.env.BASE || `http://localhost:${port}/`;
 const browser = await chromium.launch();
 const errors = [];
 async function page(name) {
@@ -72,5 +73,5 @@ console.log(same ? 'final reached, totals identical on all 3 devices' : 'MISMATC
 if (!same) process.exitCode = 1;
 } finally {
   console.log('errors:', errors.length ? errors.join('\n') : 'none');
-  await browser.close(); vite.kill();
+  await browser.close(); vite?.kill();
 }

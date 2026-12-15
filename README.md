@@ -3,7 +3,6 @@
 25 Minispiele für 2 bis 12 Spieler. Jeder spielt auf dem eigenen Handy oder PC, ohne App und ohne Konto.
 
 - **Online-Version (mit Freunden):** https://vibecoding4life.github.io/GAME_SPEC.md/
-  (sobald GitHub Pages eingeschaltet und `main` veröffentlicht ist, siehe „Veröffentlichen“)
 - **Offline-Version (ein Gerät gegen Bots):** als Claude-Artefakt, gebaut mit `npm run build:offline`
 
 ## So wird gespielt
