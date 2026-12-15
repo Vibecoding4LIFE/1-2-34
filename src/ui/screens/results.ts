@@ -28,12 +28,12 @@ export function createResultsScreen(session: Session): Screen {
     if (!p) return h('div', { class: `pod ${cls} empty` });
     const pl = nameOf(st, p.playerId);
     return h('div', { class: `pod ${cls} p${p.place}`, style: `--d:${rm ? 0 : [1.6, 0.9, 0.3][i]}s;--c:${pl?.color ?? '#fff'}` },
-      h('div', { class: 'pod-who' }, pl ? avatar(pl, 52) : null, h('b', null, pl?.name ?? '?'), h('small', null, String(p.score)), h('span', { class: 'plus' }, `+${p.points ?? 0}`)),
+      h('div', { class: 'pod-who' }, pl ? avatar(pl, 52) : null, h('b', null, pl?.name ?? '?'), h('small', null, p.label ?? String(p.score)), h('span', { class: 'plus' }, `+${p.points ?? 0}`)),
       h('div', { class: 'pod-block' }, h('span', { class: 'pod-n' }, String(p.place)), h('i', { class: 'sym' }, placeSymbol(p.place))));
   };
   const podium = h('div', { class: 'podium' }, slot(top[1], 'second', 1), slot(top[0], 'first', 0), slot(top[2], 'third', 2));
   const rest = plc.slice(3);
-  const restList = rest.length ? h('ol', { class: 'rest', start: 4 }, rest.map((p) => { const pl = nameOf(st, p.playerId); return h('li', null, h('span', { class: 'rk' }, String(p.place)), pl ? avatar(pl, 30) : null, h('span', { class: 'rn' }, pl?.name ?? '?'), h('small', null, String(p.score)), h('b', { class: 'plus' }, `+${p.points ?? 0}`)); })) : null;
+  const restList = rest.length ? h('ol', { class: 'rest', start: 4 }, rest.map((p) => { const pl = nameOf(st, p.playerId); return h('li', null, h('span', { class: 'rk' }, String(p.place)), pl ? avatar(pl, 30) : null, h('span', { class: 'rn' }, pl?.name ?? '?'), h('small', null, p.label ?? String(p.score)), h('b', { class: 'plus' }, `+${p.points ?? 0}`)); })) : null;
   const hl = rec?.ranking.highlights.length ? h('div', { class: 'hls' }, rec.ranking.highlights.map((x) => { const pl = nameOf(st, x.playerId); return h('div', { class: 'hl' }, h('span', { class: 'hl-e' }, '✨'), h('div', null, h('b', null, x.title), h('small', null, `${pl?.emoji ?? ''} ${pl?.name ?? ''}${x.detail ? ' · ' + x.detail : ''}`))); })) : null;
 
   // overall standings with FLIP animation

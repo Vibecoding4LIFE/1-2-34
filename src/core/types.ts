@@ -75,7 +75,9 @@ export type Phase =
 export interface Placement {
   playerId: PlayerId;
   place: number;      // 1-based; ties share a place
-  score: number;      // game-specific raw score, displayed
+  score: number;      // game-specific raw score (ranking, leaderboards)
+  /** Optional human-readable score for the results screen (e.g. "Ziel: 24,9 s"), when `score` is an internal encoding. */
+  label?: string;
   points?: number;    // match points awarded (filled by scoring.ts)
 }
 

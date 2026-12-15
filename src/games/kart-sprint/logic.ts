@@ -306,7 +306,11 @@ export class KartRace {
     const len = this.tr.len * this.laps, scores: Record<PlayerId, number> = {};
     for (const k of this.karts) scores[k.id] = k.finished ? 1000 + Math.max(0, Math.round((this.durationSec * 1000 - k.finished) / 10)) : Math.round(999 * Math.max(0, Math.min(1, k.d / len)));
     // finishers are ordered by their time (score already encodes it); everybody else by progress
-    const placements = rankByScore(scores, true);
+    const byId = new Map(this.karts.map((k) => [k.id, k]));
+    const placements = rankByScore(scores, true).map((p) => {
+      const k = byId.get(p.playerId);
+      return { ...p, label: !k ? undefined : k.finished ? `Ziel: ${(k.finished / 1000).toFixed(1).replace('.', ',')} s` : `${Math.round(100 * Math.max(0, Math.min(1, k.d / len)))} % Strecke` };
+    });
     const hl: Highlight[] = [];
     const fast = this.karts.filter((k) => k.bestLap > 0).sort((a, b) => a.bestLap - b.bestLap)[0];
     if (fast) hl.push({ title: 'Schnellste Runde', playerId: fast.id, detail: `${fast.bestLap.toFixed(1).replace('.', ',')} s` });

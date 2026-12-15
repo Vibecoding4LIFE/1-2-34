@@ -608,7 +608,9 @@ export class HostEngine {
     if (!ranking) return;
     const players = s.players.filter((p) => this.participants.has(p.id));
     const awarded = awardPoints({ ranking, participants: players, totals: s.totals, settings: s.settings, isFinalRound: s.round === s.playlist.length - 1 });
-    const live: Record<PlayerId, number> = Object.fromEntries(awarded.placements.map((p) => [p.playerId, p.points ?? 0]));
+    // Everyone still tied (e.g. right at the start): nobody is ahead yet, so show no live points at all.
+    const tied = new Set(awarded.placements.map((p) => p.place)).size <= 1;
+    const live: Record<PlayerId, number> = tied ? {} : Object.fromEntries(awarded.placements.map((p) => [p.playerId, p.points ?? 0]));
     if (JSON.stringify(live) === JSON.stringify(s.live)) return;
     s.live = live;
     this.dirty();

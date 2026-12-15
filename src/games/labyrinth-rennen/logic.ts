@@ -178,7 +178,10 @@ export class MazeGame {
       const s = this.st[id];
       scores[id] = s.finishMs > 0 ? 1000 + Math.round((this.durationMs - s.finishMs) / 10) : Math.round(999 * Math.max(0, 1 - m.dist[s.cell] / far));
     }
-    const placements = rankByScore(scores, true);
+    const placements = rankByScore(scores, true).map((p) => {
+      const s = this.st[p.playerId];
+      return { ...p, label: s.finishMs > 0 ? `Ziel: ${(s.finishMs / 1000).toFixed(1).replace('.', ',')} s` : `${Math.round(100 * Math.max(0, 1 - m.dist[s.cell] / far))} % des Wegs` };
+    });
     const hl: Highlight[] = [];
     const fin = this.ids.filter((id) => this.st[id].finishMs > 0).sort((a, b) => this.st[a].finishMs - this.st[b].finishMs);
     if (fin.length) hl.push({ title: 'Zuerst im Ziel', playerId: fin[0], detail: `${(this.st[fin[0]].finishMs / 1000).toFixed(1).replace('.', ',')} s` });
