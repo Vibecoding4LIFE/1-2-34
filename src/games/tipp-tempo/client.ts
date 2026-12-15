@@ -4,6 +4,7 @@ import { PU_LIFE_MS, type TipEvent } from './logic';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const FLUSH_MS = 90;
+const PAD_BG = 'radial-gradient(circle at 50% 40%,#ffd75a,#ff8a1f 70%)';
 
 interface Chip { el: HTMLElement; bar: HTMLElement; num: HTMLElement; tag: HTMLElement; shown: number }
 interface Icon { id: number; ty: 'x' | 'f'; el: HTMLElement; ex: number; at: number; claimed: boolean }
@@ -61,7 +62,7 @@ export class TipClient implements ClientGame {
       this.chips.push({ el: c, bar, num, tag, shown: 0 });
     });
     // the pad
-    this.pad = h('div', 'position:relative;flex:1;margin:6px 10px calc(10px + env(safe-area-inset-bottom,0px));border-radius:36px;border:5px solid #1a0628;background:radial-gradient(circle at 50% 40%,#ffd75a,#ff8a1f 70%);box-shadow:0 8px 0 #1a0628;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;overflow:hidden;transition:background .15s');
+    this.pad = h('div', 'position:relative;flex:1;margin:6px 10px calc(34px + env(safe-area-inset-bottom,0px));border-radius:36px;border:5px solid #1a0628;box-shadow:0 8px 0 #1a0628;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;overflow:hidden;transition:background .15s');
     this.big = h('b', 'font-size:clamp(64px,22vmin,170px);line-height:1;color:#1a0628;pointer-events:none;font-variant-numeric:tabular-nums', '0');
     this.sub = h('span', 'font-size:clamp(20px,5vmin,34px);font-weight:900;color:#1a0628;margin-top:6px;pointer-events:none', 'TIPPEN!');
     this.banner = h('div', 'position:absolute;left:0;right:0;top:12px;text-align:center;font-weight:900;font-size:clamp(18px,4.6vmin,30px);color:#1a0628;pointer-events:none;min-height:30px');
@@ -167,7 +168,7 @@ export class TipClient implements ClientGame {
     if (frozen) b = `❄️ EINGEFROREN ${(Math.max(0, this.frozenUntil - now) / 1000).toFixed(1).replace('.', ',')} s`;
     else if (dbl) b = `⚡ DOPPEL-TIPP ${(Math.max(0, this.doubleUntil - now) / 1000).toFixed(1).replace('.', ',')} s`;
     if (b !== this.lastBanner) { this.lastBanner = b; this.banner.textContent = b; }
-    this.pad.style.background = frozen ? 'repeating-linear-gradient(45deg,#bfeeff 0 18px,#8fd3f0 18px 36px)' : dbl ? 'radial-gradient(circle at 50% 40%,#9bffd0,#13c97d 72%)' : '';
+    this.pad.style.background = frozen ? 'repeating-linear-gradient(45deg,#bfeeff 0 18px,#8fd3f0 18px 36px)' : dbl ? 'radial-gradient(circle at 50% 40%,#9bffd0,#13c97d 72%)' : PAD_BG;
     this.sub.textContent = this.ctx.isSpectator ? 'Du schaust zu' : frozen ? 'Warte kurz …' : 'TIPPEN!';
     if (this.toastUntil && performance.now() > this.toastUntil) { this.toast.style.opacity = '0'; this.toastUntil = 0; }
     for (const ic of this.icons.values()) {

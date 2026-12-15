@@ -72,7 +72,7 @@ export class MemoryGame {
   private started = false;
   phase: Phase = 'wait';
   level = 0;
-  private lvAt = 0; private lvIa = 0; private lvIe = 0; private gapEnd = 0;
+  private lvIa = 0; private lvIe = 0; private gapEnd = 0;
   private plan: LevelPlan = { stepMs: 0, showMs: 0, inputMs: 0 };
   private doomed = false;
   private botRng: Rng;
@@ -136,7 +136,7 @@ export class MemoryGame {
 
   private begin(L: number, now: number): void {
     this.level = L; this.plan = levelPlan(L, this.speed);
-    this.lvAt = now; this.lvIa = now + this.plan.showMs; this.lvIe = this.lvIa + this.plan.inputMs;
+    this.lvIa = now + this.plan.showMs; this.lvIe = this.lvIa + this.plan.inputMs;
     this.phase = 'show';
     for (const id of this.ids) { const s = this.st[id]; s.status = 0; s.prog = 0; s.doneMs = 0; }
     this.events.push({ k: 'L', L, pads: this.pads, seq: this.seq.slice(0, L), at: now, st: this.plan.stepMs, ia: this.lvIa, ie: this.lvIe });

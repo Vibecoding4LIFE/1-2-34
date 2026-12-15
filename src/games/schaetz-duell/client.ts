@@ -6,7 +6,7 @@ import { MAX_DIGITS, type DuelEvent } from './logic';
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const STYLE_ID = 'sd-style';
 const CSS = `
-.sd-root{position:absolute;inset:0;display:grid;grid-template-rows:auto auto auto 1fr;grid-template-columns:1fr;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+.sd-root{position:absolute;inset:0;display:grid;grid-template-rows:auto auto auto 1fr;grid-template-columns:1fr;gap:8px;padding:6px 10px calc(30px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
 .sd-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-weight:800;font-size:16px;padding-right:94px}
 .sd-chip{background:#ffffff24;border-radius:999px;padding:3px 10px}
 .sd-dots{display:flex;gap:3px;flex-wrap:wrap}
@@ -45,7 +45,14 @@ const CSS = `
  .sd-stage{grid-column:2;grid-row:1/5}
  .sd-q{padding-right:0}
  .sd-head{padding-right:0}
- .sd-disp{margin-right:94px}
+ .sd-disp{margin-right:94px;min-height:52px;padding:4px 14px}
+ .sd-view{overflow:hidden}
+ .sd-pad{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr)}
+ .sd-pad .sd-k:nth-child(1){grid-area:3/1}.sd-pad .sd-k:nth-child(2){grid-area:3/2}.sd-pad .sd-k:nth-child(3){grid-area:3/3}
+ .sd-pad .sd-k:nth-child(4){grid-area:2/1}.sd-pad .sd-k:nth-child(5){grid-area:2/2}.sd-pad .sd-k:nth-child(6){grid-area:2/3}
+ .sd-pad .sd-k:nth-child(7){grid-area:1/1}.sd-pad .sd-k:nth-child(8){grid-area:1/2}.sd-pad .sd-k:nth-child(9){grid-area:1/3}
+ .sd-pad .sd-k:nth-child(10){grid-area:1/4}.sd-pad .sd-k:nth-child(11){grid-area:2/4}.sd-pad .sd-k:nth-child(12){grid-area:3/4}
+ .sd-pad .sd-ok{grid-area:1/5/4/6;font-size:clamp(18px,3.4vmin,26px)}
 }
 html.hc .sd-k{border-color:#000}
 html.big .sd-q{font-size:clamp(24px,6vmin,40px)}
