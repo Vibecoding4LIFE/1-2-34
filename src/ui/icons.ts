@@ -21,25 +21,32 @@ const MAP: Record<string, string> = {
   '🍓': 'strawberry', '🍎': 'apple', '🍊': 'orange', '🍔': 'burger', '🥞': 'pancake', '🏠': 'house', '🥚': 'egg',
   '☁': 'cloud', '🛍': 'shopping', '🔨': 'hammer', '⚔': 'sword', '🪓': 'axe', '🔦': 'torch', '📰': 'newspaper',
   '📦': 'box', '📍': 'pin', '🫘': 'egg', '🌾': 'wheat', '🥕': 'carrot', '🍋': 'lemon', '🥑': 'avocado',
-  '🐶': 'dog', '🐱': 'cat', '🐰': 'bunny', '🐇': 'bunny', '🎪': 'wheel', '🎡': 'wheel', '🔄': 'trade', '🔀': 'trade', '⬆': 'upgrade', '💬': 'chat', '😇': 'halo',
-  '🏁': 'flag', '🏎': 'car', '🚗': 'car', '🏒': 'hockey', '⚽': 'soccer', '🔢': 'numbers', '🔤': 'letters', '🎨': 'palette', '👆': 'finger',
-  '🚦': 'traffic', '🌴': 'palm', '🌀': 'spiral', '🐍': 'snake', '🧊': 'ice', '🪢': 'rope', '🕵': 'search', '🧠': 'brain', '🥁': 'drum',
-  '🧱': 'blocks', '🎬': 'clapper', '📺': 'tv', '🎉': 'party', '🎊': 'party', '✨': 'sparkle', '💫': 'sparkle', '✦': 'sparkle', '👻': 'ghost',
+  '🐶': 'dog', '🐱': 'cat', '🐰': 'bunny', '🐇': 'bunny', '🎪': 'wheel', '🎡': 'wheel', '🔄': 'trade', '🔀': 'trade', '⬆': 'arrowU', '⬇': 'arrowD', '⬅': 'arrowL', '💬': 'chat', '😇': 'halo', '💩': 'poop', '🧰': 'chest', '🫧': 'bubble', '🥳': 'partyface', '👍': 'thumbs', '🤩': 'starstruck', '😌': 'calm', '🕵': 'detective', '🏎': 'kart', '🚗': 'kart', '💫': 'sparkles', '🏟': 'podium', '📺': 'tv',
+  '🏁': 'flag', '🏒': 'hockey', '⚽': 'soccer', '🔢': 'numbers', '🔤': 'letters', '🎨': 'palette', '👆': 'finger',
+  '🚦': 'traffic', '🌴': 'palm', '🌀': 'spiral', '🐍': 'snake', '🧊': 'ice', '🪢': 'rope', '🧠': 'brain', '🥁': 'drum',
+  '🧱': 'blocks', '🎬': 'clapper', '🎉': 'party', '🎊': 'party', '✨': 'sparkle', '✦': 'sparkle', '👻': 'ghost',
   '❄': 'snow', '⛄': 'snow', '💨': 'wind', '🌵': 'cactus', '🌳': 'tree', '🌲': 'pine', '🍄': 'mushroom', '🎮': 'gamepad', '💡': 'bulb', '🪨': 'rock',
   '🔔': 'bell', '🌙': 'moon', '🎩': 'tophat', '🧢': 'cap', '🎓': 'grad', '👒': 'sunhat', '⛑': 'helmet', '🤖': 'robot', '🔗': 'link', '🥊': 'glove',
   '🚪': 'door', '🏮': 'lantern', '📡': 'dish', '🐞': 'ladybug', '🔟': 'ten', '🟡': 'yellow', '🟢': 'green', '🔷': 'diamondb', '🔺': 'tri',
   '➡': 'arrow', '🧽': 'sponge', '📏': 'ruler', '🌈': 'rainbow', '🌶': 'chili', '🚨': 'siren', '💢': 'anger', '💥': 'boom', '👀': 'eyes', '👏': 'claps',
-  '🏗': 'blocks', '🤝': 'friend', '🎭': 'player', '🏟': 'trophy',
+  '🏗': 'blocks', '🤝': 'friend', '🎭': 'player',
   '😀': 'smile', '🙂': 'smile', '😊': 'smilesmall', '😁': 'grin', '😂': 'laugh', '😱': 'shock', '😮': 'shock', '😎': 'cool', '😕': 'sad', '😟': 'sad',
-  '😐': 'meh', '😠': 'mad', '😤': 'mad', '😴': 'sleep', '😵': 'dizzy', '😌': 'smile', '😒': 'meh', '😏': 'smirk', '🙄': 'roll', '😅': 'sweatsmile', '🤐': 'zip', '🤥': 'liar',
+  '😐': 'meh', '😠': 'mad', '😤': 'mad', '😴': 'sleep', '😵': 'dizzy', '😒': 'meh', '😏': 'smirk', '🙄': 'roll', '😅': 'sweatsmile', '🤐': 'zip', '🤥': 'liar',
 };
 
+/** Game identity emoji become coloured tiles in DOM text only (canvas keeps the plain object). */
+const TILE: Record<string, string> = {
+  '👆': 'tile-tap', '🚦': 'tile-traffic', '🎨': 'tile-palette', '🔢': 'tile-numbers', '🎈': 'tile-balloon', '💣': 'tile-bomb', '🏎': 'tile-kart',
+  '🌴': 'tile-palm', '🏒': 'tile-hockey', '⚽': 'tile-soccer', '🐍': 'tile-snake', '🧊': 'tile-penguin', '🪙': 'tile-coins', '💥': 'tile-cannon',
+  '🪢': 'tile-rope', '🚀': 'tile-rocket', '🫘': 'tile-jar', '🔤': 'tile-abc', '🧠': 'tile-brain', '🥁': 'tile-drum', '🧱': 'tile-blocks', '✏': 'tile-pencil',
+};
 const keys = Object.keys(MAP).sort((a, b) => b.length - a.length);
 const RX = new RegExp(`(${keys.join('|')})\\uFE0F?`, 'gu');
 const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'TITLE', 'CANVAS', 'NOSCRIPT']);
 
-export function iconUrl(ch: string): string | undefined {
-  const k = MAP[ch.replace(/️/g, '')];
+export function iconUrl(ch: string, dom = false): string | undefined {
+  const c = ch.replace(/\uFE0F/g, '');
+  const k = (dom ? TILE[c] : undefined) ?? MAP[c];
   return k ? url(k) : undefined;
 }
 
@@ -51,7 +58,7 @@ function swap(node: Text): void {
   const frag = document.createDocumentFragment();
   let last = 0;
   for (let m = RX.exec(text); m; m = RX.exec(text)) {
-    const src = iconUrl(m[1]);
+    const src = iconUrl(m[1], true);
     if (!src) continue;
     if (m.index > last) frag.append(text.slice(last, m.index));
     const img = document.createElement('img');
