@@ -128,10 +128,11 @@ class AmpelHost implements HostGame {
 
   result(): Ranking {
     // A round that was cut off counts as missed for everyone who had not answered.
-    if (this.ph === 0 && this.r >= 0) this.finishRound();
+    // (computed on a local copy: result() must not change the game state, it is also used for the live ranking)
+    const cut = this.ph === 0 && this.r >= 0;
     const missing = Math.max(0, this.rounds - Math.max(0, this.r + 1));
     const scores: Record<PlayerId, number> = {};
-    for (const p of this.ctx.players) scores[p.id] = this.sums[p.id] + missing * MISS_MS;
+    for (const p of this.ctx.players) scores[p.id] = this.sums[p.id] + (cut ? (this.res[p.id] ?? MISS_MS) : 0) + missing * MISS_MS;
     const placements = rankByScore(scores, false);
     const highlights: Highlight[] = [];
     const fastest = Object.entries(this.best).sort((a, b) => a[1] - b[1])[0];

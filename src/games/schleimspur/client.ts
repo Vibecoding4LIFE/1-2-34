@@ -2,6 +2,7 @@
 // between snapshots and draws a follow camera. Controls: ◀ ▶ buttons (relative), swipe (absolute), arrows / WASD, gamepad.
 
 import type { ClientCtx, ClientGame } from '../../core/game-api';
+import { fitText } from '../../core/text-fit';
 import { mountControls, type Controls } from '../../input';
 import { isTouch } from '../../ui/dom';
 import { applyTrail, cellsPerSec, DIRS, newTrail, type TrailState } from './logic';
@@ -267,8 +268,8 @@ export class SchleimClient implements ClientGame {
     for (let i = this.floats.length - 1; i >= 0; i--) {
       const f = this.floats[i]; f.life -= dt; f.y -= dt * 1.6;
       if (f.life <= 0) { this.floats.splice(i, 1); continue; }
-      g.globalAlpha = Math.min(1, f.life * 2); g.font = `900 ${Math.max(16, cp * 1.3)}px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#0b0320'; g.fillStyle = f.c;
-      g.strokeText(f.text, (f.x + 0.5) * cp, (f.y + 0.5) * cp); g.fillText(f.text, (f.x + 0.5) * cp, (f.y + 0.5) * cp);
+      g.globalAlpha = Math.min(1, f.life * 2); g.textAlign = 'center'; g.fillStyle = f.c;
+      fitText(g, f.text, (f.x + 0.5) * cp, (f.y + 0.5) * cp, 120, Math.max(16, cp * 1.3), { stroke: '#0b0320', lineWidth: 4, family: FONT, minPx: 12 });
     }
     g.globalAlpha = 1;
     g.restore();
@@ -333,21 +334,21 @@ export class SchleimClient implements ClientGame {
     g.textAlign = 'left';
     // own stats (top-left of the game area)
     if (me && !this.ctx.isSpectator) {
-      g.font = `900 17px ${FONT}`; g.lineWidth = 5; g.strokeStyle = '#0b0320'; g.fillStyle = '#fff';
+      g.fillStyle = '#fff';
       const t = `⭐ ${me.score}   📏 ${me.alive ? me.len : '–'}`;
-      g.strokeText(t, 12, 26); g.fillText(t, 12, 26);
+      fitText(g, t, 12, 26, Math.max(80, W - 110), 17, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 12 });
     }
     g.textAlign = 'center';
-    if (!this.got) { g.font = `900 22px ${FONT}`; g.fillStyle = '#fff'; g.fillText('Gleich geht\'s los …', W / 2, H / 2); return; }
+    if (!this.got) { g.fillStyle = '#fff'; fitText(g, 'Gleich geht\'s los …', W / 2, H / 2, W - 24, 22, { family: FONT }); return; }
     if (me && !me.alive && !this.ctx.isSpectator) {
-      g.font = `900 ${Math.min(44, W * 0.1)}px ${FONT}`; g.lineWidth = 8; g.strokeStyle = '#0b0320'; g.fillStyle = '#ffd23f';
+      g.fillStyle = '#ffd23f';
       const t = me.respawn > 0 ? `Zurück in ${me.respawn} …` : 'Gleich zurück …';
-      g.strokeText(t, W / 2, H * 0.4); g.fillText(t, W / 2, H * 0.4);
-      g.font = `900 17px ${FONT}`; g.lineWidth = 5; g.fillStyle = '#fff';
-      g.strokeText('Crash! -5 Punkte', W / 2, H * 0.4 + 30); g.fillText('Crash! -5 Punkte', W / 2, H * 0.4 + 30);
+      fitText(g, t, W / 2, H * 0.4, W - 24, Math.min(44, Math.max(28, W * 0.1)), { stroke: '#0b0320', lineWidth: 8, family: FONT });
+      g.fillStyle = '#fff';
+      fitText(g, 'Crash! -5 Punkte', W / 2, H * 0.4 + 30, W - 24, 17, { stroke: '#0b0320', lineWidth: 5, family: FONT });
     } else if (me?.alive && me.ghost) {
-      g.font = `900 17px ${FONT}`; g.lineWidth = 5; g.strokeStyle = '#0b0320'; g.fillStyle = '#fff';
-      g.strokeText('Geist-Modus: kurz unverwundbar', W / 2, H * 0.3); g.fillText('Geist-Modus: kurz unverwundbar', W / 2, H * 0.3);
+      g.fillStyle = '#fff';
+      fitText(g, 'Geist-Modus: kurz unverwundbar', W / 2, H * 0.3, W - 24, 17, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
     }
   }
 

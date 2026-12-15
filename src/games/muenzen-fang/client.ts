@@ -139,7 +139,7 @@ export class MuenzenClient extends ArenaClient {
     }
     this.floats.draw(g, dt, 20);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (this.myIdx >= 0 && (this.flags[this.myIdx] & F_MAGNET)) outlinedText(g, '🧲 Magnet!', (W - OVERLAY.right) / 2, 24, 18, '#ff9fb2');
+    if (this.myIdx >= 0 && (this.flags[this.myIdx] & F_MAGNET)) outlinedText(g, '🧲 Magnet!', (W - OVERLAY.right) / 2, 24, 18, '#ff9fb2', '#0b0320', W - OVERLAY.right - 24);
   }
 
   private drawCoin(x: number, y: number, r: number, type: number): void {

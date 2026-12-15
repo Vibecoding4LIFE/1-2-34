@@ -173,7 +173,7 @@ export abstract class ArenaClient implements ClientGame {
     const g = this.g, W = this.cw(), H = this.ch();
     g.fillStyle = '#0b1530'; g.fillRect(0, 0, W, H);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    outlinedText(g, 'Gleich geht’s los …', W / 2, H / 2, 22);
+    outlinedText(g, 'Gleich geht’s los …', W / 2, H / 2, 22, '#fff', '#0b0320', W - 30);
     g.font = `16px ${FONT}`;
   }
 

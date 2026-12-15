@@ -67,7 +67,7 @@ export abstract class TeamArenaClient extends ArenaClient {
     for (let t = 0; t < 2; t++) {
       const x = cx + (t === 0 ? -34 : 34);
       teamBadge(g, x + (t === 0 ? -20 : 20), y, 8, t, TEAM_COLORS[t]);
-      outlinedText(g, String(this.score[t]), x, y, 26, '#fff');
+      outlinedText(g, String(this.score[t]), x, y, 26, '#fff', '#0b0320', 40);
     }
     outlinedText(g, ':', cx, y - 2, 24, '#fff');
     if (this.banner > 0) {
@@ -75,9 +75,9 @@ export abstract class TeamArenaClient extends ArenaClient {
       const k = Math.min(1, (2.2 - this.banner) * 6);
       const text = this.lastScorer >= 0 ? `${this.ctx.players[this.lastScorer]?.name ?? ''}` : `${TEAM_NAMES[Math.max(0, this.lastTeam)]}`;
       g.save(); g.translate(W / 2, H * 0.42); g.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
-      outlinedText(g, 'TOR!', 0, 0, Math.min(84, W * 0.2), this.lastTeam >= 0 ? TEAM_COLORS[this.lastTeam] : '#fff');
+      outlinedText(g, 'TOR!', 0, 0, Math.min(84, W * 0.2), this.lastTeam >= 0 ? TEAM_COLORS[this.lastTeam] : '#fff', '#0b0320', W - 40);
       g.font = `900 20px ${FONT}`;
-      outlinedText(g, `${this.lastTeam === 0 ? '▲' : '■'} ${text}`, 0, Math.min(60, W * 0.14), 22, '#fff');
+      outlinedText(g, `${this.lastTeam === 0 ? '▲' : '■'} ${text}`, 0, Math.min(60, W * 0.14), 22, '#fff', '#0b0320', W - 40);
       g.restore();
     }
   }

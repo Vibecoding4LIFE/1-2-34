@@ -1,5 +1,6 @@
 // Canvas view of Ampel-Reflex (client side only).
 import type { ClientCtx } from '../../core/game-api';
+import { fitText } from '../../core/text-fit';
 import { FALSE_START_MS, MISS_MS, judgeTap } from './logic';
 
 export interface AmpelSnap {
@@ -149,9 +150,10 @@ export class AmpelView {
     else if (fake && fake[1] === 3) { main = 'Blau?'; mc = COL.blue; sub = 'Nicht reinfallen …'; }
     else { main = 'Warten …'; sub = 'Nicht zu früh tippen!'; mc = '#ffd23a'; }
     const fs = Math.max(30, Math.min(56, w / 9));
-    g.font = `900 ${fs}px system-ui, sans-serif`; g.fillStyle = mc;
-    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 6; g.strokeText(main, tx, ty); g.fillText(main, tx, ty);
-    g.font = `700 18px system-ui, sans-serif`; g.fillStyle = '#cfe0ee'; g.fillText(sub, tx, ty + fs * 0.75);
+    const tw = Math.max(60, w - padR - 16);
+    g.fillStyle = mc;
+    fitText(g, main, tx, ty, tw, fs, { stroke: 'rgba(0,0,0,.55)', lineWidth: 6 });
+    g.fillStyle = '#cfe0ee'; fitText(g, sub, tx, ty + fs * 0.75, tw, 18, { weight: 700, minPx: 14 });
 
     // round results of everybody (reveal) or my own history
     if (revealing && this.snap) this.drawReveal(g, w - padR, h, ty + fs * 0.75 + 28, wide);

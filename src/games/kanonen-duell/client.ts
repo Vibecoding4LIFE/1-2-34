@@ -20,7 +20,7 @@ const CSS = `
 .kd-fire{grid-row:1/3;grid-column:2;min-width:96px;min-height:64px;border:4px solid #0b0320;border-radius:22px;background:linear-gradient(#ffb347,#ff5a2a);color:#2a0d00;font-weight:900;font-size:22px;box-shadow:0 5px 0 #0b0320;cursor:pointer;touch-action:manipulation}
 .kd-fire:active{transform:translateY(3px);box-shadow:0 2px 0 #0b0320}
 .kd-fire[disabled]{filter:grayscale(.7) brightness(.8);cursor:default}
-.kd-msg{position:absolute;left:0;right:${OVERLAY.right}px;top:44%;text-align:center;font-weight:900;font-size:clamp(22px,6vmin,44px);text-shadow:0 3px 0 #0b0320,0 0 14px #0b0320;pointer-events:none}
+.kd-msg{position:absolute;left:0;padding:0 8px;overflow-wrap:anywhere;box-sizing:border-box;right:${OVERLAY.right}px;top:44%;text-align:center;font-weight:900;font-size:clamp(22px,6vmin,44px);text-shadow:0 3px 0 #0b0320,0 0 14px #0b0320;pointer-events:none}
 @media (max-height:480px){.kd-panel{grid-template-columns:1fr 1fr auto;padding:4px 12px calc(6px + env(safe-area-inset-bottom,0px))}.kd-fire{grid-row:1;grid-column:3;min-height:52px}.kd-sl input{height:34px}}
 html.big .kd-sl label{font-size:20px}html.big .kd-fire{font-size:26px}
 html.hc .kd-panel{background:#000;border-top-color:#fff}

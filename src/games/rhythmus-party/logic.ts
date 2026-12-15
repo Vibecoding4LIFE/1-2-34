@@ -202,20 +202,29 @@ export class RhythmGame {
   }
 
   // ------------------------------------------------------------------ result
+  /** Side-effect free: works on settled copies of the player stats, so it may be called during play (live ranking). */
+  private settledStats(): PS[] {
+    return this.st.map((s) => {
+      const c: PS = { ...s, taken: new Map(s.taken) };
+      while (c.ptr < this.chart.notes.length) this.settle(c);
+      return c;
+    });
+  }
+
   result(): Ranking {
-    this.finalise();
+    const st = this.settledStats();
     const scores: Record<PlayerId, number> = {};
-    this.ids.forEach((id, i) => { scores[id] = this.st[i].score; });
+    this.ids.forEach((id, i) => { scores[id] = st[i].score; });
     const placements = rankByScore(scores, true);
     const hl: Highlight[] = [];
     const best = (f: (i: number) => number): number => { let b = 0; for (let i = 1; i < this.n; i++) if (f(i) > f(b)) b = i; return b; };
     const total = Math.max(1, this.chart.notes.length);
-    const pf = best((i) => this.st[i].perfect);
-    if (this.st[pf].perfect > 0) hl.push({ title: 'Perfekt-Maschine', playerId: this.ids[pf], detail: `${this.st[pf].perfect} von ${total} perfekt` });
-    const cb = best((i) => this.st[i].maxCombo);
-    if (this.st[cb].maxCombo >= 3) hl.push({ title: 'Kombo-König', playerId: this.ids[cb], detail: `${this.st[cb].maxCombo} Noten am Stück` });
-    const acc = best((i) => (this.st[i].perfect + this.st[i].good) / total - this.st[i].rejected * 0.001);
-    if (hl.length < 3 && acc !== pf) hl.push({ title: 'Treffsicher', playerId: this.ids[acc], detail: `${Math.round(((this.st[acc].perfect + this.st[acc].good) / total) * 100)} % getroffen` });
+    const pf = best((i) => st[i].perfect);
+    if (st[pf].perfect > 0) hl.push({ title: 'Perfekt-Maschine', playerId: this.ids[pf], detail: `${st[pf].perfect} von ${total} perfekt` });
+    const cb = best((i) => st[i].maxCombo);
+    if (st[cb].maxCombo >= 3) hl.push({ title: 'Kombo-König', playerId: this.ids[cb], detail: `${st[cb].maxCombo} Noten am Stück` });
+    const acc = best((i) => (st[i].perfect + st[i].good) / total - st[i].rejected * 0.001);
+    if (hl.length < 3 && acc !== pf) hl.push({ title: 'Treffsicher', playerId: this.ids[acc], detail: `${Math.round(((st[acc].perfect + st[acc].good) / total) * 100)} % getroffen` });
     if (!hl.length && placements[0]) hl.push({ title: 'Taktlos, aber tapfer', playerId: placements[0].playerId, detail: 'immerhin mitgetanzt' });
     return { placements, highlights: hl.slice(0, 3) };
   }

@@ -172,7 +172,7 @@ export class KoenigClient extends ArenaClient {
     const me = this.myIdx;
     if (me >= 0) {
       const st = this.prevSt[me] & 3;
-      if (st === GHOST) outlinedText(g, 'Eisgeist: 💨 pustet Gegner weg', (W - OVERLAY.right) / 2, 24, 16, '#e7dcff');
+      if (st === GHOST) outlinedText(g, 'Eisgeist: 💨 pustet Gegner weg', (W - OVERLAY.right) / 2, 24, 16, '#e7dcff', '#0b0320', W - OVERLAY.right - 24);
       else if (st === FALLING) outlinedText(g, 'Platsch!', W / 2, H * 0.3, 40, '#ffd23f');
     }
     g.font = `16px ${FONT}`;

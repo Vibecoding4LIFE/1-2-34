@@ -1,8 +1,9 @@
 // Small canvas helpers shared by the arena games. Everything is plain shapes + emoji; no per-frame allocations.
+import { fitFont } from '../../core/text-fit';
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-export function outlinedText(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, fill = '#fff', stroke = '#0b0320'): void {
-  g.font = `900 ${size}px ${FONT}`; g.lineJoin = 'round'; g.lineWidth = Math.max(3, size * 0.22);
+export function outlinedText(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, fill = '#fff', stroke = '#0b0320', maxWidth = 0): void {
+  if (maxWidth > 0) size = fitFont(g, text, maxWidth, size, 900, FONT); else g.font = `900 ${size}px ${FONT}`; g.lineJoin = 'round'; g.lineWidth = Math.max(3, size * 0.22);
   g.strokeStyle = stroke; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
 }
 

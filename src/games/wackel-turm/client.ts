@@ -3,6 +3,7 @@
 
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
+import { fitText } from '../../core/text-fit';
 import { FONT, Floats, avatar, outlinedText } from '../_arena/draw';
 import { BLOCK_H, HALF, MIN_HOLD_MS, W0, blockPos, canDrop, dropBlock, makeLevels, newTower, type DropResult, type Level, type Tower } from './logic';
 
@@ -270,16 +271,16 @@ export class TowerClient implements ClientGame {
     const tw = this.tw;
     g.textAlign = 'left'; g.textBaseline = 'top';
     const big = document.documentElement.classList.contains('big');
-    outlinedText(g, `${tw.h}`, 14, 46, big ? 54 : 44, '#fff');
+    outlinedText(g, `${tw.h}`, 14, 46, big ? 54 : 44, '#fff', '#0b0320', W - OVERLAY.right - 30);
     g.font = `800 ${big ? 18 : 15}px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.85)';
     g.fillText(tw.h === 1 ? 'Block' : 'Blöcke', 16, big ? 104 : 94);
     if (tw.over) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      outlinedText(g, 'Turm gekippt!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(40, W / 9), '#ff7a8a');
-      g.font = `700 ${big ? 20 : 17}px ${FONT}`; g.fillStyle = '#fff'; g.fillText(this.msg, (W - OVERLAY.right * 0.4) / 2, H * 0.3 + 36); g.fillText('Warte auf die anderen …', (W - OVERLAY.right * 0.4) / 2, H * 0.3 + 60);
+      outlinedText(g, 'Turm gekippt!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(40, W / 9), '#ff7a8a', '#0b0320', W - 110);
+      const cx = (W - OVERLAY.right * 0.4) / 2; g.fillStyle = '#fff'; fitText(g, this.msg, cx, H * 0.3 + 36, W - 110, big ? 20 : 17, { weight: 700 }); fitText(g, 'Warte auf die anderen …', cx, H * 0.3 + 60, W - 110, big ? 20 : 17, { weight: 700 });
     } else if (this.rel() < 700 && this.tw.h === 0) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      outlinedText(g, 'Tippen = Block fallen lassen', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(30, W / 13), '#fff');
+      outlinedText(g, 'Tippen = Block fallen lassen', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(30, W / 13), '#fff', '#0b0320', W - 110);
     }
   }
 

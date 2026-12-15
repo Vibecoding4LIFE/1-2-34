@@ -291,8 +291,9 @@ export class MazeClient implements ClientGame {
     g.setTransform(d, 0, 0, d, 0, 0);
     if (this.finishedAt) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      outlinedText(g, 'Geschafft!', (W - 52) / 2, H * 0.5, Math.min(48, W / 8), '#7dff9a');
-      outlinedText(g, `${(this.finishedAt / 1000).toFixed(1).replace('.', ',')} s`, (W - 52) / 2, H * 0.5 + Math.min(40, W / 10), Math.min(28, W / 13), '#fff');
+      outlinedText(g, 'Geschafft!', (W - 52) / 2, H * 0.5, Math.min(48, W / 8), '#7dff9a', '#0b0320', W - 100);
+      outlinedText(g, `${(this.finishedAt / 1000).toFixed(1).replace('.', ',')} s`, (W - 52) / 2, H * 0.5 + Math.min(40, W / 10), Math.min(28, W / 13), '#fff', '#0b0320', W - 100);
+      outlinedText(g, `Platz ${this.place} von ${this.ctx.players.length}`, (W - 52) / 2, H * 0.5 + Math.min(40, W / 10) + 34, 20, '#ffd23f', '#0b0320', W - 100);
     }
     void s;
   }

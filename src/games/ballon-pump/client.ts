@@ -2,6 +2,7 @@
 // reports (pump count, creak hint, bank, burst). Own pumps are batched into <= ~12 messages / s.
 
 import type { ClientCtx, ClientGame } from '../../core/game-api';
+import { fitText } from '../../core/text-fit';
 import { mountControls, type Controls } from '../../input';
 import { balloonValue } from './logic';
 
@@ -302,9 +303,8 @@ export class BalloonClient implements ClientGame {
       const r = 9 + 11 * Math.min(1, v.disp / MAX_N);
       if (v.pop <= 0.6) this.drawBalloon(c.x, c.y + 2, r, pl.color, i, p.strain > 0, v.wob + this.time * 3, 0, pl.emoji, v.pop > 0 ? 0 : 1);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `900 ${p.banked >= 1000 ? 14 : 17}px ${FONT}`;
-      g.lineWidth = 4; g.strokeStyle = '#0b0320'; g.fillStyle = v.bankFlash > 0 ? '#22e3a0' : '#fff';
-      g.strokeText(String(p.banked), c.x, c.y + 28); g.fillText(String(p.banked), c.x, c.y + 28);
+      g.fillStyle = v.bankFlash > 0 ? '#22e3a0' : '#fff';
+      fitText(g, String(p.banked), c.x, c.y + 28, 54, 17, { stroke: '#0b0320', lineWidth: 4, family: FONT, minPx: 11 });
       if (i === leaderIdx && p.banked > 0) { g.font = `16px ${FONT}`; g.fillText('👑', c.x - r - 4, c.y - r + 2); }
     });
 
@@ -336,19 +336,20 @@ export class BalloonClient implements ClientGame {
       this.bang = Math.max(0, this.bang - dt * 1.4);
       const s = 1 + (1 - this.bang) * 0.6;
       g.save(); g.translate(lay.cx, lay.cy); g.rotate(-0.12); g.scale(s, s); g.globalAlpha = Math.min(1, this.bang * 2);
-      g.font = `900 ${Math.round(Math.min(W * 0.2, 84))}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 9; g.strokeStyle = '#0b0320'; g.fillStyle = '#ffd23f';
-      g.strokeText('PENG!', 0, 0); g.fillText('PENG!', 0, 0); g.restore();
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffd23f';
+      fitText(g, 'PENG!', 0, 0, Math.max(60, (W - 100) / s), Math.min(W * 0.2, 84), { stroke: '#0b0320', lineWidth: 9, family: FONT }); g.restore();
     }
 
     // status line
     const me = this.pl[this.myIdx];
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.font = `900 ${H < 420 ? 17 : 20}px ${FONT}`; g.lineWidth = 5; g.strokeStyle = '#0b0320'; g.fillStyle = '#fff';
+    g.fillStyle = '#fff';
     const label = this.ctx.isSpectator ? 'Du schaust zu' : `Gesichert: ${me?.banked ?? 0}`;
-    g.strokeText(label, lay.cx, lay.btnTop - 4); g.fillText(label, lay.cx, lay.btnTop - 4);
+    const sw = Math.max(80, W - 24), sp = H < 420 ? 17 : 20;
+    fitText(g, label, lay.cx, lay.btnTop - 4, sw, sp, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
     if (this.left > 0 && this.left <= 6 && this.shownN() > 0 && !this.ctx.isSpectator) {
       g.fillStyle = '#ff5d5d'; const t = 'Gleich vorbei – sichern!';
-      g.strokeText(t, lay.cx, lay.btnTop - 30); g.fillText(t, lay.cx, lay.btnTop - 30);
+      fitText(g, t, lay.cx, lay.btnTop - 30, sw, sp, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
     }
     this.pumpBtn.style.opacity = this.lockT > 0 ? '0.55' : '1';
     this.bankBtn.style.opacity = this.shownN() < 1 || this.lockT > 0 ? '0.55' : '1';
@@ -366,7 +367,7 @@ export class BalloonClient implements ClientGame {
     const sway = Math.sin(this.time * 1.6) * 3 + (strain ? (Math.random() - 0.5) * 6 : 0);
     const locked = own && this.lockT > 0.3;
     if (locked) { // after a pop: show the empty slot, new balloon follows
-      g.font = `900 20px ${FONT}`; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText('Neuer Ballon …', lay.cx, lay.cy);
+      g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.8)'; fitText(g, 'Neuer Ballon …', lay.cx, lay.cy, this.cw() - 40, 20, { family: FONT });
       return;
     }
     this.drawBalloon(lay.cx + sway, lay.cy, rr, color, i, strain, this.time * 2, strain ? 1 : 0, this.ctx.players[i]?.emoji ?? '', 1, true);
@@ -375,10 +376,10 @@ export class BalloonClient implements ClientGame {
     if (nn > 0) {
       const val = balloonValue(nn);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `900 ${Math.max(18, Math.round(rr * 0.5))}px ${FONT}`; g.lineWidth = 6; g.strokeStyle = '#0b0320'; g.fillStyle = '#fff';
-      g.strokeText(`+${val}`, lay.cx + sway, lay.cy - rr * 0.02); g.fillText(`+${val}`, lay.cx + sway, lay.cy - rr * 0.02);
+      g.fillStyle = '#fff';
+      fitText(g, `+${val}`, lay.cx + sway, lay.cy - rr * 0.02, Math.max(30, rr * 1.5), Math.max(18, Math.round(rr * 0.5)), { stroke: '#0b0320', lineWidth: 6, family: FONT, minPx: 14 });
     } else if (own && this.left > 0) {
-      g.font = `900 18px ${FONT}`; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('Tippen oder halten zum Pumpen', lay.cx, lay.cy + rr + 34);
+      g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; fitText(g, 'Tippen oder halten zum Pumpen', lay.cx, lay.cy + rr + 34, this.cw() - 24, 18, { family: FONT, minPx: 13 });
     }
     if (strain) { // creak marks
       g.strokeStyle = '#fff'; g.lineWidth = 3; g.globalAlpha = 0.5 + 0.5 * Math.sin(this.time * 30);

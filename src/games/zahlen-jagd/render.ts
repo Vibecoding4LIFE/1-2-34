@@ -1,5 +1,6 @@
 // Canvas view of Zahlen-Jagd: numbers on a seeded layout, progress strip of all players on top.
 import type { ClientCtx } from '../../core/game-api';
+import { fitText } from '../../core/text-fit';
 import { PENALTY_MS, placeNumbers, type Layout, type Spot } from './logic';
 
 const HUES = [8, 32, 50, 140, 170, 200, 260, 300];
@@ -17,6 +18,7 @@ export class HuntView {
   private prog: number[];
   private myIdx: number;
   private doneAt = 0;
+  private placeAtDone = 0;
   private startAt = 0;
   private fx: { x: number; y: number; t: number; size: number; n: number }[] = [];
   private off: (() => void)[] = [];
@@ -40,6 +42,8 @@ export class HuntView {
   hud(): string {
     return this.next > this.count ? 'Geschafft!' : `Suche die ${this.next}`;
   }
+
+  private others(): number[] { return this.ctx.players.map((_, i) => i).filter((i) => i !== this.myIdx); }
 
   /** Keep clear of the live-ranking overlay on small screens. */
   private padR(w: number): number { return w < 130 ? 0 : 88; }
@@ -77,7 +81,7 @@ export class HuntView {
       this.ctx.send({ n: this.next - 1, t: this.ctx.now(), w: this.wrong });
       this.ctx.audio.sfx('pop', { pitch: 0.9 + (this.next / this.count) * 0.6 });
       this.ctx.haptics(8);
-      if (this.next > this.count) { this.doneAt = now; this.ctx.audio.sfx('win'); this.ctx.haptics([30, 40, 80]); }
+      if (this.next > this.count) { this.doneAt = now; this.placeAtDone = 1 + this.others().filter((i) => (this.prog[i] ?? 0) >= this.count).length; this.ctx.audio.sfx('win'); this.ctx.haptics([30, 40, 80]); }
     } else {
       this.wrong++;
       this.freezeUntil = now + PENALTY_MS;
@@ -119,19 +123,34 @@ export class HuntView {
 
     if (frozen) {
       g.fillStyle = 'rgba(255,40,60,.18)'; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#fff'; g.font = '900 34px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 6;
-      const txt = `Falsch! Die ${this.next} fehlt`;
-      g.strokeText(txt, (w - this.padR(w)) / 2, h / 2); g.fillText(txt, (w - this.padR(w)) / 2, h / 2);
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const cxf = (w - this.padR(w)) / 2;
+      fitText(g, `Falsch! Die ${this.next} fehlt`, cxf, h / 2, w - this.padR(w) - 24, 34, { stroke: 'rgba(0,0,0,.6)', lineWidth: 6 });
     }
-    if (this.next > this.count) {
-      const cx = (w - this.padR(w)) / 2;
-      g.fillStyle = 'rgba(13,42,58,.85)'; g.fillRect(0, h * 0.3, w, h * 0.34);
-      g.fillStyle = '#ffd23a'; g.font = '900 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('Geschafft! 🏁', cx, h * 0.42);
-      g.fillStyle = '#fff'; g.font = '700 22px system-ui, sans-serif';
-      g.fillText(`${((this.doneAt - this.startAt) / 1000).toFixed(1).replace('.', ',')} s – warte auf die anderen`, cx, h * 0.52);
-    }
+    if (this.next > this.count) this.drawDone(g, w, h);
+  }
+
+  private drawDone(g: CanvasRenderingContext2D, w: number, h: number): void {
+    const cx = (w - this.padR(w)) / 2, mw = w - this.padR(w) - 24;
+    const others = this.others();
+    const fin = others.filter((i) => (this.prog[i] ?? 0) >= this.count).length;
+    const hunting = others.length - fin;
+    const total = this.ctx.players.length;
+    const lines: { t: string; px: number; c: string; wt: number }[] = [
+      { t: 'Geschafft! 🏁', px: 44, c: '#ffd23a', wt: 900 },
+      { t: `${((this.doneAt - this.startAt) / 1000).toFixed(1).replace('.', ',')} s`, px: 28, c: '#fff', wt: 800 },
+    ];
+    if (total > 1) {
+      lines.push({ t: `Platz ${this.placeAtDone} von ${total}${hunting > 0 ? ' (vorläufig)' : ''}`, px: 24, c: '#ffd23a', wt: 800 });
+      lines.push({ t: hunting > 0 ? (hunting === 1 ? '1 Spieler jagt noch' : `${hunting} Spieler jagen noch`) : 'Alle sind im Ziel', px: 20, c: '#cfe6f2', wt: 700 });
+    } else lines.push({ t: 'Warte auf das Ende', px: 20, c: '#cfe6f2', wt: 700 });
+    const lh = lines.map((l) => l.px * 1.3);
+    const boxH = lh.reduce((a, b) => a + b, 0) + 24;
+    const top = Math.max(60, Math.min(h * 0.36, h - boxH - 40));
+    g.fillStyle = 'rgba(13,42,58,.9)'; g.fillRect(0, top, w, boxH);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    let y = top + 12;
+    lines.forEach((l, i) => { g.fillStyle = l.c; fitText(g, l.t, cx, y + lh[i] / 2, mw, l.px, { weight: l.wt }); y += lh[i]; });
   }
 
   private drawProgress(g: CanvasRenderingContext2D, w: number): void {

@@ -338,7 +338,7 @@ export class KartClient implements ClientGame {
   }
 
   // ------------------------------------------------------------------ drawing: HUD
-  private text(g: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, fill = '#fff'): void { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, s, x, y, size, fill); }
+  private text(g: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, fill = '#fff'): void { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, s, x, y, size, fill, '#0b0320', Math.max(100, g.canvas.clientWidth - 110)); }
 
   private drawHud(g: CanvasRenderingContext2D, W: number, H: number, me: Body | null): void {
     const big = document.documentElement.classList.contains('big');

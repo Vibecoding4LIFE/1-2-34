@@ -212,18 +212,34 @@ export class RunGame {
   /** Authoritative end state: replay every accepted action to the end of the round. */
   finish(): void { for (const id of this.ids) this.advance(this.slots[id], this.endTick); }
 
+  /** Final state of every player computed on copies: no game state changes (safe to call during play). */
+  private finalSims(): Record<PlayerId, Sim> {
+    const out: Record<PlayerId, Sim> = {};
+    for (const id of this.ids) {
+      const sl = this.slots[id], sim = { ...sl.sim }; let ai = sl.ai;
+      while (sim.tick < this.endTick) {
+        let act = 0;
+        while (ai < sl.acts.length && sl.acts[ai] >> 2 < sim.tick) ai++;
+        if (ai < sl.acts.length && sl.acts[ai] >> 2 === sim.tick) act = sl.acts[ai++] & 3;
+        stepSim(sim, this.obs, this.cfg, act);
+      }
+      out[id] = sim;
+    }
+    return out;
+  }
+
   result(): Ranking {
-    this.finish();
+    const sims = this.finalSims();
     const scores: Record<PlayerId, number> = {};
-    for (const id of this.ids) scores[id] = Math.floor(this.slots[id].sim.x);
+    for (const id of this.ids) scores[id] = Math.floor(sims[id].x);
     const placements = rankByScore(scores, true);
     const hl: Highlight[] = [];
     const top = placements[0];
     if (top) hl.push({ title: 'Weitester Lauf', playerId: top.playerId, detail: `${top.score} m` });
-    const clean = this.ids.filter((id) => this.slots[id].sim.x > 150).sort((a, b) => this.slots[a].sim.crashes - this.slots[b].sim.crashes || this.slots[b].sim.x - this.slots[a].sim.x)[0];
-    if (clean && this.ids.length > 1) hl.push({ title: this.slots[clean].sim.crashes === 0 ? 'Ohne Stolperer' : 'Wenigste Stolperer', playerId: clean, detail: `${this.slots[clean].sim.crashes}× gestolpert` });
-    const clumsy = [...this.ids].sort((a, b) => this.slots[b].sim.crashes - this.slots[a].sim.crashes)[0];
-    if (clumsy && this.slots[clumsy].sim.crashes >= 3 && clumsy !== clean && this.ids.length > 1) hl.push({ title: 'Stolper-König', playerId: clumsy, detail: `${this.slots[clumsy].sim.crashes}× gestolpert` });
+    const clean = this.ids.filter((id) => sims[id].x > 150).sort((a, b) => sims[a].crashes - sims[b].crashes || sims[b].x - sims[a].x)[0];
+    if (clean && this.ids.length > 1) hl.push({ title: sims[clean].crashes === 0 ? 'Ohne Stolperer' : 'Wenigste Stolperer', playerId: clean, detail: `${sims[clean].crashes}× gestolpert` });
+    const clumsy = [...this.ids].sort((a, b) => sims[b].crashes - sims[a].crashes)[0];
+    if (clumsy && sims[clumsy].crashes >= 3 && clumsy !== clean && this.ids.length > 1) hl.push({ title: 'Stolper-König', playerId: clumsy, detail: `${sims[clumsy].crashes}× gestolpert` });
     return { placements, highlights: hl.slice(0, 3) };
   }
 }

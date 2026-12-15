@@ -1,5 +1,6 @@
 // Bomben-Weitergabe client: canvas arena (players in a ring, the bomb sits at the holder, ticking speeds up with the
 // bomb's age) + a DOM task panel for the holder. Never knows the fuse; only the bomb age from the host.
+import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createSwipe } from '../../input';
 import { DIRS, SYMBOLS } from './logic';
@@ -222,8 +223,8 @@ export class BombClient implements ClientGame {
       g.fillText(pl.emoji, pos.x, pos.y + 1);
       if (out) { g.font = `900 ${Math.round(r * 1.2)}px system-ui`; g.fillStyle = '#ff6b6b'; g.fillText('✖', pos.x, pos.y); }
       g.globalAlpha = out ? 0.5 : 1;
-      g.font = `800 ${n > 8 ? 11 : 13}px system-ui,sans-serif`; g.fillStyle = i === this.myIdx ? '#ffd23f' : '#fff';
-      g.fillText(i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 10);
+      g.fillStyle = i === this.myIdx ? '#ffd23f' : '#fff';
+      fitText(g, i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 10, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9 });
       g.globalAlpha = 1;
     }
     // bomb
@@ -239,16 +240,17 @@ export class BombClient implements ClientGame {
       g.fillText('💣', this.bx + wob, this.by);
       if (!this.reduced) { g.fillStyle = k > 0.6 ? '#ff3d3d' : '#ffb000'; g.beginPath(); g.arc(this.bx + size * 0.32 + wob, this.by - size * 0.45, 3 + 3 * Math.abs(Math.sin(this.time * 18)), 0, 7); g.fill(); }
       // centre text
-      g.font = '900 20px system-ui,sans-serif'; g.fillStyle = '#fff'; g.textBaseline = 'middle';
+      g.fillStyle = '#fff'; g.textBaseline = 'middle';
       const mine = s.h === this.myIdx;
-      g.fillText(mine ? 'DU HAST SIE!' : `${this.ctx.players[s.h]?.name ?? ''}`, cx, cy - 14);
-      g.font = '700 14px system-ui,sans-serif'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(mine ? 'Schnell weitergeben!' : 'hält die Bombe', cx, cy + 10);
+      const tw = Math.max(80, this.w - 110);
+      fitText(g, mine ? 'DU HAST SIE!' : `${this.ctx.players[s.h]?.name ?? ''}`, cx, cy - 14, tw, 20, { family: 'system-ui,sans-serif', minPx: 12 });
+      g.fillStyle = 'rgba(255,255,255,.8)'; fitText(g, mine ? 'Schnell weitergeben!' : 'hält die Bombe', cx, cy + 10, tw, 14, { weight: 700, family: 'system-ui,sans-serif', minPx: 11 });
     }
     // banner
     if (this.bannerT > 0) {
-      g.globalAlpha = Math.min(1, this.bannerT * 2); g.font = '900 22px system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffd23f';
-      g.strokeStyle = '#0b0320'; g.lineWidth = 5; const bx = this.w / 2 - (this.w < 500 ? 36 : 0);
-      g.strokeText(this.banner, bx, this.h / 2 + 46); g.fillText(this.banner, bx, this.h / 2 + 46); g.globalAlpha = 1;
+      g.globalAlpha = Math.min(1, this.bannerT * 2); g.textAlign = 'center'; g.fillStyle = '#ffd23f';
+      const bx = this.w / 2 - (this.w < 500 ? 36 : 0);
+      fitText(g, this.banner, bx, this.h / 2 + 46, Math.max(80, this.w - 110), 22, { stroke: '#0b0320', lineWidth: 5, family: 'system-ui,sans-serif', minPx: 12 }); g.globalAlpha = 1;
     }
     for (const p of this.parts) { g.globalAlpha = Math.max(0, Math.min(1, p.life)); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
     g.globalAlpha = 1;

@@ -341,7 +341,7 @@ export class RunClient implements ClientGame {
     const big = document.documentElement.classList.contains('big');
     g.textAlign = 'left'; g.textBaseline = 'top';
     if (!this.ctx.isSpectator) {
-      outlinedText(g, `${Math.floor(this.sim.x)} m`, 12, 8, big ? 46 : 38);
+      outlinedText(g, `${Math.floor(this.sim.x)} m`, 12, 8, big ? 46 : 38, '#fff', '#0b0320', W - OVERLAY.right - 30);
       g.font = `800 ${big ? 18 : 15}px ${FONT}`; g.fillStyle = '#fff'; g.strokeStyle = '#0b0320'; g.lineWidth = 4;
       const t = `Platz ${this.place}/${this.ctx.players.length}`; g.strokeText(t, 14, big ? 58 : 50); g.fillText(t, 14, big ? 58 : 50);
     }
@@ -355,8 +355,8 @@ export class RunClient implements ClientGame {
     }
     if (this.time < 3.2 && !this.ctx.isSpectator) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      outlinedText(g, 'Tippen = Springen', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2, Math.min(28, W / 13));
-      outlinedText(g, 'Wischen ⬇ = Rutschen', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2 + 34, Math.min(22, W / 17));
+      outlinedText(g, 'Tippen = Springen', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2, Math.min(28, W / 13), '#fff', '#0b0320', W - 110);
+      outlinedText(g, 'Wischen ⬇ = Rutschen', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2 + 34, Math.min(22, W / 17), '#fff', '#0b0320', W - 110);
     }
     void this.msgT;
   }

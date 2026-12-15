@@ -9,13 +9,13 @@ const CSS = `
 .fc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:17px;min-height:28px}
 .fc-top span{background:rgba(255,255,255,.1);padding:3px 10px;border-radius:99px;white-space:nowrap}
 .fc-main{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
-.fc-card{flex:1.1;min-height:120px;border-radius:26px;background:#120a26;border:4px solid #4b3a86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;transition:border-color .1s}
+.fc-card{flex:1.1;min-height:120px;border-radius:26px;background:#120a26;border:4px solid #4b3a86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;transition:border-color .1s;container-type:inline-size;min-width:0}
 .fc-card.ok{border-color:#2fe071;box-shadow:0 0 24px #2fe07188}
 .fc-card.bad{border-color:#ff3d52;box-shadow:0 0 24px #ff3d5288;animation:fcshake .3s}
 @keyframes fcshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .fc-cue{font-weight:900;font-size:16px;letter-spacing:.04em;padding:4px 14px;border-radius:99px;background:#4b3a86;color:#fff}
 .fc-cue.word{background:#fff;color:#1c1038}
-.fc-word{font-weight:900;font-size:min(22vw,22vh,120px);line-height:1.2;letter-spacing:.02em;text-shadow:0 4px 0 rgba(0,0,0,.45)}
+.fc-word{font-weight:900;font-size:min(22vw,22vh,120px);font-size:min(22vh,120px,27cqw);max-width:100%;line-height:1.2;letter-spacing:.02em;text-shadow:0 4px 0 rgba(0,0,0,.45)}
 .fc-mark{font-size:34px;line-height:1;height:34px;color:#fff;opacity:.95}
 .fc-pop{position:absolute;right:16px;top:10px;font-weight:900;font-size:22px;animation:fcpop .6s forwards;pointer-events:none}
 @keyframes fcpop{to{transform:translateY(-22px);opacity:0}}
