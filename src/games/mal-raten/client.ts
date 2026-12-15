@@ -28,6 +28,7 @@ const CSS = `
 .mr-over .big{font-size:1.5rem;font-weight:900;color:#ffd23f}
 .mr-opt{min-height:52px;min-width:200px;border-radius:14px;border:3px solid #0b0320;background:#fff;color:#10324a;font-weight:900;font-size:1.15rem;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #0b0320}
 .mr-opt small{display:block;font-size:.7rem;opacity:.7}
+.mr-side{max-width:560px;width:100%;align-self:center}
 .mr-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
 .mr-tb{min-width:44px;min-height:44px;border-radius:12px;border:3px solid #0b0320;background:#fff;color:#10324a;font-weight:900;font-size:1.1rem;cursor:pointer;padding:0 8px;font-family:inherit;position:relative}
 .mr-tb.sel{outline:4px solid #ffd23f;transform:translateY(-2px)}
@@ -41,7 +42,7 @@ const CSS = `
 .mr-chip.ok{background:#1f8f55;opacity:1}
 @media (orientation:landscape) and (max-height:520px){
   .mr-main{flex-direction:row}
-  .mr-side{width:210px;flex:0 0 auto;margin-right:84px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+  .mr-side{width:240px;flex:0 0 auto;margin-right:84px;display:flex;flex-direction:column;gap:6px;justify-content:center}
   .mr-hint{font-size:1.25rem}
 }
 `;
@@ -263,6 +264,7 @@ export class MalClient implements ClientGame {
     let hint = s.h;
     if (s.ph === 2 && s.w) hint = s.w;
     else if (me && this.myWord && this.myWord.r === s.r && s.ph >= 1) hint = this.myWord.w;
+    this.hintEl.style.letterSpacing = s.ph === 0 ? '0' : '';
     this.hintEl.textContent = s.ph === 0 ? (me ? 'Wähle dein Wort!' : '…') : hint.split('').join(' ').replace(/ {2,}/g, '  ');
     const sig = s.g.join(',') + '|' + s.dr + '|' + s.r;
     if (sig !== this.chipsEl.dataset.sig) {
@@ -338,7 +340,7 @@ export class MalClient implements ClientGame {
     if (this.solved.has(this.myIdx)) { this.side.append(this.el('div', 'mr-note', this.noteMsg || '✓ Erraten! Warte auf die anderen …')); return; }
     const row = this.el('div', 'mr-guess');
     const inp = this.el('input', 'mr-in'); inp.type = 'text'; inp.maxLength = 30; inp.autocomplete = 'off'; inp.spellcheck = false; inp.autocapitalize = 'off';
-    inp.setAttribute('autocorrect', 'off'); inp.enterKeyHint = 'send'; inp.placeholder = 'Dein Tipp …'; inp.setAttribute('aria-label', 'Dein Tipp (nur für dich sichtbar)');
+    inp.setAttribute('autocorrect', 'off'); inp.enterKeyHint = 'send'; inp.placeholder = 'Tipp …'; inp.setAttribute('aria-label', 'Dein Tipp (nur für dich sichtbar)');
     const go = this.el('button', 'mr-go', 'Raten');
     const send = () => {
       const g = inp.value.trim(); if (!g) return;

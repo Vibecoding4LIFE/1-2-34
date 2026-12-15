@@ -38,11 +38,12 @@ const CSS = `
 .lgd-chip.ok{background:#1f8f55}.lgd-chip.no{background:#8f2f2f}
 .lgd-chip.me{outline:3px solid #ffd23f}
 @media (orientation:landscape) and (max-height:520px){
-  .lgd{flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:8px}
-  .lgd-head{flex:1 1 100%}.lgd-bar{flex:1 1 100%}
-  .lgd-card{flex:1 1 40%;min-height:90px;font-size:1.1rem;margin-right:0}
-  .lgd-panel{flex:1 1 45%;margin-right:90px}
-  .lgd-votes{grid-template-columns:1fr 1fr}.lgd-vb{min-height:70px}
+  .lgd{gap:6px;padding-top:4px}
+  .lgd-card{min-height:60px;font-size:1.05rem;padding:8px 12px}
+  .lgd-secret{padding:6px 10px;font-size:1rem}.lgd-secret small{display:inline;margin-left:8px}
+  .lgd-rx{grid-template-columns:repeat(8,minmax(0,1fr))}.lgd-rxb{min-height:50px;font-size:.62rem}.lgd-rxb b{font-size:1.2rem}
+  .lgd-vb{min-height:60px;flex-direction:row;gap:10px}.lgd-vb b{font-size:1.6rem}
+  .lgd-verdict{padding:6px;font-size:1.3rem}.lgd-note{padding:2px 0}
 }
 .lgd-panel{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
 `;

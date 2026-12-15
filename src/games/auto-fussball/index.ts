@@ -19,6 +19,7 @@ export class FussballHost implements HostGame {
   snapshot(): unknown { return this.game.snapshot(); }
   botInput(playerId: PlayerId, difficulty: 1 | 2 | 3): unknown | null { return this.running ? this.game.bot(playerId, difficulty) : null; }
   isOver(): boolean { return this.game.over; }
+  extraTimeSec(): number { return this.game.match.extraTimeSec(); } // goal pauses + golden goal
   result(): Ranking { return this.game.result(); }
 }
 

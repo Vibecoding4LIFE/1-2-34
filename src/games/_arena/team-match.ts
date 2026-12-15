@@ -98,6 +98,7 @@ export class TeamMatch {
   private cap: number;
   private overtime = false;
   private pendingOver = false;
+  private pausedTotal = 0;   // goal-pause seconds (game time stands still, wall time runs)
 
   constructor(readonly ids: string[], team: number[], durationSec: number, goalCap = 7) {
     this.team = team; this.dur = durationSec; this.cap = goalCap;
@@ -111,6 +112,7 @@ export class TeamMatch {
     if (this.over) return false;
     if (this.phase === PAUSE) {
       this.pauseT -= dt;
+      this.pausedTotal += dt;
       if (this.pauseT <= 0 && this.pendingOver) { this.over = true; return false; }
       if (this.pauseT <= 0) { this.phase = this.overtime ? OVERTIME : PLAY; this.sinceKickoff = 0; return true; }
       return false;
@@ -141,6 +143,14 @@ export class TeamMatch {
   /** Seconds left of regular time (overtime counts down its own 10 s). */
   timeLeft(): number { return Math.max(0, Math.ceil(this.dur + (this.overtime ? OT_T : 0) - this.time)); }
   isOvertime(): boolean { return this.overtime; }
+
+  /** Wall-clock seconds needed beyond the nominal duration: goal pauses so far, the running pause,
+   *  and golden-goal overtime (also reserved while the score is level near the end). */
+  extraTimeSec(): number {
+    const level = this.score[0] === this.score[1];
+    const ot = this.overtime || (level && this.time > this.dur - 1) ? OT_T : 0;
+    return this.pausedTotal + (this.phase === PAUSE ? Math.max(0, this.pauseT) : 0) + ot + 0.5;
+  }
 
   /** Header ints for snapshots: score0, score1, phase, goalSeq, lastScorer+1, lastTeam+1 */
   head(): number[] { return [this.score[0], this.score[1], this.phase, this.goalSeq, this.lastScorer + 1, this.lastTeam + 1]; }

@@ -25,7 +25,7 @@ const shot = (p, n) => p.screenshot({ path: `${out}/${n}.png` });
 try {
   const host = await page('host');
   await host.goto(base + '?auto=create&debug=1');
-  await host.waitForSelector('.code-big .code-ch', { timeout: 20000 });
+  await host.waitForSelector('.code-big .code-ch', { timeout: 60000 }); // first dev compile of all games is slow
   const code = (await host.locator('.code-big').innerText()).replace(/\s/g, '');
   console.log('room', code);
   const players = [];

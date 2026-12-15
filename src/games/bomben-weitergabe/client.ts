@@ -104,8 +104,8 @@ export class BombClient implements ClientGame {
     const rr = Math.max(16, Math.min(34, Math.min(this.w, this.h) / (n > 8 ? 9 : 7)));
     this.r = rr;
     const cx = this.w / 2 - (this.w < 500 ? 36 : 0), cy = this.h / 2 + topPad;
-    const R = Math.max(40, Math.min(this.w / 2 - (this.w < 500 ? 36 : 0), this.h / 2) - rr - 14);
-    this.pad = this.ctx.players.map((_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R }; });
+    const Rx = Math.max(40, this.w / 2 - (this.w < 500 ? 36 : 0) - rr - 8), Ry = Math.max(40, this.h / 2 - rr - 26);
+    this.pad = this.ctx.players.map((_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { x: cx + Math.cos(a) * Rx, y: cy + Math.sin(a) * Ry }; });
     if (!this.bombInit && this.snap && this.snap.h >= 0) { this.bx = this.pad[this.snap.h].x; this.by = this.pad[this.snap.h].y; this.bombInit = true; }
   }
 
@@ -248,7 +248,7 @@ export class BombClient implements ClientGame {
     if (this.bannerT > 0) {
       g.globalAlpha = Math.min(1, this.bannerT * 2); g.font = '900 22px system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffd23f';
       g.strokeStyle = '#0b0320'; g.lineWidth = 5; const bx = this.w / 2 - (this.w < 500 ? 36 : 0);
-      g.strokeText(this.banner, bx, this.h / 2 + 8); g.fillText(this.banner, bx, this.h / 2 + 8); g.globalAlpha = 1;
+      g.strokeText(this.banner, bx, this.h / 2 + 46); g.fillText(this.banner, bx, this.h / 2 + 46); g.globalAlpha = 1;
     }
     for (const p of this.parts) { g.globalAlpha = Math.max(0, Math.min(1, p.life)); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
     g.globalAlpha = 1;

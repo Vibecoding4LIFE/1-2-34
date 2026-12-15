@@ -29,6 +29,12 @@ export class GameRunner {
 
   constructor(private readonly d: RunnerDeps) {}
 
+  /** Extra seconds the game asks for beyond its nominal duration (0..30). */
+  extraTimeSec(): number {
+    const x = this.d.game.extraTimeSec?.() ?? 0;
+    return Number.isFinite(x) ? Math.min(30, Math.max(0, x)) : 0;
+  }
+
   start(): void {
     this.d.game.init(this.d.ctx);
     this.d.game.start();

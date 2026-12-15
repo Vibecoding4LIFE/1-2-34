@@ -111,6 +111,9 @@ export interface HostGame {
   botInput(playerId: PlayerId, difficulty: 1 | 2 | 3): unknown | null; // called every update for bots
   isOver(): boolean;
   result(): Ranking;
+  /** Optional: seconds the game currently needs beyond durationSec (goal pauses, golden-goal overtime).
+   *  The host keeps the round alive (and extends the shown timer) while this grows; max 30 s. */
+  extraTimeSec?(): number;
 }
 
 export interface ClientGame {

@@ -76,6 +76,7 @@ export class HostEngine {
   private readonly skips = new Set<PlayerId>();
   private participants = new Set<PlayerId>();
   private runner: GameRunner | null = null;
+  private extendedMs = 0;                       // overtime already granted for the current playing phase
   private phaseTimer: ReturnType<typeof setTimeout> | null = null;
   private pubTimer: ReturnType<typeof setTimeout> | null = null;
   private sweepTimer: ReturnType<typeof setInterval> | null = null;
@@ -495,8 +496,20 @@ export class HostEngine {
         return this.enterGame();
       case 'practice':
         return this.onGameOver(); // practice is cut after 10 s
-      case 'playing':
+      case 'playing': {
+        // Games may run over (e.g. golden goal): extend once per request, capped at 30 s in total.
+        const extra = this.runner?.extraTimeSec() ?? 0;
+        const already = this.extendedMs;
+        if (extra * 1000 > already + 250) {
+          const more = extra * 1000 - already;
+          this.extendedMs = extra * 1000;
+          this.s.phaseEndsAt += more;
+          this.phaseTimer = setTimeout(() => this.onPhaseEnd(), more);
+          this.dirty();
+          return;
+        }
         return this.finishGame();
+      }
       case 'results':
         return this.nextAfterResults();
     }
@@ -511,6 +524,7 @@ export class HostEngine {
       this.runner = null;
     }
     s.phase = phase;
+    this.extendedMs = 0;
     s.phaseEndsAt = ms > 0 ? this.d.now() + ms : 0;
     if (ms > 0) this.phaseTimer = setTimeout(() => this.onPhaseEnd(), ms + graceMs);
   }

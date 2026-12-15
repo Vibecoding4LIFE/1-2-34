@@ -124,3 +124,18 @@ describe('codec / input / teams', () => {
     expect(rankTeamPlayers(['a', 'b'], [0, 1], [1, 1], [1, 1]).placements.map((p) => p.place)).toEqual([1, 1]);
   });
 });
+
+import { TeamMatch as TM } from '../../src/games/_arena/team-match';
+describe('TeamMatch.extraTimeSec', () => {
+  it('counts goal pauses and reserves golden-goal overtime when level', () => {
+    const m = new TM(['a', 'b'], [0, 1], 10, 7);
+    expect(m.extraTimeSec()).toBeCloseTo(0.5);
+    m.goal(0, 0);
+    for (let i = 0; i < 300; i++) m.tick(1 / 30);       // pause runs out, play resumes
+    expect(m.extraTimeSec()).toBeGreaterThan(2);
+    m.goal(1, 1);                                        // level again
+    for (let i = 0; i < 600; i++) m.tick(1 / 30);
+    expect(m.isOvertime() || m.over).toBe(true);
+    expect(m.extraTimeSec()).toBeGreaterThan(10);
+  });
+});
