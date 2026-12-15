@@ -6,8 +6,9 @@ export type PlayerId = string;
 export interface Profile {
   name: string;          // max 16 chars, filtered
   emoji: string;         // legacy avatar emoji (kept in step with `face`; old clients and text-only spots still show it)
-  shape?: number;        // head-sticker shape 0..3 (see core/figure.ts); derived from `emoji` when absent
-  face?: number;         // head-sticker face 0..11
+  shape?: number;        // head-sticker shape 0..11 (see core/figure.ts); derived from `emoji` when absent
+  face?: number;         // head-sticker face 0..35
+  acc?: number;          // optional accessory 0..22 (absent = none)
   color: string;         // hex, one of AVATAR_COLORS
   hat?: string;          // cosmetic ids (see core/cosmetics.ts), purely visual
   frame?: string;

@@ -38,3 +38,11 @@ Regel: nur scharfe, gut erkennbare Teile (Kantenlänge ab etwa 65 Pixel) kommen 
 2. Lorbeerkranz, Medaillen 1 bis 3 und Siegerband in groß.
 3. Alle Elemente mit mindestens 128 Pixel Kantenlänge, damit sie auf dem Handy scharf bleiben.
 4. Hockeyschläger, Zielflagge, Spirale als Einzel-Icons im selben Stil.
+
+## Runde 2 (Figuren und Abzeichen)
+Eingebaut: 24 neue Gesichter (jetzt 36), 8 neue Formen (jetzt 12), 23 Zubehör-Teile als eigene Zeile in der Figur-Auswahl, 17 Abzeichen-Plaketten in der Statistik.
+- Zubehör zählt nicht für "Form plus Farbe". Es ist optional und wird mit dem Profil übertragen.
+- Nicht genutzt: **Sommersprossen** (zu fein und blass, nicht erkennbar).
+- Abzeichen ohne Verwendung, weil es dafür keine Leistung im Spiel gibt: Klee, Palette, Musiknote, Bombe, Kart, Farbeimer (Platz für neue Leistungen).
+- Neue Leistungen wie "Farbkampf-Meister" oder "Königsteich-König" gibt es im Spiel noch nicht. Die Plaketten warten darauf.
+- Dunkle Kopffarben: dunkle Gesichtszüge sind dort schwer zu sehen. Ich habe einen hauchdünnen weißen Rand um alle Gesichter gelegt.

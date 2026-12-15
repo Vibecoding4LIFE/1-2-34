@@ -1,20 +1,21 @@
 // Picker for the head-sticker figure: shape, face and colour. A shape/colour combination that another player already wears is locked.
 import type { Profile } from '../core/types';
 import { AVATAR_COLORS } from '../core/defaults';
-import { FACE_COUNT, SHAPE_COUNT, SHAPES, figureOf, freeLook, lookKey } from '../core/figure';
+import { ACC_COUNT, ACC_NAMES, FACE_COUNT, SHAPE_COUNT, SHAPES, accOf, figureOf, freeLook, lookKey } from '../core/figure';
+import { accUrl } from '../core/shape-assets';
 import { audio } from '../audio';
 import { t } from '../i18n';
 import { h } from './dom';
 import { avatar } from './kit';
 
-export interface FigureValue { shape: number; face: number; color: string }
+export interface FigureValue { shape: number; face: number; color: string; acc: number }
 export interface FigurePicker { el: HTMLElement; value(): FigureValue; set(v: FigureValue): void; setTaken(taken: ReadonlySet<string>): void }
 
 const COLOR_SYMBOLS = ['●', '▲', '■', '◆', '★', '✚', '♥', '♠', '♣', '⬟', '✦', '⬢'];
 
-export function createFigurePicker(initial: Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face'>>, taken: ReadonlySet<string>, onChange: (v: FigureValue) => void): FigurePicker {
+export function createFigurePicker(initial: Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face' | 'acc'>>, taken: ReadonlySet<string>, onChange: (v: FigureValue) => void): FigurePicker {
   const f0 = figureOf(initial);
-  const v: FigureValue = { shape: f0.shape, face: f0.face, color: initial.color };
+  const v: FigureValue = { shape: f0.shape, face: f0.face, color: initial.color, acc: accOf(initial) };
   let locked: ReadonlySet<string> = taken;
   const isTaken = (shape: number, color: string) => locked.has(lookKey(shape, color));
 
@@ -30,6 +31,13 @@ export function createFigurePicker(initial: Pick<Profile, 'emoji' | 'color'> & P
     const b = h('button', { type: 'button', class: 'pick-f', 'aria-label': `${t('profile.face')} ${i + 1}` });
     b.addEventListener('click', () => { v.face = i; audio.sfx('tap'); paint(); onChange({ ...v }); });
     faceBtns.push(b);
+  }
+  const accBtns: HTMLButtonElement[] = [];
+  for (let i = -1; i < ACC_COUNT; i++) {
+    const b = h('button', { type: 'button', class: 'pick-a', 'aria-label': i < 0 ? 'Kein Zubehör' : ACC_NAMES[i], title: i < 0 ? 'Kein Zubehör' : ACC_NAMES[i] },
+      i < 0 ? h('span', { class: 'no', 'aria-hidden': 'true' }, '–') : h('img', { src: accUrl(i), alt: '', draggable: false }));
+    b.addEventListener('click', () => { v.acc = i; audio.sfx('tap'); paint(); onChange({ ...v }); });
+    accBtns.push(b);
   }
   AVATAR_COLORS.forEach((c, i) => {
     const b = h('button', { type: 'button', class: 'pick-c', style: `--c:${c}`, 'aria-label': `${t('profile.color')} ${i + 1}` }, h('span', { class: 'sym', 'aria-hidden': 'true' }, COLOR_SYMBOLS[i]));
@@ -54,6 +62,7 @@ export function createFigurePicker(initial: Pick<Profile, 'emoji' | 'color'> & P
       b.replaceChildren(avatar({ emoji: '', color: v.color, shape: v.shape, face: i }, 42));
       b.classList.toggle('on', i === v.face);
     });
+    accBtns.forEach((b, i) => b.classList.toggle('on', i - 1 === v.acc));
     colorBtns.forEach((b, i) => {
       const lk = isTaken(v.shape, AVATAR_COLORS[i]);
       b.classList.toggle('on', AVATAR_COLORS[i] === v.color); b.classList.toggle('locked', lk); b.disabled = lk; b.title = lk ? t('profile.taken') : '';
@@ -62,7 +71,7 @@ export function createFigurePicker(initial: Pick<Profile, 'emoji' | 'color'> & P
   }
 
   const row = (label: string, kids: HTMLElement[], cls = '') => h('div', { class: 'row col' }, h('span', { class: 'row-label' }, label), h('div', { class: `pick-grid ${cls}` }, kids));
-  const el = h('div', { class: 'fig-picker' }, row(t('profile.shape'), shapeBtns, 'shapes'), row(t('profile.face'), faceBtns, 'faces'), row(t('profile.color'), colorBtns, 'colors'));
+  const el = h('div', { class: 'fig-picker' }, row(t('profile.shape'), shapeBtns, 'shapes'), row(t('profile.face'), faceBtns, 'faces'), row(t('profile.color'), colorBtns, 'colors'), row('Zubehör', accBtns, 'accs'));
   settle(); paint();
   return {
     el,

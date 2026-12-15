@@ -3,14 +3,27 @@
 import type { Profile } from './types';
 import { AVATAR_COLORS, AVATAR_EMOJIS } from './defaults';
 
-export const SHAPES = ['circle', 'squircle', 'square', 'rhombus'] as const;
+export const SHAPES = ['circle', 'squircle', 'square', 'rhombus', 'star', 'cloud', 'triangle', 'hexagon', 'heart', 'drop', 'octagon', 'blob'] as const;
+/** Shapes 0..3 are drawn in CSS/canvas, the rest are artwork (see shape-assets.ts). */
+export const IMG_SHAPE_FROM = 4;
 export const SHAPE_COUNT = SHAPES.length;
-export const FACE_COUNT = 12;
+export const FACE_COUNT = 36;
+/** Optional accessories (ears, glasses, hats ...). They do not count for the unique shape+colour look. */
+export const ACC_COUNT = 23;
+export const ACC_NAMES = ['Katzenohren', 'Hasenohren', 'Bärenohren', 'Hörner', 'Heiligenschein', 'Krone', 'Schleife', 'Antenne', 'Kopfhörer', 'Runde Brille', 'Sonnenbrille', 'Schnurrbart', 'Lippen', 'Pflaster', 'Bandana', 'Stirnband', 'Augenklappe', 'Schnuller', 'Geweih', 'Kochmütze', 'Zauberhut', 'Mütze', 'Blume'];
+/** Placement per accessory: centre offset (dx, dy) and width, all as a fraction of the figure box; rot in degrees. */
+export const ACC_PLACE: { dx: number; dy: number; w: number; rot?: number }[] = [
+  { dx: 0, dy: -.46, w: .95 }, { dx: 0, dy: -.68, w: .72 }, { dx: 0, dy: -.42, w: 1.0 }, { dx: 0, dy: -.44, w: .95 }, { dx: 0, dy: -.62, w: .62 }, { dx: 0, dy: -.56, w: .62 },
+  { dx: .3, dy: -.4, w: .42, rot: 12 }, { dx: 0, dy: -.62, w: .78 }, { dx: 0, dy: -.1, w: 1.06 }, { dx: 0, dy: -.04, w: .82 }, { dx: 0, dy: -.04, w: .86 }, { dx: 0, dy: .24, w: .5 },
+  { dx: 0, dy: .3, w: .34 }, { dx: .26, dy: .14, w: .36, rot: -20 }, { dx: 0, dy: -.3, w: .95 }, { dx: 0, dy: -.36, w: .82 }, { dx: 0, dy: -.06, w: .95 }, { dx: 0, dy: .3, w: .42 },
+  { dx: 0, dy: -.55, w: 1.1 }, { dx: 0, dy: -.58, w: .88 }, { dx: 0, dy: -.62, w: 1.15 }, { dx: 0, dy: -.5, w: .85 }, { dx: .36, dy: -.3, w: .3 },
+];
 /** Legacy emoji that stands in for each face (old clients, text-only spots). */
-export const FACE_EMOJIS = ['😊', '😟', '😐', '😠', '😮', '😤', '😴', '😁', '😵', '😌', '😒', '🙂'];
+export const FACE_EMOJIS = ['😊', '😟', '😐', '😠', '😮', '😤', '😴', '😁', '😵', '😌', '😒', '🙂', '😂', '🤩', '😊', '😴', '😮', '😁', '😏', '😊', '😟', '😠', '😵', '😎', '😅', '😁', '😕', '🙂', '😌', '😏', '😐', '😱', '😂', '😒', '😤', '😠'];
 
 export interface Look { shape: number; color: string }
-export type FigureLike = Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face'>>;
+export type FigureLike = Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face' | 'acc'>>;
+export const accOf = (p: Partial<Pick<Profile, 'acc'>>): number => (isIdx(p.acc, ACC_COUNT) ? p.acc : -1);
 
 const isIdx = (n: unknown, max: number): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < max;
 

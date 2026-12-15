@@ -28,7 +28,7 @@ export function createProfileScreen(o: ProfileOpts): Screen {
     go.disabled = cleanName(name.value).length < 1;
   };
   // No room is known yet at this point, so nothing is locked here; inside the lobby the same picker locks taken looks.
-  const picker = createFigurePicker(p, new Set(), (v) => { Object.assign(p, { shape: v.shape, face: v.face, color: v.color, emoji: FACE_EMOJIS[v.face] }); paint(); });
+  const picker = createFigurePicker(p, new Set(), (v) => { Object.assign(p, { shape: v.shape, face: v.face, color: v.color, acc: v.acc >= 0 ? v.acc : undefined, emoji: FACE_EMOJIS[v.face] }); paint(); });
   // cosmetics: unlocked ones are selectable, locked ones show how to get them
   const us = currentUnlockState();
   const en = getLang() === 'en';
@@ -46,7 +46,7 @@ export function createProfileScreen(o: ProfileOpts): Screen {
   };
   const cosSection = h('div', { class: 'cos-section' }, h('h3', null, '🎁 ' + t('cos.title')), h('small', null, t('cos.hint')), cosGroup('hat', t('cos.hats')), cosGroup('frame', t('cos.frames')), cosGroup('fx', t('cos.fx')));
   const go = btn(o.submitLabel, { kind: 'pink', class: 'big', onClick: () => { p.name = cleanName(name.value); o.onDone(p); } });
-  const dice = btn('🎲 ' + t('profile.random'), { kind: 'ghost', onClick: () => { const r = randomProfile(); Object.assign(p, r); name.value = r.name; picker.set({ shape: r.shape ?? 0, face: r.face ?? 0, color: r.color }); paint(); } });
+  const dice = btn('🎲 ' + t('profile.random'), { kind: 'ghost', onClick: () => { const r = randomProfile(); Object.assign(p, r); name.value = r.name; picker.set({ shape: r.shape ?? 0, face: r.face ?? 0, color: r.color, acc: -1 }); paint(); } });
   name.addEventListener('input', paint);
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !go.disabled) go.click(); });
   const el = h('div', { class: 'page prof' },

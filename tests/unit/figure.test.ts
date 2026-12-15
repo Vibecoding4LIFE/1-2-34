@@ -1,8 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AVATAR_COLORS, AVATAR_EMOJIS } from '../../src/core/defaults';
-import { FACE_COUNT, FACE_EMOJIS, SHAPE_COUNT, figureOf, freeLook, lookKey, takenLooks } from '../../src/core/figure';
+import { ACC_COUNT, ACC_NAMES, ACC_PLACE, FACE_COUNT, FACE_EMOJIS, SHAPE_COUNT, SHAPES, accOf, figureOf, freeLook, lookKey, takenLooks } from '../../src/core/figure';
 import { cleanProfile } from '../../src/net/sanitize';
 import { Lab, drive, run, useLabTimers } from './lab';
+
+describe('figure tables', () => {
+  it('have one entry per face, shape and accessory', () => {
+    expect(FACE_EMOJIS).toHaveLength(FACE_COUNT);
+    expect(SHAPES).toHaveLength(SHAPE_COUNT);
+    expect(ACC_PLACE).toHaveLength(ACC_COUNT);
+    expect(ACC_NAMES).toHaveLength(ACC_COUNT);
+  });
+  it('accessory is optional and range-checked, also through cleanProfile', () => {
+    expect(accOf({})).toBe(-1); expect(accOf({ acc: 5 })).toBe(5); expect(accOf({ acc: 99 })).toBe(-1); expect(accOf({ acc: 1.5 })).toBe(-1);
+    expect(cleanProfile({ name: 'x', emoji: '😎', color: '#ff3d7f', acc: 3 }).acc).toBe(3);
+    expect(cleanProfile({ name: 'x', emoji: '😎', color: '#ff3d7f', acc: 'a' as unknown as number }).acc).toBeUndefined();
+  });
+});
 
 describe('figure helpers', () => {
   it('maps every old emoji onto a stable shape and face in range', () => {

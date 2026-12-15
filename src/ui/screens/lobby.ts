@@ -76,7 +76,7 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
     const picker = createFigurePicker(me, takenByOthers(), (v) => {
       const cur = session.meAsPlayer();
       if (!cur) return;
-      const look = { shape: v.shape, face: v.face, color: v.color, emoji: FACE_EMOJIS[v.face] };
+      const look = { shape: v.shape, face: v.face, color: v.color, emoji: FACE_EMOJIS[v.face], acc: v.acc >= 0 ? v.acc : undefined };
       session.updateProfile({ name: cur.name, hat: cur.hat, frame: cur.frame, fx: cur.fx, ...look });
       const saved = loadProfile(); if (saved) saveProfile({ ...saved, ...look }); // keep the device profile in step (name stays as saved)
     });

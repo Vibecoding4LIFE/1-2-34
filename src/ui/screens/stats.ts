@@ -1,4 +1,5 @@
 // Statistiken (local): overview, last matches with chart + "who won what" table, achievements, daily challenge.
+import { badgeUrl } from '../../core/badge-assets';
 import { currentStreak, dailyChallenge, dayKey, isDoneToday, loadDaily } from '../../core/daily';
 import { COSMETICS, isUnlocked } from '../../core/cosmetics';
 import { currentUnlockState } from '../../core/cosmetic-state';
@@ -136,7 +137,7 @@ export function createStatsScreen(onBack: () => void): Screen {
       const p = achievementProgress(a, ctx);
       const ok = !!unlocked[a.id] || p.done;
       return h('div', { class: `badge${ok ? ' ok' : ''}` },
-        h('span', { class: 'bd-e', 'aria-hidden': 'true' }, ok ? a.emoji : '🔒'),
+        h('span', { class: 'bd-e', 'aria-hidden': 'true' }, badgeUrl(a.id) ? h('img', { class: 'bd-img', src: badgeUrl(a.id), alt: '', draggable: false }) : (ok ? a.emoji : '🔒')),
         h('div', { class: 'bd-t' }, h('b', null, achName(a)), h('small', null, achDesc(a)),
           h('div', { class: 'bar bd-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': p.goal, 'aria-valuenow': p.value }, h('i', { style: `width:${Math.round((ok ? 1 : p.value / p.goal) * 100)}%` })),
           h('small', { class: 'bd-n' }, ok ? t('stats.unlocked') : `${Math.round(p.value)} / ${p.goal}`)));

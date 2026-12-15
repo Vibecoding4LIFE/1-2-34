@@ -4,8 +4,7 @@ import { audio } from '../audio';
 import { h, ICONS, svgIcon, type Child } from './dom';
 import { t } from '../i18n';
 import { cosmeticById } from '../core/cosmetics';
-import { SHAPES, figureOf } from '../core/figure';
-import { FACE_URLS } from '../core/face-assets';
+import { fillFigure } from '../core/figure-dom';
 
 export interface BtnOpts { kind?: 'pink' | 'yellow' | 'mint' | 'cyan' | 'ghost' | 'danger'; icon?: string; onClick?: (e: MouseEvent) => void; class?: string; disabled?: boolean; sound?: boolean }
 export function btn(label: Child, o: BtnOpts = {}): HTMLButtonElement {
@@ -77,11 +76,10 @@ export function textField(label: string, value: string, onCommit: (v: string) =>
 }
 
 /** Head-sticker avatar: a face on a coloured shape with a white sticker rim. Team symbol for colour-blind players. */
-export function avatar(p: Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face'>> & Partial<Pick<Player, 'team' | 'connected' | 'hat' | 'frame' | 'fx'>>, size = 56): HTMLElement {
-  const fig = figureOf(p);
+export function avatar(p: Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face' | 'acc'>> & Partial<Pick<Player, 'team' | 'connected' | 'hat' | 'frame' | 'fx'>>, size = 56): HTMLElement {
   const d = Math.round(size * 0.9), m = Math.round(size * 0.05);
-  const el = h('div', { class: `avatar fig sh-${SHAPES[fig.shape]}`, style: `--c:${p.color};width:${d}px;height:${d}px;margin:${m}px;font-size:${d}px` },
-    h('img', { class: 'fg-face', src: FACE_URLS[fig.face], alt: '', draggable: false }));
+  const el = h('div', { class: 'avatar fig', style: `width:${d}px;height:${d}px;margin:${m}px;font-size:${d}px` });
+  fillFigure(el, p);
   if (p.connected === false) el.classList.add('off');
   // Cosmetics are looked up in a fixed table, so an id from the network can never inject markup or classes.
   const hat = cosmeticById(p.hat), frame = cosmeticById(p.frame), fx = cosmeticById(p.fx);
