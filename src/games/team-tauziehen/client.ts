@@ -224,6 +224,7 @@ export class TugClient implements ClientGame {
   private drawBeat(g: CanvasRenderingContext2D, Wu: number, H: number, now: number, dt: number): void {
     void dt;
     const cx = Wu / 2, cy = H * 0.77, R0 = Math.min(Wu * 0.17, H * 0.11);
+    if (!(R0 > 8)) return; // canvas not laid out yet (or tiny): arc() throws on negative radii
     g.fillStyle = '#0b0320aa'; g.beginPath(); g.roundRect(8, H * 0.54, Wu - 16, H * 0.45, 24); g.fill();
     if (!this.snap) return;
     const ph = (((now - this.snap.t0) / this.beatMs) % 1 + 1) % 1;            // 0 = on the beat
