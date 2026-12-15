@@ -1,0 +1,137 @@
+/**
+ * Replaces emoji with drawn sticker icons (Free Icon Pack by gvesster).
+ * DOM: a MutationObserver swaps mapped emoji in text nodes for <img class="ico">.
+ * Canvas: drawIcon() draws the same artwork. Unmapped emoji stay as text.
+ */
+const URLS = import.meta.glob('../assets/icons/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+import { ownIcon } from './icons-own';
+const url = (k: string): string | undefined => URLS[`../assets/icons/${k}.png`] ?? ownIcon(k);
+
+const MAP: Record<string, string> = {
+  '🎲': 'dice', '🎟': 'ticket', '🏆': 'trophy', '📊': 'stats', '📈': 'stats', '⚙': 'settings', '❓': 'question', '❔': 'question',
+  '💣': 'bomb', '🎈': 'balloon', '🪙': 'coin', '💰': 'cash', '💎': 'diamond', '🚀': 'rocket', '🎯': 'target',
+  '🔍': 'search', '🔎': 'search', '🔥': 'fire', '❤': 'heart', '♥': 'heart', '💖': 'heart', '💔': 'brokenheart',
+  '⭐': 'star', '🌟': 'star', '★': 'star', '⚡': 'bolt', '🛡': 'shield', '👑': 'crown', '🏅': 'medal',
+  '🥇': 'medal-gold', '🥈': 'medal-silver', '🥉': 'medal-bronze', '🎁': 'gift', '🔒': 'lock', '🔑': 'key',
+  '🗓': 'calendar', '📅': 'calendar', '⏱': 'clock', '⏰': 'clock', '✏': 'pencil', '🗑': 'trash', '💀': 'skull',
+  '👥': 'players', '🎵': 'music', '🎶': 'music', '🔇': 'mute', '🔊': 'sound', '✅': 'checkbtn', '✔': 'check', '✓': 'check',
+  '✖': 'x', '✗': 'x', '✘': 'x', '❌': 'closebtn', '➕': 'plus', '✚': 'plus', '❗': 'exclaim', '⚠': 'warning', 'ℹ': 'info',
+  '🧲': 'magnet', '🍕': 'pizza', '🍌': 'banana', '🍩': 'cookie', '🍪': 'cookie', '👢': 'shoe', '🍀': 'clover',
+  '🌍': 'planet', '🌐': 'planet', '📖': 'book', '📋': 'scroll', '📜': 'scroll', '🧪': 'potion', '💪': 'arm', '🐾': 'paw',
+  '🍓': 'strawberry', '🍎': 'apple', '🍊': 'orange', '🍔': 'burger', '🥞': 'pancake', '🏠': 'house', '🥚': 'egg',
+  '☁': 'cloud', '🛍': 'shopping', '🔨': 'hammer', '⚔': 'sword', '🪓': 'axe', '🔦': 'torch', '📰': 'newspaper',
+  '📦': 'box', '📍': 'pin', '🫘': 'egg', '🌾': 'wheat', '🥕': 'carrot', '🍋': 'lemon', '🥑': 'avocado',
+  '🐶': 'dog', '🐱': 'cat', '🐰': 'bunny', '🐇': 'bunny', '🎪': 'wheel', '🎡': 'wheel', '🔄': 'trade', '🔀': 'trade', '⬆': 'upgrade', '💬': 'chat', '😇': 'halo',
+  '🏁': 'flag', '🏎': 'car', '🚗': 'car', '🏒': 'hockey', '⚽': 'soccer', '🔢': 'numbers', '🔤': 'letters', '🎨': 'palette', '👆': 'finger',
+  '🚦': 'traffic', '🌴': 'palm', '🌀': 'spiral', '🐍': 'snake', '🧊': 'ice', '🪢': 'rope', '🕵': 'search', '🧠': 'brain', '🥁': 'drum',
+  '🧱': 'blocks', '🎬': 'clapper', '📺': 'tv', '🎉': 'party', '🎊': 'party', '✨': 'sparkle', '💫': 'sparkle', '✦': 'sparkle', '👻': 'ghost',
+  '❄': 'snow', '⛄': 'snow', '💨': 'wind', '🌵': 'cactus', '🌳': 'tree', '🌲': 'pine', '🍄': 'mushroom', '🎮': 'gamepad', '💡': 'bulb', '🪨': 'rock',
+  '🔔': 'bell', '🌙': 'moon', '🎩': 'tophat', '🧢': 'cap', '🎓': 'grad', '👒': 'sunhat', '⛑': 'helmet', '🤖': 'robot', '🔗': 'link', '🥊': 'glove',
+  '🚪': 'door', '🏮': 'lantern', '📡': 'dish', '🐞': 'ladybug', '🔟': 'ten', '🟡': 'yellow', '🟢': 'green', '🔷': 'diamondb', '🔺': 'tri',
+  '➡': 'arrow', '🧽': 'sponge', '📏': 'ruler', '🌈': 'rainbow', '🌶': 'chili', '🚨': 'siren', '💢': 'anger', '💥': 'boom', '👀': 'eyes', '👏': 'claps',
+  '🏗': 'blocks', '🤝': 'friend', '🎭': 'player', '🏟': 'trophy',
+  '😀': 'smile', '🙂': 'smile', '😊': 'smilesmall', '😁': 'grin', '😂': 'laugh', '😱': 'shock', '😮': 'shock', '😎': 'cool', '😕': 'sad', '😟': 'sad',
+  '😐': 'meh', '😠': 'mad', '😤': 'mad', '😴': 'sleep', '😵': 'dizzy', '😌': 'smile', '😒': 'meh', '😏': 'smirk', '🙄': 'roll', '😅': 'sweatsmile', '🤐': 'zip', '🤥': 'liar',
+};
+
+const keys = Object.keys(MAP).sort((a, b) => b.length - a.length);
+const RX = new RegExp(`(${keys.join('|')})\\uFE0F?`, 'gu');
+const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'TITLE', 'CANVAS', 'NOSCRIPT']);
+
+export function iconUrl(ch: string): string | undefined {
+  const k = MAP[ch.replace(/️/g, '')];
+  return k ? url(k) : undefined;
+}
+
+function swap(node: Text): void {
+  const text = node.data;
+  RX.lastIndex = 0;
+  if (!RX.test(text)) return;
+  RX.lastIndex = 0;
+  const frag = document.createDocumentFragment();
+  let last = 0;
+  for (let m = RX.exec(text); m; m = RX.exec(text)) {
+    const src = iconUrl(m[1]);
+    if (!src) continue;
+    if (m.index > last) frag.append(text.slice(last, m.index));
+    const img = document.createElement('img');
+    img.className = 'emo';
+    img.src = src;
+    img.alt = m[1];
+    img.draggable = false;
+    frag.append(img);
+    last = m.index + m[0].length;
+  }
+  if (last === 0) return;
+  if (last < text.length) frag.append(text.slice(last));
+  node.replaceWith(frag);
+}
+
+export function iconify(root: Node): void {
+  if (root.nodeType === 3) {
+    const p = root.parentElement;
+    if (p && !SKIP.has(p.tagName) && !p.closest('[data-noico]')) swap(root as Text);
+    return;
+  }
+  if (root.nodeType !== 1) return;
+  const el = root as Element;
+  if (SKIP.has(el.tagName) || el.closest('[data-noico]')) return;
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => {
+      const p = (n as Text).parentElement;
+      return p && !SKIP.has(p.tagName) && !p.closest('[data-noico]') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    },
+  });
+  const list: Text[] = [];
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) list.push(n as Text);
+  list.forEach(swap);
+}
+
+export function startIconify(): void {
+  iconify(document.body);
+  new MutationObserver((recs) => {
+    for (const r of recs) {
+      if (r.type === 'characterData') iconify(r.target);
+      else r.addedNodes.forEach((n) => iconify(n));
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
+const cache = new Map<string, HTMLImageElement>();
+/** Draw a mapped emoji as artwork on a canvas, centred on (x, y). Returns false when unmapped or not loaded yet. */
+export function drawIcon(g: CanvasRenderingContext2D, ch: string, x: number, y: number, size: number): boolean {
+  const src = iconUrl(ch);
+  if (!src) return false;
+  let im = cache.get(src);
+  if (!im) { im = new Image(); im.src = src; cache.set(src, im); }
+  if (!im.complete || !im.naturalWidth) return false;
+  g.drawImage(im, x - size / 2, y - size / 2, size, size);
+  return true;
+}
+
+/** Canvas: a single mapped emoji passed to fillText is drawn as artwork instead (covers every game). */
+export function patchCanvasEmoji(): void {
+  const proto = CanvasRenderingContext2D.prototype;
+  const origFill = proto.fillText;
+  const origStroke = proto.strokeText;
+  for (const k of Object.keys(MAP)) { const u = url(MAP[k]); if (u && !cache.has(u)) { const im = new Image(); im.src = u; cache.set(u, im); } }
+  const single = (t: string): boolean => {
+    const c = t.replace(/\uFE0F/g, '');
+    return c.length > 0 && c.length <= 2 && MAP[c] !== undefined;
+  };
+  proto.fillText = function (this: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number): void {
+    if (single(text)) {
+      const m = /(\d+(?:\.\d+)?)px/.exec(this.font);
+      const s = (m ? parseFloat(m[1]) : 16) * 1.1;
+      const ax = this.textAlign === 'center' ? x : this.textAlign === 'right' || this.textAlign === 'end' ? x - s / 2 : x + s / 2;
+      const b = this.textBaseline;
+      const ay = b === 'middle' ? y : b === 'top' || b === 'hanging' ? y + s / 2 : b === 'bottom' ? y - s / 2 : y - s * 0.38;
+      if (drawIcon(this, text, ax, ay, s)) return;
+    }
+    if (maxWidth === undefined) origFill.call(this, text, x, y); else origFill.call(this, text, x, y, maxWidth);
+  };
+  proto.strokeText = function (this: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number): void {
+    if (single(text) && iconUrl(text)) return;
+    if (maxWidth === undefined) origStroke.call(this, text, x, y); else origStroke.call(this, text, x, y, maxWidth);
+  };
+}

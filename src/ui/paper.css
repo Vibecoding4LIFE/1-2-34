@@ -72,3 +72,6 @@ html { font-synthesis: none; }
 /* game cards keep their own dark game colours */
 .paper .how-card { --text: #fff; --muted: #d4c6ff; --ink: #0b0320; color: #fff; }
 .paper .how-card .chip { background: rgba(255, 255, 255, .16); color: #fff; border-color: #0b0320; }
+
+/* Drawn icons replacing emoji (src/ui/icons.ts) */
+img.emo { width: 1.15em; height: 1.15em; vertical-align: -.22em; object-fit: contain; display: inline-block; pointer-events: none; -webkit-user-drag: none; user-select: none; }
