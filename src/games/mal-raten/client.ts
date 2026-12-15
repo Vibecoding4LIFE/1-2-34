@@ -1,0 +1,397 @@
+// Mal-Raten client (DOM + one canvas). Drawer: createDrawSurface -> batched stroke inputs. Others: guess input
+// that is never shown to anybody else. Strokes arrive as versioned reliable events; the snapshot keyframe repairs gaps.
+import type { ClientCtx, ClientGame } from '../../core/game-api';
+import { createDrawSurface, type Stroke as SurfStroke } from '../../input';
+import { COORD_MAX, PALETTE, WIDTHS, quantize, simplifyPoints, type Stroke } from './logic';
+
+interface Snap {
+  r: number; n: number; ph: 0 | 1 | 2 | 3; t: number; dr: number; h: string; g: number[]; v: number; s: number[]; w?: string;
+  kf?: [number, number, number[]][];
+}
+
+const ASPECT = 4 / 3;
+const FLUSH_MS = 90;
+
+const CSS = `
+.mr{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:6px 8px calc(28px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
+.mr *{box-sizing:border-box}
+.mr-head{padding-right:92px;display:flex;flex-direction:column;gap:2px;min-height:44px}
+.mr-line{font-weight:800;font-size:.95rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.mr-line small{opacity:.8}
+.mr-hint{font-weight:900;font-size:1.6rem;letter-spacing:.22em;color:#ffd23f;min-height:1.9rem;word-break:break-all}
+.mr-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-right:92px}
+.mr-bar i{display:block;height:100%;background:#ff7a59;transform-origin:left;width:100%}
+.mr-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.mr-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.mr-paper{background:#fff;border:3px solid #0b0320;border-radius:12px;box-shadow:0 3px 0 #0b0320;touch-action:none;display:block}
+.mr-over{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(16,50,74,.86);border-radius:12px;text-align:center;padding:10px;font-weight:800}
+.mr-over .big{font-size:1.5rem;font-weight:900;color:#ffd23f}
+.mr-opt{min-height:52px;min-width:200px;border-radius:14px;border:3px solid #0b0320;background:#fff;color:#10324a;font-weight:900;font-size:1.15rem;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #0b0320}
+.mr-opt small{display:block;font-size:.7rem;opacity:.7}
+.mr-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.mr-tb{min-width:44px;min-height:44px;border-radius:12px;border:3px solid #0b0320;background:#fff;color:#10324a;font-weight:900;font-size:1.1rem;cursor:pointer;padding:0 8px;font-family:inherit;position:relative}
+.mr-tb.sel{outline:4px solid #ffd23f;transform:translateY(-2px)}
+.mr-tb.sw::after{content:"✓";position:absolute;right:2px;top:-2px;font-size:.8rem;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.mr-guess{display:flex;gap:8px}
+.mr-in{flex:1;min-width:0;min-height:48px;border-radius:14px;border:3px solid #0b0320;padding:0 12px;font-size:1.2rem;font-weight:800;font-family:inherit;color:#10324a}
+.mr-go{min-height:48px;padding:0 18px;border-radius:14px;border:3px solid #0b0320;background:#3ddc84;color:#06301a;font-weight:900;font-size:1.05rem;cursor:pointer;font-family:inherit}
+.mr-note{text-align:center;font-weight:800;min-height:1.3rem}
+.mr-chips{display:flex;flex-wrap:wrap;gap:4px;padding-right:92px}
+.mr-chip{padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:800;font-size:.85rem;opacity:.7}
+.mr-chip.ok{background:#1f8f55;opacity:1}
+@media (orientation:landscape) and (max-height:520px){
+  .mr-main{flex-direction:row}
+  .mr-side{width:210px;flex:0 0 auto;margin-right:84px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+  .mr-hint{font-size:1.25rem}
+}
+`;
+
+export class MalClient implements ClientGame {
+  private ctx!: ClientCtx;
+  private root!: HTMLElement;
+  private lineEl!: HTMLElement;
+  private hintEl!: HTMLElement;
+  private barI!: HTMLElement;
+  private chipsEl!: HTMLElement;
+  private wrap!: HTMLElement;
+  private cv!: HTMLCanvasElement;
+  private g!: CanvasRenderingContext2D;
+  private side!: HTMLElement;
+  private overEl: HTMLElement | null = null;
+  private surface: { destroy(): void } | null = null;
+  private ro: ResizeObserver | null = null;
+  private offs: (() => void)[] = [];
+  private cssW = 100;
+  private cssH = 75;
+
+  private snap: Snap | null = null;
+  private myIdx = -1;
+  private strokes: Stroke[] = [];
+  private ver = 0;
+  private lastS = -1;
+  private drawRound = -1;
+  private gap = false;
+  private dirty = true;
+  private tLeft = 0;
+  private tTotal = 1;
+  private lastPh = -1;
+  private sigPanel = '';
+  private needT = 0;
+
+  // drawer state
+  private options: { r: number; o: string[] } | null = null;
+  private myWord: { r: number; w: string } | null = null;
+  private color = 0;
+  private width = 0;
+  private nextS = 1;
+  private curRef: SurfStroke | null = null;
+  private curLocal: Stroke | null = null;
+  private seen = 0;
+  private pending: number[] = [];
+  private curId = 0;
+  private flushTimer = 0;
+  // guesser state
+  private solved = new Set<number>();
+  private noteEl: HTMLElement | null = null;
+  private noteMsg = '';
+  private wrongTimer = 0;
+
+  init(ctx: ClientCtx, el: HTMLElement): void {
+    this.ctx = ctx;
+    this.myIdx = ctx.players.findIndex((p) => p.id === ctx.me);
+    this.root = document.createElement('div'); this.root.className = 'mr';
+    const st = document.createElement('style'); st.textContent = CSS;
+    const head = document.createElement('div'); head.className = 'mr-head';
+    this.lineEl = document.createElement('div'); this.lineEl.className = 'mr-line';
+    this.hintEl = document.createElement('div'); this.hintEl.className = 'mr-hint';
+    head.append(this.lineEl, this.hintEl);
+    const bar = document.createElement('div'); bar.className = 'mr-bar'; this.barI = document.createElement('i'); bar.append(this.barI);
+    this.chipsEl = document.createElement('div'); this.chipsEl.className = 'mr-chips';
+    const main = document.createElement('div'); main.className = 'mr-main';
+    this.wrap = document.createElement('div'); this.wrap.className = 'mr-wrap';
+    this.cv = document.createElement('canvas'); this.cv.className = 'mr-paper';
+    this.wrap.append(this.cv);
+    this.side = document.createElement('div'); this.side.className = 'mr-side';
+    main.append(this.wrap, this.side);
+    this.root.append(st, head, bar, this.chipsEl, main);
+    el.append(this.root);
+    this.g = this.cv.getContext('2d')!;
+    this.fit();
+    if (typeof ResizeObserver !== 'undefined') { this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.wrap); }
+    const rs = () => this.fit(); window.addEventListener('resize', rs); this.offs.push(() => window.removeEventListener('resize', rs));
+    ctx.onEvent = (e) => this.onEvent(e);
+    this.surface = createDrawSurface({
+      canvas: this.cv,
+      color: () => PALETTE[this.color] as string,
+      width: () => WIDTHS[this.width],
+      enabled: () => this.canDraw(),
+      onStroke: (s, fin) => this.onSurface(s, fin),
+    });
+  }
+
+  start(): void {}
+
+  private fit(): void {
+    const w = this.wrap.clientWidth, h = this.wrap.clientHeight;
+    if (w < 20 || h < 20) return;
+    let cw = w - 6, ch = cw / ASPECT;
+    if (ch > h - 6) { ch = h - 6; cw = ch * ASPECT; }
+    cw = Math.floor(cw); ch = Math.floor(ch);
+    if (cw === this.cssW && ch === this.cssH && this.cv.width) return;
+    this.cssW = cw; this.cssH = ch;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.cv.style.width = cw + 'px'; this.cv.style.height = ch + 'px';
+    this.cv.width = Math.round(cw * dpr); this.cv.height = Math.round(ch * dpr);
+    this.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.dirty = true;
+  }
+
+  private amDrawer(): boolean { return !!this.snap && this.snap.dr === this.myIdx && !this.ctx.isSpectator; }
+  private canDraw(): boolean { return this.amDrawer() && this.snap!.ph === 1 && !!this.myWord && this.myWord.r === this.snap!.r; }
+
+  // ---------- drawer: strokes out ----------
+  private onSurface(s: SurfStroke, fin: boolean): void {
+    if (this.curRef !== s) {
+      this.curRef = s; this.seen = 0; this.curId = this.nextS++;
+      this.curLocal = { c: this.color, w: this.width, p: [] };
+      this.strokes.push(this.curLocal);
+    }
+    const fresh = s.p.slice(this.seen);
+    this.seen = s.p.length;
+    const kept = simplifyPoints(fresh, 0.004);
+    const loc = this.curLocal!;
+    for (const [x, y] of kept) {
+      const qx = quantize(x), qy = quantize(y);
+      const n = loc.p.length;
+      if (n >= 2 && loc.p[n - 2] === qx && loc.p[n - 1] === qy && !fin) continue;
+      loc.p.push(qx, qy); this.pending.push(qx, qy);
+    }
+    if (!loc.p.length) { loc.p.push(quantize(s.p[0][0]), quantize(s.p[0][1])); this.pending.push(loc.p[0], loc.p[1]); }
+    this.dirty = true;
+    if (fin) { this.flush(true); this.curRef = null; this.curLocal = null; }
+    else if (!this.flushTimer) this.flushTimer = window.setTimeout(() => { this.flushTimer = 0; this.flush(false); }, FLUSH_MS);
+  }
+
+  private flush(final: boolean): void {
+    if (this.flushTimer) { clearTimeout(this.flushTimer); this.flushTimer = 0; }
+    const r = this.snap?.r ?? 0;
+    const loc = this.curLocal;
+    if (!loc) return;
+    if (final && this.pending.length === 0) this.pending.push(loc.p[loc.p.length - 2] ?? 0, loc.p[loc.p.length - 1] ?? 0);
+    while (this.pending.length) {
+      const a = this.pending.splice(0, 120);
+      const last = final && this.pending.length === 0;
+      this.ctx.send({ k: 'st', r, s: this.curId, c: loc.c, w: loc.w, a, f: last ? 1 : 0 });
+    }
+  }
+
+  private tool(op: 'un' | 'clr'): void {
+    if (!this.canDraw()) return;
+    if (op === 'un') this.strokes.pop(); else this.strokes = [];
+    this.dirty = true;
+    this.ctx.send({ k: op, r: this.snap!.r });
+    this.ctx.audio.sfx('click');
+  }
+
+  // ---------- strokes in ----------
+  private resetDrawing(r: number): void { this.drawRound = r; this.strokes = []; this.ver = 0; this.lastS = -1; this.gap = false; this.dirty = true; this.myWord = this.myWord && this.myWord.r === r ? this.myWord : null; }
+
+  private onEvent(e: unknown): void {
+    const ev = e as { k?: string; r?: number; v?: number; s?: number; c?: number; w?: number; a?: number[]; f?: number; o?: string[]; p?: number };
+    if (typeof ev.r !== 'number') return;
+    switch (ev.k) {
+      case 'o': this.options = { r: ev.r, o: ev.o ?? [] }; this.sigPanel = ''; this.paintPanel(); break;
+      case 'w': this.myWord = { r: ev.r, w: String(ev.w ?? '') }; this.sigPanel = ''; this.paintPanel(); break;
+      case 'ok': this.solved.add(this.myIdx); this.say(`✓ Richtig! +${ev.p ?? 0}`, true); this.ctx.audio.sfx('score'); this.ctx.haptics([15, 25, 15]); this.sigPanel = ''; this.paintPanel(); break;
+      case 'cl': clearTimeout(this.wrongTimer); this.say('🔥 Fast! Noch ein kleiner Dreher …', false); this.ctx.audio.sfx('tap'); break;
+      case 'st': case 'un': case 'clr': this.applyDrawEvent(ev as Required<Pick<typeof ev, 'r' | 'v'>> & typeof ev); break;
+    }
+  }
+
+  private applyDrawEvent(ev: { k?: string; r: number; v?: number; s?: number; c?: number; w?: number; a?: number[]; f?: number }): void {
+    if (ev.r !== this.drawRound) this.resetDrawing(ev.r);
+    const v = ev.v ?? 0;
+    if (v <= this.ver) return;
+    if (v > this.ver + 1) { this.gap = true; return; }          // missed something (late join): wait for the keyframe
+    this.ver = v;
+    if (this.amDrawer()) return;                                // the drawer already has it locally
+    if (ev.k === 'clr') this.strokes = [];
+    else if (ev.k === 'un') this.strokes.pop();
+    else if (ev.k === 'st' && ev.a) {
+      const last = this.strokes[this.strokes.length - 1];
+      if (ev.s === this.lastS && last) last.p.push(...ev.a);
+      else this.strokes.push({ c: ev.c ?? 0, w: ev.w ?? 0, p: ev.a.slice() });
+      this.lastS = ev.s ?? -1;
+    }
+    this.dirty = true;
+  }
+
+  applySnapshot(raw: unknown): void {
+    const s = raw as Snap;
+    const prev = this.snap;
+    this.snap = s;
+    this.tLeft = s.t;
+    if (!prev || prev.r !== s.r) {
+      this.solved.clear(); this.noteMsg = ''; this.sigPanel = '';
+      if (this.drawRound !== s.r) this.resetDrawing(s.r);
+    }
+    if (s.ph !== this.lastPh) {
+      this.tTotal = Math.max(0.1, s.t); this.sigPanel = '';
+      if (s.ph === 1 && s.dr !== this.myIdx) this.ctx.audio.sfx('go');
+      if (s.ph === 2) this.ctx.audio.sfx(s.g.length ? 'win' : 'lose');
+      this.lastPh = s.ph;
+    }
+    for (const i of s.g) this.solved.add(i);
+    if (s.kf && (s.v > this.ver || this.gap) && !(this.amDrawer() && this.strokes.length && !this.gap)) {
+      this.strokes = s.kf.map(([c, w, p]) => ({ c, w, p: p.slice() }));
+      this.ver = s.v; this.lastS = -1; this.gap = false; this.dirty = true;
+    }
+    this.paintHead();
+    this.paintPanel();
+  }
+
+  // ---------- UI ----------
+  private name(i: number): string { const p = this.ctx.players[i]; return p ? `${p.emoji} ${p.name}` : '?'; }
+
+  private paintHead(): void {
+    const s = this.snap!;
+    const me = s.dr === this.myIdx;
+    this.lineEl.textContent = '';
+    const b = document.createElement('b'); b.textContent = `Runde ${s.r + 1}/${s.n}`;
+    const sm = document.createElement('small'); sm.textContent = s.ph === 3 ? 'Fertig!' : me ? '✏️ Du zeichnest!' : `✏️ ${this.name(s.dr)} zeichnet`;
+    this.lineEl.append(b, sm);
+    let hint = s.h;
+    if (s.ph === 2 && s.w) hint = s.w;
+    else if (me && this.myWord && this.myWord.r === s.r && s.ph >= 1) hint = this.myWord.w;
+    this.hintEl.textContent = s.ph === 0 ? (me ? 'Wähle dein Wort!' : '…') : hint.split('').join(' ').replace(/ {2,}/g, '  ');
+    const sig = s.g.join(',') + '|' + s.dr + '|' + s.r;
+    if (sig !== this.chipsEl.dataset.sig) {
+      this.chipsEl.dataset.sig = sig; this.chipsEl.textContent = '';
+      this.ctx.players.forEach((p, i) => {
+        if (i === s.dr) return;
+        const c = document.createElement('span'); const ok = s.g.includes(i);
+        c.className = 'mr-chip' + (ok ? ' ok' : ''); c.textContent = ok ? `✓ ${p.emoji} erraten` : p.emoji;
+        this.chipsEl.append(c);
+      });
+    }
+  }
+
+  private el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string): HTMLElementTagNameMap[K] { const e = document.createElement(tag); e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  private setOverlay(node: HTMLElement | null): void {
+    this.overEl?.remove(); this.overEl = node;
+    if (node) this.wrap.append(node);
+  }
+
+  private paintPanel(): void {
+    const s = this.snap; if (!s) return;
+    const me = s.dr === this.myIdx;
+    const sig = [s.ph, s.r, me, this.options?.r, this.myWord?.r, this.color, this.width, this.solved.has(this.myIdx), s.w ?? '', this.noteMsg, this.ctx.isSpectator].join('|');
+    if (sig === this.sigPanel) return;
+    this.sigPanel = sig;
+    this.side.textContent = ''; this.noteEl = null;
+    this.setOverlay(null);
+    if (s.ph === 3) { this.side.append(this.el('div', 'mr-note', 'Fertig! Auswertung …')); return; }
+    if (s.ph === 2) {
+      const o = this.el('div', 'mr-over'); o.append(this.el('div', '', 'Das Wort war'), this.el('div', 'big', s.w ?? ''), this.el('div', '', s.g.length ? `${s.g.length} haben es erraten` : 'Keiner hat es erraten'));
+      this.setOverlay(o); return;
+    }
+    if (s.ph === 0) {
+      if (me && this.options && this.options.r === s.r && !this.ctx.isSpectator) {
+        const o = this.el('div', 'mr-over'); o.append(this.el('div', '', 'Was zeichnest du?'));
+        this.options.o.forEach((w, i) => {
+          const b = this.el('button', 'mr-opt', w);
+          b.addEventListener('click', () => { this.ctx.send({ k: 'pick', r: s.r, i }); this.myWord = { r: s.r, w }; this.ctx.audio.sfx('click'); });
+          o.append(b);
+        });
+        this.setOverlay(o);
+      } else { const o = this.el('div', 'mr-over'); o.append(this.el('div', 'big', me ? 'Lade Wörter …' : `${this.ctx.players[s.dr]?.name ?? ''} wählt ein Wort`)); this.setOverlay(o); }
+      return;
+    }
+    if (me && !this.ctx.isSpectator) { this.paintTools(); return; }
+    this.paintGuess(s);
+  }
+
+  private paintTools(): void {
+    const t = this.el('div', 'mr-tools');
+    PALETTE.slice(0, 6).forEach((c, i) => {
+      const b = this.el('button', 'mr-tb' + (this.color === i ? ' sel sw' : '')); b.style.background = c; b.setAttribute('aria-label', 'Farbe ' + (i + 1));
+      b.addEventListener('click', () => { this.color = i; this.sigPanel = ''; this.paintPanel(); });
+      t.append(b);
+    });
+    const eraser = this.el('button', 'mr-tb' + (this.color === 6 ? ' sel' : ''), '🧽'); eraser.setAttribute('aria-label', 'Radierer');
+    eraser.addEventListener('click', () => { this.color = 6; this.sigPanel = ''; this.paintPanel(); });
+    t.append(eraser);
+    WIDTHS.forEach((_, i) => {
+      const b = this.el('button', 'mr-tb' + (this.width === i ? ' sel' : ''), i === 0 ? '·' : '●'); b.setAttribute('aria-label', i === 0 ? 'Dünn' : 'Dick');
+      b.addEventListener('click', () => { this.width = i; this.sigPanel = ''; this.paintPanel(); });
+      t.append(b);
+    });
+    const un = this.el('button', 'mr-tb', '↩'); un.setAttribute('aria-label', 'Rückgängig'); un.addEventListener('click', () => this.tool('un'));
+    const cl = this.el('button', 'mr-tb', '🗑'); cl.setAttribute('aria-label', 'Alles löschen'); cl.addEventListener('click', () => this.tool('clr'));
+    t.append(un, cl);
+    this.side.append(t);
+  }
+
+  private paintGuess(s: Snap): void {
+    if (this.ctx.isSpectator) { this.side.append(this.el('div', 'mr-note', 'Du schaust zu 👀')); return; }
+    if (this.solved.has(this.myIdx)) { this.side.append(this.el('div', 'mr-note', this.noteMsg || '✓ Erraten! Warte auf die anderen …')); return; }
+    const row = this.el('div', 'mr-guess');
+    const inp = this.el('input', 'mr-in'); inp.type = 'text'; inp.maxLength = 30; inp.autocomplete = 'off'; inp.spellcheck = false; inp.autocapitalize = 'off';
+    inp.setAttribute('autocorrect', 'off'); inp.enterKeyHint = 'send'; inp.placeholder = 'Dein Tipp …'; inp.setAttribute('aria-label', 'Dein Tipp (nur für dich sichtbar)');
+    const go = this.el('button', 'mr-go', 'Raten');
+    const send = () => {
+      const g = inp.value.trim(); if (!g) return;
+      this.ctx.send({ k: 'g', r: s.r, g }); inp.value = ''; this.ctx.audio.sfx('tap');
+      this.say('…', false);
+      clearTimeout(this.wrongTimer); this.wrongTimer = window.setTimeout(() => this.say('Leider nicht – versuch’s nochmal', false), 900);
+    };
+    inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); });
+    go.addEventListener('click', send);
+    row.append(inp, go);
+    const note = this.el('div', 'mr-note', this.noteMsg);
+    this.side.append(row, note);
+    this.noteEl = note;
+    if (!matchMedia('(pointer: coarse)').matches) inp.focus();
+  }
+
+  private say(text: string, persist: boolean): void {
+    this.noteMsg = persist ? text : '';
+    if (this.noteEl) this.noteEl.textContent = text;
+  }
+
+  // ---------- render ----------
+  render(dt: number): void {
+    const s = this.snap; if (!s) return;
+    this.tLeft = Math.max(0, this.tLeft - dt);
+    this.barI.style.transform = `scaleX(${s.ph === 3 ? 0 : Math.min(1, this.tLeft / this.tTotal)})`;
+    this.needT -= dt;
+    if (this.amDrawer() && s.ph <= 1 && this.needT <= 0) {
+      const have = s.ph === 0 ? this.options?.r === s.r : this.myWord?.r === s.r;
+      if (!have) { this.needT = 1.5; this.ctx.send({ k: 'need', r: s.r }); }
+    }
+    if (!this.dirty) return;
+    this.dirty = false;
+    const g = this.g, w = this.cssW, h = this.cssH, m = Math.min(w, h);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const st of this.strokes) {
+      const n = st.p.length / 2; if (!n) continue;
+      const col = PALETTE[st.c] ?? PALETTE[0]; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(1, WIDTHS[st.w] * m);
+      if (n === 1) { g.beginPath(); g.arc((st.p[0] / COORD_MAX) * w, (st.p[1] / COORD_MAX) * h, g.lineWidth / 2, 0, 7); g.fill(); continue; }
+      g.beginPath(); g.moveTo((st.p[0] / COORD_MAX) * w, (st.p[1] / COORD_MAX) * h);
+      for (let i = 1; i < n; i++) g.lineTo((st.p[i * 2] / COORD_MAX) * w, (st.p[i * 2 + 1] / COORD_MAX) * h);
+      g.stroke();
+    }
+  }
+
+  hud(): string { return ''; }
+
+  end(): void {
+    this.surface?.destroy(); this.ro?.disconnect();
+    clearTimeout(this.flushTimer); clearTimeout(this.wrongTimer);
+    for (const o of this.offs) o();
+    this.offs = [];
+    this.root.remove();
+  }
+}

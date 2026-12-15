@@ -131,11 +131,11 @@ export abstract class ArenaClient implements ClientGame {
     this.updateStick();
   }
   /** Fit a world rectangle (half sizes hw, hh around cx, cy) into the canvas. */
-  protected fitView(cx: number, cy: number, hw: number, hh: number, rot: number, pad = 8, padBottom = pad): void {
+  protected fitView(cx: number, cy: number, hw: number, hh: number, rot: number, pad = 8, padBottom = pad, padTop = pad): void {
     const odd = rot % 2 !== 0;
     const w = (odd ? hh : hw) * 2, h = (odd ? hw : hh) * 2;
-    const aw = Math.max(10, this.cw() - pad * 2), ah = Math.max(10, this.ch() - pad - padBottom);
-    this.setView(cx, cy, Math.min(aw / w, ah / h), rot, this.cw() / 2, pad + ah / 2);
+    const aw = Math.max(10, this.cw() - pad * 2), ah = Math.max(10, this.ch() - padTop - padBottom);
+    this.setView(cx, cy, Math.min(aw / w, ah / h), rot, this.cw() / 2, padTop + ah / 2);
   }
   protected px(x: number, y: number): number { return this.vox + this.vs * (this.va * (x - this.vcx) + this.vb * (y - this.vcy)); }
   protected py(x: number, y: number): number { return this.voy + this.vs * (this.vc * (x - this.vcx) + this.vd * (y - this.vcy)); }

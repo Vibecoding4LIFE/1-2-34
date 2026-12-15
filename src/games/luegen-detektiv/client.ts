@@ -8,43 +8,43 @@ interface Snap {
 }
 
 const CSS = `
-.lg{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:8px 8px calc(30px + env(safe-area-inset-bottom,0px)) 10px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-y:auto;touch-action:manipulation}
-.lg *{box-sizing:border-box}
-.lg-head{padding-right:92px;font-weight:800;font-size:1rem;display:flex;gap:8px;align-items:center;min-height:30px}
-.lg-head small{opacity:.8;font-weight:700}
-.lg-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-right:92px}
-.lg-bar i{display:block;height:100%;background:#ff9f1c;transform-origin:left;width:100%}
-.lg-card{margin-right:92px;background:#fff;color:#2b1b3d;border:4px solid #0b0320;border-radius:20px;padding:16px 14px;font-weight:800;font-size:1.3rem;line-height:1.3;box-shadow:0 5px 0 #0b0320;text-align:center;min-height:110px;display:flex;align-items:center;justify-content:center}
-.lg-card.big{font-size:1.15rem}
-.lg-secret{margin-right:0;border-radius:16px;padding:10px 12px;font-weight:900;font-size:1.15rem;text-align:center;border:3px solid #0b0320}
-.lg-secret.t{background:#3ddc84;color:#06301a}.lg-secret.f{background:#ff6b6b;color:#3a0707}
-.lg-secret small{display:block;font-weight:700;font-size:.9rem;opacity:.85}
-.lg-rx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.lg-rxb{min-height:56px;border-radius:12px;border:3px solid #0b0320;background:rgba(255,255,255,.92);color:#2b1b3d;font-weight:800;font-size:.72rem;padding:2px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.lg-rxb b{font-size:1.5rem;line-height:1.1}
-.lg-rxb.on{background:#ff9f1c;box-shadow:0 0 0 3px #fff}
-.lg-votes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lg-vb{min-height:96px;border-radius:20px;border:4px solid #0b0320;font-weight:900;font-size:1.35rem;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 #0b0320;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.lg-vb b{font-size:2.2rem;line-height:1}
-.lg-vb.t{background:#3ddc84;color:#06301a}.lg-vb.f{background:#ff6b6b;color:#3a0707}
-.lg-vb[disabled]{opacity:.45;box-shadow:none}.lg-vb.picked{opacity:1;outline:5px solid #fff}
-.lg-note{text-align:center;font-weight:800;opacity:.9;padding:6px 0}
-.lg-bubble{margin-right:92px;align-self:center;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-weight:800}
-.lg-verdict{border-radius:18px;border:4px solid #0b0320;padding:12px;text-align:center;font-weight:900;font-size:1.7rem}
-.lg-verdict.t{background:#3ddc84;color:#06301a}.lg-verdict.f{background:#ff6b6b;color:#3a0707}
-.lg-verdict small{display:block;font-size:.9rem;font-weight:700;margin-top:4px}
-.lg-res{display:flex;flex-wrap:wrap;gap:6px}
-.lg-chip{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:800;font-size:.95rem}
-.lg-chip.ok{background:#1f8f55}.lg-chip.no{background:#8f2f2f}
-.lg-chip.me{outline:3px solid #ffd23f}
+.lgd{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:8px 8px calc(30px + env(safe-area-inset-bottom,0px)) 10px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-y:auto;touch-action:manipulation}
+.lgd *{box-sizing:border-box}
+.lgd-head{padding-right:92px;font-weight:800;font-size:1rem;display:flex;gap:8px;align-items:center;min-height:30px}
+.lgd-head small{opacity:.8;font-weight:700}
+.lgd-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-right:92px}
+.lgd-bar i{display:block;height:100%;background:#ff9f1c;transform-origin:left;width:100%}
+.lgd-card{margin-right:92px;background:#fff;color:#2b1b3d;border:4px solid #0b0320;border-radius:20px;padding:16px 14px;font-weight:800;font-size:1.3rem;line-height:1.3;box-shadow:0 5px 0 #0b0320;text-align:center;min-height:110px;display:flex;align-items:center;justify-content:center}
+.lgd-card.big{font-size:1.15rem}
+.lgd-secret{margin-right:0;border-radius:16px;padding:10px 12px;font-weight:900;font-size:1.15rem;text-align:center;border:3px solid #0b0320}
+.lgd-secret.t{background:#3ddc84;color:#06301a}.lgd-secret.f{background:#ff6b6b;color:#3a0707}
+.lgd-secret small{display:block;font-weight:700;font-size:.9rem;opacity:.85}
+.lgd-rx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lgd-rxb{min-height:56px;border-radius:12px;border:3px solid #0b0320;background:rgba(255,255,255,.92);color:#2b1b3d;font-weight:800;font-size:.72rem;padding:2px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.lgd-rxb b{font-size:1.5rem;line-height:1.1}
+.lgd-rxb.on{background:#ff9f1c;box-shadow:0 0 0 3px #fff}
+.lgd-votes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lgd-vb{min-height:96px;border-radius:20px;border:4px solid #0b0320;font-weight:900;font-size:1.35rem;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 #0b0320;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.lgd-vb b{font-size:2.2rem;line-height:1}
+.lgd-vb.t{background:#3ddc84;color:#06301a}.lgd-vb.f{background:#ff6b6b;color:#3a0707}
+.lgd-vb[disabled]{opacity:.45;box-shadow:none}.lgd-vb.picked{opacity:1;outline:5px solid #fff}
+.lgd-note{text-align:center;font-weight:800;opacity:.9;padding:6px 0}
+.lgd-bubble{margin-right:92px;align-self:center;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-weight:800}
+.lgd-verdict{border-radius:18px;border:4px solid #0b0320;padding:12px;text-align:center;font-weight:900;font-size:1.7rem}
+.lgd-verdict.t{background:#3ddc84;color:#06301a}.lgd-verdict.f{background:#ff6b6b;color:#3a0707}
+.lgd-verdict small{display:block;font-size:.9rem;font-weight:700;margin-top:4px}
+.lgd-res{display:flex;flex-wrap:wrap;gap:6px}
+.lgd-chip{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:800;font-size:.95rem}
+.lgd-chip.ok{background:#1f8f55}.lgd-chip.no{background:#8f2f2f}
+.lgd-chip.me{outline:3px solid #ffd23f}
 @media (orientation:landscape) and (max-height:520px){
-  .lg{flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:8px}
-  .lg-head{flex:1 1 100%}.lg-bar{flex:1 1 100%}
-  .lg-card{flex:1 1 40%;min-height:90px;font-size:1.1rem;margin-right:0}
-  .lg-panel{flex:1 1 45%;margin-right:90px}
-  .lg-votes{grid-template-columns:1fr 1fr}.lg-vb{min-height:70px}
+  .lgd{flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:8px}
+  .lgd-head{flex:1 1 100%}.lgd-bar{flex:1 1 100%}
+  .lgd-card{flex:1 1 40%;min-height:90px;font-size:1.1rem;margin-right:0}
+  .lgd-panel{flex:1 1 45%;margin-right:90px}
+  .lgd-votes{grid-template-columns:1fr 1fr}.lgd-vb{min-height:70px}
 }
-.lg-panel{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.lgd-panel{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
 `;
 
 export class LuegenClient implements ClientGame {
@@ -68,12 +68,12 @@ export class LuegenClient implements ClientGame {
   init(ctx: ClientCtx, el: HTMLElement): void {
     this.ctx = ctx;
     this.myIdx = ctx.players.findIndex((p) => p.id === ctx.me);
-    this.root = document.createElement('div'); this.root.className = 'lg';
+    this.root = document.createElement('div'); this.root.className = 'lgd';
     const st = document.createElement('style'); st.textContent = CSS;
-    this.head = document.createElement('div'); this.head.className = 'lg-head';
-    const bar = document.createElement('div'); bar.className = 'lg-bar'; this.barI = document.createElement('i'); bar.append(this.barI);
-    this.card = document.createElement('div'); this.card.className = 'lg-card'; this.card.textContent = 'Gleich geht’s los …';
-    this.panel = document.createElement('div'); this.panel.className = 'lg-panel';
+    this.head = document.createElement('div'); this.head.className = 'lgd-head';
+    const bar = document.createElement('div'); bar.className = 'lgd-bar'; this.barI = document.createElement('i'); bar.append(this.barI);
+    this.card = document.createElement('div'); this.card.className = 'lgd-card'; this.card.textContent = 'Gleich geht’s los …';
+    this.panel = document.createElement('div'); this.panel.className = 'lgd-panel';
     this.root.append(st, this.head, bar, this.card, this.panel);
     el.append(this.root);
     ctx.onEvent = (e) => {
@@ -146,35 +146,35 @@ export class LuegenClient implements ClientGame {
     this.card.textContent = s.x;
     this.card.classList.toggle('big', s.x.length > 80);
     const pn = this.panel; pn.textContent = '';
-    if (s.ph === 3) { pn.append(this.el('div', 'lg-note', 'Fertig! Auswertung …')); return; }
+    if (s.ph === 3) { pn.append(this.el('div', 'lgd-note', 'Fertig! Auswertung …')); return; }
 
     if (s.ph === 2) { this.paintReveal(s, iAmNar); return; }
 
     const sec = this.secret && this.secret.r === s.r ? this.secret : null;
     if (iAmNar) {
       if (sec) {
-        const d = this.el('div', 'lg-secret ' + (sec.v ? 't' : 'f'), sec.v ? '✔ Deine Aussage ist WAHR' : '✘ Deine Aussage ist GELOGEN');
+        const d = this.el('div', 'lgd-secret ' + (sec.v ? 't' : 'f'), sec.v ? '✔ Deine Aussage ist WAHR' : '✘ Deine Aussage ist GELOGEN');
         d.append(this.el('small', '', 'Streng geheim! Überzeuge die anderen – wähle eine Reaktion:'));
         pn.append(d);
-      } else pn.append(this.el('div', 'lg-note', 'Lade dein Geheimnis …'));
-      const g = this.el('div', 'lg-rx');
+      } else pn.append(this.el('div', 'lgd-note', 'Lade dein Geheimnis …'));
+      const g = this.el('div', 'lgd-rx');
       REACTIONS.forEach((r, i) => {
-        const btn = this.el('button', 'lg-rxb' + (s.rx === i ? ' on' : ''));
+        const btn = this.el('button', 'lgd-rxb' + (s.rx === i ? ' on' : ''));
         btn.append(this.el('b', '', r.e), document.createTextNode(r.t));
         btn.setAttribute('aria-label', r.t);
         btn.addEventListener('click', () => this.react(i));
         if (this.ctx.isSpectator) btn.disabled = true;
         g.append(btn);
       });
-      pn.append(g, this.el('div', 'lg-note', `${s.vc}/${s.vt} haben abgestimmt`));
+      pn.append(g, this.el('div', 'lgd-note', `${s.vc}/${s.vt} haben abgestimmt`));
       return;
     }
-    if (s.rx >= 0) pn.append(this.el('div', 'lg-bubble', `${this.ctx.players[s.nar]?.name ?? ''}: ${REACTIONS[s.rx].e} ${REACTIONS[s.rx].t}`));
-    if (s.ph === 0) { pn.append(this.el('div', 'lg-note', 'Lies die Aussage … gleich wird abgestimmt!')); return; }
+    if (s.rx >= 0) pn.append(this.el('div', 'lgd-bubble', `${this.ctx.players[s.nar]?.name ?? ''}: ${REACTIONS[s.rx].e} ${REACTIONS[s.rx].t}`));
+    if (s.ph === 0) { pn.append(this.el('div', 'lgd-note', 'Lies die Aussage … gleich wird abgestimmt!')); return; }
     const mine = this.myVote.get(s.r);
-    const v = this.el('div', 'lg-votes');
+    const v = this.el('div', 'lgd-votes');
     const mk = (truth: boolean) => {
-      const btn = this.el('button', 'lg-vb ' + (truth ? 't' : 'f') + (mine === truth ? ' picked' : ''));
+      const btn = this.el('button', 'lgd-vb ' + (truth ? 't' : 'f') + (mine === truth ? ' picked' : ''));
       btn.append(this.el('b', '', truth ? '✔' : '✘'), document.createTextNode(truth ? 'WAHR' : 'GELOGEN'));
       btn.setAttribute('aria-label', truth ? 'Wahr' : 'Gelogen');
       btn.disabled = this.ctx.isSpectator || mine !== undefined;
@@ -183,25 +183,25 @@ export class LuegenClient implements ClientGame {
       return btn;
     };
     v.append(mk(true), mk(false));
-    pn.append(v, this.el('div', 'lg-note', mine !== undefined ? `Gespeichert – warte auf die anderen (${s.vc}/${s.vt})` : `${s.vc}/${s.vt} haben abgestimmt`));
+    pn.append(v, this.el('div', 'lgd-note', mine !== undefined ? `Gespeichert – warte auf die anderen (${s.vc}/${s.vt})` : `${s.vc}/${s.vt} haben abgestimmt`));
   }
 
   private paintReveal(s: Snap, iAmNar: boolean): void {
     const pn = this.panel;
     const truth = s.tr === 1;
-    const v = this.el('div', 'lg-verdict ' + (truth ? 't' : 'f'), truth ? '✔ WAHR!' : '✘ GELOGEN!');
+    const v = this.el('div', 'lgd-verdict ' + (truth ? 't' : 'f'), truth ? '✔ WAHR!' : '✘ GELOGEN!');
     if (!truth && s.tx) v.append(this.el('small', '', `Richtig wäre: ${s.tx}`));
     pn.append(v);
-    const row = this.el('div', 'lg-res');
+    const row = this.el('div', 'lgd-res');
     for (const i of s.ok ?? []) row.append(this.chip(i, true, s.g?.[i] ?? 0));
     for (const i of s.no ?? []) row.append(this.chip(i, false, 0));
     pn.append(row);
     const fooled = s.no?.length ?? 0;
-    pn.append(this.el('div', 'lg-note', iAmNar ? `Du hast ${fooled} getäuscht (+${s.g?.[this.myIdx] ?? 0})` : (s.ok ?? []).includes(this.myIdx) ? `Richtig erkannt! +${s.g?.[this.myIdx] ?? 0}` : this.myVote.has(s.r) ? 'Reingefallen!' : 'Nicht abgestimmt'));
+    pn.append(this.el('div', 'lgd-note', iAmNar ? `Du hast ${fooled} getäuscht (+${s.g?.[this.myIdx] ?? 0})` : (s.ok ?? []).includes(this.myIdx) ? `Richtig erkannt! +${s.g?.[this.myIdx] ?? 0}` : this.myVote.has(s.r) ? 'Reingefallen!' : 'Nicht abgestimmt'));
   }
 
   private chip(i: number, ok: boolean, gain: number): HTMLElement {
-    const c = this.el('span', 'lg-chip ' + (ok ? 'ok' : 'no') + (i === this.myIdx ? ' me' : ''), `${ok ? '✔' : '✘'} ${this.name(i)}${ok ? ` +${gain}` : ''}`);
+    const c = this.el('span', 'lgd-chip ' + (ok ? 'ok' : 'no') + (i === this.myIdx ? ' me' : ''), `${ok ? '✔' : '✘'} ${this.name(i)}${ok ? ` +${gain}` : ''}`);
     return c;
   }
 

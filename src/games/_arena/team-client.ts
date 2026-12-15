@@ -50,7 +50,7 @@ export abstract class TeamArenaClient extends ArenaClient {
 
   protected fitRink(pad = 6): void {
     const r = this.rink;
-    this.fitView(0, 0, r.L + r.pocket + 0.8, r.H + 0.8, this.rotFor(), pad, pad);
+    this.fitView(0, 0, r.L + r.pocket + 0.8, r.H + 0.8, this.rotFor(), pad, pad, 38);
   }
 
   protected hudText(): string {

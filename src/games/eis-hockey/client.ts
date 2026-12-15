@@ -11,9 +11,7 @@ import { DAMP, R_PLAYER, R_PUCK, SHOT_CD, STRIDE, buildWorld, drive } from './lo
 
 export class HockeyClient extends TeamArenaClient {
   private cdLocal = 0;
-  private trail: number[] = [];
   private flags: number[] = [];
-  private ptmp = 0;
 
   protected layout(): ControlLayout { return meta.controls; }
   protected makeBuffer(): InterpBuffer {
@@ -101,7 +99,6 @@ export class HockeyClient extends TeamArenaClient {
     }
     g.fillStyle = '#111827'; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1.5, s * 0.25);
     g.beginPath(); g.arc(px, py, Math.max(4, R_PUCK * s), 0, 6.2832); g.fill(); g.stroke();
-    this.ptmp = 0;
 
     this.drawScoreboard(dt);
     g.textAlign = 'center'; g.textBaseline = 'middle';
