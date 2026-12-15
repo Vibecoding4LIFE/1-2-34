@@ -1,21 +1,8 @@
-// Placeholder pages (leaderboards, stats, how-to) and generic message screen.
+// Generic message screen and the loading screen.
 import { t } from '../../i18n';
-import { h, ICONS } from '../dom';
-import { btn, iconBtn } from '../kit';
-import { CATALOG } from '../catalog';
+import { h } from '../dom';
+import { btn } from '../kit';
 import type { Screen } from '../router';
-
-export function createInfoPage(kind: 'leaderboards' | 'stats' | 'howto', onBack: () => void): Screen {
-  const body = h('div', { class: 'info-body' });
-  if (kind === 'howto') {
-    body.append(h('ol', { class: 'howto' }, ['howto.1', 'howto.2', 'howto.3', 'howto.4', 'howto.5'].map((k, i) => h('li', null, h('b', { class: `n c${(i % 4) + 1}` }, String(i + 1)), h('span', null, t(k))))));
-    body.append(h('h2', { class: 'sub' }, t('howto.games')), h('div', { class: 'game-grid' }, CATALOG.map((g) => h('div', { class: 'game-mini', style: `--bg:${g.theme.bg};--ac:${g.theme.accent}` }, h('span', { class: 'ge' }, g.emoji), h('span', null, g.name)))));
-  } else {
-    body.append(h('div', { class: 'empty' }, h('div', { class: 'empty-e' }, kind === 'leaderboards' ? '🏆' : '📊'), h('h2', null, t(`${kind}.title`)), h('p', null, t('soon.text'))));
-  }
-  const el = h('div', { class: 'page info' }, h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), h('h1', null, t(`${kind}.title`))), body);
-  return { el };
-}
 
 export function createMessageScreen(o: { emoji: string; title: string; text: string; action: string; onAction(): void; secondary?: { label: string; on(): void } }): Screen {
   return {

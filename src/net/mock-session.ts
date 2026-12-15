@@ -38,7 +38,7 @@ class MockSession implements Session {
   constructor(profile: Profile, isHost: boolean, settings: Partial<RoomSettings> | undefined, readonly code: string) {
     const now = Date.now();
     const meP: Player = this.mkPlayer('me', profile, now + (isHost ? 0 : 5000), false);
-    meP.spectator = q.get('spectator') === '1';
+    meP.spectator = q.get('spectator') === '1' || profile.display === true;
     this.state = {
       code, version: 1, hostId: isHost ? 'me' : 'p0', players: [meP], settings: { ...DEFAULT_SETTINGS, ...settings }, phase: 'lobby', phaseEndsAt: 0,
       playlist: [], round: 0, totals: {}, history: [], seed: 1, matchId: 'm0', kicked: [],
@@ -134,7 +134,7 @@ class MockSession implements Session {
     this.phaseNext = next;
     if (next && !this.hold) this.phaseTimer = window.setTimeout(next, ms);
   }
-  private toLobby() { this.clearPhase(); const s = this.state; s.totals = {}; s.history = []; s.round = 0; s.players.forEach((p) => { if (!p.isBot) p.ready = false; p.spectator = false; }); this.setPhase('lobby', 0); }
+  private toLobby() { this.clearPhase(); const s = this.state; s.totals = {}; s.history = []; s.round = 0; s.players.forEach((p) => { if (!p.isBot) p.ready = false; p.spectator = !!p.display; }); this.setPhase('lobby', 0); }
 
   private participants() { return this.state.players.filter((p) => !p.spectator); }
   private buildPlaylist(force?: string[]): string[] {

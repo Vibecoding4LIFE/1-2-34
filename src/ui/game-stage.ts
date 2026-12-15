@@ -95,13 +95,13 @@ export function createGameStage(session: Session): Screen {
   }
   function paintRank() {
     const order = [...state.players.filter((p) => !p.spectator)].sort((a, b) => (state.totals[b.id] ?? 0) - (state.totals[a.id] ?? 0));
-    const top = order.slice(0, 5);
+    const top = order.slice(0, me?.display ? 12 : 5); // big screen: everybody
     const mine = order.findIndex((p) => p.id === session.me);
     const rows = top.map((p, i) => ({ p, i }));
     if (mine >= 5) rows.push({ p: order[mine], i: mine });
     const places = sharedPlaces(order.map((p) => state.totals[p.id] ?? 0)); // ties share a place
     rank.replaceChildren(...rows.map(({ p, i }) => h('li', { class: p.id === session.me ? 'me' : '', style: `--c:${p.color}` },
-      h('span', { class: 'lr-pos' }, String(places[i])), h('span', { class: 'lr-e' }, p.emoji), h('b', null, String(state.totals[p.id] ?? 0)))));
+      h('span', { class: 'lr-pos' }, String(places[i])), h('span', { class: 'lr-e' }, p.emoji), h('span', { class: 'lr-n' }, p.name), h('b', null, String(state.totals[p.id] ?? 0)))));
   }
   paintRank(); paintHud();
 

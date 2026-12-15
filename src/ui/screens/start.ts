@@ -12,7 +12,8 @@ export function logo(): HTMLElement {
     parts.map(([ch, cls], i) => h('span', { class: `lg ${cls}`, style: `--i:${i}`, 'aria-hidden': 'true' }, ch)));
 }
 
-export interface StartActions { create(): void; join(): void; leaderboards(): void; stats(): void; settings(): void; howto(): void; profile(): void; me: Profile | null }
+export interface DailyInfo { emoji: string; game: string; goal: string; accent: string; done: boolean; streak: number }
+export interface StartActions { create(): void; join(): void; leaderboards(): void; stats(): void; settings(): void; howto(): void; profile(): void; tv(): void; me: Profile | null; daily?: DailyInfo | null }
 
 export function createStartScreen(a: StartActions): Screen {
   const confettiBg = h('div', { class: 'bg-confetti', 'aria-hidden': 'true' },
@@ -24,16 +25,26 @@ export function createStartScreen(a: StartActions): Screen {
       tile('🏆', t('start.leaderboards'), a.leaderboards),
       tile('📊', t('start.stats'), a.stats),
       tile('⚙️', t('start.settings'), a.settings),
-      tile('❓', t('start.howto'), a.howto)));
+      tile('❓', t('start.howto'), a.howto),
+      tile('📺', t('start.tv'), a.tv, 'tile-tv')));
   const meBtn = a.me ? h('button', { type: 'button', class: 'me-chip', 'aria-label': t('start.profile'), on: { click: () => { audio.sfx('click'); a.profile(); } } }, avatar(a.me, 34), h('span', null, a.me.name)) : null;
   const el = h('div', { class: 'start' }, confettiBg, meBtn,
-    h('div', { class: 'start-hero' }, logo(), h('p', { class: 'tagline' }, t('start.tagline'))),
+    h('div', { class: 'start-hero' }, logo(), h('p', { class: 'tagline' }, t('start.tagline')), a.daily ? dailyCard(a.daily, a.stats) : null),
     menu);
   return { el, shown: () => audio.music('start') };
 }
 
-function tile(emoji: string, label: string, on: () => void): HTMLElement {
-  const b = h('button', { class: 'tile', type: 'button' }, h('span', { class: 'tile-e', 'aria-hidden': 'true' }, emoji), h('span', null, label));
+function dailyCard(d: DailyInfo, open: () => void): HTMLElement {
+  const b = h('button', { type: 'button', class: `daily-start${d.done ? ' done' : ''}`, style: `--ac:${d.accent}`, 'aria-label': `${t('daily.title')}: ${d.game}, ${d.goal}` },
+    h('span', { class: 'ds-e', 'aria-hidden': 'true' }, d.emoji),
+    h('span', { class: 'ds-t' }, h('small', null, t('daily.title')), h('b', null, d.game), h('span', null, d.goal)),
+    h('span', { class: 'ds-s' }, d.done ? '✓' : '🎯', h('small', null, `🔥 ${d.streak}`)));
+  b.addEventListener('click', () => { audio.sfx('click'); open(); });
+  return b;
+}
+
+function tile(emoji: string, label: string, on: () => void, cls = ''): HTMLElement {
+  const b = h('button', { class: `tile ${cls}`, type: 'button' }, h('span', { class: 'tile-e', 'aria-hidden': 'true' }, emoji), h('span', null, label));
   b.addEventListener('click', () => { audio.sfx('click'); on(); });
   return b;
 }

@@ -12,6 +12,7 @@ import { openSettings } from './ui/settings-modal';
 import { initToasts } from './ui/toast';
 import { initDebugMenu } from './ui/debug';
 import { t } from './i18n';
+import { registerServiceWorker } from './pwa';
 
 applyDocumentClasses();
 setLang(getSettings().lang);
@@ -34,3 +35,4 @@ initDebugMenu(overlay, app); // only with ?debug=1
 initWakeLock();
 window.addEventListener('contextmenu', (e) => { if ((e.target as HTMLElement).closest?.('.stage,.ctl-layer,.editor')) e.preventDefault(); });
 void app.boot();
+registerServiceWorker();

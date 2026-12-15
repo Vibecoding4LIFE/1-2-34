@@ -13,7 +13,7 @@ export function parseCode(raw: string): string {
   return s.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 }
 
-export function createJoinScreen(o: { onJoin(code: string, password?: string): void; onBack(): void; error?: string; needPassword?: boolean; code?: string }): Screen {
+export function createJoinScreen(o: { onJoin(code: string, password?: string): void; onBack(): void; error?: string; needPassword?: boolean; code?: string; title?: string; lead?: string }): Screen {
   let code = o.code ?? '';
   const input = h('input', { class: 'code-inp', type: 'text', inputMode: 'text', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, maxLength: 80, 'aria-label': t('join.code'), value: code, enterKeyHint: 'go' });
   const tiles = h('div', { class: 'code-tiles', 'aria-hidden': 'true' }, Array.from({ length: 6 }, () => h('span', { class: 'code-tile' })));
@@ -29,9 +29,9 @@ export function createJoinScreen(o: { onJoin(code: string, password?: string): v
   tiles.addEventListener('click', () => input.focus());
   const paste = btn('📋 ' + t('join.paste'), { kind: 'ghost', onClick: async () => { try { const txt = await navigator.clipboard.readText(); input.value = txt; input.dispatchEvent(new Event('input')); } catch { input.focus(); } } });
   const el = h('div', { class: 'page join' },
-    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), o.onBack), h('h1', null, t('join.title'))),
+    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), o.onBack), h('h1', null, o.title ?? t('join.title'))),
     h('div', { class: 'join-body' },
-      h('p', { class: 'lead' }, t('join.lead')),
+      h('p', { class: 'lead' }, o.lead ?? t('join.lead')),
       h('div', { class: 'code-wrap' }, tiles, input),
       o.error ? h('p', { class: 'err', role: 'alert' }, o.error) : null,
       o.needPassword ? h('label', { class: 'row col' }, h('span', { class: 'row-label' }, t('join.password')), pw) : null,

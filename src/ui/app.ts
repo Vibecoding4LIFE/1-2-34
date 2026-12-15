@@ -1,6 +1,8 @@
 // App controller: owns the router, the active Session, and maps room phases to screens.
 import { getSettings, onSettings } from '../core/app-settings';
 import { loadProfile, randomProfile, saveProfile } from '../core/profile';
+import { getDeviceId } from '../core/storage';
+import { dailyChallenge, dayKey, currentStreak, isDoneToday, loadDaily } from '../core/daily';
 import type { Profile, RoomState } from '../core/types';
 import type { Session, SessionFactory } from '../net/session-api';
 import { getSessionFactory, isMock } from '../app-session';
@@ -12,7 +14,14 @@ import { floatReaction } from './reactions';
 import { Router, type Screen } from './router';
 import { createCountdownScreen } from './screens/countdown';
 import { createFinalScreen } from './screens/final';
-import { createInfoPage, createLoadingScreen, createMessageScreen } from './screens/info';
+import { createLoadingScreen, createMessageScreen } from './screens/info';
+import { createLeaderboardsScreen } from './screens/leaderboards';
+import { createStatsScreen } from './screens/stats';
+import { createHowtoScreen } from './screens/howto';
+import { createTvLobbyScreen } from './screens/tv-lobby';
+import { maybeShowTutorial } from './tutorial';
+import { onMatchFinal } from './post-match';
+import { gameInfo, pickableGames } from './catalog';
 import { createIntroScreen } from './screens/intro';
 import { createJoinScreen } from './screens/join';
 import { createLobbyScreen } from './screens/lobby';
@@ -41,6 +50,7 @@ export class App {
   get activeSession(): Session | null { return this.session; }
 
   constructor(private router: Router) {
+    window.addEventListener('popstate', () => this.onPop());
     onSettings((s, changed) => { if (changed.includes('lang')) { setLang(s.lang); this.rerender?.(); if (this.session) { this.screenKey = ''; this.sync(this.session.state!); } } });
   }
 
@@ -72,7 +82,11 @@ export class App {
     else if (name === 'profile') this.showProfile(null, t('profile.save'), () => back(), back);
     else if (name === 'join') this.showJoin();
     else if (name === 'loading') { const l = createLoadingScreen(); l.progress(0.62); this.router.show(l); }
-    else if (name === 'howto' || name === 'leaderboards' || name === 'stats') this.router.show(createInfoPage(name, back));
+    else if (name === 'howto') this.showHowto();
+    else if (name === 'leaderboards') this.showLeaderboards(new URLSearchParams(location.search).get('game') ?? '');
+    else if (name === 'stats') this.showStats();
+    else if (name === 'bigscreen') this.showJoin(undefined, false, 'ABC234', true);
+    else if (name === 'tutorial') { this.goStart(); maybeShowTutorial(document.getElementById('overlay')!, true); }
     else if (name === 'denied') this.showDenied('password');
     else this.goStart();
   }
@@ -86,25 +100,69 @@ export class App {
     const build = () => this.router.show(createStartScreen({
       me: loadProfile(),
       create: () => void this.create(), join: () => this.showJoin(),
-      leaderboards: () => this.router.show(createInfoPage('leaderboards', () => this.goStart()), { wipe: true }),
-      stats: () => this.router.show(createInfoPage('stats', () => this.goStart()), { wipe: true }),
-      howto: () => this.router.show(createInfoPage('howto', () => this.goStart()), { wipe: true }),
+      leaderboards: () => this.showLeaderboards(),
+      stats: () => this.showStats(),
+      howto: () => this.showHowto(),
+      tv: () => this.showJoin(undefined, false, undefined, true),
+      daily: this.dailyInfo(),
       settings: () => openSettings(),
       profile: () => this.showProfile(loadProfile(), t('profile.save'), () => this.goStart(), () => this.goStart()),
     }), { wipe: true });
     this.rerender = build;
+    this.backHandler = null;
     history.replaceState(null, '', isMock() ? location.search.replace(/[?&]r=\w+/, '') || location.pathname : location.pathname);
     build();
+    if (!this.tutorialChecked) { this.tutorialChecked = true; if (!isMock() || new URLSearchParams(location.search).get('tutorial') === '1') maybeShowTutorial(document.getElementById('overlay')!, new URLSearchParams(location.search).get('tutorial') === '1'); }
   }
+
+  private dailyInfo() {
+    const ids = pickableGames().metas.map((m) => m.id).sort();
+    const today = dayKey();
+    const c = dailyChallenge(today, ids);
+    const g = gameInfo(c.game);
+    const st = loadDaily();
+    return { emoji: g.emoji, game: g.name, goal: t(`daily.goal.${c.goal}`), accent: g.theme.accent, done: isDoneToday(st, today), streak: currentStreak(st, today) };
+  }
+
+  // ---- sub screens (with a sensible back button) ---------------------------------------
+  private showLeaderboards(game = ''): void {
+    const build = () => this.router.show(createLeaderboardsScreen(() => this.goStart(), game), { wipe: true });
+    this.rerender = build; this.setBack(() => this.goStart()); build();
+  }
+  private showStats(): void {
+    const build = () => this.router.show(createStatsScreen(() => this.goStart()), { wipe: true });
+    this.rerender = build; this.setBack(() => this.goStart()); build();
+  }
+  private showHowto(): void {
+    const build = () => this.router.show(createHowtoScreen(() => this.goStart(), { tutorial: () => maybeShowTutorial(document.getElementById('overlay')!, true) }), { wipe: true });
+    this.rerender = build; this.setBack(() => this.goStart()); build();
+  }
+
+  // ---- browser back button -------------------------------------------------------------
+  private backHandler: (() => void) | null = null;
+  private pushed = false;
+  private tutorialChecked = false;
+  private leaveArmedAt = 0;
+  /** Register what the browser's back button does on the current screen. One history entry is pushed so "back" stays in the app. */
+  private setBack(fn: (() => void) | null): void {
+    this.backHandler = fn;
+    if (fn && !this.pushed) { try { history.pushState({ b: 1 }, '', location.href); this.pushed = true; } catch { /* ignore */ } }
+  }
+  private onPop = (): void => {
+    this.pushed = false;
+    const fn = this.backHandler;
+    if (fn) fn();
+  };
 
   private showProfile(initial: Profile | null, label: string, done: (p: Profile) => void, back: () => void): void {
     const build = () => this.router.show(createProfileScreen({ initial, submitLabel: label, onBack: back, onDone: (p) => { saveProfile(p); done(p); } }), { wipe: true });
-    this.rerender = build; build();
+    this.rerender = build; this.setBack(back); build();
   }
 
-  private showJoin(error?: string, needPassword = false, code?: string): void {
-    const build = () => this.router.show(createJoinScreen({ error, needPassword, code, onBack: () => this.goStart(), onJoin: (c, pw) => void this.join(c, false, pw) }), { wipe: true });
-    this.rerender = build; build();
+  private showJoin(error?: string, needPassword = false, code?: string, display = false): void {
+    const build = () => this.router.show(createJoinScreen({ error, needPassword, code, onBack: () => this.goStart(), onJoin: (c, pw) => void this.join(c, false, pw, display),
+      title: display ? t('tv.title') : undefined, lead: display ? t('tv.lead') : undefined }), { wipe: true });
+    this.rerender = build; this.setBack(() => this.goStart()); build();
   }
 
   private showDenied(reason: string): void {
@@ -128,14 +186,20 @@ export class App {
   async create(auto = false): Promise<void> {
     this.withProfile(async (profile) => {
       this.showLoading();
-      try { this.attach(await (await this.factory).create(profile)); } catch (e) { this.fail(e); }
+      try { this.attach(await (await this.factory).create({ ...profile, deviceId: getDeviceId() })); } catch (e) { this.fail(e); }
     }, auto);
   }
 
-  async join(code: string, auto = false, password?: string): Promise<void> {
+  async join(code: string, auto = false, password?: string, display = false): Promise<void> {
+    // Big-screen device: no profile needed, joins as a pure display that never counts as a player.
+    if (display) {
+      this.showLoading();
+      try { this.attach(await (await this.factory).join(code, { name: t('tv.name'), emoji: '📺', color: '#35c8ff', deviceId: getDeviceId(), display: true }, password)); } catch (e) { this.fail(e, code); }
+      return;
+    }
     this.withProfile(async (profile) => {
       this.showLoading();
-      try { this.attach(await (await this.factory).join(code, profile, password)); } catch (e) { this.fail(e, code); }
+      try { this.attach(await (await this.factory).join(code, { ...profile, deviceId: getDeviceId() }, password)); } catch (e) { this.fail(e, code); }
     }, auto);
   }
 
@@ -154,6 +218,8 @@ export class App {
     this.session = s;
     if (isDebug()) (window as unknown as { __s?: Session }).__s = s; // test/debug hook (?debug=1, remembered in sessionStorage)
     this.rerender = null;
+    document.documentElement.classList.toggle('tv', !!s.meAsPlayer()?.display);
+    this.setBack(() => this.onBackInSession());
     if (!isMock()) history.replaceState(null, '', inviteUrl(s.code));
     this.offs.push(
       s.on('state', (st) => this.sync(st)),
@@ -178,11 +244,23 @@ export class App {
     const s = this.session; this.session = null;
     if (s) void s.leave().catch(() => undefined);
     setBanner(null); this.screenKey = '';
+    document.documentElement.classList.remove('tv');
     audio.setIntensity(0);
     this.onUpdate?.();
   }
 
   async leave(): Promise<void> { this.goStart(); }
+
+  /** Back button inside a room: leaves from the lobby/final; during a match it needs a second press within 3 s. */
+  private onBackInSession(): void {
+    const s = this.session?.state;
+    const safe = !s || s.phase === 'lobby' || s.phase === 'final';
+    const now = Date.now();
+    if (safe || now - this.leaveArmedAt < 3000) { this.leaveArmedAt = 0; this.goStart(); return; }
+    this.leaveArmedAt = now;
+    toast(t('nav.backAgain'), 'info', 2800);
+    this.setBack(() => this.onBackInSession()); // push a fresh entry so the next press is caught again
+  }
 
   private keyFor(s: RoomState): string {
     switch (s.phase) {
@@ -200,7 +278,7 @@ export class App {
     const sess = this.session!;
     this.stageGameId = undefined;
     switch (s.phase) {
-      case 'lobby': return createLobbyScreen(sess, { leave: () => void this.leave() });
+      case 'lobby': return sess.meAsPlayer()?.display ? createTvLobbyScreen(sess, { leave: () => void this.leave() }) : createLobbyScreen(sess, { leave: () => void this.leave() });
       case 'countdown': return createCountdownScreen(sess);
       case 'intro': return createIntroScreen(sess);
       case 'practice': case 'playing': this.stageGameId = s.playlist[s.round]; return createGameStage(sess);
@@ -219,6 +297,7 @@ export class App {
     const first = this.screenKey === '';
     this.screenKey = key;
     this.router.show(this.build(s), { wipe: !first });
+    if (s.phase === 'final') onMatchFinal(this.session, s);
   }
 
   /** Moderator comments on events. */
