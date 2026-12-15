@@ -247,8 +247,10 @@ export class RhythmClient implements ClientGame {
     // feedback texts
     for (let i = this.fx.length - 1; i >= 0; i--) {
       const f = this.fx[i]; f.t += dt; if (f.t > 0.7) { this.fx.splice(i, 1); continue; }
-      const cx = x0 + f.lane * lw + lw / 2, y = hitY - 54 - f.t * 44;
-      g.globalAlpha = 1 - f.t / 0.7; g.font = `900 ${Math.min(20, lw * 0.26 + 6)}px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#0b0320'; g.strokeText(f.text, cx, y); g.fillStyle = f.col; g.fillText(f.text, cx, y);
+      const y = hitY - 54 - f.t * 44;
+      g.globalAlpha = 1 - f.t / 0.7; g.font = `900 ${Math.min(20, lw * 0.26 + 6)}px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#0b0320';
+      const hw = g.measureText(f.text).width / 2 + 4, cx = Math.max(hw, Math.min(wl - hw, x0 + f.lane * lw + lw / 2));   // keep inside the lane area
+      g.strokeText(f.text, cx, y); g.fillStyle = f.col; g.fillText(f.text, cx, y);
     }
     g.globalAlpha = 1;
     // top info: score + combo + progress

@@ -12,6 +12,7 @@ const CSS = `
 .mb-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 10px calc(30px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 .mb-top{display:flex;flex-direction:column;gap:6px;padding-right:94px}
 .mb-msg{font-weight:900;font-size:clamp(18px,4.6vmin,30px);min-height:1.3em}
+@media (max-width:520px){.mb-msg{min-height:2.6em;line-height:1.25}}
 .mb-prog{display:flex;gap:4px;flex-wrap:wrap;min-height:16px}
 .mb-prog i{width:14px;height:14px;border-radius:50%;background:#ffffff33;border:2px solid #fff6}
 .mb-prog i.ok{background:#2ee6a6;border-color:#fff}

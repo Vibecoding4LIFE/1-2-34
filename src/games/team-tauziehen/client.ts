@@ -204,8 +204,7 @@ export class TugClient implements ClientGame {
     this.drawBars(g, Wu);
     // lower zone
     const q = this.pmRunning();
-    if (q >= 0) this.drawPm(g, Wu, H, q, now); else this.drawBeat(g, Wu, H, now, dt);
-    this.drawPops(g, Wu, H, dt);
+    if (q >= 0) { this.drawPm(g, Wu, H, q, now); this.pops.length = 0; } else { this.drawBeat(g, Wu, H, now, dt); this.drawPops(g, Wu, H, dt); }
     if (!this.snap) { g.fillStyle = '#fff'; g.font = `900 22px ${FONT}`; g.textAlign = 'center'; g.fillText('Gleich geht\'s los …', Wu / 2, H * 0.7); }
     else if (this.ended()) this.drawEnd(g, Wu, H);
     g.restore();
@@ -280,7 +279,7 @@ export class TugClient implements ClientGame {
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const p = this.pops[i]; p.t += dt; if (p.t > 0.8) { this.pops.splice(i, 1); continue; }
       g.globalAlpha = 1 - p.t / 0.8; g.textAlign = 'center'; g.fillStyle = p.col;
-      const land = Wu > H * 1.25, y = (land ? H * 0.77 : H * 0.7) - p.t * 26 - (this.pops.length - 1 - i) * 30;
+      const land = Wu > H * 1.25, y = (land ? H * 0.77 : H * 0.72) - p.t * 20 - (this.pops.length - 1 - i) * 26;
       fitText(g, p.text, land ? Wu * 0.8 : Wu / 2, y, land ? Wu * 0.3 : Wu - 36, 26, { stroke: '#0b0320', lineWidth: 5 });
     }
     g.globalAlpha = 1;

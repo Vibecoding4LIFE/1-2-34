@@ -24,8 +24,8 @@ const CSS = `
 .qr-a{position:relative;display:flex;align-items:center;gap:10px;border:4px solid #0b0320;border-radius:18px;padding:6px 12px;font:800 clamp(17px,4.4vmin,26px)/1.15 ${FONT};color:#0b0320;text-align:left;min-height:48px;box-shadow:0 5px 0 #0b0320;cursor:pointer;touch-action:manipulation;transition:transform .08s,opacity .2s}
 .qr-a:active{transform:translateY(3px);box-shadow:0 2px 0 #0b0320}
 .qr-a .sh{font-size:1.25em;width:1.3em;text-align:center;flex:none}
-.qr-a .tx{flex:1;min-width:0;overflow-wrap:anywhere}
-.qr-a .vt{flex:none;font-size:.8em;background:#0b032022;border-radius:999px;padding:1px 8px}
+.qr-a .tx{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
+.qr-a .vt{flex:none;white-space:nowrap;font-size:.8em;background:#0b032022;border-radius:999px;padding:1px 8px}
 .qr-a.dim{opacity:.45}
 .qr-a.sel{outline:5px solid #fff;outline-offset:2px}
 .qr-a.ok{background:#34d58c !important;opacity:1}
@@ -35,6 +35,8 @@ const CSS = `
  .qr-root{flex-direction:row}
  .qr-sky{flex:0 0 36%}
  .qr-ans{grid-template-columns:1fr 1fr}
+ .qr-a{font-size:clamp(15px,3.6vmin,22px);gap:8px;padding:6px 10px}
+ .qr-a .vt{font-size:.7em;padding:1px 6px}
  .qr-main{padding-top:10px}
  .qr-head,.qr-q,.qr-timer{margin-right:94px}
 }

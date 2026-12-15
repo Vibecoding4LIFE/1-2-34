@@ -58,6 +58,15 @@ const CSS = `
  .sd-pad .sd-k:nth-child(10){grid-area:1/4}.sd-pad .sd-k:nth-child(11){grid-area:2/4}.sd-pad .sd-k:nth-child(12){grid-area:3/4}
  .sd-pad .sd-ok{grid-area:1/5/4/6;font-size:clamp(18px,3.4vmin,26px)}
 }
+@media (max-height:640px) and (max-aspect-ratio:6/5){
+ .sd-root{gap:5px;padding-top:4px}
+ .sd-head{font-size:14px;gap:4px 6px}
+ .sd-chip{padding:2px 8px}
+ .sd-dot{width:22px;height:22px;font-size:13px}
+ .sd-q{min-height:0;font-size:clamp(17px,4.6vmin,24px)}
+ .sd-disp{min-height:48px;padding:4px 12px}
+ .sd-pad{gap:6px}
+}
 html.hc .sd-k{border-color:#000}
 html.big .sd-q{font-size:clamp(24px,6vmin,40px)}
 `;
@@ -181,7 +190,7 @@ export class DuelClient implements ClientGame {
     this.fitNum();
     const done = !!this.text && this.sent === this.text;
     this.okBtn.classList.toggle('done', done);
-    this.okBtn.textContent = done ? '✔ Abgegeben (ändern möglich)' : 'OK – Schätzung abgeben';
+    this.okBtn.textContent = done ? '✔ Abgegeben' : 'OK – Schätzung abgeben';
   }
 
   /** Shrinks the typed number so it (and the unit) always fits the display box. */

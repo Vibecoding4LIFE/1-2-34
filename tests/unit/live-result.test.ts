@@ -26,8 +26,13 @@ function twin(mod: (typeof GAMES)[number], seed: number, clock: { t: number }, n
 // Some bots use Math.random: give each run the same seeded sequence, and run the twins one after the other.
 function simulate(mod: (typeof GAMES)[number], callResult: boolean): { snaps: string[]; result: string } {
   const r = createRng(99);
-  const orig = Math.random;
+  const orig = Math.random, origCrypto = crypto.getRandomValues.bind(crypto);
   Math.random = () => r.next();
+  // games with a secret seed (e.g. luegen-detektiv) draw from crypto: make that repeatable too
+  (crypto as { getRandomValues: Crypto['getRandomValues'] }).getRandomValues = (<T extends ArrayBufferView | null>(a: T): T => {
+    if (a) { const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); for (let i = 0; i < b.length; i++) b[i] = Math.floor(r.next() * 256); }
+    return a;
+  }) as Crypto['getRandomValues'];
   try {
     const n = Math.max(mod.meta.minPlayers, Math.min(4, mod.meta.maxPlayers));
     const c = { t: 1_000_000 };
@@ -45,6 +50,7 @@ function simulate(mod: (typeof GAMES)[number], callResult: boolean): { snaps: st
     return { snaps, result: JSON.stringify(X.g.result()) };
   } finally {
     Math.random = orig;
+    (crypto as { getRandomValues: Crypto['getRandomValues'] }).getRandomValues = origCrypto;
   }
 }
 

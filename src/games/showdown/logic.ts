@@ -327,9 +327,22 @@ export class ShowdownGame {
   }
 
   // ------------------------------------------------------------------ result
+  /** Side-effect free (the host also calls it during play for the live ranking): stages that are not settled yet are
+   *  settled on a copy of the player state; the real state is put back before returning. */
   result(): Ranking {
-    for (let k = this.settled + 1; k < this.tl.stages.length; k++) this.settle(k);
-    this.settled = this.tl.stages.length - 1;
+    const keepSt = this.st, keepSettled = this.settled;
+    this.st = structuredClone(keepSt); // settle on a copy; the real objects stay untouched
+    try {
+      for (let k = this.settled + 1; k < this.tl.stages.length; k++) this.settle(k);
+      this.settled = this.tl.stages.length - 1;
+      return this.rankingNow();
+    } finally {
+      this.st = keepSt;
+      this.settled = keepSettled;
+    }
+  }
+
+  private rankingNow(): Ranking {
     const scores: Record<PlayerId, number> = {};
     this.ids.forEach((id, i) => { scores[id] = this.totalPts(i); });
     const placements = rankByScore(scores, true);
