@@ -52,3 +52,26 @@ describe('buildPlaylist', () => {
     expect(build({ rounds: 3 }, 1)).toEqual([]);
   });
 });
+
+describe('finale', () => {
+  const mk = (id: string) => ({ meta: { id, category: 'action', minPlayers: 1, maxPlayers: 12 } }) as unknown as import('../../src/core/game-api').GameModule;
+  const games = ['a', 'b', 'c', 'showdown', 'd'].map(mk);
+  const S = (patch: Partial<import('../../src/core/types').RoomSettings>) => ({ ...DEFAULT_SETTINGS, ...patch });
+  it('puts showdown last and never in between', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const l = buildPlaylist(S({ rounds: 5 }), 4, createRng(seed), games);
+      expect(l).toHaveLength(5);
+      expect(l[4]).toBe('showdown');
+      expect(l.slice(0, 4)).not.toContain('showdown');
+    }
+  });
+  it('plays every game once with showdown last for "all"', () => {
+    const l = buildPlaylist(S({ rounds: 25 }), 4, createRng(3), games);
+    expect(l).toHaveLength(5);
+    expect(l[4]).toBe('showdown');
+  });
+  it('is skipped in short matches unless it is the only choice', () => {
+    expect(buildPlaylist(S({ rounds: 2 }), 4, createRng(1), games)).not.toContain('showdown');
+    expect(buildPlaylist(S({ rounds: 1, gameIds: ['showdown'] }), 4, createRng(1), games)).toEqual(['showdown']);
+  });
+});
