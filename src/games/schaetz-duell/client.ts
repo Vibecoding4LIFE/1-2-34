@@ -1,0 +1,312 @@
+// Schätz-Duell client: big number pad during the question, animated number line at the reveal.
+// No question bank on the client: the host sends question text + unit, and the true value only at the reveal.
+import type { ClientCtx, ClientGame } from '../../core/game-api';
+import { MAX_DIGITS, type DuelEvent } from './logic';
+
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const STYLE_ID = 'sd-style';
+const CSS = `
+.sd-root{position:absolute;inset:0;display:grid;grid-template-rows:auto auto auto 1fr;grid-template-columns:1fr;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+.sd-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-weight:800;font-size:16px;padding-right:94px}
+.sd-chip{background:#ffffff24;border-radius:999px;padding:3px 10px}
+.sd-dots{display:flex;gap:3px;flex-wrap:wrap}
+.sd-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:#ffffff1c;position:relative}
+.sd-dot.on{background:#2ee6a6;outline:2px solid #fff}
+.sd-dot.on::after{content:'✔';position:absolute;right:-4px;bottom:-5px;font-size:11px;color:#fff;text-shadow:0 0 3px #000}
+.sd-q{font-weight:900;font-size:clamp(20px,5.2vmin,34px);line-height:1.15;display:flex;align-items:center;min-height:2.3em;padding-right:94px;text-wrap:balance}
+.sd-timer{height:12px;border-radius:8px;background:#ffffff26;overflow:hidden}
+.sd-timer i{display:block;height:100%;transform-origin:left center;background:#ffd23f;width:100%}
+.sd-stage{position:relative;min-height:0}
+.sd-view{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+.sd-view.off{visibility:hidden;pointer-events:none}
+.sd-disp{display:flex;align-items:baseline;justify-content:center;gap:10px;background:#00000040;border:4px solid #0b0320;border-radius:20px;padding:8px 14px;min-height:64px;margin-right:94px;font-weight:900;overflow:hidden}
+.sd-num{font-size:clamp(34px,8.5vmin,64px);line-height:1;font-variant-numeric:tabular-nums;color:#2ee6a6;white-space:nowrap}
+.sd-num.empty{color:#ffffff66}
+.sd-unit{font-size:clamp(16px,3.6vmin,24px);opacity:.9;text-align:left}
+.sd-pad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:7px}
+.sd-k{border:4px solid #0b0320;border-radius:16px;background:#f2f4ff;color:#0b0320;font:900 clamp(22px,5.6vmin,38px)/1 ${FONT};box-shadow:0 4px 0 #0b0320;min-height:44px;cursor:pointer;touch-action:manipulation}
+.sd-k:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0320}
+.sd-k.del{background:#ffb4b4}
+.sd-k.zz{font-size:clamp(18px,4.4vmin,30px)}
+.sd-ok{grid-column:1/-1;background:#2ee6a6;font-size:clamp(20px,5vmin,32px)}
+.sd-ok.done{background:#9bf5d6}
+.sd-wait{text-align:center;font-weight:800;font-size:18px;opacity:.85;padding:12px}
+.sd-cv{flex:1;min-height:90px;position:relative}
+.sd-cv canvas{display:block;width:100%;height:100%}
+.sd-truth{text-align:center;font-weight:900;font-size:clamp(20px,5vmin,32px);color:#ffe66b;padding-right:0}
+.sd-rows{display:flex;flex-direction:column;gap:4px}
+.sd-row{display:flex;align-items:center;gap:8px;background:#ffffff1c;border-radius:12px;padding:4px 10px;font-weight:800;font-size:clamp(15px,3.6vmin,20px)}
+.sd-row.me{outline:3px solid #fff}
+.sd-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd-row .pt{color:#2ee6a6}
+@media (min-aspect-ratio:6/5){
+ .sd-root{grid-template-columns:40% 1fr;grid-template-rows:auto auto auto 1fr;column-gap:14px}
+ .sd-head,.sd-q,.sd-timer{grid-column:1}
+ .sd-stage{grid-column:2;grid-row:1/5}
+ .sd-q{padding-right:0}
+ .sd-head{padding-right:0}
+ .sd-disp{margin-right:94px}
+}
+html.hc .sd-k{border-color:#000}
+html.big .sd-q{font-size:clamp(24px,6vmin,40px)}
+`;
+
+interface Rev { t: number; a: number; g: number[]; p: number[]; best: number[] }
+
+function h(tag: string, cls?: string, text?: string): HTMLElement {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+const fmt = (n: number): string => n.toLocaleString('de-DE');
+
+export class DuelClient implements ClientGame {
+  private ctx!: ClientCtx;
+  private root!: HTMLElement;
+  private styleEl: HTMLStyleElement | null = null;
+  private chip!: HTMLElement; private unitChip!: HTMLElement; private dots!: HTMLElement;
+  private qEl!: HTMLElement; private timerBar!: HTMLElement;
+  private padView!: HTMLElement; private revView!: HTMLElement;
+  private numEl!: HTMLElement; private unitEl!: HTMLElement; private okBtn!: HTMLButtonElement; private padEl!: HTMLElement;
+  private truthEl!: HTMLElement; private rowsEl!: HTMLElement;
+  private cv!: ReturnType<ClientCtx['createCanvas']>;
+  private dotEls: HTMLElement[] = [];
+  private offs: (() => void)[] = [];
+  private timers: number[] = [];
+  private alive = true;
+  private reduced = false;
+  private me = -1;
+
+  private qi = -1; private qn = 0; private qAt = 0; private qW = 0; private unit = '';
+  private text = '';           // typed digits
+  private sent = '';           // last digits sent to the host
+  private autoSent = false;
+  private rev: Rev | null = null;
+
+  init(ctx: ClientCtx, el: HTMLElement): void {
+    this.ctx = ctx;
+    this.reduced = document.documentElement.classList.contains('rm');
+    this.me = ctx.players.findIndex((p) => p.id === ctx.me);
+    this.styleEl = document.createElement('style'); this.styleEl.id = STYLE_ID; this.styleEl.textContent = CSS; document.head.append(this.styleEl);
+
+    this.root = h('div', 'sd-root');
+    const head = h('div', 'sd-head');
+    this.chip = h('span', 'sd-chip', 'Gleich geht\'s los …');
+    this.unitChip = h('span', 'sd-chip'); this.unitChip.style.display = 'none';
+    this.dots = h('div', 'sd-dots');
+    ctx.players.forEach((p, i) => { const d = h('div', 'sd-dot', p.emoji); d.title = p.name; this.dots.append(d); this.dotEls[i] = d; });
+    head.append(this.chip, this.unitChip, this.dots);
+    this.qEl = h('div', 'sd-q', 'Mach dich bereit!');
+    const timer = h('div', 'sd-timer'); this.timerBar = h('i'); timer.append(this.timerBar);
+    const stage = h('div', 'sd-stage');
+
+    // pad view
+    this.padView = h('div', 'sd-view');
+    const disp = h('div', 'sd-disp'); this.numEl = h('span', 'sd-num empty', '?'); this.unitEl = h('span', 'sd-unit'); disp.append(this.numEl, this.unitEl);
+    this.padEl = h('div', 'sd-pad');
+    const keys: [string, string][] = [['7', '7'], ['8', '8'], ['9', '9'], ['4', '4'], ['5', '5'], ['6', '6'], ['1', '1'], ['2', '2'], ['3', '3'], ['⌫', 'del'], ['0', '0'], ['000', '000']];
+    for (const [label, key] of keys) {
+      const b = h('button', 'sd-k' + (key === 'del' ? ' del' : key === '000' ? ' zz' : ''), label) as HTMLButtonElement;
+      b.setAttribute('aria-label', key === 'del' ? 'Löschen' : label);
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.press(key); });
+      this.padEl.append(b);
+    }
+    this.okBtn = h('button', 'sd-k sd-ok', 'OK – Schätzung abgeben') as HTMLButtonElement;
+    this.okBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); this.submit(true); });
+    this.padEl.append(this.okBtn);
+    this.padView.append(disp, this.padEl);
+
+    // reveal view
+    this.revView = h('div', 'sd-view off');
+    const cvWrap = h('div', 'sd-cv');
+    this.cv = ctx.createCanvas(cvWrap);
+    this.truthEl = h('div', 'sd-truth');
+    this.rowsEl = h('div', 'sd-rows');
+    this.revView.append(cvWrap, this.truthEl, this.rowsEl);
+
+    stage.append(this.padView, this.revView);
+    this.root.append(head, this.qEl, timer, stage);
+    el.append(this.root);
+    ctx.onEvent = (e) => this.onEvent(e as DuelEvent);
+
+    if (ctx.isSpectator) { this.padEl.style.display = 'none'; const w = h('div', 'sd-wait', 'Du schaust zu …'); this.padView.append(w); }
+    else {
+      const key = (e: KeyboardEvent) => {
+        if (/^[0-9]$/.test(e.key)) this.press(e.key);
+        else if (e.key === 'Backspace') this.press('del');
+        else if (e.key === 'Enter') this.submit(true);
+      };
+      window.addEventListener('keydown', key);
+      this.offs.push(() => window.removeEventListener('keydown', key));
+    }
+  }
+
+  start(): void { for (const ms of [0, 250, 600, 1200]) this.timers.push(window.setTimeout(() => this.alive && this.cv.resize(), ms)); }
+  hud(): string { return this.qi >= 0 ? `Frage ${this.qi + 1}/${this.qn}` : ''; }
+
+  private open(): boolean { return !this.ctx.isSpectator && this.qi >= 0 && !this.rev && this.ctx.now() < this.qAt + this.qW; }
+
+  private press(k: string): void {
+    if (!this.open()) return;
+    if (k === 'del') this.text = this.text.slice(0, -1);
+    else if (this.text.length + k.length <= MAX_DIGITS) this.text = (this.text === '0' ? '' : this.text) + k;
+    if (this.text.startsWith('0')) this.text = this.text.replace(/^0+/, '');
+    this.ctx.audio.sfx('tap', { volume: 0.4, pitch: k === 'del' ? 0.8 : 1 });
+    this.paintNum();
+  }
+
+  private submit(manual: boolean): void {
+    if (!this.open() || !this.text || this.text === this.sent) return;
+    this.sent = this.text;
+    this.ctx.send({ q: this.qi, g: Number(this.text) });
+    if (manual) { this.ctx.audio.sfx('click'); this.ctx.haptics(15); }
+    this.paintNum();
+  }
+
+  private paintNum(): void {
+    this.numEl.textContent = this.text ? fmt(Number(this.text)) : '?';
+    this.numEl.classList.toggle('empty', !this.text);
+    const done = !!this.text && this.sent === this.text;
+    this.okBtn.classList.toggle('done', done);
+    this.okBtn.textContent = done ? '✔ Abgegeben (ändern möglich)' : 'OK – Schätzung abgeben';
+  }
+
+  private onEvent(e: DuelEvent): void {
+    if (!e || typeof e !== 'object') return;
+    if (e.k === 'q') {
+      this.qi = e.i; this.qn = e.n; this.qAt = e.at; this.qW = e.w; this.unit = e.u; this.rev = null;
+      this.text = ''; this.sent = ''; this.autoSent = false;
+      this.chip.textContent = `Frage ${e.i + 1} von ${e.n}`;
+      this.unitChip.style.display = e.u ? '' : 'none'; this.unitChip.textContent = e.u ? `in ${e.u}` : '';
+      this.unitEl.textContent = e.u;
+      this.qEl.textContent = e.q;
+      this.padView.classList.remove('off'); this.revView.classList.add('off');
+      this.dotEls.forEach((d) => d.classList.remove('on'));
+      this.paintNum();
+      this.ctx.audio.sfx('whoosh', { volume: 0.4 });
+    } else if (e.k === 'r') {
+      if (e.i !== this.qi) return;
+      this.rev = { t: 0, a: e.a, g: e.g, p: e.p, best: e.best };
+      this.padView.classList.add('off'); this.revView.classList.remove('off');
+      this.cv.resize();
+      this.truthEl.textContent = `Richtig: ${fmt(e.a)}${this.unit ? ' ' + this.unit : ''}`;
+      this.buildRows(e);
+      const mine = e.p[this.me] ?? 0;
+      this.chip.textContent = e.g[this.me] < 0 ? '⏱ Keine Schätzung' : e.best.includes(this.me) ? `🏆 Am nächsten dran! +${mine}` : `+${mine} Punkte`;
+      this.ctx.audio.sfx(e.best.includes(this.me) ? 'win' : mine > 500 ? 'score' : 'miss', { volume: 0.7 });
+    }
+  }
+
+  private buildRows(e: Extract<DuelEvent, { k: 'r' }>): void {
+    const order = this.ctx.players.map((_, i) => i).filter((i) => e.g[i] >= 0)
+      .sort((a, b) => e.p[b] - e.p[a] || Math.abs(Math.log((e.g[a] || 1) / e.a)) - Math.abs(Math.log((e.g[b] || 1) / e.a)));
+    const show = order.slice(0, 3);
+    if (this.me >= 0 && !show.includes(this.me)) show.push(this.me);
+    const rows = show.map((i) => {
+      const p = this.ctx.players[i];
+      const r = h('div', 'sd-row' + (i === this.me ? ' me' : ''));
+      const pos = order.indexOf(i);
+      r.append(h('span', '', e.g[i] < 0 ? '–' : `${pos + 1}.`), h('span', '', p.emoji), h('span', 'nm', i === this.me ? `${p.name} (du)` : p.name), h('span', '', e.g[i] < 0 ? 'keine Antwort' : fmt(e.g[i])), h('b', 'pt', `+${e.p[i]}`));
+      return r;
+    });
+    this.rowsEl.replaceChildren(...rows);
+  }
+
+  applySnapshot(s: unknown): void {
+    const sn = s as { d?: number[] };
+    if (Array.isArray(sn.d) && !this.rev) { const on = new Set(sn.d); this.dotEls.forEach((d, i) => d.classList.toggle('on', on.has(i))); }
+  }
+
+  render(dt: number): void {
+    const now = this.ctx.now();
+    if (this.qi >= 0 && !this.rev) {
+      const f = Math.max(0, Math.min(1, 1 - (now - this.qAt) / this.qW));
+      this.timerBar.style.transform = `scaleX(${f})`;
+      this.timerBar.style.background = f < 0.25 ? '#ff5d6c' : '#ffd23f';
+      // send what is typed shortly before the deadline even if OK was never pressed
+      if (!this.autoSent && now > this.qAt + this.qW - 450) { this.autoSent = true; this.submit(false); }
+    } else if (this.rev) { this.timerBar.style.transform = 'scaleX(0)'; this.rev.t += dt; this.drawReveal(); }
+  }
+
+  private nice(lo: number, hi: number, log: boolean): number[] {
+    const out: number[] = [];
+    if (log) {
+      const decades = Math.log10(hi / lo);
+      const mults = decades > 3.2 ? [1] : [1, 2, 5];
+      for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of mults) { const v = m * Math.pow(10, e); if (v >= lo && v <= hi) out.push(v); }
+      return out;
+    }
+    const span = hi - lo, raw = span / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw;
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(v);
+    return out;
+  }
+
+  private drawReveal(): void {
+    const r = this.rev!;
+    const g = this.cv.ctx, w = this.cv.width(), hh = this.cv.height();
+    if (w < 40 || hh < 60) return;
+    g.clearRect(0, 0, w, hh);
+    const entries: { i: number; v: number }[] = [];
+    r.g.forEach((v, i) => { if (v >= 0) entries.push({ i, v }); });
+    const pos = entries.map((e) => e.v).filter((v) => v > 0);
+    const lo0 = Math.min(r.a, ...(pos.length ? pos : [r.a])), hi0 = Math.max(r.a, ...(pos.length ? pos : [r.a]));
+    const log = hi0 / lo0 > 6;
+    let lo = lo0, hi = hi0;
+    if (log) { lo = lo0 / 1.6; hi = hi0 * 1.6; } else { const pad = Math.max((hi - lo) * 0.14, hi * 0.05); lo = Math.max(0, lo - pad); hi += pad; }
+    const padX = 26, x0 = padX, x1 = w - padX;
+    const map = (v: number): number => {
+      const val = v <= 0 ? lo : v;
+      const t = log ? (Math.log(Math.max(val, lo)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : (val - lo) / (hi - lo || 1);
+      return x0 + Math.max(0, Math.min(1, t)) * (x1 - x0);
+    };
+    const axisY = hh - 28;
+    g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 - 8, axisY); g.lineTo(x1 + 8, axisY); g.stroke();
+    g.fillStyle = '#ffffffcc'; g.font = `600 12px ${FONT}`; g.textAlign = 'center';
+    for (const t of this.nice(lo, hi, log)) { const x = map(t); g.beginPath(); g.moveTo(x, axisY - 5); g.lineTo(x, axisY + 5); g.stroke(); g.fillText(fmt(t), x, axisY + 20); }
+    // bubbles
+    const order = [...entries].sort((a, b) => Math.abs(Math.log((b.v || 1) / r.a)) - Math.abs(Math.log((a.v || 1) / r.a)));
+    const appear = new Map<number, number>(); order.forEach((e, k) => appear.set(e.i, 0.35 + k * (this.reduced ? 0.05 : 0.24)));
+    const tTruth = 0.35 + order.length * (this.reduced ? 0.05 : 0.24) + 0.5;
+    const sorted = [...entries].sort((a, b) => map(a.v) - map(b.v));
+    const lastX: number[] = []; const lvl = new Map<number, number>();
+    for (const e of sorted) { const x = map(e.v); let l = 0; while (lastX[l] !== undefined && x - lastX[l] < 50) l++; lastX[l] = x; lvl.set(e.i, l); }
+    const maxL = Math.max(0, ...lvl.values());
+    const stepY = Math.min(44, (axisY - 70) / (maxL + 0.6));
+    const rad = Math.max(12, Math.min(17, stepY * 0.42));
+    for (const e of sorted) {
+      const ap = appear.get(e.i)!; if (r.t < ap) continue;
+      const k = this.reduced ? 1 : Math.min(1, (r.t - ap) / 0.25);
+      const ease = 1 - Math.pow(1 - k, 3);
+      const x = map(e.v), yT = axisY - 24 - (lvl.get(e.i) ?? 0) * stepY, y = axisY - (axisY - yT) * ease;
+      const p = this.ctx.players[e.i], best = r.best.includes(e.i) && r.t > tTruth;
+      g.globalAlpha = Math.min(1, k * 1.5);
+      g.strokeStyle = '#ffffff44'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x, axisY); g.stroke();
+      g.fillStyle = p.color; g.strokeStyle = e.i === this.me ? '#fff' : '#0b0320'; g.lineWidth = e.i === this.me ? 4 : 2;
+      g.beginPath(); g.arc(x, y, rad * (best ? 1.2 : 1), 0, 6.3); g.fill(); g.stroke();
+      g.font = `${Math.round(rad * 1.1)}px ${FONT}`; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(p.emoji, x, y + 1); g.textBaseline = 'alphabetic';
+      g.font = `700 11px ${FONT}`; g.fillStyle = '#fff'; g.fillText(fmt(e.v), x, y - rad - 3);
+      if (best) { g.font = `16px ${FONT}`; g.fillText('👑', x, y - rad - 16); }
+      g.globalAlpha = 1;
+    }
+    // the true value
+    if (r.t >= tTruth) {
+      const k = this.reduced ? 1 : Math.min(1, (r.t - tTruth) / 0.35);
+      const x = map(r.a), yTop = 6 + 14, y = yTop + (axisY - 8 - yTop) * (1 - Math.pow(1 - k, 2));
+      g.strokeStyle = '#ffe66b'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 8); g.lineTo(x, axisY); g.stroke();
+      g.fillStyle = '#ffe66b'; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
+      g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.strokeText('★', x, y); g.fillText('★', x, y);
+      g.font = `900 13px ${FONT}`; g.fillStyle = '#ffe66b'; g.fillText(fmt(r.a), Math.max(30, Math.min(w - 30, x)), axisY + 20 + 14);
+    }
+  }
+
+  end(): void {
+    this.alive = false;
+    this.timers.forEach(clearTimeout);
+    this.offs.forEach((f) => f());
+    this.offs = [];
+    this.styleEl?.remove();
+    this.root.remove();
+  }
+}
