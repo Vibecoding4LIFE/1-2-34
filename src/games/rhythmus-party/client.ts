@@ -1,6 +1,7 @@
 // Rhythmus-Party client (canvas). Lanes use colour + shape + key label. The backing track is generated with WebAudio in a
 // game-local AudioContext, scheduled against the shared clock (ctx.now()); the stage's own background music is switched off
 // while the song plays. Each hit plays the melody note of that chart note, so only hit notes make the tune audible.
+import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { getSettings, onSettings } from '../../core/app-settings';
 import { OVERLAY } from '../../core/ranking';
@@ -85,6 +86,7 @@ export class RhythmClient implements ClientGame {
   private score = 0; private combo = 0; private maxCombo = 0; private counts = [0, 0, 0, 0];
   private hits: [number, number][] = []; private cnt = 0; private sent = 0; private flushT = 0;
   private laneFlash: number[] = []; private fx: Fx[] = [];
+  private calLand: boolean | null = null;
   private cal = 0; private time = 0; private shake = 0;
   private max = 1;
   private countSfx = 99;
@@ -107,9 +109,9 @@ export class RhythmClient implements ClientGame {
     const cv = ctx.createCanvas(this.root); this.g = cv.ctx; this.W = cv.width; this.H = cv.height; cv.canvas.style.touchAction = 'none';
     // calibration widget (bottom left, under the hit line)
     this.calEl = document.createElement('div');
-    this.calEl.style.cssText = 'position:absolute;left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:44px 44px;gap:4px 6px;color:#fff;font-weight:800;font-size:14px;background:#0b0320aa;border-radius:14px;padding:4px 6px;text-align:center';
+    this.calEl.style.cssText = 'position:absolute;left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:44px 44px;gap:2px 4px;justify-content:center;color:#fff;font-weight:800;font-size:14px;background:#0b0320aa;border-radius:14px;padding:4px 3px;text-align:center;box-sizing:border-box;width:98px';
     const mkb = (t: string, d: number) => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-label', d < 0 ? 'Takt früher' : 'Takt später'); b.style.cssText = 'width:44px;height:44px;border-radius:12px;border:2px solid #fff6;background:#2b1459;color:#fff;font-size:22px;font-weight:900;touch-action:manipulation'; b.addEventListener('click', () => this.setCal(this.cal + d)); return b; };
-    this.calVal = document.createElement('span'); this.calVal.style.cssText = 'grid-column:1/3;line-height:1.1;grid-row:1';
+    this.calVal = document.createElement('span'); this.calVal.style.cssText = 'grid-column:1/3;line-height:1.1;grid-row:1;font-size:13px;white-space:nowrap';
     this.calEl.append(this.calVal, mkb('−', -10), mkb('+', 10));
     this.root.append(this.calEl); this.paintCal();
     if (!ctx.isSpectator) {
@@ -131,7 +133,7 @@ export class RhythmClient implements ClientGame {
   }
   hud(): string { return this.combo > 1 ? `Kombo ${this.combo}  ×${multiplier(this.combo)}` : ''; }
   private setCal(v: number): void { this.cal = Math.max(-CAL_LIMIT_MS, Math.min(CAL_LIMIT_MS, v)); saveCal(this.cal); this.paintCal(); this.ctx.audio.sfx('click'); }
-  private paintCal(): void { this.calVal.textContent = `Offset ${this.cal > 0 ? '+' : ''}${this.cal} ms`; }
+  private paintCal(): void { this.calVal.textContent = `Takt ${this.cal > 0 ? "+" : ""}${this.cal} ms`; }
 
   applySnapshot(s: unknown): void {
     const sn = s as { t0: number; s: number[]; c: number[] };
@@ -201,6 +203,8 @@ export class RhythmClient implements ClientGame {
 
   private draw(dt: number, songMs: number): void {
     const g = this.g, W = this.W(), H = this.H(), { x0, lw, wl, hitY } = this.layout(), L = this.chart.lanes;
+    const landNow = W > H * 1.25;                                          // portrait: calibration sits in the free right column
+    if (landNow !== this.calLand) { this.calLand = landNow; this.calEl.style.left = landNow ? '6px' : ''; this.calEl.style.right = landNow ? '' : '4px'; }
     const beat = songMs >= 0 ? ((songMs / this.chart.beatMs) % 1 + 1) % 1 : 0, pulse = Math.pow(1 - beat, 3);
     g.save();
     if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 4); g.translate((Math.random() - 0.5) * 6 * this.shake, 0); }
@@ -252,8 +256,9 @@ export class RhythmClient implements ClientGame {
     g.strokeText(String(this.score), 12, 30); g.fillText(String(this.score), 12, 30);
     g.font = `800 15px ${FONT}`; g.fillStyle = '#ffffffcc'; g.fillText(`${Math.min(100, Math.round((this.score / this.max) * 100))} %`, 12, 50);
     if (this.combo >= 2) {
-      g.textAlign = 'center'; g.font = `900 ${28 + Math.min(10, this.combo) * 0.8}px ${FONT}`; g.strokeText(`${this.combo}× Kombo`, wl / 2 + 4, 70); g.fillStyle = '#ffd23f'; g.fillText(`${this.combo}× Kombo`, wl / 2 + 4, 70);
-      g.font = `900 18px ${FONT}`; g.fillStyle = '#ff4fd8'; g.fillText(`Punkte ×${multiplier(this.combo)}`, wl / 2 + 4, 92);
+      g.textAlign = 'center'; g.fillStyle = '#ffd23f';
+      fitText(g, `${this.combo}× Kombo`, wl / 2 + 4, 70, wl - 16, 28 + Math.min(10, this.combo) * 0.8, { stroke: '#0b0320', lineWidth: 5 });
+      g.fillStyle = '#ff4fd8'; fitText(g, `Punkte ×${multiplier(this.combo)}`, wl / 2 + 4, 92, wl - 16, 18);
     }
     // count-in
     if (songMs < 0) {
@@ -262,9 +267,14 @@ export class RhythmClient implements ClientGame {
       const txt = s > 3 ? 'Bereit?' : String(s); g.globalAlpha = 0.9; g.strokeText(txt, wl / 2 + 4, H * 0.42); g.fillText(txt, wl / 2 + 4, H * 0.42); g.globalAlpha = 1;
     } else if (songMs > this.chart.endMs + 700) {
       const c = this.counts, tot = Math.max(1, this.chart.notes.length);
-      g.fillStyle = '#0b0320dd'; g.beginPath(); g.roundRect(wl / 2 - 150, H * 0.28, 308, 150, 20); g.fill();
-      g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `900 26px ${FONT}`; g.fillText(`Geschafft! ${Math.round(((c[0] + c[1]) / tot) * 100)} %`, wl / 2 + 4, H * 0.28 + 40);
-      g.font = `800 17px ${FONT}`; g.fillText(`★ ${c[0]}   ✓ ${c[1]}   ✗ ${c[2]}   Verpasst ${c[3]}`, wl / 2 + 4, H * 0.28 + 76); g.fillText(`Bester Kombo ${this.maxCombo}`, wl / 2 + 4, H * 0.28 + 104);
+      const bw = Math.min(308, wl - 8), bx = wl / 2 + 4, tw = bw - 16;
+      g.fillStyle = '#0b0320dd'; g.beginPath(); g.roundRect(bx - bw / 2, H * 0.28, bw, 176, 20); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'center';
+      fitText(g, `Geschafft! ${Math.round(((c[0] + c[1]) / tot) * 100)} %`, bx, H * 0.28 + 40, tw, 26);
+      fitText(g, `★ ${c[0]}  ✓ ${c[1]}  ✗ ${c[2]}  Verpasst ${c[3]}`, bx, H * 0.28 + 76, tw, 17, { weight: 800 });
+      fitText(g, `Bester Kombo ${this.maxCombo}`, bx, H * 0.28 + 104, tw, 17, { weight: 800 });
+      fitText(g, `Punkte: ${this.score}`, bx, H * 0.28 + 132, tw, 17, { weight: 800 });
+      fitText(g, 'Warte auf die anderen …', bx, H * 0.28 + 158, tw, 15, { weight: 700 });
     }
     g.restore();
   }

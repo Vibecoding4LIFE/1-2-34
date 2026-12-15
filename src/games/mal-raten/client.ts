@@ -18,7 +18,7 @@ const CSS = `
 .mr-head{padding-right:92px;display:flex;flex-direction:column;gap:2px;min-height:44px}
 .mr-line{font-weight:800;font-size:.95rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .mr-line small{opacity:.8}
-.mr-hint{font-weight:900;font-size:1.6rem;letter-spacing:.22em;color:#ffd23f;min-height:1.9rem;word-break:break-all}
+.mr-hint{font-weight:900;font-size:clamp(1.15rem,5.2vw,1.6rem);letter-spacing:.16em;color:#ffd23f;min-height:1.9rem;word-break:break-all}
 .mr-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-right:92px}
 .mr-bar i{display:block;height:100%;background:#ff7a59;transform-origin:left;width:100%}
 .mr-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}

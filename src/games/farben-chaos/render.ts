@@ -7,6 +7,7 @@ const CSS = `
 .fc-root{padding-right:96px}
 .fc-main{max-width:1000px;width:100%;margin:0 auto}
 .fc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:17px;min-height:28px}
+.fc-top span:empty{display:none}
 .fc-top span{background:rgba(255,255,255,.1);padding:3px 10px;border-radius:99px;white-space:nowrap}
 .fc-main{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 .fc-card{flex:1.1;min-height:120px;border-radius:26px;background:#120a26;border:4px solid #4b3a86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;transition:border-color .1s;container-type:inline-size;min-width:0}

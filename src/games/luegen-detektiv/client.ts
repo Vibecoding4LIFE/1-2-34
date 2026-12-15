@@ -20,7 +20,7 @@ const CSS = `
 .lgd-secret.t{background:#3ddc84;color:#06301a}.lgd-secret.f{background:#ff6b6b;color:#3a0707}
 .lgd-secret small{display:block;font-weight:700;font-size:.9rem;opacity:.85}
 .lgd-rx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.lgd-rxb{min-height:56px;border-radius:12px;border:3px solid #0b0320;background:rgba(255,255,255,.92);color:#2b1b3d;font-weight:800;font-size:.72rem;padding:2px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.lgd-rxb{min-height:56px;border-radius:12px;border:3px solid #0b0320;background:rgba(255,255,255,.92);color:#2b1b3d;font-weight:800;font-size:.72rem;padding:2px;overflow-wrap:anywhere;min-width:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .lgd-rxb b{font-size:1.5rem;line-height:1.1}
 .lgd-rxb.on{background:#ff9f1c;box-shadow:0 0 0 3px #fff}
 .lgd-votes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -39,9 +39,9 @@ const CSS = `
 .lgd-chip.me{outline:3px solid #ffd23f}
 @media (orientation:landscape) and (max-height:520px){
   .lgd{gap:6px;padding-top:4px}
-  .lgd-card{min-height:60px;font-size:1.05rem;padding:8px 12px}
+  .lgd-card{min-height:60px;font-size:1.25rem;padding:8px 12px}
   .lgd-secret{padding:6px 10px;font-size:1rem}.lgd-secret small{display:inline;margin-left:8px}
-  .lgd-rx{grid-template-columns:repeat(8,minmax(0,1fr))}.lgd-rxb{min-height:50px;font-size:.62rem}.lgd-rxb b{font-size:1.2rem}
+  .lgd-rx{grid-template-columns:repeat(8,minmax(0,1fr))}.lgd-rxb{min-height:50px;font-size:.72rem}.lgd-rxb b{font-size:1.2rem}
   .lgd-vb{min-height:60px;flex-direction:row;gap:10px}.lgd-vb b{font-size:1.6rem}
   .lgd-verdict{padding:6px;font-size:1.3rem}.lgd-note{padding:2px 0}
 }

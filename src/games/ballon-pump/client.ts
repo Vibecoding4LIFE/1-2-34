@@ -355,7 +355,7 @@ export class BalloonClient implements ClientGame {
     this.bankBtn.style.opacity = this.shownN() < 1 || this.lockT > 0 ? '0.55' : '1';
   }
 
-  private drawMain(lay: { cx: number; cy: number; r: number; focus: number }, color: string): void {
+  private drawMain(lay: { cx: number; cy: number; r: number; focus: number; btnTop: number }, color: string): void {
     const g = this.g;
     const i = lay.focus;
     const v = this.vis[i];
@@ -379,7 +379,7 @@ export class BalloonClient implements ClientGame {
       g.fillStyle = '#fff';
       fitText(g, `+${val}`, lay.cx + sway, lay.cy - rr * 0.02, Math.max(30, rr * 1.5), Math.max(18, Math.round(rr * 0.5)), { stroke: '#0b0320', lineWidth: 6, family: FONT, minPx: 14 });
     } else if (own && this.left > 0) {
-      g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; fitText(g, 'Tippen oder halten zum Pumpen', lay.cx, lay.cy + rr + 34, this.cw() - 24, 18, { family: FONT, minPx: 13 });
+      g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; fitText(g, 'Tippen oder halten zum Pumpen', lay.cx, Math.min(lay.cy + rr + 34, lay.btnTop - 30), this.cw() - 24, 18, { family: FONT, minPx: 13 });
     }
     if (strain) { // creak marks
       g.strokeStyle = '#fff'; g.lineWidth = 3; g.globalAlpha = 0.5 + 0.5 * Math.sin(this.time * 30);

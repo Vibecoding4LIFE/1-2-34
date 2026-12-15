@@ -1,6 +1,7 @@
 // Team-Tauziehen client (canvas). Top: team strength bars; middle: the rope with both crowds (they follow the knot);
 // bottom: the tap zone with an approach ring that closes exactly on the beat. Power-Moments swap the tap zone for four
 // symbol buttons (shape + colour + number, so they work without colour vision).
+import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { TEAM_COLORS, TEAM_NAMES } from '../_arena/team-match';
@@ -109,7 +110,7 @@ export class TugClient implements ClientGame {
       this.ctx.audio.sfx('tap', { pitch: g.grade === 'perfect' ? 1.5 + Math.min(10, this.combo) * 0.03 : 1.1, volume: 0.9 }); this.ctx.haptics(g.grade === 'perfect' ? 8 : 5);
       this.pops.push({ text: g.grade === 'perfect' ? '★ PERFEKT' : '✓ gut', t: 0, col: g.grade === 'perfect' ? '#ffe36b' : '#9ff3c4', x: 0 });
     }
-    if (this.pops.length > 6) this.pops.shift();
+    if (this.pops.length > 2) this.pops.shift();
     this.flush();
   }
   private qteTap(sym: number): void {
@@ -218,7 +219,7 @@ export class TugClient implements ClientGame {
     const f0 = this.snap ? sums[0] / tot : 0.5;
     g.fillStyle = TEAM_COLORS[0]; g.beginPath(); g.roundRect(12, y - 12, Math.max(6, w * f0), 26, 10); g.fill();
     g.fillStyle = TEAM_COLORS[1]; g.beginPath(); g.roundRect(12 + Math.max(6, w * f0), y - 12, Math.max(6, w * (1 - f0)) - 2, 26, 10); g.fill();
-    g.fillStyle = '#0b0320'; g.font = `900 16px ${FONT}`; g.textAlign = 'left'; g.fillText(`▲ ${TEAM_NAMES[0]}`, 20, y + 6); g.textAlign = 'right'; g.fillText(`${TEAM_NAMES[1]} ■`, Wu - 20, y + 6);
+    g.fillStyle = '#0b0320'; g.textAlign = 'left'; fitText(g, `▲ ${TEAM_NAMES[0]}`, 20, y + 6, Wu / 2 - 30, 16, { minPx: 11 }); g.textAlign = 'right'; fitText(g, `${TEAM_NAMES[1]} ■`, Wu - 20, y + 6, Wu / 2 - 30, 16, { minPx: 11 });
   }
 
   private drawBeat(g: CanvasRenderingContext2D, Wu: number, H: number, now: number, dt: number): void {
@@ -241,9 +242,9 @@ export class TugClient implements ClientGame {
     // one text line: Power-Moment warning beats combo / hint
     const nxt = this.plan.findIndex((p) => now < this.snap!.t0 + p.at);
     const left = nxt >= 0 ? this.snap.t0 + this.plan[nxt].at - now : 1e9;
-    g.font = `900 22px ${FONT}`;
-    if (left < 3500 && left > 0) { g.fillStyle = '#ff4fa3'; g.fillText(`⚡ Power-Moment in ${Math.ceil(left / 1000)} …`, cx, H * 0.6); }
-    else { g.fillStyle = '#ffd23f'; g.fillText(this.combo > 1 ? `Kombo ×${comboMult(this.combo).toFixed(1).replace('.', ',')}  🔥${this.combo}` : 'Tippe im Takt!', cx, H * 0.6); }
+    const land = Wu > H * 1.25, tx = land ? Wu * 0.2 : cx, ty = land ? cy : H * 0.6, tw = land ? Wu * 0.3 : Wu - 36;   // landscape: beside the ring
+    if (left < 3500 && left > 0) { g.fillStyle = '#ff4fa3'; fitText(g, `⚡ Power-Moment in ${Math.ceil(left / 1000)} …`, tx, ty, tw, 22); }
+    else { g.fillStyle = '#ffd23f'; fitText(g, this.combo > 1 ? `Kombo ×${comboMult(this.combo).toFixed(1).replace('.', ',')}  🔥${this.combo}` : 'Tippe im Takt!', tx, ty, tw, 22); }
     // beat dots
     for (let i = 0; i < 4; i++) { const k = Math.floor((now - this.snap.t0) / this.beatMs); const on = ((k % 4) + 4) % 4 === i; g.fillStyle = on ? '#ffd23f' : '#ffffff44'; g.beginPath(); g.arc(cx + (i - 1.5) * 26, H * 0.9, on ? 8 : 6, 0, 6.2832); g.fill(); }
   }
@@ -251,9 +252,9 @@ export class TugClient implements ClientGame {
   private drawPm(g: CanvasRenderingContext2D, Wu: number, H: number, q: number, now: number): void {
     const p = this.plan[q], start = this.t0() + p.at, left = Math.max(0, start + p.ms - now);
     g.fillStyle = '#2a0a3acc'; g.beginPath(); g.roundRect(8, H * 0.54, Wu - 16, H * 0.45, 24); g.fill();
-    g.fillStyle = '#ffd23f'; g.font = `900 ${Math.min(26, Wu / 14)}px ${FONT}`; g.textAlign = 'center';
+    g.fillStyle = '#ffd23f'; g.textAlign = 'center';
     const land = Wu > H * 1.25;
-    g.fillText(this.pmDone.has(q) ? '💪 Geschafft!' : '⚡ POWER-MOMENT!', land ? Wu * 0.3 : Wu / 2, land ? H * 0.54 + 44 : H * 0.585);
+    fitText(g, this.pmDone.has(q) ? '💪 Geschafft!' : '⚡ POWER-MOMENT!', land ? Wu * 0.3 : Wu / 2, land ? H * 0.54 + 44 : H * 0.585, (land ? Wu * 0.5 : Wu) - 36, Math.min(26, Wu / 14));
     // the sequence to copy
     const sw = Math.min(48, H * 0.09, (Wu - 40) / (p.len + 0.5));
     for (let k = 0; k < p.len; k++) {
@@ -278,17 +279,19 @@ export class TugClient implements ClientGame {
   private drawPops(g: CanvasRenderingContext2D, Wu: number, H: number, dt: number): void {
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const p = this.pops[i]; p.t += dt; if (p.t > 0.8) { this.pops.splice(i, 1); continue; }
-      g.globalAlpha = 1 - p.t / 0.8; g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#0b0320';
-      const y = H * 0.7 - p.t * 50 - i * 2; g.strokeText(p.text, Wu / 2, y); g.fillStyle = p.col; g.fillText(p.text, Wu / 2, y);
+      g.globalAlpha = 1 - p.t / 0.8; g.textAlign = 'center'; g.fillStyle = p.col;
+      const land = Wu > H * 1.25, y = (land ? H * 0.77 : H * 0.7) - p.t * 26 - (this.pops.length - 1 - i) * 30;
+      fitText(g, p.text, land ? Wu * 0.8 : Wu / 2, y, land ? Wu * 0.3 : Wu - 36, 26, { stroke: '#0b0320', lineWidth: 5 });
     }
     g.globalAlpha = 1;
   }
 
   private drawEnd(g: CanvasRenderingContext2D, Wu: number, H: number): void {
     const w = this.rope < -0.01 ? 0 : this.rope > 0.01 ? 1 : -1;
-    g.fillStyle = '#0b0320cc'; g.beginPath(); g.roundRect(Wu / 2 - 160, H * 0.2, 320, 70, 20); g.fill();
-    g.fillStyle = w < 0 ? '#fff' : TEAM_COLORS[w]; g.font = `900 28px ${FONT}`; g.textAlign = 'center';
-    g.fillText(w < 0 ? 'Unentschieden!' : `${w === 0 ? '▲' : '■'} Team ${TEAM_NAMES[w]} gewinnt!`, Wu / 2, H * 0.2 + 44);
+    const bw = Math.min(320, Wu - 16);
+    g.fillStyle = '#0b0320cc'; g.beginPath(); g.roundRect(Wu / 2 - bw / 2, H * 0.2, bw, 70, 20); g.fill();
+    g.fillStyle = w < 0 ? '#fff' : TEAM_COLORS[w]; g.textAlign = 'center';
+    fitText(g, w < 0 ? 'Unentschieden!' : `${w === 0 ? '▲' : '■'} Team ${TEAM_NAMES[w]} gewinnt!`, Wu / 2, H * 0.2 + 44, bw - 20, 28);
   }
 
   end(): void { this.offs.forEach((f) => f()); this.offs = []; this.root?.remove(); }

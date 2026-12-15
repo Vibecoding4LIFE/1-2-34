@@ -41,8 +41,8 @@ const CSS = `
 .sd-react.wait{background:#1c1440}.sd-react.arm{background:#3a1440}.sd-react.go{background:#ffd23f;color:#1a1033}.sd-react.bad{background:#7a1020}.sd-react.ok{background:#0f5a3c}
 .sd-react .t{font-weight:900;font-size:clamp(34px,11vmin,90px);text-align:center;padding:0 12px}
 .sd-react .s{font-weight:800;font-size:clamp(16px,4vmin,24px);opacity:.9}
-.sd-pips{display:flex;gap:10px;margin-top:8px}
-.sd-pips b{background:#0b0320aa;border-radius:12px;padding:4px 10px;font-size:16px;color:#fff}
+.sd-pips{display:flex;gap:6px 8px;margin-top:8px;flex-wrap:wrap;justify-content:center;max-width:100%;padding:0 6px}
+.sd-pips b{background:#0b0320aa;border-radius:12px;padding:4px 10px;font-size:16px;color:#fff;white-space:nowrap}
 .sd-seq{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:clamp(70px,18vmin,120px)}
 .sd-sym{width:clamp(56px,16vmin,100px);height:clamp(56px,16vmin,100px);border-radius:20px;border:4px solid #0b0320;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,10vmin,64px);color:#0b0320;font-weight:900;animation:sd-pop .35s both}
 .sd-pal{display:grid;gap:10px;width:min(480px,100%);margin-top:10px}
@@ -51,6 +51,7 @@ const CSS = `
 .sd-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0b0320}
 .sd-btn[disabled]{filter:grayscale(.8) brightness(.6);cursor:default}
 .sd-btn b{position:absolute;left:9px;top:3px;font-size:16px;opacity:.8}
+.sd-main .sd-msg{padding-right:${OVERLAY.right}px;text-wrap:balance}
 .sd-msg{font-weight:900;font-size:clamp(20px,5vmin,30px);text-align:center;min-height:1.3em}
 .sd-card{background:#ffffff14;border:3px solid #ffffff33;border-radius:26px;padding:10px 16px;text-align:center;min-width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:4px}
 .sd-card .rule{font-weight:900;font-size:clamp(16px,4vmin,24px);background:#ffd23f;color:#1a1033;border-radius:999px;padding:3px 12px}

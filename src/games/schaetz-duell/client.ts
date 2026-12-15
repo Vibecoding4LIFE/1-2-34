@@ -50,6 +50,7 @@ const CSS = `
  .sd-head{padding-right:0}
  .sd-disp{margin-right:94px;min-height:52px;padding:4px 14px}
  .sd-view{overflow:hidden}
+ .sd-cv{margin-right:94px}
  .sd-pad{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr)}
  .sd-pad .sd-k:nth-child(1){grid-area:3/1}.sd-pad .sd-k:nth-child(2){grid-area:3/2}.sd-pad .sd-k:nth-child(3){grid-area:3/3}
  .sd-pad .sd-k:nth-child(4){grid-area:2/1}.sd-pad .sd-k:nth-child(5){grid-area:2/2}.sd-pad .sd-k:nth-child(6){grid-area:2/3}
