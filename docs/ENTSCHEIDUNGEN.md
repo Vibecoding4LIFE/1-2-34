@@ -5,7 +5,7 @@ Nur festgehalten, noch nicht gebaut. Gebaut wird erst auf Zuruf.
 ## Gesetzt
 - **Farbkampf** wird als neues Minispiel (Nr. 26) umgesetzt: alle tippen gleichzeitig, Kleckse in Spielerfarbe, größte Fläche gewinnt. Assets: Kenney Splat Pack.
 - **Alles bleibt 2D.** Kein Brettspiel, kein 3D (der 3D-Prototyp liegt unter `prototypes/3d-spieltisch`, wird nicht weiterverfolgt).
-- **Font:** Fredoka (Google Fonts, SIL OFL; zuvor Chewy, am Ende auf Wunsch getauscht). Kenney Future ist zu technisch und fliegt raus.
+- **Font:** Titan One (Google Fonts, SIL OFL; zuvor Chewy, dann Fredoka, auf Wunsch zu dünn). Kenney Future ist zu technisch und fliegt raus.
 
 ## Auswahl Katalog Runde 2 (noch nicht gebaut)
 1. **Oberfläche:** Variante C (Karton-Sticker: Cremepapier mit Rasterpunkten, dicke Umrisse, Sticker-Knöpfe) mit dem Aufbau von Variante D (Kachel-Raster: große Kacheln für Erstellen/Beitreten, kleine für den Rest).

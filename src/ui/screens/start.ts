@@ -50,7 +50,7 @@ function openCredits(): void {
   const row = (name: string, what: string) => h('p', null, h('b', null, name), what);
   openSheet(t('credits.title'), h('div', { class: 'credits-list' },
     row('Kenney (kenney.nl)', t('credits.kenney')),
-    row('The Fredoka Project Authors', t('credits.chewy'))));
+    row('Rodrigo Fuenzalida', t('credits.chewy'))));
 }
 
 function tile(emoji: string, label: string, on: () => void, cls = ''): HTMLElement {
