@@ -19,4 +19,7 @@ Nur festgehalten, noch nicht gebaut. Gebaut wird erst auf Zuruf.
 - **Ladebildschirm:** Zeigt eine Vorschau des Spiels (wie im Mockup „3 · Animation" des Katalogs), unten eine Ladezeile.
 
 ## Lizenz-Regel
-Nur CC0 (Kenney) kommt als lose Datei ins öffentliche Repo. Alles andere wird nur im fertigen Spiel eingebettet. Siehe `docs/RECHERCHE-3D.md` für die Quellen.
+Nur CC0 (Kenney) kommt als lose Datei ins öffentliche Repo. Alles andere wird nur im fertigen Spiel eingebettet (Spiel ist nur unter Freunden, Entscheidung des Nutzers: Packs mit Weitergabe-Verbot und ohne Lizenzdatei sind für den Spielbetrieb ok). Siehe `docs/RECHERCHE-3D.md` für die Quellen.
+
+## Credits (beschlossen, noch nicht gebaut)
+Klein und unauffällig in einer Ecke des Startbildschirms. Genannt werden: Kenney (CC0), Gumdrop Icons, DANI MACCARI (CuteDice), Will Tice / unTied Games (Pixel Effects), gvesster (Free Icon Pack), dobo_ui (Cozy UI), Basic GUI Bundle (Autor unbekannt), Chewy (SIL OFL). Nur die Assets, die wirklich verwendet werden.
