@@ -1,5 +1,5 @@
 import { h } from '../dom';
-import { btn } from '../kit';
+import { openSheet } from '../kit';
 import { t } from '../../i18n';
 import type { Screen } from '../router';
 import { audio } from '../../audio';
@@ -19,18 +19,20 @@ export function createStartScreen(a: StartActions): Screen {
   const confettiBg = h('div', { class: 'bg-confetti', 'aria-hidden': 'true' },
     Array.from({ length: 18 }, (_, i) => h('i', { style: `--i:${i};--x:${(i * 53) % 100}%;--s:${8 + ((i * 7) % 14)}px;--d:${6 + ((i * 3) % 7)}s` })));
   const menu = h('div', { class: 'start-menu' },
-    btn(t('start.create'), { kind: 'pink', class: 'big', onClick: a.create }),
-    btn(t('start.join'), { kind: 'yellow', class: 'big net-only', onClick: a.join }),
-    h('div', { class: 'tile-row' },
-      tile('🏆', t('start.leaderboards'), a.leaderboards, 'net-only'),
-      tile('📊', t('start.stats'), a.stats),
-      tile('⚙️', t('start.settings'), a.settings),
-      tile('❓', t('start.howto'), a.howto),
-      tile('📺', t('start.tv'), a.tv, 'tile-tv net-only')));
+    h('div', { class: 'tile-grid' },
+      tile('🎲', t('start.create'), a.create, 't-tile big create'),
+      tile('🎟️', t('start.join'), a.join, 't-tile big join net-only'),
+      tile('🏆', t('start.leaderboards'), a.leaderboards, 't-tile board net-only'),
+      tile('📊', t('start.stats'), a.stats, 't-tile stats'),
+      tile('⚙️', t('start.settings'), a.settings, 't-tile sett'),
+      tile('❓', t('start.howto'), a.howto, 't-tile how'),
+      tile('📺', t('start.tv'), a.tv, 't-tile tv net-only')));
   const meBtn = a.me ? h('button', { type: 'button', class: 'me-chip', 'aria-label': t('start.profile'), on: { click: () => { audio.sfx('click'); a.profile(); } } }, avatar(a.me, 34), h('span', null, a.me.name)) : null;
+  const credits = h('button', { type: 'button', class: 'credits-link' }, t('credits.link'));
+  credits.addEventListener('click', () => { audio.sfx('click'); openCredits(); });
   const el = h('div', { class: 'start' }, confettiBg, meBtn,
     h('div', { class: 'start-hero' }, logo(), h('p', { class: 'tagline' }, t('start.tagline')), a.daily ? dailyCard(a.daily, a.stats) : null),
-    menu);
+    menu, credits);
   return { el, shown: () => audio.music('start') };
 }
 
@@ -43,8 +45,16 @@ function dailyCard(d: DailyInfo, open: () => void): HTMLElement {
   return b;
 }
 
+/** Small corner credits: everything that is used in the game and has to be named. */
+function openCredits(): void {
+  const row = (name: string, what: string) => h('p', null, h('b', null, name), what);
+  openSheet(t('credits.title'), h('div', { class: 'credits-list' },
+    row('Kenney (kenney.nl)', t('credits.kenney')),
+    row('The Chewy Project Authors', t('credits.chewy'))));
+}
+
 function tile(emoji: string, label: string, on: () => void, cls = ''): HTMLElement {
-  const b = h('button', { class: `tile ${cls}`, type: 'button' }, h('span', { class: 'tile-e', 'aria-hidden': 'true' }, emoji), h('span', null, label));
+  const b = h('button', { class: cls.includes('t-tile') ? cls : `tile ${cls}`, type: 'button' }, h('span', { class: 'tile-e', 'aria-hidden': 'true' }, emoji), h('span', null, label));
   b.addEventListener('click', () => { audio.sfx('click'); on(); });
   return b;
 }

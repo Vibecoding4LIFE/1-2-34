@@ -26,3 +26,7 @@ Klein und unauffällig in einer Ecke des Startbildschirms. Genannt werden: Kenne
 
 ## Katalog Runde 3: verworfen
 Toonway Filled und Gumdrop-Pastell sind verworfen (Toonway ohne Umlaute, Gumdrop hat zu wenige Icons). Es gilt wieder die Auswahl aus Runde 2: Karton-Sticker mit Kachel-Raster, Chewy, Farbkampf A+B, keine Animation, Kopf-Sticker, Ton B, Credits-Ecke.
+
+## Stand der Umsetzung (Entwicklungsbranch)
+- **Gebaut:** Schritt 1 (Kopf-Sticker als Figuren, Form+Farbe pro Raum einmalig, Sperre in der Auswahl) und Schritt 2 (Karton-Sticker-Oberfläche mit Kachel-Raster, Chewy, Credits-Ecke) für die Menü-Bildschirme: Start, Profil, Beitreten, Lobby, Listen, Einstellungen. Spiele, Intro, Ergebnis und Finale behalten den dunklen Party-Look.
+- **Offen:** Schritt 3 (Ton Weich), Schritt 4 (Farbkampf als Spiel 26).

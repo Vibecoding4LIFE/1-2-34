@@ -33,6 +33,7 @@ export class Router {
     const old = this.cur;
     if (old) { old.destroy?.(); old.el.remove(); }
     next.el.classList.add('screen');
+    if (next.el.matches('.start, .lobby, .page:not(.loading)')) next.el.classList.add('paper'); // menu screens get the Karton-Sticker look
     this.layer.appendChild(next.el);
     this.cur = next;
     next.shown?.();

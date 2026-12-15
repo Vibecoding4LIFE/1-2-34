@@ -1,0 +1,8 @@
+Chewy (Regular), Copyright 2010 The Chewy Project Authors (https://github.com/tyssre/Chewy)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://openfontlicense.org
+
+The font may be used, studied, modified and redistributed freely, including
+embedded in applications and web pages. It may not be sold on its own.
+File: latin subset from Google Fonts (Chewy-Regular.woff2).
