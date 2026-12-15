@@ -24,7 +24,5 @@ Nur CC0 (Kenney) kommt als lose Datei ins öffentliche Repo. Alles andere wird n
 ## Credits (beschlossen, noch nicht gebaut)
 Klein und unauffällig in einer Ecke des Startbildschirms. Genannt werden: Kenney (CC0), Gumdrop Icons, DANI MACCARI (CuteDice), Will Tice / unTied Games (Pixel Effects), gvesster (Free Icon Pack), dobo_ui (Cozy UI), Basic GUI Bundle (Autor unbekannt), Chewy (SIL OFL). Nur die Assets, die wirklich verwendet werden.
 
-## Korrektur nach Katalog Runde 3 (noch nicht gebaut)
-- **Font bleibt Chewy.** Toonway Filled ist verworfen (keine Umlaute).
-- **Oberfläche:** Variante C "Gumdrop-Pastell" (helle Pillen, Gumdrop-Icons, rote/blau umgefärbte Knöpfe) ersetzt Karton-Sticker (C aus Runde 2). Aufbau bleibt das Kachel-Raster.
-- Übrige Auswahl aus Runde 2 (Farbkampf A+B, keine Animation, Kopf-Sticker, Ton B) und Credits-Ecke bleiben.
+## Katalog Runde 3: verworfen
+Toonway Filled und Gumdrop-Pastell sind verworfen (Toonway ohne Umlaute, Gumdrop hat zu wenige Icons). Es gilt wieder die Auswahl aus Runde 2: Karton-Sticker mit Kachel-Raster, Chewy, Farbkampf A+B, keine Animation, Kopf-Sticker, Ton B, Credits-Ecke.
