@@ -88,7 +88,7 @@ export class TowerClient implements ClientGame {
       this.debris.push({ x: r.x, y: topY + BLOCK_H * 1.2, w: r.oldW, vx: (r.x > r.oldCx ? 1 : -1) * 30, vy: 0, rot: 0, vr: (r.x > r.oldCx ? 1 : -1) * 1.5, type, life: 2.5 });
       a.sfx('miss'); a.sfx('explode', { volume: 0.4, pitch: 0.7 }); this.ctx.haptics([40, 40, 100]);
       this.shake = this.reduced ? 0 : 0.5;
-      this.msg = `Daneben! ${tw.h} Blöcke`;
+      this.msg = `Daneben! ${tw.h} ${tw.h === 1 ? 'Block' : 'Blöcke'}`;
       return;
     }
     this.placed.push({ cx: tw.cx, w: tw.w, type, landT: this.time });
@@ -276,6 +276,7 @@ export class TowerClient implements ClientGame {
     g.fillText(tw.h === 1 ? 'Block' : 'Blöcke', 16, big ? 104 : 94);
     if (tw.over) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
+      { const bw = Math.min(W - 80, 300); g.fillStyle = 'rgba(11,3,32,.6)'; g.beginPath(); g.roundRect((W - OVERLAY.right * 0.4) / 2 - bw / 2, H * 0.3 - 28, bw, 100, 14); g.fill(); }
       outlinedText(g, 'Turm gekippt!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(40, W / 9), '#ff7a8a', '#0b0320', W - 110);
       const cx = (W - OVERLAY.right * 0.4) / 2; g.fillStyle = '#fff'; fitText(g, this.msg, cx, H * 0.3 + 36, W - 110, big ? 20 : 17, { weight: 700 }); fitText(g, 'Warte auf die anderen …', cx, H * 0.3 + 60, W - 110, big ? 20 : 17, { weight: 700 });
     } else if (this.rel() < 700 && this.tw.h === 0) {

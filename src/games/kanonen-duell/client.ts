@@ -370,13 +370,13 @@ export class DuelClient implements ClientGame {
   private drawWind(g: CanvasRenderingContext2D, sn: DuelSnapshot, W: number, gy: number, time: number): void {
     const w = sn.ph >= 1 ? sn.w : 0;
     const x = 40, y = 52;
-    g.fillStyle = '#0b0320aa'; g.beginPath(); g.roundRect(x - 30, y - 14, 132, 30, 10); g.fill();
+    g.fillStyle = '#0b0320aa'; g.beginPath(); g.roundRect(x - 30, y - 14, 164, 30, 10); g.fill();
     g.fillStyle = '#fff'; g.font = `900 16px ${FONT}`; g.textAlign = 'left'; g.fillText(sn.r ? `R${sn.r} Wind` : 'Wind', x - 22, y + 6);
     const dir = w >= 0 ? 1 : -1, L = Math.min(30, 6 + Math.abs(w) * 0.7);
     const sway = this.rm ? 0 : Math.sin(time * 4) * 1.5;
-    g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 50 - dir * L / 2, y + sway * 0); g.lineTo(x + 50 + dir * L / 2, y); g.stroke();
-    g.beginPath(); g.moveTo(x + 50 + dir * L / 2, y); g.lineTo(x + 50 + dir * (L / 2 - 8), y - 6 + sway); g.moveTo(x + 50 + dir * L / 2, y); g.lineTo(x + 50 + dir * (L / 2 - 8), y + 6 - sway); g.stroke(); g.lineCap = 'butt';
-    g.font = `900 16px ${FONT}`; g.textAlign = 'right'; g.fillText(String(Math.abs(w)), x + 98, y + 6);
+    g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 82 - dir * L / 2, y + sway * 0); g.lineTo(x + 82 + dir * L / 2, y); g.stroke();
+    g.beginPath(); g.moveTo(x + 82 + dir * L / 2, y); g.lineTo(x + 82 + dir * (L / 2 - 8), y - 6 + sway); g.moveTo(x + 82 + dir * L / 2, y); g.lineTo(x + 82 + dir * (L / 2 - 8), y + 6 - sway); g.stroke(); g.lineCap = 'butt';
+    g.font = `900 16px ${FONT}`; g.textAlign = 'right'; g.fillText(String(Math.abs(w)), x + 126, y + 6);
     void W; void gy;
   }
 

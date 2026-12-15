@@ -172,7 +172,7 @@ export class DuelGame {
   result(): Ranking {
     const scores: Record<PlayerId, number> = {};
     for (const id of this.ids) scores[id] = this.st[id].score;
-    const placements = rankByScore(scores, true);
+    const placements = rankByScore(scores, true).map((p) => ({ ...p, label: `${p.score} Punkte` }));
     const hl: Highlight[] = [];
     const sniper = [...this.ids].sort((a, b) => this.st[b].bestAcc - this.st[a].bestAcc)[0];
     if (sniper && this.st[sniper].bestAcc >= 900) hl.push({ title: this.st[sniper].exact > 0 ? 'Volltreffer' : 'Scharfschütze', playerId: sniper, detail: this.st[sniper].exact > 0 ? 'genau getroffen' : `${(this.st[sniper].bestAcc / 10).toFixed(0)} % genau` });

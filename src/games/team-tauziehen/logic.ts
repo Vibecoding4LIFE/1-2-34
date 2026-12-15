@@ -223,7 +223,7 @@ export class TugGame {
     const w = this.winner();
     const keys: Record<PlayerId, number> = {}, raw: Record<PlayerId, number> = {};
     this.ids.forEach((id, i) => { const c = Math.round(this.st[i].contrib * 10); raw[id] = c; keys[id] = (w < 0 ? 1 : this.team[i] === w ? 2 : 0) * 1e7 + c; });
-    const placements = rankByScore(keys).map((p) => ({ ...p, score: raw[p.playerId] }));
+    const placements = rankByScore(keys).map((p) => ({ ...p, score: raw[p.playerId], label: `${(raw[p.playerId] / 10).toFixed(1).replace('.', ',')} Zugkraft` }));
     const hl: Highlight[] = [];
     const best = (f: (i: number) => number): number => { let b = 0; for (let i = 1; i < this.n; i++) if (f(i) > f(b)) b = i; return b; };
     const acc = best((i) => (this.st[i].perfects * 3 + this.st[i].goods) / (1 + this.st[i].offs * 0.5 + 1));

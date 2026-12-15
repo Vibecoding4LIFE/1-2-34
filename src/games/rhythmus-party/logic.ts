@@ -215,7 +215,7 @@ export class RhythmGame {
     const st = this.settledStats();
     const scores: Record<PlayerId, number> = {};
     this.ids.forEach((id, i) => { scores[id] = st[i].score; });
-    const placements = rankByScore(scores, true);
+    const placements = rankByScore(scores, true).map((p) => ({ ...p, label: `${String(p.score).replace(/\B(?=(\d{3})+$)/g, '.')} Punkte` }));
     const hl: Highlight[] = [];
     const best = (f: (i: number) => number): number => { let b = 0; for (let i = 1; i < this.n; i++) if (f(i) > f(b)) b = i; return b; };
     const total = Math.max(1, this.chart.notes.length);

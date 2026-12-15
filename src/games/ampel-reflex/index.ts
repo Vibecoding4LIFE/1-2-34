@@ -133,7 +133,7 @@ class AmpelHost implements HostGame {
     const missing = Math.max(0, this.rounds - Math.max(0, this.r + 1));
     const scores: Record<PlayerId, number> = {};
     for (const p of this.ctx.players) scores[p.id] = this.sums[p.id] + (cut ? (this.res[p.id] ?? MISS_MS) : 0) + missing * MISS_MS;
-    const placements = rankByScore(scores, false);
+    const placements = rankByScore(scores, false).map((pl) => ({ ...pl, label: `Ø ${Math.round(pl.score / Math.max(1, this.rounds))} ms` }));
     const highlights: Highlight[] = [];
     const fastest = Object.entries(this.best).sort((a, b) => a[1] - b[1])[0];
     if (fastest) highlights.push({ title: 'Schnellster Finger', playerId: fastest[0], detail: `${fastest[1]} ms` });

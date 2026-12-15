@@ -193,7 +193,7 @@ export class MemoryGame {
   result(): Ranking {
     const scores: Record<PlayerId, number> = {};
     for (const id of this.ids) scores[id] = this.scoreOf(id);
-    const placements = rankByScore(scores, true);
+    const placements = rankByScore(scores, true).map((pl) => (this.st[pl.playerId].best > 0 ? { ...pl, label: `Folge ${this.st[pl.playerId].best}` } : pl));
     const hl: Highlight[] = [];
     const top = [...this.ids].sort((a, b) => this.st[b].best - this.st[a].best)[0];
     if (top && this.st[top].best > 0) hl.push({ title: 'Elefantengedächtnis', playerId: top, detail: `Folge mit ${this.st[top].best} Feldern gemerkt` });

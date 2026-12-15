@@ -73,7 +73,11 @@ class HuntHost implements HostGame {
   result(): Ranking {
     const scores: Record<PlayerId, number> = {};
     for (const p of this.ctx.players) { const s = this.st[p.id]; scores[p.id] = progressScore(s.prog, s.lastMs, this.ctx.durationSec); }
-    const placements = rankByScore(scores, true);
+    const placements = rankByScore(scores, true).map((pl) => {
+      const s = this.st[pl.playerId];
+      const label = s.prog >= this.count ? `alle ${this.count} in ${(s.finishMs / 1000).toFixed(1).replace('.', ',')} s` : `${s.prog} von ${this.count}`;
+      return { ...pl, label };
+    });
     const highlights: Highlight[] = [];
     const ids = this.ctx.players.map((p) => p.id);
     const winner = placements[0];
