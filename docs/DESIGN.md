@@ -15,7 +15,7 @@ Handy oder PC, alle sind live verbunden. Beitritt per Link, Code oder QR, ohne K
 | Autorität | Das Gerät des Hosts rechnet Spielstand, Zeit und Punkte | Supabase hat keinen eigenen Spielserver; Host-Wechsel bei Abgang |
 | Datenverkehr | **WebRTC direkt Host↔Spieler**, Supabase nur für Lobby, Verbindungsaufbau und als Ausweichweg | Supabase Free erlaubt nur **100 Nachrichten/s pro Projekt**, und jede zugestellte Kopie zählt mit. Ein 12er-Actionspiel über Supabase allein würde das sprengen (siehe unten) |
 | Technik | Vite + TypeScript, ohne Framework; UI als DOM, Spiele auf Canvas 2D | Klein und schnell auf alten Handys |
-| Build | Eine einzige HTML-Datei (vite-plugin-singlefile), ≤ 10 MiB | PlayDrop-HTML-Weg, privat testbar |
+| Build | Eine einzige HTML-Datei (vite-plugin-singlefile) | Einfach überall zu hosten |
 | Sound | Komplett per Web Audio erzeugt (Effekte und Musik) | Keine Lizenzfragen, winzige Dateigröße |
 | Tests | Vitest (Logik), Playwright mit mehreren Tabs (Ende-zu-Ende) | |
 | Sprache | Deutsch zuerst, Texte in `src/i18n/de.ts`, Englisch vorbereitet | |
@@ -124,14 +124,12 @@ Countdown → für jede Runde: Intro-Karte → Probe (10 s, abschaltbar) → Spi
 2. **Erste 5 Spiele** komplett. Danach Prüfung (Code, Synchronisation, Leistung).
 3. **Restliche 20 Spiele** in 4er-Paketen.
 4. **Bestenlisten, Statistiken, Erfolge, PWA, Feinschliff**. Bestenlisten in Supabase-Datenbank, Plausibilitätsprüfung serverseitig.
-5. **Abgabe**: privater PlayDrop-Link, Anleitung, Spiele-Status, bekannte Fehler, Annahmen.
+5. **Abgabe**: spielbarer Link (**nicht PlayDrop** – Entscheidung des Nutzers), Anleitung, Spiele-Status, bekannte Fehler, Annahmen.
 
 ## Offene Punkte
 
-- **Einladungslink auf PlayDrop:** PlayDrop teilt immer nur die Spielseite, keine eigene URL. Ein Raumcode kann nur als
-  „Launch-Payload“ mitreisen (`sdk.host.share({ payload })`, max. 256 Zeichen), und das braucht den Paket-Weg mit SDK
-  statt der einfachen HTML-Datei. Plan: In Phase 5 als Paket hochladen, Teilen-Button nutzt das SDK, wenn es da ist,
-  sonst `?r=CODE`. Raumcode eintippen funktioniert immer.
+- **Hosting: NICHT auf PlayDrop veröffentlichen** (Entscheidung des Nutzers, 2026-12-15). Wo stattdessen gehostet wird,
+  ist offen. Mit eigener Adresse funktioniert der Einladungslink direkt als `…?r=CODE` (QR-Code inklusive).
 
 ## Eigene Annahmen (vom Nutzer korrigierbar)
 
