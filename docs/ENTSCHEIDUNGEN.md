@@ -1,11 +1,18 @@
-# Entscheidungen zum Look (Stand: Katalog-Runde 1)
+# Entscheidungen zum Look (Stand: Katalog-Runde 2)
 
 Nur festgehalten, noch nicht gebaut. Gebaut wird erst auf Zuruf.
 
 ## Gesetzt
 - **Farbkampf** wird als neues Minispiel (Nr. 26) umgesetzt: alle tippen gleichzeitig, Kleckse in Spielerfarbe, größte Fläche gewinnt. Assets: Kenney Splat Pack.
 - **Alles bleibt 2D.** Kein Brettspiel, kein 3D (der 3D-Prototyp liegt unter `prototypes/3d-spieltisch`, wird nicht weiterverfolgt).
-- **Font:** Es braucht eine Comic-Schrift. Kenney Future ist zu technisch. Kandidaten werden im Katalog Runde 2 verglichen.
+- **Font:** Chewy (Google Fonts, SIL OFL). Kenney Future ist zu technisch und fliegt raus.
+
+## Auswahl Katalog Runde 2 (noch nicht gebaut)
+1. **Oberfläche:** Variante C (Karton-Sticker: Cremepapier mit Rasterpunkten, dicke Umrisse, Sticker-Knöpfe) mit dem Aufbau von Variante D (Kachel-Raster: große Kacheln für Erstellen/Beitreten, kleine für den Rest).
+2. **Inhalt (Farbkampf):** Spielarten A (Klassisch, freie Fläche, größte Fläche gewinnt) und B (Teams, 2 gegen 2 mit Tauzieh-Balken).
+3. **Animation:** nichts. Keine neuen Treffer-Animationen.
+4. **Figuren:** Variante E (Kopf-Sticker: Gesicht auf Form, ohne Hände, weißer Rand).
+5. **Ton:** Variante B (Weich: Kenney-Klänge, Tonhöhe ×0,8, leiser).
 
 ## Gemerkt (später)
 - **Figuren:** Kenney Shape Characters / Baukasten als Richtung, aber erst später entscheiden.
