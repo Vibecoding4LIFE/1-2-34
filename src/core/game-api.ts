@@ -110,6 +110,8 @@ export interface HostGame {
   snapshot(): unknown;               // small, JSON
   botInput(playerId: PlayerId, difficulty: 1 | 2 | 3): unknown | null; // called every update for bots
   isOver(): boolean;
+  /** Ranking now. Must NOT change game state: the host also calls it ~1x per second during play for the live ranking
+   *  (tests/unit/live-result.test.ts checks every game). At the end it is the final ranking, also when the round was cut off. */
   result(): Ranking;
   /** Optional: seconds the game currently needs beyond durationSec (goal pauses, golden-goal overtime).
    *  The host keeps the round alive (and extends the shown timer) while this grows; max 30 s. */

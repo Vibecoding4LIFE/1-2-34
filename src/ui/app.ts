@@ -110,7 +110,10 @@ export class App {
     }), { wipe: true });
     this.rerender = build;
     this.backHandler = null;
-    history.replaceState(null, '', isMock() ? location.search.replace(/[?&]r=\w+/, '') || location.pathname : location.pathname);
+    const cleanUrl = () => { try { history.replaceState(null, '', isMock() ? location.search.replace(/[?&]r=\w+/, '') || location.pathname : location.pathname); } catch { /* sandboxed */ } };
+    // Take our dummy history entry back off, else the first "back" on the start screen does nothing.
+    if (this.pushed) { this.pushed = false; this.popPending = cleanUrl; try { history.back(); } catch { this.popPending = null; cleanUrl(); } }
+    else cleanUrl();
     build();
     if (!this.tutorialChecked) { this.tutorialChecked = true; if (!isMock() || new URLSearchParams(location.search).get('tutorial') === '1') maybeShowTutorial(document.getElementById('overlay')!, new URLSearchParams(location.search).get('tutorial') === '1'); }
   }
@@ -143,12 +146,24 @@ export class App {
   private pushed = false;
   private tutorialChecked = false;
   private leaveArmedAt = 0;
+  /** Set while we remove our own dummy entry (history.back() from goStart); the next popstate is ours, not the user's. */
+  private popPending: (() => void) | null = null;
   /** Register what the browser's back button does on the current screen. One history entry is pushed so "back" stays in the app. */
   private setBack(fn: (() => void) | null): void {
     this.backHandler = fn;
-    if (fn && !this.pushed) { try { history.pushState({ b: 1 }, '', location.href); this.pushed = true; } catch { /* ignore */ } }
+    if (fn && !this.pushed && !this.popPending) this.pushDummy();
+  }
+  private pushDummy(): void {
+    try { history.pushState({ b: 1 }, '', location.href); this.pushed = true; } catch { /* ignore */ }
   }
   private onPop = (): void => {
+    if (this.popPending) {
+      const after = this.popPending;
+      this.popPending = null;
+      after();
+      if (this.backHandler && !this.pushed) this.pushDummy(); // a sub-screen opened meanwhile
+      return;
+    }
     this.pushed = false;
     const fn = this.backHandler;
     if (fn) fn();

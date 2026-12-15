@@ -90,18 +90,20 @@ export function createGameStage(session: Session): Screen {
       if (sec !== lastSec) { lastSec = sec; if (sec > 0 && sec <= 5) audio.sfx('tick', { pitch: 1 + (5 - sec) * 0.05 }); }
       if (!practice) audio.setIntensity(clamp(1 - left / Math.max(1, total * 0.55), 0, 1));
     } else { timeNum.textContent = '∞'; timeBar.style.width = '100%'; }
-    pts.textContent = String(state.totals[session.me] ?? 0);
+    pts.textContent = String(score(session.me));
     hudText.textContent = (() => { try { return client?.hud?.() ?? ''; } catch { return ''; } })();
   }
+  /** Match points incl. what the current round would give if it ended now (state.live, sent by the host while playing). */
+  function score(id: string): number { return (state.totals[id] ?? 0) + (state.live?.[id] ?? 0); }
   function paintRank() {
-    const order = [...state.players.filter((p) => !p.spectator)].sort((a, b) => (state.totals[b.id] ?? 0) - (state.totals[a.id] ?? 0));
+    const order = [...state.players.filter((p) => !p.spectator && !p.display)].sort((a, b) => score(b.id) - score(a.id));
     const top = order.slice(0, me?.display ? 12 : 5); // big screen: everybody
     const mine = order.findIndex((p) => p.id === session.me);
     const rows = top.map((p, i) => ({ p, i }));
     if (mine >= 5) rows.push({ p: order[mine], i: mine });
-    const places = sharedPlaces(order.map((p) => state.totals[p.id] ?? 0)); // ties share a place
+    const places = sharedPlaces(order.map((p) => score(p.id))); // ties share a place
     rank.replaceChildren(...rows.map(({ p, i }) => h('li', { class: p.id === session.me ? 'me' : '', style: `--c:${p.color}` },
-      h('span', { class: 'lr-pos' }, String(places[i])), h('span', { class: 'lr-e' }, p.emoji), h('span', { class: 'lr-n' }, p.name), h('b', null, String(state.totals[p.id] ?? 0)))));
+      h('span', { class: 'lr-pos' }, String(places[i])), h('span', { class: 'lr-e' }, p.emoji), h('span', { class: 'lr-n' }, p.name), h('b', null, String(score(p.id))))));
   }
   paintRank(); paintHud();
 

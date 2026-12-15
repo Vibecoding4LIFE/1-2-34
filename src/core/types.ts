@@ -112,4 +112,6 @@ export interface RoomState {
   matchId: string;
   /** Players the host removed for good. Travels with the state so a new host after a host change still denies them. */
   kicked: PlayerId[];
+  /** While playing: match points each player would get for the current round if it ended now (live ranking). */
+  live?: Record<PlayerId, number>;
 }

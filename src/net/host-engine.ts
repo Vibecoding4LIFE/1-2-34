@@ -63,6 +63,9 @@ export function createInitialState(code: string, host: Player, settings: Partial
   };
 }
 
+/** How often the live ranking is recomputed (ms). */
+const LIVE_MS = 1000;
+
 export class HostEngine {
   private s: RoomState;
   private readonly games: readonly GameModule[];
@@ -75,6 +78,7 @@ export class HostEngine {
   private readonly inBucket = new Map<PlayerId, { tokens: number; at: number }>();
   private readonly skips = new Set<PlayerId>();
   private participants = new Set<PlayerId>();
+  private liveAt = 0;
   private runner: GameRunner | null = null;
   private extendedMs = 0;                       // overtime already granted for the current playing phase
   private phaseTimer: ReturnType<typeof setTimeout> | null = null;
@@ -526,6 +530,8 @@ export class HostEngine {
       this.runner = null;
     }
     s.phase = phase;
+    if (phase !== 'playing') delete s.live;
+    this.liveAt = 0;
     this.extendedMs = 0;
     s.phaseEndsAt = ms > 0 ? this.d.now() + ms : 0;
     if (ms > 0) this.phaseTimer = setTimeout(() => this.onPhaseEnd(), ms + graceMs);
@@ -582,6 +588,7 @@ export class HostEngine {
   }
 
   private emitSnapshot(g: unknown, k: number): void {
+    this.updateLive();
     const msg: ToPlayer = { t: 'snap', g, k };
     this.d.send(this.d.me, msg); // host's own UI: always at full rate
     const t = this.d.now();
@@ -590,6 +597,21 @@ export class HostEngine {
     due.forEach((p) => this.lastSnap.set(p.id, t));
     if (due.length === peers.length && peers.length > 0) this.d.sendAll(msg);
     else due.forEach((p) => this.d.send(p.id, msg));
+  }
+
+  /** Live ranking: about once a second, the points everyone would get if the round ended now. Sent with the state only when it changes. */
+  private updateLive(): void {
+    const s = this.s, t = this.d.now();
+    if (s.phase !== 'playing' || !this.runner || t - this.liveAt < LIVE_MS) return;
+    this.liveAt = t;
+    const ranking = this.runner.peek();
+    if (!ranking) return;
+    const players = s.players.filter((p) => this.participants.has(p.id));
+    const awarded = awardPoints({ ranking, participants: players, totals: s.totals, settings: s.settings, isFinalRound: s.round === s.playlist.length - 1 });
+    const live: Record<PlayerId, number> = Object.fromEntries(awarded.placements.map((p) => [p.playerId, p.points ?? 0]));
+    if (JSON.stringify(live) === JSON.stringify(s.live)) return;
+    s.live = live;
+    this.dirty();
   }
 
   /** Connected human players other than the host (spectators included - they watch). */

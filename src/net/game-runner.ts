@@ -61,6 +61,11 @@ export class GameRunner {
     return this.d.game.result();
   }
 
+  /** Ranking right now, for the live ranking (null if the game throws). result() is side-effect free by contract. */
+  peek(): Ranking | null {
+    try { return this.d.game.result(); } catch { return null; }
+  }
+
   /** One last snapshot so clients show the final state. */
   flushSnapshot(): void {
     this.d.onSnapshot(this.d.game.snapshot(), ++this.tick);
