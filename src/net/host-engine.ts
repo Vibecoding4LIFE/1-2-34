@@ -192,7 +192,8 @@ export class HostEngine {
         }
         break;
       case 'profile':
-        Object.assign(p, cleanProfile(msg.profile));
+        // deviceId and the display flag are fixed by the first hello (a client cannot turn itself into a player or a display later).
+        Object.assign(p, cleanProfile(msg.profile), { deviceId: p.deviceId, display: p.display });
         this.dirty();
         break;
       case 'react':
@@ -251,11 +252,12 @@ export class HostEngine {
     if (need && msg.pwHash !== need) return this.d.send(from, { t: 'denied', reason: 'password' });
     if (this.find(from)) return; // joined meanwhile (duplicate hello)
     const started = s.phase !== 'lobby';
-    if (started && !s.settings.allowSpectators) return this.d.send(from, { t: 'denied', reason: 'started' });
-    if (!started && this.activePlayers().length >= s.settings.maxPlayers) return this.d.send(from, { t: 'denied', reason: 'full' });
+    const display = cleanProfile(msg.profile).display === true; // big-screen devices are always welcome and never count
+    if (started && !display && !s.settings.allowSpectators) return this.d.send(from, { t: 'denied', reason: 'started' });
+    if (!started && !display && this.activePlayers().length >= s.settings.maxPlayers) return this.d.send(from, { t: 'denied', reason: 'full' });
 
     const player = this.newPlayer(from, cleanProfile(msg.profile), this.present.get(from) ?? this.d.now());
-    player.spectator = started;
+    player.spectator = started || display;
     s.players.push(player);
     this.assignTeams();
     this.dirty();
@@ -375,7 +377,7 @@ export class HostEngine {
     const s = this.s;
     s.players = s.players.filter((p) => p.connected || p.isBot);
     s.players.forEach((p) => {
-      p.spectator = false;
+      p.spectator = !!p.display;
       p.ready = true;
     });
     this.assignTeams();
@@ -386,7 +388,7 @@ export class HostEngine {
     if (s.playlist.length === 0) return false;
     s.matchId = `${this.d.now().toString(36)}-${this.matchSeed.toString(36)}`;
     s.round = 0;
-    s.totals = Object.fromEntries(s.players.map((p) => [p.id, 0]));
+    s.totals = Object.fromEntries(s.players.filter((p) => !p.display).map((p) => [p.id, 0]));
     s.history = [];
     this.setPhase('countdown', PHASE_MS.countdown);
     this.dirty();
@@ -395,7 +397,7 @@ export class HostEngine {
 
   private beginRound(skipIntro: boolean): void {
     const s = this.s;
-    s.players.filter((p) => p.spectator).forEach((p) => {
+    s.players.filter((p) => p.spectator && !p.display).forEach((p) => {
       p.spectator = false; // spectators join in with the next round
       s.totals[p.id] ??= 0;
     });
@@ -540,8 +542,8 @@ export class HostEngine {
     this.setPhase('lobby', 0);
     s.players = s.players.filter((p) => p.connected || p.isBot);
     s.players.forEach((p) => {
-      p.spectator = false;
-      p.ready = p.isBot || p.id === this.d.me;
+      p.spectator = !!p.display;
+      p.ready = p.isBot || p.id === this.d.me || !!p.display;
     });
     s.playlist = [];
     s.round = 0;
@@ -560,11 +562,11 @@ export class HostEngine {
     const s = this.s;
     if (!this.games.some((g) => g.meta.id === gameId)) return;
     this.setPhase('lobby', 0);
-    s.players.forEach((p) => (p.spectator = false));
+    s.players.forEach((p) => (p.spectator = !!p.display));
     s.playlist = [gameId];
     s.round = 0;
     s.history = [];
-    s.totals = Object.fromEntries(s.players.map((p) => [p.id, 0]));
+    s.totals = Object.fromEntries(s.players.filter((p) => !p.display).map((p) => [p.id, 0]));
     s.matchId = `debug-${this.d.now().toString(36)}`;
     this.matchSeed = randomSeed();
     this.skipPracticeOnce = true;
@@ -614,7 +616,7 @@ export class HostEngine {
   }
 
   private activePlayers(): Player[] {
-    return this.s.players.filter((p) => !p.spectator);
+    return this.s.players.filter((p) => !p.spectator && !p.display);
   }
 
   private bots(): Player[] {
@@ -628,7 +630,7 @@ export class HostEngine {
   }
 
   private newPlayer(id: PlayerId, profile: Profile, joinedAt: number, isBot = false): Player {
-    return { ...profile, id, joinedAt, connected: true, ready: isBot, isBot, muted: false, spectator: false };
+    return { ...profile, id, joinedAt, connected: true, ready: isBot || profile.display === true, isBot, muted: false, spectator: profile.display === true };
   }
 
   /** Make the number of bots equal `count` (bounded by free slots); optionally remove a specific one. */
@@ -651,7 +653,7 @@ export class HostEngine {
   private assignTeams(): void {
     if (!this.s.settings.teamMode) return;
     const count = (t: 0 | 1) => this.s.players.filter((p) => p.team === t).length;
-    for (const p of this.s.players) if (p.team === undefined) p.team = count(0) <= count(1) ? 0 : 1;
+    for (const p of this.s.players) if (p.team === undefined && !p.display) p.team = count(0) <= count(1) ? 0 : 1;
   }
 
   private setPassword(pw: string): void {

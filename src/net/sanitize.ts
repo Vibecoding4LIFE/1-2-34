@@ -21,10 +21,17 @@ export function cleanName(raw: unknown): string {
   return cleanText(raw, MAX_NAME) || 'Spieler';
 }
 
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const COSMETIC_RE = /^[a-z0-9-]{1,24}$/;
+const cosmetic = (v: unknown): string | undefined => (typeof v === 'string' && COSMETIC_RE.test(v) ? v : undefined);
+
 export function cleanProfile(p: Partial<Profile> | undefined): Profile {
   const color = typeof p?.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : AVATAR_COLORS[0];
   const emoji = typeof p?.emoji === 'string' && p.emoji.length > 0 ? [...p.emoji].slice(0, 4).join('') : '😎';
-  return { name: cleanName(p?.name), emoji, color, hat: typeof p?.hat === 'string' ? p.hat.slice(0, 24) : undefined };
+  const out: Profile = { name: cleanName(p?.name), emoji, color, hat: cosmetic(p?.hat), frame: cosmetic(p?.frame), fx: cosmetic(p?.fx) };
+  if (typeof p?.deviceId === 'string' && UUID_RE.test(p.deviceId)) out.deviceId = p.deviceId.toLowerCase();
+  if (p?.display === true) out.display = true;
+  return out;
 }
 
 const clamp = (n: unknown, lo: number, hi: number, fallback: number) =>

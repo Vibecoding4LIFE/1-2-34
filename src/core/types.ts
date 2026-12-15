@@ -7,7 +7,13 @@ export interface Profile {
   name: string;          // max 16 chars, filtered
   emoji: string;         // avatar emoji
   color: string;         // hex, one of AVATAR_COLORS
-  hat?: string;          // cosmetic unlock id (phase 4)
+  hat?: string;          // cosmetic ids (see core/cosmetics.ts), purely visual
+  frame?: string;
+  fx?: string;
+  /** Anonymous per-device UUID (core/storage getDeviceId). Lets the host submit match results for everybody. Never set for bots. */
+  deviceId?: string;
+  /** Big-screen device: joins as a pure display (spectator), never counts as a player. */
+  display?: boolean;
 }
 
 export interface Player extends Profile {

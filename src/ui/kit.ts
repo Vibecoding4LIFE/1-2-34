@@ -3,6 +3,7 @@ import type { Player, Profile } from '../core/types';
 import { audio } from '../audio';
 import { h, ICONS, svgIcon, type Child } from './dom';
 import { t } from '../i18n';
+import { cosmeticById } from '../core/cosmetics';
 
 export interface BtnOpts { kind?: 'pink' | 'yellow' | 'mint' | 'cyan' | 'ghost' | 'danger'; icon?: string; onClick?: (e: MouseEvent) => void; class?: string; disabled?: boolean; sound?: boolean }
 export function btn(label: Child, o: BtnOpts = {}): HTMLButtonElement {
@@ -74,9 +75,14 @@ export function textField(label: string, value: string, onCommit: (v: string) =>
 }
 
 /** Avatar bubble: emoji on the player's colour. Team symbol for colour-blind players. */
-export function avatar(p: Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Player, 'team' | 'connected'>>, size = 56): HTMLElement {
+export function avatar(p: Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Player, 'team' | 'connected' | 'hat' | 'frame' | 'fx'>>, size = 56): HTMLElement {
   const el = h('div', { class: 'avatar', style: `--c:${p.color};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.56)}px` }, h('span', null, p.emoji));
   if (p.connected === false) el.classList.add('off');
+  // Cosmetics are looked up in a fixed table, so an id from the network can never inject markup or classes.
+  const hat = cosmeticById(p.hat), frame = cosmeticById(p.frame), fx = cosmeticById(p.fx);
+  if (hat?.kind === 'hat') el.append(h('i', { class: 'av-hat', 'aria-hidden': 'true', style: `font-size:${Math.round(size * 0.52)}px` }, hat.glyph));
+  if (frame?.kind === 'frame') el.classList.add(frame.id);
+  if (fx?.kind === 'fx') el.classList.add(fx.id);
   return el;
 }
 export const teamSymbol = (team: 0 | 1 | undefined): string => (team === 0 ? '◆' : team === 1 ? '●' : '');

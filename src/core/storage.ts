@@ -38,3 +38,24 @@ export function mergeDefaults<T extends object>(defaults: T, stored: unknown): T
   }
   return out as T;
 }
+
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function randomUuid(): string {
+  try { if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID(); } catch { /* fall through */ }
+  const b = new Uint8Array(16);
+  for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const x = [...b].map((v) => v.toString(16).padStart(2, '0')).join('');
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+
+let deviceIdCache: string | null = null;
+/** Random anonymous id of this browser (created once, kept in localStorage). Used for leaderboards and the local group. */
+export function getDeviceId(): string {
+  if (deviceIdCache) return deviceIdCache;
+  const saved = loadJson<string | null>('device', null);
+  if (typeof saved === 'string' && UUID_V4.test(saved)) return (deviceIdCache = saved.toLowerCase());
+  const fresh = randomUuid().toLowerCase();
+  saveJson('device', fresh);
+  return (deviceIdCache = fresh);
+}

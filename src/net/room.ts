@@ -122,7 +122,7 @@ class RoomSession implements Session {
   }
 
   updateProfile(p: Profile): void {
-    this.profile = cleanProfile(p);
+    this.profile = cleanProfile({ ...p, deviceId: this.profile.deviceId, display: this.profile.display });
     this.sendToHost({ t: 'profile', profile: this.profile });
   }
 
@@ -405,7 +405,7 @@ class RoomSession implements Session {
     if (!s || this.engine || this.status !== 'connected') return;
     if (this.present.has(s.hostId) && s.hostId !== this.me) return;
     const next = s.players
-      .filter((p) => !p.isBot && p.id !== s.hostId && this.present.has(p.id))
+      .filter((p) => !p.isBot && !p.display && p.id !== s.hostId && this.present.has(p.id))
       .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id))[0];
     if (next?.id === this.me) this.takeOver();
     else this.electTimer = setTimeout(() => this.elect(), ELECT_RETRY_MS); // the elected player may still be coming

@@ -19,6 +19,8 @@ export function cleanName(n: string): string {
 export function loadProfile(): Profile | null {
   const p = loadJson<Partial<Profile> | null>('profile', null);
   if (!p || typeof p.name !== 'string' || !p.name) return null;
-  return { name: cleanName(p.name), emoji: p.emoji || AVATAR_EMOJIS[0], color: p.color || AVATAR_COLORS[0] };
+  const out: Profile = { name: cleanName(p.name), emoji: p.emoji || AVATAR_EMOJIS[0], color: p.color || AVATAR_COLORS[0] };
+  if (p.hat) out.hat = p.hat; if (p.frame) out.frame = p.frame; if (p.fx) out.fx = p.fx;
+  return out;
 }
 export const saveProfile = (p: Profile): void => { saveJson('profile', p); };
