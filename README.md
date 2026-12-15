@@ -2,7 +2,9 @@
 
 25 Minispiele für 2 bis 12 Spieler. Jeder spielt auf dem eigenen Handy oder PC, ohne App und ohne Konto.
 
-- **Online-Version (mit Freunden):** https://vibecoding4life.github.io/GAME_SPEC.md/
+- **Online-Version (mit Freunden):** https://vibecoding4life.github.io/1-2-34/
+- **QR-Code zur Startseite:** `docs/qr/1-2-34-qr.png` (nur Code) und `docs/qr/1-2-34-plakat.png` (zum Teilen/Drucken),
+  neu erzeugen mit `node scripts/make-qr.mjs [url]`
 - **Offline-Version (ein Gerät gegen Bots):** als Claude-Artefakt, gebaut mit `npm run build:offline`
 
 ## So wird gespielt
