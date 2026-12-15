@@ -38,6 +38,13 @@ const CSS = `
  .qr-main{padding-top:10px}
  .qr-head,.qr-q,.qr-timer{margin-right:94px}
 }
+@media (max-height:640px) and (max-aspect-ratio:6/5){
+ .qr-sky{flex-basis:25%}
+ .qr-main{gap:6px;padding-top:4px}
+ .qr-q{min-height:0;font-size:clamp(17px,4.6vmin,26px)}
+ .qr-ans{gap:6px;grid-auto-rows:minmax(44px,1fr)}
+ .qr-a{min-height:44px;padding:3px 10px;border-width:3px;font-size:clamp(16px,4vmin,20px)}
+}
 html.hc .qr-a{border-color:#000;border-width:5px}
 html.big .qr-q{font-size:clamp(24px,6vmin,40px)}
 `;

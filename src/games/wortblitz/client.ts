@@ -13,7 +13,8 @@ const CSS = `
 .wb-chip{padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:800;font-size:1rem;letter-spacing:.04em;white-space:nowrap}
 .wb-chip small{opacity:.75;font-weight:700;margin-left:4px}
 .wb-word{display:flex;justify-content:center;gap:5px;min-height:54px;align-items:center;flex-wrap:nowrap}
-.wb-wordbox{width:40px;height:50px;border-radius:10px;background:#fff;color:#1b2a49;font-weight:900;font-size:1.6rem;display:flex;align-items:center;justify-content:center;border:3px solid #0b0320;box-shadow:0 3px 0 #0b0320}
+.wb-wordbox{flex:0 1 40px;min-width:0;height:50px;border-radius:10px;background:#fff;color:#1b2a49;font-weight:900;font-size:1.6rem;display:flex;align-items:center;justify-content:center;border:3px solid #0b0320;box-shadow:0 3px 0 #0b0320}
+.wb-word.dense .wb-wordbox{font-size:1.1rem;border-width:2px}
 .wb-wordbox.empty{background:rgba(255,255,255,.12);border-style:dashed;border-color:rgba(255,255,255,.35);box-shadow:none}
 .wb-word.shake{animation:wbshake .35s}
 .rm .wb-word.shake{animation:none}
@@ -34,7 +35,7 @@ const CSS = `
   .wb-play .wb-left{order:1}
   .wb-tile{height:52px}.wb-tiles{grid-template-columns:repeat(5,52px)}
   .wb-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;min-height:0}
-  .wb-wordbox{width:34px;height:42px;font-size:1.3rem}.wb-word{min-height:46px}
+  .wb-wordbox{flex-basis:34px;height:42px;font-size:1.3rem}.wb-word{min-height:46px}
 }
 .wb-left{display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0}
 .wb-rev{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 90px 8px 0}
@@ -144,6 +145,7 @@ export class WortblitzClient implements ClientGame {
   private paintWord(): void {
     this.wordEl.textContent = '';
     const n = Math.max(this.cur.length, 3);
+    this.wordEl.classList.toggle('dense', n > 7);
     for (let i = 0; i < n; i++) {
       const b = document.createElement('div');
       const has = i < this.cur.length;

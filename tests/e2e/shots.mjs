@@ -18,7 +18,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // A static build (no dev server): other people editing files must not hot-reload the page mid-round.
 const outDir = `test-results/shots-build-${port}`;
 execFileSync('node_modules/.bin/vite', ['build', '--mode', 'offline', '--outDir', outDir, '--emptyOutDir', '--logLevel', 'error'], { stdio: 'inherit' });
-const vite = spawn('node_modules/.bin/vite', ['preview', '--outDir', outDir, '--port', String(port), '--strictPort'], { stdio: 'pipe' });
+const vite = spawn('node_modules/.bin/vite', ['preview', '--outDir', outDir, '--port', String(port), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
 vite.stderr.on('data', (d) => process.stderr.write(d));
 for (let t = 0; t < 60; t++) { try { await fetch(`http://localhost:${port}/`); break; } catch { await sleep(500); } }
 const browser = await chromium.launch();

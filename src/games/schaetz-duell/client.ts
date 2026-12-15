@@ -1,6 +1,7 @@
 // Schätz-Duell client: big number pad during the question, animated number line at the reveal.
 // No question bank on the client: the host sends question text + unit, and the true value only at the reveal.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
+import { fitFont } from '../../core/text-fit';
 import { MAX_DIGITS, type DuelEvent } from './logic';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -22,7 +23,9 @@ const CSS = `
 .sd-disp{display:flex;align-items:baseline;justify-content:center;gap:10px;background:#00000040;border:4px solid #0b0320;border-radius:20px;padding:8px 14px;min-height:64px;margin-right:94px;font-weight:900;overflow:hidden}
 .sd-num{font-size:clamp(34px,8.5vmin,64px);line-height:1;font-variant-numeric:tabular-nums;color:#2ee6a6;white-space:nowrap}
 .sd-num.empty{color:#ffffff66}
-.sd-unit{font-size:clamp(16px,3.6vmin,24px);opacity:.9;text-align:left}
+.sd-unit{font-size:clamp(16px,3.6vmin,24px);opacity:.9;text-align:left;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd-row .gv{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd-row .pt{flex:none}
 .sd-pad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:7px}
 .sd-k{border:4px solid #0b0320;border-radius:16px;background:#f2f4ff;color:#0b0320;font:900 clamp(22px,5.6vmin,38px)/1 ${FONT};box-shadow:0 4px 0 #0b0320;min-height:44px;cursor:pointer;touch-action:manipulation}
 .sd-k:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0320}
@@ -174,9 +177,20 @@ export class DuelClient implements ClientGame {
   private paintNum(): void {
     this.numEl.textContent = this.text ? fmt(Number(this.text)) : '?';
     this.numEl.classList.toggle('empty', !this.text);
+    this.fitNum();
     const done = !!this.text && this.sent === this.text;
     this.okBtn.classList.toggle('done', done);
     this.okBtn.textContent = done ? '✔ Abgegeben (ändern möglich)' : 'OK – Schätzung abgeben';
+  }
+
+  /** Shrinks the typed number so it (and the unit) always fits the display box. */
+  private fitNum(): void {
+    const disp = this.numEl.parentElement as HTMLElement;
+    this.numEl.style.fontSize = '';
+    const avail = disp.clientWidth - 28 - 8 - (this.unitEl.textContent ? Math.min(this.unitEl.scrollWidth, disp.clientWidth * 0.3) + 10 : 0);
+    if (avail <= 20) return;
+    let px = parseFloat(getComputedStyle(this.numEl).fontSize) || 40;
+    while (px > 16 && this.numEl.scrollWidth > avail) { px -= 2; this.numEl.style.fontSize = `${px}px`; }
   }
 
   private onEvent(e: DuelEvent): void {
@@ -214,7 +228,7 @@ export class DuelClient implements ClientGame {
       const p = this.ctx.players[i];
       const r = h('div', 'sd-row' + (i === this.me ? ' me' : ''));
       const pos = order.indexOf(i);
-      r.append(h('span', '', e.g[i] < 0 ? '–' : `${pos + 1}.`), h('span', '', p.emoji), h('span', 'nm', i === this.me ? `${p.name} (du)` : p.name), h('span', '', e.g[i] < 0 ? 'keine Antwort' : fmt(e.g[i])), h('b', 'pt', `+${e.p[i]}`));
+      r.append(h('span', '', e.g[i] < 0 ? '–' : `${pos + 1}.`), h('span', '', p.emoji), h('span', 'nm', i === this.me ? `${p.name} (du)` : p.name), h('span', 'gv', e.g[i] < 0 ? 'keine Antwort' : fmt(e.g[i])), h('b', 'pt', `+${e.p[i]}`));
       return r;
     });
     this.rowsEl.replaceChildren(...rows);
@@ -268,10 +282,17 @@ export class DuelClient implements ClientGame {
       const t = log ? (Math.log(Math.max(val, lo)) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : (val - lo) / (hi - lo || 1);
       return x0 + Math.max(0, Math.min(1, t)) * (x1 - x0);
     };
-    const axisY = hh - 28;
+    const axisY = hh - 36;
     g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 - 8, axisY); g.lineTo(x1 + 8, axisY); g.stroke();
     g.fillStyle = '#ffffffcc'; g.font = `600 12px ${FONT}`; g.textAlign = 'center';
-    for (const t of this.nice(lo, hi, log)) { const x = map(t); g.beginPath(); g.moveTo(x, axisY - 5); g.lineTo(x, axisY + 5); g.stroke(); g.fillText(fmt(t), x, axisY + 20); }
+    let tickEnd = -1e9;
+    for (const t of this.nice(lo, hi, log)) {
+      const x = map(t); g.beginPath(); g.moveTo(x, axisY - 5); g.lineTo(x, axisY + 5); g.stroke();
+      const label = fmt(t), tw = g.measureText(label).width;
+      const lx = Math.max(tw / 2 + 2, Math.min(w - tw / 2 - 2, x));
+      if (lx - tw / 2 < tickEnd + 6) continue;       // would overlap the previous tick label
+      g.fillText(label, lx, axisY + 20); tickEnd = lx + tw / 2;
+    }
     // bubbles
     const order = [...entries].sort((a, b) => Math.abs(Math.log((b.v || 1) / r.a)) - Math.abs(Math.log((a.v || 1) / r.a)));
     const appear = new Map<number, number>(); order.forEach((e, k) => appear.set(e.i, 0.35 + k * (this.reduced ? 0.05 : 0.24)));
@@ -293,7 +314,8 @@ export class DuelClient implements ClientGame {
       g.fillStyle = p.color; g.strokeStyle = e.i === this.me ? '#fff' : '#0b0320'; g.lineWidth = e.i === this.me ? 4 : 2;
       g.beginPath(); g.arc(x, y, rad * (best ? 1.2 : 1), 0, 6.3); g.fill(); g.stroke();
       g.font = `${Math.round(rad * 1.1)}px ${FONT}`; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(p.emoji, x, y + 1); g.textBaseline = 'alphabetic';
-      g.font = `700 11px ${FONT}`; g.fillStyle = '#fff'; g.fillText(fmt(e.v), x, y - rad - 3);
+      g.fillStyle = '#fff'; const vl = fmt(e.v), vs = fitFont(g, vl, Math.min(120, w - 6), 11, 700, FONT, 8), vw = g.measureText(vl).width;
+      void vs; g.fillText(vl, Math.max(vw / 2 + 2, Math.min(w - vw / 2 - 2, x)), y - rad - 3);
       if (best) { g.font = `16px ${FONT}`; g.fillText('👑', x, y - rad - 16); }
       g.globalAlpha = 1;
     }
@@ -304,7 +326,8 @@ export class DuelClient implements ClientGame {
       g.strokeStyle = '#ffe66b'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 8); g.lineTo(x, axisY); g.stroke();
       g.fillStyle = '#ffe66b'; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
       g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.strokeText('★', x, y); g.fillText('★', x, y);
-      g.font = `900 13px ${FONT}`; g.fillStyle = '#ffe66b'; g.fillText(fmt(r.a), Math.max(30, Math.min(w - 30, x)), axisY + 20 + 14);
+      g.fillStyle = '#ffe66b'; const tl = fmt(r.a); fitFont(g, tl, w - 8, 13, 900, FONT, 9); const tw2 = g.measureText(tl).width;
+      g.fillText(tl, Math.max(tw2 / 2 + 2, Math.min(w - tw2 / 2 - 2, x)), axisY + 20 + 14);
     }
   }
 

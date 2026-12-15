@@ -120,7 +120,11 @@ export class AmpelView {
     const shakeX = this.shake > 0 ? Math.sin(this.shake * 90) * 8 : 0;
     g.save(); g.translate(shakeX, 0);
     let d: number, hx: number, hy: number, hw: number, hh: number;
-    if (wide) { d = Math.min(h * 0.36, (w - padR - 40) / 3.9, 150); hw = d * 3.7; hh = d * 1.3; hx = (w - padR - hw) / 2; hy = 10; }
+    // short landscape: lamps on the left, status text and results on the right
+    const side = wide && h < 520;
+    const wl = side ? Math.round((w - padR) * 0.5) : w - padR;
+    if (side) { d = Math.min(h * 0.3, (wl - 24) / 3.9, 120); hw = d * 3.7; hh = d * 1.3; hx = (wl - hw) / 2; hy = (h - hh) / 2 - 10; }
+    else if (wide) { d = Math.min(h * 0.36, (w - padR - 40) / 3.9, 150); hw = d * 3.7; hh = d * 1.3; hx = (w - padR - hw) / 2; hy = 10; }
     else { d = Math.min((w - padR) * 0.42, h * 0.16); hw = d * 1.3; hh = d * 3.6; hx = (w - padR - hw) / 2; hy = 10; }
     // housing
     g.fillStyle = '#05080c'; g.strokeStyle = '#3d4b58'; g.lineWidth = 5;
@@ -136,7 +140,7 @@ export class AmpelView {
     g.restore();
 
     // status text
-    const tx = (w - padR) / 2, ty = wide ? hy + hh + 46 : hy + hh + 44;
+    const tx = side ? wl + (w - padR - wl) / 2 : (w - padR) / 2, ty = side ? 74 : wide ? hy + hh + 46 : hy + hh + 44;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     let main = '', sub = '', mc = '#fff';
     if (this.r < 0) { main = 'Gleich geht’s los'; sub = 'Tippe erst bei Grün!'; }
@@ -150,13 +154,17 @@ export class AmpelView {
     else if (fake && fake[1] === 3) { main = 'Blau?'; mc = COL.blue; sub = 'Nicht reinfallen …'; }
     else { main = 'Warten …'; sub = 'Nicht zu früh tippen!'; mc = '#ffd23a'; }
     const fs = Math.max(30, Math.min(56, w / 9));
-    const tw = Math.max(60, w - padR - 16);
+    const tw = Math.max(60, (side ? w - padR - wl : w - padR) - 16);
     g.fillStyle = mc;
     fitText(g, main, tx, ty, tw, fs, { stroke: 'rgba(0,0,0,.55)', lineWidth: 6 });
     g.fillStyle = '#cfe0ee'; fitText(g, sub, tx, ty + fs * 0.75, tw, 18, { weight: 700, minPx: 14 });
 
     // round results of everybody (reveal) or my own history
-    if (revealing && this.snap) this.drawReveal(g, w - padR, h, ty + fs * 0.75 + 28, wide);
+    if (revealing && this.snap) {
+      g.save(); if (side) g.translate(wl, 0);
+      this.drawReveal(g, side ? w - padR - wl : w - padR, h, ty + fs * 0.75 + 28, wide && !side);
+      g.restore();
+    }
   }
 
   private symbol(g: CanvasRenderingContext2D, i: number, c: string, cx: number, cy: number, rad: number, redSym: boolean): void {
@@ -174,10 +182,12 @@ export class AmpelView {
   private drawReveal(g: CanvasRenderingContext2D, w: number, h: number, top: number, wide: boolean): void {
     const s = this.snap!;
     const rows = this.ctx.players.map((p, i) => ({ p, v: s.l[i] })).sort((a, b) => a.v - b.v);
-    const cols = wide ? 4 : w < 340 ? 2 : 3;
+    const cols = wide ? 4 : w < 340 || w < 420 && h < 520 ? 2 : 3;
     const cw = Math.min(150, (w - 16) / cols), ch = 34;
     const avail = Math.max(1, Math.floor((h - top - 40) / ch) * cols);
     const shown = rows.slice(0, avail);
+    const mi = rows.findIndex((r) => r.p.id === this.ctx.me);
+    if (mi >= shown.length && shown.length > 0) shown[shown.length - 1] = rows[mi]; // always show my own result
     const x0 = (w - cw * Math.min(cols, shown.length)) / 2;
     g.font = '700 17px system-ui, sans-serif'; g.textAlign = 'left';
     shown.forEach((r, i) => {
@@ -187,7 +197,7 @@ export class AmpelView {
       g.fillStyle = '#fff'; g.fillText(r.p.emoji, cx + 8, cy + ch / 2 - 1);
       const fs = r.v >= FALSE_START_MS, miss = !fs && r.v >= MISS_MS;
       g.fillStyle = fs ? COL.red : miss ? COL.yellow : '#fff';
-      g.fillText(fs ? 'zu früh' : miss ? 'langsam' : `${r.v} ms`, cx + 36, cy + ch / 2 - 1);
+      fitText(g, fs ? 'zu früh' : miss ? 'langsam' : `${r.v} ms`, cx + 34, cy + ch / 2 - 1, cw - 40, 17, { weight: 700, minPx: 12 });
     });
   }
 
