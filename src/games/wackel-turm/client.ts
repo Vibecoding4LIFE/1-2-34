@@ -23,6 +23,8 @@ export class TowerClient implements ClientGame {
   private timers: number[] = [];
   private offs: (() => void)[] = [];
   private alive = true;
+  /** Bit i = player i's tower has fallen (from the host snapshot). */
+  private overMask = 0;
   private levels: Level[] = [];
   private tw: Tower = newTower();
   private drops: number[] = [];
@@ -106,8 +108,9 @@ export class TowerClient implements ClientGame {
   }
 
   applySnapshot(snapshot: unknown): void {
-    const s = snapshot as { h?: number[] };
+    const s = snapshot as { h?: number[]; o?: number };
     if (s && Array.isArray(s.h)) this.hs = s.h;
+    if (s && typeof s.o === 'number') this.overMask = s.o;
   }
 
   // ------------------------------------------------------------------ geometry
@@ -278,7 +281,11 @@ export class TowerClient implements ClientGame {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       { const bw = Math.min(W - 80, 300); g.fillStyle = 'rgba(11,3,32,.6)'; g.beginPath(); g.roundRect((W - OVERLAY.right * 0.4) / 2 - bw / 2, H * 0.3 - 28, bw, 100, 14); g.fill(); }
       outlinedText(g, 'Turm gekippt!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(40, W / 9), '#ff7a8a', '#0b0320', W - 110);
-      const cx = (W - OVERLAY.right * 0.4) / 2; g.fillStyle = '#fff'; fitText(g, this.msg, cx, H * 0.3 + 36, W - 110, big ? 20 : 17, { weight: 700 }); fitText(g, 'Warte auf die anderen …', cx, H * 0.3 + 60, W - 110, big ? 20 : 17, { weight: 700 });
+      const cx = (W - OVERLAY.right * 0.4) / 2; g.fillStyle = '#fff'; fitText(g, this.msg, cx, H * 0.3 + 36, W - 110, big ? 20 : 17, { weight: 700 }); // while waiting: provisional place by height and how many are still building
+      const n = this.hs.length, building = this.hs.filter((_, i) => !(this.overMask & (1 << i))).length;
+      const place = 1 + this.hs.filter((x) => x > tw.h).length;
+      const wait = n > 1 ? `Platz ${place} von ${n} · ${building === 0 ? 'alle fertig' : building === 1 ? '1 baut noch' : `${building} bauen noch`}` : 'Warte auf die anderen …';
+      fitText(g, wait, cx, H * 0.3 + 60, W - 110, big ? 20 : 17, { weight: 700 });
     } else if (this.rel() < 700 && this.tw.h === 0) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       outlinedText(g, 'Tippen = Block fallen lassen', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(30, W / 13), '#fff', '#0b0320', W - 110);
