@@ -36,7 +36,9 @@ class Mascot {
     this.bubble.textContent = text;
     this.root.classList.add('on');
     clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => this.hide(), o.ms ?? Math.max(3200, text.length * 85));
+    const compact = window.innerHeight <= 600 || window.innerWidth <= 360; // bubble covers more there: show it shorter
+    const ms = o.ms ?? Math.max(3200, text.length * 85);
+    this.timer = window.setTimeout(() => this.hide(), compact ? Math.min(ms, 2600) : ms);
     if (o.speak !== false) audio.speak(text);
   }
 
