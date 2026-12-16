@@ -29,7 +29,7 @@ export function setScene(n: number): void {
   l.querySelectorAll('.os').forEach((e, i) => e.classList.toggle('on', i + 1 === n));
 }
 /** Fixed scenes per screen kind (1 meadow, 10 candyland, 2 starry camp, 7 winter, 3 bakery). */
-const BY_CLASS: [string, number][] = [['.start, .lobby, .page', 1], ['.results', 10], ['.final', 2], ['.transition', 7], ['.countdown', 3]];
+const BY_CLASS: [string, number][] = [['.start, .lobby, .page', 1], ['.results', 10], ['.final', 10], ['.transition', 7], ['.countdown', 3]];
 export function applyScene(el: HTMLElement): void {
   const id = el.dataset.scene;
   let n = id ? sceneIdx(id) : 0;
