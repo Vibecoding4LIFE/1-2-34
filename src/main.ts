@@ -1,5 +1,3 @@
-import './ui/styles.css';
-import './ui/paper.css';
 import { applyDocumentClasses, getSettings } from './core/app-settings';
 import { setLang } from './i18n';
 import { audio } from './audio';
@@ -14,7 +12,6 @@ import { initToasts } from './ui/toast';
 import { initDebugMenu } from './ui/debug';
 import { t } from './i18n';
 import { registerServiceWorker } from './pwa';
-import { startIconify, patchCanvasEmoji } from './ui/icons';
 
 applyDocumentClasses();
 if (import.meta.env.VITE_OFFLINE === '1') document.documentElement.classList.add('offline'); // build:offline (one device vs. bots)
@@ -37,7 +34,5 @@ overlay.appendChild(gear);
 initDebugMenu(overlay, app); // only with ?debug=1
 initWakeLock();
 window.addEventListener('contextmenu', (e) => { if ((e.target as HTMLElement).closest?.('.stage,.ctl-layer,.editor')) e.preventDefault(); });
-patchCanvasEmoji();
-startIconify();
 void app.boot();
 registerServiceWorker();

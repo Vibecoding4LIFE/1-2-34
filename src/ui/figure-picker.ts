@@ -2,7 +2,6 @@
 import type { Profile } from '../core/types';
 import { AVATAR_COLORS } from '../core/defaults';
 import { ACC_COUNT, ACC_NAMES, FACE_COUNT, SHAPE_COUNT, SHAPES, accOf, figureOf, freeLook, lookKey } from '../core/figure';
-import { accUrl } from '../core/shape-assets';
 import { audio } from '../audio';
 import { t } from '../i18n';
 import { h } from './dom';
@@ -35,7 +34,7 @@ export function createFigurePicker(initial: Pick<Profile, 'emoji' | 'color'> & P
   const accBtns: HTMLButtonElement[] = [];
   for (let i = -1; i < ACC_COUNT; i++) {
     const b = h('button', { type: 'button', class: 'pick-a', 'aria-label': i < 0 ? 'Kein Zubehör' : ACC_NAMES[i], title: i < 0 ? 'Kein Zubehör' : ACC_NAMES[i] },
-      i < 0 ? h('span', { class: 'no', 'aria-hidden': 'true' }, '–') : h('img', { src: accUrl(i), alt: '', draggable: false }));
+      i < 0 ? h('span', { class: 'no', 'aria-hidden': 'true' }, '–') : h('span', { 'aria-hidden': 'true' }, ACC_NAMES[i]));
     b.addEventListener('click', () => { v.acc = i; audio.sfx('tap'); paint(); onChange({ ...v }); });
     accBtns.push(b);
   }

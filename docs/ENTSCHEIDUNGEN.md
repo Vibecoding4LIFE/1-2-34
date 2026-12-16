@@ -30,3 +30,6 @@ Toonway Filled und Gumdrop-Pastell sind verworfen (Toonway ohne Umlaute, Gumdrop
 ## Stand der Umsetzung (Entwicklungsbranch)
 - **Gebaut:** Schritt 1 (Kopf-Sticker als Figuren, Form+Farbe pro Raum einmalig, Sperre in der Auswahl) und Schritt 2 (Karton-Sticker-Oberfläche mit Kachel-Raster, Chewy, Credits-Ecke) für die Menü-Bildschirme: Start, Profil, Beitreten, Lobby, Listen, Einstellungen. Spiele, Intro, Ergebnis und Finale behalten den dunklen Party-Look.
 - **Offen:** Schritt 3 (Ton Weich), Schritt 4 (Farbkampf als Spiel 26).
+
+## Neustart Grafik (Stand: Optik entfernt)
+Auf dem Entwicklungszweig sind alle Bilder, Schriften, CSS-Dateien, Icon- und Figuren-Grafik, Maskottchen-Zeichnung und Design-Dokumente entfernt. Spiellogik, Netzcode, Texte, Fragen und Tests sind unverändert. Der letzte Stand mit Optik liegt auf `main` und im lokalen Tag `design-v1`. Nicht entfernt: Emojis in Texten, Farbwerte und Zeichencode in den Spiel-Canvas, PWA-Symbole in `public/`.
