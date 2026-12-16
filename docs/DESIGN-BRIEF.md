@@ -21,3 +21,7 @@ Stand: aus dem Interview. Spielprinzip, Spiele und Logik bleiben. Nur die Optik 
 ## Vorschau Start/Lobby/Einstellungen (Mockup, freigegeben als Richtung)
 - Gefällt: dicke Klotz-Buttons, Titelbalken-Fenster, Pastell auf Pfirsich, beerenbraune Kontur.
 - Änderung: **Schrift weiß** (mit dunkler Kontur für Lesbarkeit).
+
+## VERWORFEN
+- Der Stil der Mockups (Klotz-Buttons, Titelbalken-Fenster, Pastell auf Pfirsich, beerenbraune Kontur, weiße Schrift mit Kontur) ist **verworfen**. Nicht weiterverfolgen.
+- Was bleibt: gemütlich, weich, rund, satt aber weich, viel weiche Animation, Handy und Tablet, Rahmen zuerst, erst Vorschau dann bauen.
