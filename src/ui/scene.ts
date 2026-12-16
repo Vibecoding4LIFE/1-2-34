@@ -1,10 +1,18 @@
 // Origami scenes: ten paper-craft backgrounds in one persistent layer behind every screen (crossfade + slow drift + clouds).
-const SCENES = 10;
+const SCENES = 19;
 let layer: HTMLElement | null = null;
 let cur = 0;
+/** Eigener Hintergrund je Spiel (11–19); alle übrigen Spiele nehmen eine helle Standard-Szene. */
+const GAME_SCENE: Record<string, number> = {
+  'ballon-pump': 11, 'eis-hockey': 12, 'koenigsteich': 12, 'auto-fussball': 13, 'team-tauziehen': 13,
+  'kart-sprint': 14, 'quiz-rakete': 15, 'mal-raten': 15, 'wortblitz': 15, 'lauf-dschungel': 16, 'muenzen-fang': 16,
+  'rhythmus-party': 17, 'showdown': 17, 'memory-blitz': 18, 'schaetz-duell': 18, 'luegen-detektiv': 18,
+  'bomben-weitergabe': 18, 'wackel-turm': 19,
+};
 export function sceneIdx(key: string): number {
   let h = 7;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  if (GAME_SCENE[key]) return GAME_SCENE[key];
   const bright = [1, 3, 4, 6, 7, 8, 9, 10]; // Nacht-Szenen (2, 5) sind zu dunkel für Spieltext
   return bright[h % bright.length];
 }
