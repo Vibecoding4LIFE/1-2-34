@@ -17,3 +17,7 @@ Stand: aus dem Interview. Spielprinzip, Spiele und Logik bleiben. Nur die Optik 
 - Drei Stichwörter und drei Verbote.
 - Schrift (Titan One behalten oder neu).
 - Sound ("Weich") und Farbkampf als Spiel 26 nicht gebaut, nicht freigegeben.
+
+## Vorschau Start/Lobby/Einstellungen (Mockup, freigegeben als Richtung)
+- Gefällt: dicke Klotz-Buttons, Titelbalken-Fenster, Pastell auf Pfirsich, beerenbraune Kontur.
+- Änderung: **Schrift weiß** (mit dunkler Kontur für Lesbarkeit).
