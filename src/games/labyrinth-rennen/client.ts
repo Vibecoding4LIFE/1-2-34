@@ -1,6 +1,7 @@
 // Labyrinth-Rennen client: the maze is fitted (and rotated 90° if that gives bigger cells) into the screen. Swipe / drag, arrows or a stick
 // set a direction; the runner then auto-runs along corridors and bends and stops at junctions. Other players are small shaped dots.
 
+import { paperContext } from '../../ui/paperize';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { mountControls, type Controls } from '../../input';
 import { FONT, outlinedText } from '../_arena/draw';
@@ -204,7 +205,7 @@ export class MazeClient implements ClientGame {
     const off = this.off ?? document.createElement('canvas');
     off.width = Math.max(1, Math.round(W * dpr)); off.height = Math.max(1, Math.round(H * dpr));
     this.off = off;
-    const g = off.getContext('2d')!, m = this.maze, s = this.lay.s;
+    const g = paperContext(off.getContext('2d')!, () => [off.width, off.height]), m = this.maze, s = this.lay.s;
     g.setTransform(1, 0, 0, 1, 0, 0);
     const bg = g.createRadialGradient(off.width / 2, off.height / 2, 10, off.width / 2, off.height / 2, Math.max(off.width, off.height) * 0.7);
     bg.addColorStop(0, '#1a0f45'); bg.addColorStop(1, '#070316');

@@ -1,4 +1,5 @@
 // Device helpers: haptics, wake lock, safe-area, DPR-aware canvas.
+import { paperContext } from './paperize';
 import { getSettings, onSettings } from '../core/app-settings';
 import { h } from './dom';
 
@@ -45,8 +46,9 @@ export interface GameCanvas { canvas: HTMLCanvasElement; ctx: CanvasRenderingCon
 export function createGameCanvas(el: HTMLElement, disposers: (() => void)[]): GameCanvas {
   const canvas = h('canvas', { class: 'game-canvas' });
   el.appendChild(canvas);
-  const ctx = canvas.getContext('2d')!;
+  const raw = canvas.getContext('2d')!;
   let w = 1, hh = 1;
+  const ctx = paperContext(raw, () => [w, hh]);
   const resize = () => {
     // clientWidth/Height = layout size, unaffected by CSS transforms (the stage animates in with a scale/translate,
     // which made getBoundingClientRect() report ~2 % too small and no ResizeObserver fired afterwards).
@@ -54,7 +56,7 @@ export function createGameCanvas(el: HTMLElement, disposers: (() => void)[]): Ga
     const d = dprFor();
     canvas.width = Math.round(w * d); canvas.height = Math.round(hh * d);
     canvas.style.width = `${w}px`; canvas.style.height = `${hh}px`;
-    ctx.setTransform(d, 0, 0, d, 0, 0);
+    raw.setTransform(d, 0, 0, d, 0, 0);
   };
   resize();
   const ro = new ResizeObserver(resize);

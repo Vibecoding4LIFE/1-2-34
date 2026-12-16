@@ -1,6 +1,7 @@
 // 1-2-34 Showdown client (DOM + one canvas for stage 3). The whole timeline (intro, 1·2·3·4 transitions, tasks, end) is derived from the
 // host's t0 (snapshot) and the shared clock, so every device shows the same screen at the same moment. Symbols always come with
 // a shape AND a number, flashes with text, so nothing depends on colour.
+import { paperContext } from '../../ui/paperize';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { figureEl } from '../../core/figure-dom';
@@ -300,7 +301,7 @@ export class ShowdownClient implements ClientGame {
   // ---- stage 3: skill --------------------------------------------------------------------------------------------
   private buildSkill(): void {
     const cv = document.createElement('canvas'); cv.className = 'sd-cv'; this.main.style.padding = '0'; this.main.append(cv);
-    const v = this.view = { cv, g: cv.getContext('2d')!, x: 500, y: 560, tx: 500, ty: 560, touching: false, samples: [] as number[], sent: 0, lastFlush: 0, inside: 0, total: 0, hint: true, lastIn: false };
+    const v = this.view = { cv, g: paperContext(cv.getContext('2d')!, () => [cv.width, cv.height]), x: 500, y: 560, tx: 500, ty: 560, touching: false, samples: [] as number[], sent: 0, lastFlush: 0, inside: 0, total: 0, hint: true, lastIn: false };
     if (!this.ctx.isSpectator) {
       const f = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); const S = Math.min(r.width, r.height) - 20, ox = (r.width - S) / 2, oy = (r.height - S) / 2; v.tx = Math.max(0, Math.min(1000, ((e.clientX - r.left - ox) / S) * 1000)); v.ty = Math.max(0, Math.min(1000, ((e.clientY - r.top - oy - 36) / S) * 1000)); };
       const pd = (e: PointerEvent) => { e.preventDefault(); v.touching = true; v.hint = false; cv.setPointerCapture?.(e.pointerId); f(e); };

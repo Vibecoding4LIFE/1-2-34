@@ -288,3 +288,14 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 #oscene .os8{background-image:url('../assets/origami/bg_08_coral_reef.png')}
 #oscene .os9{background-image:url('../assets/origami/bg_09_toy_workshop.png')}
 #oscene .os10{background-image:url('../assets/origami/bg_10_sweet_candyland.png')}
+
+/* ===== DOM-Spiele: Pappkarten statt dunkler Umrandung ===== */
+.stage-game { background:rgba(253,243,224,.4) !important; }
+.stage-game button, .stage-game [class*="card"], .stage-game input, .stage-game [class*="-b"]:not(.btn) { border-color:var(--slab) !important; box-shadow:none !important; }
+.stage-game button { border-width:0 0 .22rem 0 !important; border-style:solid !important; }
+.stage-game { color:var(--ink); }
+.stage-game [class*="-card"], .stage-game [class*="panel"], .stage-game [class*="display"] { background-color:rgba(255,251,240,.85) !important; color:var(--ink) !important; }
+.stage-game [class*="opt"], .stage-game [class*="ans"], .stage-game [class*="tile"] { color:var(--ink) !important; }
+.stage-game *:not(canvas):not(svg):not(path) { color:var(--ink) !important; text-shadow:none; }
+.stage-game button:not(.ctl-btn):not(.ctl-stick), .stage-game [class*="-card"], .stage-game [class*="option"] { filter:brightness(1.5) saturate(.8); }
+.stage-game [class*="bar"] { background-color:rgba(107,90,110,.2) !important; }
