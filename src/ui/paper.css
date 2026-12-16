@@ -1,0 +1,75 @@
+/* "Karton-Sticker" look for the menu screens (start, profile, join, lobby, lists, sheets):
+   cream paper with a dot grid, thick ink outlines, sticker buttons with hard shadows, Titan One lettering.
+   Games, intros, results and the final keep the dark party look; only variables and a few rules are overridden here. */
+html { font-synthesis: none; }
+
+.paper, .sheet-back, .paper-scope {
+  --ink: #2b2140; --bg: #fff3d0; --bg2: #fff8e3; --card: #fffdf4; --card2: #ffe7a6; --line: rgba(43, 33, 64, .22);
+  --text: #2b2140; --muted: #6b5d86; --well: #ffffff; --okbg: #d6f5dc;
+  --pink: #ff5a8a; --yellow: #ffcc33; --mint: #4dc46a; --cyan: #5b8ef0; --violet: #a46cf2; --orange: #ff8a3d; --danger: #ee4a56;
+}
+.paper { color: var(--text); background: #fff3d0 radial-gradient(rgba(43, 33, 64, .16) 2px, transparent 3px) 0 0 / 14px 14px; }
+.sheet-back { background: rgba(43, 33, 64, .55); }
+.sheet { color: var(--text); }
+.paper h1, .paper h2, .paper h3, .sheet h2, .sheet h3 { font-weight: 400; letter-spacing: 0; }
+.paper .btn, .sheet .btn { font-weight: 400; letter-spacing: .01em; border-width: 4px; box-shadow: 0 6px 0 var(--ink); }
+.paper .btn:active:not(:disabled), .sheet .btn:active:not(:disabled) { box-shadow: 0 1px 0 var(--ink); transform: translateY(5px); }
+.paper .btn.pink, .paper .btn.mint, .paper .btn.cyan, .paper .btn.danger { color: #fff; text-shadow: 0 2px 0 rgba(43, 33, 64, .5); }
+.paper .btn.ghost, .sheet .btn.ghost { background: #fff; color: var(--ink); box-shadow: 0 6px 0 var(--ink); }
+.paper .card, .sheet .card { background: #fff; border-width: 4px; box-shadow: 0 6px 0 var(--ink); }
+.paper .icon-btn, .sheet .icon-btn { background: #fff; color: var(--ink); border-width: 4px; box-shadow: 0 4px 0 var(--ink); }
+.paper .inp, .sheet .inp { color: var(--ink); background: #fff; box-shadow: none; border-width: 4px; font-weight: 400; }
+.paper .row-label, .sheet .row-label { color: var(--muted); }
+.paper small, .sheet small { color: var(--muted); }
+.paper .chip { background: #fff; color: var(--ink); border: 3px solid var(--ink); }
+.paper .pcard { background: #fff; color: var(--ink); border-width: 4px; box-shadow: 0 5px 0 var(--ink); }
+.paper .pcard.ready { background: #e6f8e4; }
+.paper .pcard.ghost-card { background: transparent; box-shadow: none; border-style: dashed; }
+.paper .pick-f, .paper .pick-c { box-shadow: 0 3px 0 var(--ink); }
+.paper .pick-f.on { background: var(--yellow); }
+.paper .code-ch { background: #fff; color: var(--ink); }
+.paper .qr { background: #fff; }
+
+/* logo: sticker blocks */
+.paper .lg { font-weight: 400; font-size: clamp(3.4rem, 16vw, 7rem); border-width: 5px; box-shadow: 0 8px 0 var(--ink); }
+.paper .lg.c1 { background: #ff6fb0; } .paper .lg.c2 { background: #ffcc33; } .paper .lg.c3 { background: #5b8ef0; } .paper .lg.c4 { background: #4dc46a; }
+.paper .lg.dash { background: #fff; }
+.paper .bg-confetti { display: none; }
+.paper .tagline { color: var(--ink); font-size: clamp(1.1rem, 3.8vw, 1.45rem); }
+
+/* start menu: tile grid, two big tiles on top, small ones below */
+.paper .start-menu { width: min(440px, 100%); gap: 12px; }
+.tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.t-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 10px 8px 12px; border-radius: 20px;
+  border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink); color: #fff; text-shadow: 0 2px 0 rgba(43, 33, 64, .5); font-size: 1.15rem; line-height: 1.05; text-align: center; touch-action: manipulation; background: var(--cyan); }
+.t-tile:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.t-tile .tile-e { font-size: 1.7rem; text-shadow: none; }
+.t-tile.big { grid-column: span 2; min-height: 96px; font-size: 1.6rem; flex-direction: row; gap: 14px; }
+.t-tile.big .tile-e { font-size: 2.3rem; }
+.t-tile.big.create { background: #ff5a8a; transform: rotate(-1.2deg); }
+.t-tile.big.join { background: #ffcc33; color: var(--ink); text-shadow: none; transform: rotate(1deg); }
+.t-tile.board { background: #5b8ef0; } .t-tile.stats { background: #4dc46a; } .t-tile.sett { background: #a46cf2; } .t-tile.how { background: #ee4a56; }
+.t-tile.tv { grid-column: span 2; background: #fff; color: var(--ink); text-shadow: none; flex-direction: row; min-height: 60px; }
+.paper .me-chip { background: #fff; color: var(--ink); border-width: 4px; box-shadow: 0 4px 0 var(--ink); font-weight: 400; }
+.paper .daily-start { background: #fff; color: var(--ink); border-width: 4px; box-shadow: 0 5px 0 var(--ink); }
+.paper .daily-start.done { background: var(--okbg); }
+@media (orientation: landscape) and (max-height: 520px) { .t-tile { min-height: 58px; font-size: .95rem; } .t-tile.big { min-height: 62px; font-size: 1.2rem; } .tile-grid { gap: 8px; } }
+
+/* credits: small, in a corner */
+.credits-link { position: fixed; right: calc(var(--sar) + 10px); bottom: calc(var(--sab) + 6px); z-index: 3; padding: 4px 8px; border-radius: 10px; font-size: .72rem; line-height: 1; color: var(--muted); background: transparent; border: 0; opacity: .8; }
+.credits-link:active { opacity: 1; }
+.credits-list { display: flex; flex-direction: column; gap: 10px; font-size: .95rem; } .credits-list p { margin: 0; line-height: 1.35; } .credits-list b { display: block; }
+.paper .lg { width: clamp(52px, 17vw, 110px); height: clamp(66px, 22vw, 140px); }
+.paper .lg.dash { width: clamp(12px, 3.6vw, 26px); height: clamp(12px, 3.6vw, 26px); box-shadow: 0 3px 0 var(--ink); border-width: 3px; }
+.t-tile .tile-e { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 0 2px 0 var(--ink); font-size: 1.35rem; line-height: 1; text-shadow: none; }
+.t-tile.big .tile-e { width: 56px; height: 56px; font-size: 1.9rem; }
+.t-tile.tv .tile-e { width: 36px; height: 36px; font-size: 1.15rem; }
+.paper .count, .paper .section-h .count { color: var(--ink); }
+/* yellow text is unreadable on cream: use a deep amber instead */
+.paper .sl-val, .sheet .sl-val, .paper .lobby-name, .paper .set-group h3, .sheet .set-group h3, .paper .ed-read, .sheet .ed-read, .paper .lb-score, .paper .st-v, .paper .chart-legend .me, .paper .bd-n { color: #a8570a; }
+/* game cards keep their own dark game colours */
+.paper .how-card { --text: #fff; --muted: #d4c6ff; --ink: #0b0320; color: #fff; }
+.paper .how-card .chip { background: rgba(255, 255, 255, .16); color: #fff; border-color: #0b0320; }
+
+/* Drawn icons replacing emoji (src/ui/icons.ts) */
+img.emo { width: 1.15em; height: 1.15em; vertical-align: -.22em; object-fit: contain; display: inline-block; pointer-events: none; -webkit-user-drag: none; user-select: none; }
