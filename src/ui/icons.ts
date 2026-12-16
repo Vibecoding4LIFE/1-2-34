@@ -5,7 +5,16 @@
  */
 const URLS = import.meta.glob('../assets/icons/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 import { ownIcon } from './icons-own';
-const url = (k: string): string | undefined => URLS[`../assets/icons/${k}.png`] ?? ownIcon(k);
+const OBJ = import.meta.glob('../assets/origami/obj/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+/** Origami-Papierobjekte ersetzen die Standard-Icons (Icon-Schlüssel → Dateiname). */
+const OBJ_KEY: Record<string, string> = {
+  soccer: 'obj_01_fussball', 'tile-soccer': 'obj_01_fussball', 'tile-hockey': 'obj_02_puck', coin: 'obj_03_muenze', 'tile-coins': 'obj_03_muenze',
+  rocket: 'obj_04_rakete', 'tile-rocket': 'obj_04_rakete', bomb: 'obj_05_bombe', 'tile-bomb': 'obj_05_bombe', balloon: 'obj_06_ballon', 'tile-balloon': 'obj_06_ballon',
+  star: 'obj_08_stern', heart: 'obj_09_herz', crown: 'obj_10_krone', trophy: 'obj_11_pokal', kart: 'obj_14_kart', 'tile-kart': 'obj_14_kart',
+  'tile-cannon': 'obj_15_kanone', 'tile-blocks': 'obj_17_holzklotz', traffic: 'obj_18_ampel', 'tile-traffic': 'obj_18_ampel',
+  clock: 'obj_19_stoppuhr', question: 'obj_20_fragezeichen', music: 'obj_21_note', 'tile-pencil': 'obj_22_pinsel', 'tile-palette': 'obj_22_pinsel', 'tile-rope': 'obj_24_tau', rope: 'obj_24_tau',
+};
+const url = (k: string): string | undefined => (OBJ_KEY[k] ? OBJ[`../assets/origami/obj/${OBJ_KEY[k]}.webp`] : undefined) ?? URLS[`../assets/icons/${k}.png`] ?? ownIcon(k);
 
 const MAP: Record<string, string> = {
   '🎲': 'dice', '🎟': 'ticket', '🏆': 'trophy', '📊': 'stats', '📈': 'stats', '⚙': 'settings', '❓': 'question', '❔': 'question',
