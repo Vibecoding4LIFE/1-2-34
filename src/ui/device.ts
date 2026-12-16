@@ -48,7 +48,7 @@ export function createGameCanvas(el: HTMLElement, disposers: (() => void)[]): Ga
   el.appendChild(canvas);
   const raw = canvas.getContext('2d')!;
   let w = 1, hh = 1;
-  const ctx = paperContext(raw, () => [w, hh]);
+  const ctx = paperContext(raw, () => [canvas.width, canvas.height]);
   const resize = () => {
     // clientWidth/Height = layout size, unaffected by CSS transforms (the stage animates in with a scale/translate,
     // which made getBoundingClientRect() report ~2 % too small and no ResizeObserver fired afterwards).

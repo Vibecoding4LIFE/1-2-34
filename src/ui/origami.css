@@ -121,7 +121,7 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 .start-menu { flex:1; display:flex; flex-direction:column; gap:.55rem; max-width:27rem; min-width:0; }
 .tile-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; }
 .t-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; min-height:3.9rem; padding:.35rem .15rem .45rem; font-size:.7rem; line-height:1.05; text-align:center; text-transform:uppercase; letter-spacing:.01em; touch-action:manipulation; transition:transform .16s; --c:9px; }
-.t-tile span:last-child { max-width:100%; overflow-wrap:anywhere; }
+.t-tile span:last-child { max-width:100%; overflow-wrap:normal; hyphens:manual; }
 .t-tile .tile-e { display:grid; place-items:center; width:1.6rem; height:1.6rem; font-size:1.05rem; background:none; border:0; box-shadow:none; text-shadow:none; }
 .t-tile.big { grid-column:span 2; min-height:4.2rem; flex-direction:row; gap:.5rem; font-size:1rem; }
 .t-tile.big .tile-e { width:2.2rem; height:2.2rem; font-size:1.6rem; }
@@ -320,3 +320,26 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 .mascot.on { transform:translate(-50%,0); } .mascot-fig { width:2.4rem !important; height:2.4rem !important; }
 .mascot-bubble { margin-bottom:0 !important; border-radius:12px !important; max-width:min(15rem,40vw) !important; font-size:.72rem !important; }
 @media (max-height:420px) { .set-card .chips { display:none; } .code-card .row-label, .code-card small { display:none; } .lobby-left { overflow-y:auto; } .lobby-left .btn { min-height:2.2rem; } .lobby-cols { grid-template-columns:minmax(0,14rem) minmax(0,1fr); } }
+
+/* ===== Regler mittig auf dem Strich, kompaktere Einstellungen ===== */
+.sl { height:2rem; }
+.sl::-webkit-slider-runnable-track { height:14px; }
+.sl::-webkit-slider-thumb { width:26px; height:26px; margin-top:-6px; }
+.sl::-moz-range-thumb { width:26px; height:26px; }
+.row.col { gap:0; } .row { min-height:2.4rem; }
+/* ===== Wörter nie mitten im Wort trennen; bei großer Schrift Text verkleinern statt umbrechen ===== */
+body, .btn, .t-tile, .card, .sheet, .pcard, .chip, .hl, .intro-card, .tr-line { overflow-wrap:normal; word-break:normal; hyphens:manual; }
+.btn, .t-tile { text-wrap:balance; }
+html.big .t-tile { font-size:.56rem; } html.big .t-tile.big { font-size:.8rem; } html.big .t-tile.tv { font-size:.66rem; }
+html.big .btn { font-size:.9rem; padding-inline:.8rem; } html.big .lb-btns .btn.ghost { font-size:.62rem; }
+html.big .pc-name { font-size:.85rem; } html.big .chip { font-size:.62rem; }
+.pc-name, .rn, .hl b, .hl small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Ergebnis: Titelkarten einzeilig */
+.results .podium { height:36vh !important; }
+.results .hl > div { min-width:0; flex:1; } .results .hl b, .results .hl small { display:block; }
+.btn.ghost, .btn.ghost:active { border-bottom-color:var(--slab) !important; }
+.stage-game *, .stage * { text-shadow:none !important; }
+.hud-text { text-shadow:none !important; }
+.qr.big { width:min(300px,70vw,58vh) !important; }
+.qr-sheet { max-height:80vh; overflow:auto; }
+@media (max-height:420px) { .code-card > h3, .code-card .section-h, .lobby-left h3:not(.keep) { display:none; } .lobby-left { gap:.3rem; } .code-card, .set-card { padding:.35rem .5rem; } html.big .code-ch { height:2.2rem; width:1.7rem; font-size:1.2rem; } }

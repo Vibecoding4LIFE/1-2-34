@@ -75,12 +75,14 @@ export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number,
   let stroke: unknown = '#000';
   const grad = (g: CanvasGradient): CanvasGradient => {
     const add = g.addColorStop.bind(g);
-    let dark = 0, n = 0;
-    g.addColorStop = (o: number, col: string) => { n++; if (isDark(col)) dark++; (g as unknown as Record<symbol, boolean>)[SKIP_FULL] = n === dark; add(o, paper(col)); };
+    let sum = 0, n = 0;
+    g.addColorStop = (o: number, col: string) => { const q = parse(col); n++; sum += q ? hsl(q[0], q[1], q[2])[2] : 1; (g as unknown as Record<symbol, boolean>)[SKIP_FULL] = sum / n < 0.5; add(o, paper(col)); };
     return g;
   };
-  let pathArea = 0;
-  const full = (w: number, h: number) => { const [cw, ch] = size(); return w >= cw * 0.9 && h >= ch * 0.9; };
+  let pathArea = 0, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+  const pt = (x: number, y: number) => { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); };
+  const det = (t: CanvasRenderingContext2D) => { const m = t.getTransform(); return [Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)]; };
+  const full = (w: number, h: number) => { const [cw, ch] = size(); const [sx, sy] = det(ctx); return w * sx >= cw * 0.9 && h * sy >= ch * 0.9; };
   const handler: ProxyHandler<CanvasRenderingContext2D> = {
     get(t, k) {
       if (k === 'fillStyle') return fill;
@@ -92,21 +94,26 @@ export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number,
         return (x: number, y: number, w: number, h: number) => {
           const dg = typeof fill === 'object' && fill !== null && (fill as Record<symbol, boolean>)[SKIP_FULL];
           const [cw0, ch0] = size();
-          if (!full(w, h) && w * h > cw0 * ch0 * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,251,240,.72)'; t.fillRect(x, y, w, h); t.fillStyle = old; return; }
+          if (!full(w, h) && w * h * det(t)[0] * det(t)[1] > cw0 * ch0 * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,251,240,.72)'; t.fillRect(x, y, w, h); t.fillStyle = old; return; }
           if (full(w, h) && (isDark(fill) || dg)) { // dark background: let the origami scene through under a soft cream veil
             const old = t.fillStyle; t.fillStyle = 'rgba(253,243,224,.38)'; t.fillRect(x, y, w, h); t.fillStyle = old; return;
           }
           t.fillRect(x, y, w, h);
         };
       }
-      if (k === 'beginPath') return () => { pathArea = 0; t.beginPath(); };
+      if (k === 'beginPath') return () => { pathArea = 0; bx0 = by0 = 1e9; bx1 = by1 = -1e9; t.beginPath(); };
+      if (k === 'moveTo' || k === 'lineTo') return (x: number, y: number) => { pt(x, y); (t as never as Record<string, (a: number, b: number) => void>)[k as string](x, y); };
+      if (k === 'arcTo') return (x1: number, y1: number, x2: number, y2: number, r: number) => { pt(x1, y1); pt(x2, y2); t.arcTo(x1, y1, x2, y2, r); };
+      if (k === 'arc') return (...a: [number, number, number, number, number, boolean?]) => { pt(a[0] - a[2], a[1] - a[2]); pt(a[0] + a[2], a[1] + a[2]); t.arc(...a); };
       if (k === 'rect' || k === 'roundRect') {
         return (...a: number[]) => { pathArea = Math.max(pathArea, Math.abs(a[2] * a[3])); (t as never as Record<string, (...x: number[]) => void>)[k as string](...a); };
       }
       if (k === 'fill') {
         return (...a: unknown[]) => {
           const [cw, ch] = size();
-          if (pathArea > cw * ch * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,251,240,.72)'; (t.fill as (...x: unknown[]) => void)(...a); t.fillStyle = old; } else (t.fill as (...x: unknown[]) => void)(...a);
+          const [sx, sy] = det(t);
+          const area = Math.max(pathArea, bx1 > bx0 ? (bx1 - bx0) * (by1 - by0) : 0) * sx * sy;
+          if (area > cw * ch * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,251,240,.72)'; (t.fill as (...x: unknown[]) => void)(...a); t.fillStyle = old; } else (t.fill as (...x: unknown[]) => void)(...a);
         };
       }
       if (k === 'fillText') {

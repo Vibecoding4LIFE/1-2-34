@@ -5,7 +5,8 @@ let cur = 0;
 export function sceneIdx(key: string): number {
   let h = 7;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return (h % SCENES) + 1;
+  const bright = [1, 3, 4, 6, 7, 8, 9, 10]; // Nacht-Szenen (2, 5) sind zu dunkel für Spieltext
+  return bright[h % bright.length];
 }
 function ensure(): HTMLElement {
   if (layer) return layer;
