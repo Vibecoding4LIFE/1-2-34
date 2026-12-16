@@ -27,7 +27,7 @@ const COSMETIC_RE = /^[a-z0-9-]{1,24}$/;
 const cosmetic = (v: unknown): string | undefined => (typeof v === 'string' && COSMETIC_RE.test(v) ? v : undefined);
 
 export function cleanProfile(p: Partial<Profile> | undefined): Profile {
-  const color = typeof p?.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : AVATAR_COLORS[0];
+  const color = typeof p?.color === 'string' && AVATAR_COLORS.includes(p.color.toLowerCase()) ? p.color.toLowerCase() : AVATAR_COLORS[0]; // one of the six origami skins
   const emoji = typeof p?.emoji === 'string' && p.emoji.length > 0 ? [...p.emoji].slice(0, 4).join('') : '😎';
   // Shape+face are the truth; the legacy emoji always follows the face. Old clients only send an emoji, which maps onto a shape/face.
   const fig = figureOf({ emoji, color, shape: p?.shape, face: p?.face });

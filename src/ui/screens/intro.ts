@@ -31,7 +31,7 @@ export function createIntroScreen(session: Session): Screen {
   const skip = btn(t('intro.skip'), { kind: 'ghost', onClick: () => { skipped = true; skip.disabled = true; skip.querySelector('.btn-label')!.textContent = t('intro.skipped'); session.skipIntro(); } });
   const hints = [h('li', null, h('span', { class: 'hint-ico' }, '👆'), g.controls.hint)];
   if (!isTouch() && g.controls.keyboardHint) hints.push(h('li', null, h('span', { class: 'hint-ico' }, '⌨️'), g.controls.keyboardHint));
-  const el = h('div', { class: 'intro', style: `--bg:${g.theme.bg};--ac:${g.theme.accent}` },
+  const el = h('div', { class: 'intro', 'data-scene': st.playlist[st.round], style: `--bg:${g.theme.bg};--ac:${g.theme.accent}` },
     h('div', { class: 'intro-top' }, chip(t('intro.round', { n: st.round + 1, of: st.playlist.length }), 'c2'), st.settings.finalDouble && st.round === st.playlist.length - 1 ? chip(t('intro.double'), 'c1') : null),
     h('article', { class: 'intro-card' },
       h('div', { class: 'intro-emoji', 'aria-hidden': 'true' }, g.emoji),

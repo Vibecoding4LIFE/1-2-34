@@ -1,0 +1,119 @@
+/* 1-2-34 Papier-Origami: THE design. Creamy paper chips with a slab edge, pastel colours, scene backgrounds. */
+:root {
+  --ink:#241E1A; --bg:#FDF3E0; --bg2:#F5E4C4; --card:#FFF6E6; --card2:#F5E4C4; --line:#E4CC9E; --well:#FBEBCB; --okbg:#CDEBDA;
+  --text:#241E1A; --muted:#6B5A6E; --slab:#B59461;
+  --pink:#F4A9BD; --yellow:#FCE07A; --mint:#A8DFC1; --cyan:#B5D4EE; --violet:#CBBCEB; --orange:#F5C190; --danger:#EE7C7A;
+  --pink-d:#A9506F; --yellow-d:#B58D26; --mint-d:#4F9071; --cyan-d:#5F86AE; --violet-d:#7D68AA; --orange-d:#AD7845; --danger-d:#933636;
+  --r:18px; --edge:2px;
+  --font:'Titan One',ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+}
+html.cb { --pink:#F5B77E; --mint:#8ED3B0; }
+html,body { background:#2d2433; color:var(--ink); font-weight:400; }
+body { background:#2d2433; }
+#app { background:#EFD8B8; }
+/* ---- scene layer: ten origami backgrounds + drifting clouds, shared by every screen ---- */
+#oscene { position:absolute; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
+#oscene .os { position:absolute; inset:-3%; background-size:cover; background-position:center; opacity:0; transition:opacity .6s; }
+#oscene .os.on { opacity:1; animation:okb 26s ease-in-out infinite alternate; }
+@keyframes okb { from { transform:scale(1) translate(0,0); } to { transform:scale(1.05) translate(-10px,-6px); } }
+#oscene::after { content:""; position:absolute; inset:0; background:radial-gradient(90% 80% at 50% 45%, rgba(255,246,230,.18), rgba(255,246,230,.06) 70%); }
+#oscene img { position:absolute; left:0; width:22vw; max-width:240px; opacity:.9; animation:odrift linear infinite; }
+@keyframes odrift { from { transform:translateX(-30vw); } to { transform:translateX(130vw); } }
+#oscene .os1{background-image:url('../assets/origami/bg_01_cozy_meadow.png')}
+#oscene .os2{background-image:url('../assets/origami/bg_02_starry_campsite.png')}
+#oscene .os3{background-image:url('../assets/origami/bg_03_baking_frenzy.png')}
+#oscene .os4{background-image:url('../assets/origami/bg_04_river_rafting.png')}
+#oscene .os5{background-image:url('../assets/origami/bg_05_campsite_night_alt.png')}
+#oscene .os6{background-image:url('../assets/origami/bg_06_autumn_harvest.png')}
+#oscene .os7{background-image:url('../assets/origami/bg_07_winter_wonderland.png')}
+#oscene .os8{background-image:url('../assets/origami/bg_08_coral_reef.png')}
+#oscene .os9{background-image:url('../assets/origami/bg_09_toy_workshop.png')}
+#oscene .os10{background-image:url('../assets/origami/bg_10_sweet_candyland.png')}
+
+#screens, #overlay, #modal-root { z-index:1; }
+#screens { z-index:1; }
+.screen, .paper, .stage, .intro, .countdown, .results, .final, .transition { background:transparent !important; }
+.paper { color:var(--ink); }
+/* ---- chips and buttons: cream paper, white rim, slab edge ---- */
+.btn, .paper .btn, .sheet .btn { border:2px solid rgba(255,255,255,.85); border-radius:16px; color:var(--ink); font-weight:400; letter-spacing:.01em; text-shadow:none;
+  background:linear-gradient(#FFF6E6,#F5E4C4); box-shadow:0 5px 0 var(--slab), 0 10px 14px rgba(80,50,30,.25); position:relative; overflow:hidden; }
+.btn::after, .t-tile::after { content:""; position:absolute; right:0; top:0; width:20px; height:20px; background:linear-gradient(225deg, rgba(255,255,255,.0) 50%, rgba(255,255,255,.65) 50%); border-bottom-left-radius:8px; box-shadow:-2px 2px 3px rgba(80,50,30,.15); pointer-events:none; }
+.btn:active:not(:disabled), .paper .btn:active:not(:disabled), .sheet .btn:active:not(:disabled) { transform:translateY(4px); box-shadow:0 1px 0 var(--slab), 0 3px 6px rgba(80,50,30,.25); }
+.btn.pink, .paper .btn.pink { background:linear-gradient(#FBC4D2,var(--pink)); box-shadow:0 5px 0 var(--pink-d), 0 10px 14px rgba(80,50,30,.25); color:var(--ink); text-shadow:none; }
+.btn.yellow, .paper .btn.yellow, .btn.on { background:linear-gradient(#FFF0A8,var(--yellow)); box-shadow:0 5px 0 var(--yellow-d), 0 10px 14px rgba(80,50,30,.25); }
+.btn.mint, .paper .btn.mint { background:linear-gradient(#C6EBD7,var(--mint)); box-shadow:0 5px 0 var(--mint-d), 0 10px 14px rgba(80,50,30,.25); color:var(--ink); text-shadow:none; }
+.btn.cyan, .paper .btn.cyan { background:linear-gradient(#D3E5F6,var(--cyan)); box-shadow:0 5px 0 var(--cyan-d), 0 10px 14px rgba(80,50,30,.25); color:var(--ink); text-shadow:none; }
+.btn.danger, .paper .btn.danger { background:linear-gradient(#F6A9A7,var(--danger)); box-shadow:0 5px 0 var(--danger-d), 0 10px 14px rgba(80,50,30,.25); color:var(--ink); text-shadow:none; }
+.btn.ghost, .paper .btn.ghost, .sheet .btn.ghost { background:linear-gradient(#FFF6E6,#F5E4C4); color:var(--ink); box-shadow:0 5px 0 var(--slab), 0 10px 14px rgba(80,50,30,.25); }
+.icon-btn, .paper .icon-btn, .sheet .icon-btn, .gear { background:linear-gradient(#FFF6E6,#F5E4C4); color:var(--ink); border:2px solid rgba(255,255,255,.85); box-shadow:0 4px 0 var(--slab), 0 8px 12px rgba(80,50,30,.22); }
+.gear { background:linear-gradient(#FFF0A8,var(--yellow)); box-shadow:0 4px 0 var(--yellow-d), 0 8px 12px rgba(80,50,30,.22); }
+.card, .paper .card, .sheet .card, .paper .pcard, .paper .chip, .paper .me-chip, .paper .daily-start { background:linear-gradient(#FFF6E6,#F5E4C4); color:var(--ink); border:2px solid rgba(255,255,255,.8); border-radius:16px; box-shadow:0 5px 0 var(--slab), 0 10px 14px rgba(80,50,30,.25); font-weight:400; }
+.paper .pcard.ready { background:linear-gradient(#DDF3E6,#BFE5D0); box-shadow:0 5px 0 var(--mint-d), 0 10px 14px rgba(80,50,30,.25); }
+.paper .pcard.ghost-card { background:rgba(255,246,230,.35); box-shadow:none; border:2px dashed var(--slab); }
+.sheet-back { background:rgba(60,40,50,.45); }
+.sheet { background:linear-gradient(#FFF6E6,#F5E4C4); color:var(--ink); border:2px solid rgba(255,255,255,.85); box-shadow:0 8px 0 var(--slab), 0 16px 26px rgba(80,50,30,.35); }
+.inp, .paper .inp, .sheet .inp { background:#FFFDF6; color:var(--ink); border:2px solid var(--line); border-radius:14px; box-shadow:inset 0 2px 4px rgba(0,0,0,.12); font-weight:400; }
+.seg { background:#E9D6AE; border:2px solid var(--line); box-shadow:inset 0 3px 4px rgba(0,0,0,.18); }
+.seg-b { color:var(--muted); font-weight:400; }
+.seg-b.on { background:linear-gradient(#FFF0A8,var(--yellow)); color:var(--ink); box-shadow:0 3px 0 var(--yellow-d); }
+.tgl-knob { background:#D9C7A4; border:2px solid var(--line); box-shadow:inset 0 3px 4px rgba(0,0,0,.2); }
+.tgl-knob::after { background:linear-gradient(#fff,#F5E4C4); box-shadow:0 3px 0 var(--slab); }
+.tgl input:checked + .tgl-knob { background:#79C39A; }
+.tgl input:checked + .tgl-knob::after { background:linear-gradient(#fff,#F5E4C4); }
+.row-label, h1, h2, h3 { font-weight:400; }
+small, .paper small, .sheet small, .paper .row-label { color:var(--muted); }
+/* menu tiles: pastel paper cards, ink text */
+.t-tile, .paper .t-tile { color:var(--ink); text-shadow:none; border:2px solid rgba(255,255,255,.85); border-radius:18px; box-shadow:0 5px 0 var(--slab), 0 10px 14px rgba(80,50,30,.25); position:relative; overflow:hidden; font-weight:400; }
+.t-tile.big.create { background:linear-gradient(#FBC4D2,var(--pink)); box-shadow:0 5px 0 var(--pink-d), 0 10px 14px rgba(80,50,30,.25); }
+.t-tile.big.join { background:linear-gradient(#FFF0A8,var(--yellow)); box-shadow:0 5px 0 var(--yellow-d), 0 10px 14px rgba(80,50,30,.25); }
+.t-tile.board { background:linear-gradient(#D3E5F6,var(--cyan)); box-shadow:0 5px 0 var(--cyan-d), 0 10px 14px rgba(80,50,30,.25); }
+.t-tile.stats { background:linear-gradient(#C6EBD7,var(--mint)); box-shadow:0 5px 0 var(--mint-d), 0 10px 14px rgba(80,50,30,.25); }
+.t-tile.sett { background:linear-gradient(#E2D9F5,var(--violet)); box-shadow:0 5px 0 var(--violet-d), 0 10px 14px rgba(80,50,30,.25); }
+.t-tile.how { background:linear-gradient(#F9D5B3,var(--orange)); box-shadow:0 5px 0 var(--orange-d), 0 10px 14px rgba(80,50,30,.25); }
+.t-tile.tv { background:linear-gradient(#FFF6E6,#F5E4C4); box-shadow:0 5px 0 var(--slab), 0 10px 14px rgba(80,50,30,.25); }
+.t-tile .tile-e { background:#FFF6E6; border:2px solid rgba(255,255,255,.9); box-shadow:0 2px 0 var(--slab); }
+.t-tile:active { transform:translateY(4px); box-shadow:0 1px 0 var(--slab); }
+/* logo: paper letter tiles */
+.paper .lg { border:3px solid rgba(255,255,255,.9); border-radius:22px; box-shadow:0 8px 0 var(--slab), 0 14px 18px rgba(80,50,30,.3); color:var(--ink); font-weight:400; position:relative; overflow:hidden; }
+.paper .lg.c1 { background:linear-gradient(#FBC4D2,#EE7C94); box-shadow:0 8px 0 var(--pink-d), 0 14px 18px rgba(80,50,30,.3); }
+.paper .lg.c2 { background:linear-gradient(#FFEFA0,#F2B84B); box-shadow:0 8px 0 var(--yellow-d), 0 14px 18px rgba(80,50,30,.3); }
+.paper .lg.c3 { background:linear-gradient(#C6EBD7,#4FB58F); box-shadow:0 8px 0 var(--mint-d), 0 14px 18px rgba(80,50,30,.3); }
+.paper .lg.c4 { background:linear-gradient(#E2D9F5,#8F78D0); box-shadow:0 8px 0 var(--violet-d), 0 14px 18px rgba(80,50,30,.3); }
+.paper .lg.dash { background:#FFF6E6; border-width:2px; }
+.paper .tagline { color:var(--ink); text-shadow:0 2px 0 rgba(255,255,255,.7); }
+/* game HUD: paper pills */
+.pts-chip, .time-pill, .mode-pill, .live-rank li { background:linear-gradient(#FFF6E6,#F5E4C4); color:var(--ink); border:2px solid rgba(255,255,255,.85); box-shadow:0 4px 0 var(--slab), 0 8px 12px rgba(80,50,30,.22); }
+.pts-num { color:#A8570A; }
+.live-rank li.me { background:linear-gradient(#FFF0A8,var(--yellow)); }
+.hud-text { color:var(--ink); text-shadow:0 2px 0 rgba(255,255,255,.85); }
+.intro-card { background:linear-gradient(#FFF6E6,#F5E4C4); color:var(--ink); border:2px solid rgba(255,255,255,.85); box-shadow:0 8px 0 var(--slab), 0 16px 26px rgba(80,50,30,.3); }
+.intro-card h1 { color:var(--ink); }
+.intro-hints li { background:rgba(255,255,255,.55); }
+/* rotate-to-landscape hint */
+#rotate { position:fixed; inset:0; z-index:9000; display:none; align-items:center; justify-content:center; flex-direction:column; gap:14px; background:radial-gradient(120% 90% at 50% 40%,#FFF6E6,#F6DCC8 70%,#EBC9C0); color:var(--ink); font-size:1.5rem; text-align:center; padding:24px; }
+#rotate i { font-size:4rem; display:block; animation:orot 2.2s ease-in-out infinite; font-style:normal; }
+@keyframes orot { 0%,30% { transform:rotate(0); } 70%,100% { transform:rotate(-90deg); } }
+@media (orientation:portrait) and (max-width:700px) { #rotate { display:flex; } }
+/* ---- landscape phones: compact 4-column menu so it never scrolls ---- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .start { padding-top: calc(var(--sat) + 10px); padding-bottom: 10px; gap: 18px; }
+  .start-menu { width: min(500px, 54vw); }
+  .tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .t-tile { min-height: 62px; font-size: .78rem; padding: 6px 2px 8px; gap: 2px; }
+  .t-tile .tile-e { width: 30px; height: 30px; font-size: 1rem; }
+  .t-tile.big { grid-column: span 2; min-height: 64px; font-size: 1rem; flex-direction: row; gap: 8px; }
+  .t-tile.big .tile-e { width: 38px; height: 38px; font-size: 1.3rem; }
+  .t-tile.tv { grid-column: span 4; min-height: 40px; font-size: .85rem; }
+  .t-tile.tv .tile-e { width: 26px; height: 26px; }
+  .start-hero { gap: 6px; } .tagline { font-size: .95rem; }
+}
+/* the game surface sits in a paper frame on the scene */
+.stage-game { left: 8px; right: 8px; bottom: 8px; top: calc(var(--sat) + 60px); border-radius: 18px; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 6px 0 var(--slab), 0 12px 18px rgba(80,50,30,.3); background: #1a2330; }
+
+/* origami animals replace the head stickers everywhere */
+.avatar.fig.sh-animal::before { display: none !important; }
+.avatar.fig .fg-animal { position: absolute; left: -8%; top: -10%; width: 116%; height: 116%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 .03em 0 rgba(80,50,30,.35)); }
+.avatar.fig .fg-face, .avatar.fig .fg-rim, .avatar.fig .fg-acc { display: none; }
+.pick-f { background: linear-gradient(#FFF6E6,#F5E4C4); border: 2px solid rgba(255,255,255,.85); border-radius: 16px; box-shadow: 0 3px 0 var(--slab); }
+.pick-f.on { background: linear-gradient(#FFF0A8,var(--yellow)); box-shadow: 0 3px 0 var(--yellow-d); }
+@media (orientation: landscape) and (max-height: 520px) { .t-tile { font-size: .66rem; letter-spacing: -.01em; } .t-tile.big { font-size: .95rem; } .t-tile.tv { font-size: .8rem; } .t-tile span:last-child { max-width: 100%; overflow-wrap: anywhere; } }

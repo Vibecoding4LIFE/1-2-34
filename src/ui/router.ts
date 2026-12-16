@@ -1,6 +1,7 @@
 // Minimal screen system: one active screen, wipe transition between screens.
 import type { RoomState } from '../core/types';
 import { reducedMotion } from '../core/app-settings';
+import { applyScene } from './scene';
 
 export interface Screen {
   el: HTMLElement;
@@ -33,7 +34,8 @@ export class Router {
     const old = this.cur;
     if (old) { old.destroy?.(); old.el.remove(); }
     next.el.classList.add('screen');
-    if (next.el.matches('.start, .lobby, .page:not(.loading)')) next.el.classList.add('paper'); // menu screens get the Karton-Sticker look
+    if (next.el.matches('.start, .lobby, .page:not(.loading), .intro, .countdown, .results, .final, .transition')) next.el.classList.add('paper'); // all non-game screens get the paper look
+    applyScene(next.el);
     this.layer.appendChild(next.el);
     this.cur = next;
     next.shown?.();

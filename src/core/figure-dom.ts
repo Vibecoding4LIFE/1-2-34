@@ -2,12 +2,16 @@
 import { ACC_PLACE, IMG_SHAPE_FROM, SHAPES, accOf, figureOf, type FigureLike } from './figure';
 import { FACE_URLS } from './face-assets';
 import { SHAPE_FACE, accUrl, shapeFill, shapeRim } from './shape-assets';
+import { animalUrl } from './animal-assets';
 
 /** Adds the face/rim/accessory children and the css variables for the figure to `el` (which already has class `avatar fig`). */
 export function fillFigure(el: HTMLElement, p: FigureLike): void {
   const fig = figureOf(p);
   el.classList.add(`sh-${SHAPES[fig.shape]}`);
   el.style.setProperty('--c', p.color);
+  el.classList.add('sh-animal');
+  const an = document.createElement('img'); an.className = 'fg-animal'; an.src = animalUrl(fig.shape, p.color); an.alt = ''; an.draggable = false; el.append(an);
+  return;
   if (fig.shape >= IMG_SHAPE_FROM) {
     const m = SHAPE_FACE[fig.shape - IMG_SHAPE_FROM];
     el.classList.add('sh-img');

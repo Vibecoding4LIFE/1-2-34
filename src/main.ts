@@ -1,5 +1,6 @@
 import './ui/styles.css';
 import './ui/paper.css';
+import './ui/origami.css';
 import { applyDocumentClasses, getSettings } from './core/app-settings';
 import { setLang } from './i18n';
 import { audio } from './audio';

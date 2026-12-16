@@ -42,7 +42,7 @@ export function createGameStage(session: Session): Screen {
   const mode = practice ? h('div', { class: 'mode-pill', title: t('hud.practice'), 'aria-label': t('hud.practice') }, h('b', null, t('hud.practiceShort')), h('small', null, t('hud.practiceSub')))
     : spectator ? h('div', { class: 'mode-pill spec', title: t('hud.spectating'), 'aria-label': t('hud.spectating') }, h('b', null, t('hud.specShort')), h('small', null, t('hud.specSub'))) : null;
   const hud = h('div', { class: 'hud' }, h('div', { class: 'hud-top' }, mode ?? ptsChip, timePill, h('div', { class: 'hud-gap' })), hudText, rank);
-  const el = h('div', { class: 'stage', style: `--bg:${meta.theme.bg};--ac:${meta.theme.accent}` }, gameEl, hud);
+  const el = h('div', { class: 'stage', 'data-scene': gameId, style: `--bg:${meta.theme.bg};--ac:${meta.theme.accent}` }, gameEl, hud);
 
   // --- ClientCtx -----------------------------------------------------------------------
   const players = state.players.filter((p) => !p.spectator);

@@ -2,7 +2,7 @@ import type { Category, RoomSettings } from './types';
 
 export const ALL_CATEGORIES: Category[] = ['action', 'race', 'arena', 'brain', 'memory', 'creative'];
 
-export const AVATAR_COLORS = ['#ff3d7f', '#ffb000', '#20d48a', '#2ec5ff', '#8b5cff', '#ff6a3d', '#f5f749', '#ff8ce0', '#00e5c7', '#a3ff4f', '#ffffff', '#5b8cff'];
+export const AVATAR_COLORS = ['#f4a9bd', '#f5b77e', '#8ed3b0', '#b7a5e3', '#b5d4ee', '#fce07a']; // = the six origami skins of every animal
 export const AVATAR_EMOJIS = ['😎', '🤖', '🐸', '🦊', '🐼', '🐙', '🦄', '👽', '🐯', '🐧', '🍕', '🌶️', '🦖', '👻', '🐵', '🐝', '🦁', '🐨', '🍩', '⚡'];
 
 export const DEFAULT_SETTINGS: RoomSettings = {

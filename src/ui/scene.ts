@@ -1,0 +1,39 @@
+// Origami scenes: ten paper-craft backgrounds in one persistent layer behind every screen (crossfade + slow drift + clouds).
+const SCENES = 10;
+let layer: HTMLElement | null = null;
+let cur = 0;
+export function sceneIdx(key: string): number {
+  let h = 7;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return (h % SCENES) + 1;
+}
+function ensure(): HTMLElement {
+  if (layer) return layer;
+  const app = document.getElementById('app')!;
+  layer = document.createElement('div'); layer.id = 'oscene'; layer.setAttribute('aria-hidden', 'true');
+  for (let i = 1; i <= SCENES; i++) { const d = document.createElement('div'); d.className = `os os${i}`; layer.append(d); }
+  const clouds: [number, number, number, number][] = [[28, 95, -20, 1], [120, 140, -90, .8], [12, 170, -40, .7]];
+  for (const [top, dur, delay, op] of clouds) {
+    const c = document.createElement('img'); c.src = CLOUD; c.alt = '';
+    c.style.cssText = `top:${top}px;opacity:${op};animation-duration:${dur}s;animation-delay:${delay}s`; layer.append(c);
+  }
+  app.prepend(layer);
+  const rot = document.createElement('div'); rot.id = 'rotate'; rot.innerHTML = '<i>📱</i><span>Bitte dreh dein Handy ins Querformat</span>'; document.body.append(rot);
+  return layer;
+}
+import CLOUD from '../assets/origami/cloud.svg';
+export function setScene(n: number): void {
+  const l = ensure();
+  if (n === cur) return;
+  cur = n;
+  l.querySelectorAll('.os').forEach((e, i) => e.classList.toggle('on', i + 1 === n));
+}
+/** Fixed scenes per screen kind (1 meadow, 10 candyland, 2 starry camp, 7 winter, 3 bakery). */
+const BY_CLASS: [string, number][] = [['.start, .lobby, .page', 1], ['.results', 10], ['.final', 2], ['.transition', 7], ['.countdown', 3]];
+export function applyScene(el: HTMLElement): void {
+  const id = el.dataset.scene;
+  let n = id ? sceneIdx(id) : 0;
+  if (!n) for (const [sel, i] of BY_CLASS) if (el.matches(sel)) { n = i; break; }
+  if (n) setScene(n);
+  else ensure();
+}
