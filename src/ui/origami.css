@@ -428,3 +428,5 @@ button, .btn, [role=button], canvas { touch-action: pan-x pan-y; }
 .me-chip { justify-content:center !important; align-items:center !important; padding:.1rem 1.2rem .5rem 1rem !important; gap:.5rem; }
 .me-chip span { line-height:1.1; }
 .prof-name { text-align:center; align-self:stretch; }
+.me-chip { min-height:3.4rem !important; padding:.2rem 1.5rem .65rem 1.4rem !important; gap:.6rem !important; }
+.me-chip .avatar { width:2.1rem !important; height:2.1rem !important; flex:none; margin:0 !important; font-size:2.1rem; }
