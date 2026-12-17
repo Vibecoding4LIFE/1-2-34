@@ -443,3 +443,7 @@ button, .btn, [role=button], canvas { touch-action: pan-x pan-y; }
 .tgl-check { left:.7rem !important; top:.55rem !important; width:1rem !important; height:1rem !important; z-index:0; transition:opacity .25s ease .1s; pointer-events:none; }
 .tgl-check { transition:opacity .08s ease !important; left:.65rem !important; }
 .tgl input:checked + .tgl-knob .tgl-check { transition:opacity .2s ease .24s !important; }
+/* Fenster dürfen nie höher als der Bildschirm sein; Inhalt scrollt */
+.sheet { box-sizing:border-box !important; max-height:96% !important; }
+.sheet-body { flex:1 1 auto; min-height:0; overflow-y:auto !important; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain; }
+.sheet-head { flex:none; }
