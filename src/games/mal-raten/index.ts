@@ -1,5 +1,5 @@
-// Mal-Raten: one player draws a secret word (3 options via sendTo), the others guess by typing. Wrong guesses are
-// never broadcast (they could be offensive); only "✓ erraten" is public. Strokes travel as small reliable batches:
+// Mal-Raten: one player draws a secret word (3 options via sendTo), the others guess by typing. Guesses show up in a
+// public chat (wrong ones as typed, a correct one only as "✓ erraten", never with the word). Strokes travel as small reliable batches:
 // drawer -> host input { k:'st', r, s, c, w, a:[ints 0..500], f } -> validated, stored, broadcast to all with a version.
 // Late/reconnecting players get a keyframe of all strokes inside the snapshot (small drawings: always, else every ~4 s).
 // Inputs: st / un / clr (drawer), pick {r,i} (drawer), g {r,g} (guessers), need {r} (drawer lost the secret).
@@ -48,6 +48,13 @@ export class MalHost implements HostGame {
     if (k === 'pick') { if (g.pick(playerId, input)) this.sync(); }
     else if (k === 'g') {
       const r = g.guess(playerId, input);
+      if (r !== 'ignored') {
+        const raw = (input as { g?: unknown }).g;
+        const txt = typeof raw === 'string' ? raw.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+        const p = g.ids.indexOf(playerId);
+        if (r === 'ok') this.ctx.broadcast({ k: 'chat', r: g.round, p, ok: 1 });
+        else if (txt) this.ctx.broadcast({ k: 'chat', r: g.round, p, t: txt, cl: r === 'close' ? 1 : 0 });
+      }
       if (r === 'ok' && this.human.has(playerId)) this.ctx.sendTo(playerId, { k: 'ok', r: g.round, p: g.lastGain?.pts ?? 0 });
       else if (r === 'close' && this.human.has(playerId)) this.ctx.sendTo(playerId, { k: 'cl', r: g.round });
     } else if (k === 'st' || k === 'un' || k === 'clr') {

@@ -117,16 +117,17 @@ describe('mal-raten host', () => {
     expect(snap.h.length).toBe(h.game.word.length); expect(snap.h).toMatch(/^_+$/);
     expect(snap.w).toBeUndefined();
   });
-  it('never broadcasts wrong guesses and only marks correct ones', () => {
+  it('shows wrong guesses in the chat but never the correct word', () => {
     const h = setup(['a', 'b', 'c']);
     toDraw(h);
     const d = h.game.drawer; const gs = ['a', 'b', 'c'].filter((i) => i !== d);
-    h.host.input(gs[0], { k: 'g', r: 0, g: 'ARSCHLOCH' }); h.host.input(gs[0], { k: 'g', r: 0, g: 'zzz' });
-    expect(JSON.stringify(h.bc)).not.toContain('ARSCH'); expect(h.bc.length).toBe(0);
+    h.host.input(gs[0], { k: 'g', r: 0, g: 'zzz' });
+    expect(h.bc.filter((e: any) => e.k === 'chat').map((e: any) => e.t)).toEqual(['zzz']);
     h.host.input(d, { k: 'g', r: 0, g: h.game.word }); expect(h.game.guessed).toEqual([]);
     h.host.input(gs[0], { k: 'g', r: 0, g: h.game.word.toUpperCase() });
     expect(h.game.guessed).toEqual([gs[0]]);
     expect(h.sent.some((s) => s.to === gs[0] && s.e.k === 'ok')).toBe(true);
+    const okc = h.bc.filter((e: any) => e.k === 'chat' && e.ok); expect(okc.length).toBe(1); expect(JSON.stringify(okc)).not.toContain(h.game.word);
     h.host.input(gs[0], { k: 'g', r: 0, g: h.game.word }); expect(h.game.guessed.length).toBe(1);
     expect((h.host.snapshot() as any).g).toEqual([['a', 'b', 'c'].indexOf(gs[0])]);
   });
