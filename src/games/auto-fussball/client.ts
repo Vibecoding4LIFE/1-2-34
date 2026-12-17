@@ -1,5 +1,6 @@
 // Auto-Fußball client: team-oriented pitch, interpolated cars (with heading) and ball, light prediction of the own car.
 import type { ControlLayout } from '../../core/game-api';
+import { floor } from '../../ui/floors';
 import { dq, dqAngle, POS_Q, VEL_Q } from '../_arena/codec';
 import { cooldownRing, FONT, outlinedText, rim, teamBadge } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
@@ -81,8 +82,9 @@ export class FussballClient extends TeamArenaClient {
     g.moveTo(-L + c, -Hh); g.lineTo(L - c, -Hh); g.lineTo(L, -Hh + c); g.lineTo(L, -gw); g.lineTo(L + P, -gw); g.lineTo(L + P, gw); g.lineTo(L, gw); g.lineTo(L, Hh - c);
     g.lineTo(L - c, Hh); g.lineTo(-L + c, Hh); g.lineTo(-L, Hh - c); g.lineTo(-L, gw); g.lineTo(-L - P, gw); g.lineTo(-L - P, -gw); g.lineTo(-L, -gw); g.lineTo(-L, -Hh + c); g.closePath();
     g.fillStyle = '#2f9d46'; g.fill(); g.save(); g.clip();
-    g.fillStyle = '#35ab4e';
-    for (let x = -L, i = 0; x < L; x += L / 5, i++) if (i & 1) g.fillRect(x, -Hh, L / 5, Hh * 2);
+    const fl = floor('rasen');
+    if (fl) g.drawImage(fl, -L - P, -Hh, 2 * (L + P), 2 * Hh);
+    else { g.fillStyle = '#35ab4e'; for (let x = -L, i = 0; x < L; x += L / 5, i++) if (i & 1) g.fillRect(x, -Hh, L / 5, Hh * 2); }
     g.restore();
     g.lineWidth = 0.9; g.strokeStyle = '#e8ffe8'; g.lineJoin = 'round'; g.stroke();
     g.lineWidth = 0.35; g.strokeStyle = 'rgba(255,255,255,.7)';

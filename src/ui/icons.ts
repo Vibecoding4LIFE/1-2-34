@@ -18,7 +18,7 @@ const OBJ_KEY: Record<string, string> = {
   fire: 'item_08_feuer', target: 'item_09_zielscheibe', wind: 'item_10_wind', 'medal-gold': 'rew_01_medaille_gold', 'medal-silver': 'rew_02_medaille_silber',
   'medal-bronze': 'rew_03_medaille_bronze', medal: 'rew_01_medaille_gold', sparkle: 'fig_08_funke', sparkles: 'fig_08_funke', check: 'pan_05_haken', checkbtn: 'pan_05_haken',
   x: 'pan_06_kreuz', closebtn: 'pan_06_kreuz', plus: 'pan_07_plus', bulb: 'fig_03_gluehbirne', 'tile-penguin': 'fig_01_pinguin', 'tile-snake': 'fig_02_schlange',
-  settings: 'ui_07_zahnrad', arrowL: 'ui_08_zurueck',
+  settings: 'ui_07_zahnrad', sponge: 'fig_04_radierer', plane: 'fig_06_papierflieger', drop: 'fig_07_schleimtropfen', wish: 'fig_05_wunschmuenze', arrowL: 'ui_08_zurueck',
   clock: 'obj_19_stoppuhr', question: 'obj_20_fragezeichen', music: 'obj_21_note', 'tile-pencil': 'obj_22_pinsel', 'tile-palette': 'obj_22_pinsel', 'tile-rope': 'obj_24_tau', rope: 'obj_24_tau',
 };
 const url = (k: string): string | undefined => (OBJ_KEY[k] ? OBJ[OBJ_KEY[k]] : undefined) ?? URLS[`../assets/icons/${k}.png`] ?? ownIcon(k);
@@ -44,7 +44,7 @@ const MAP: Record<string, string> = {
   '❄': 'snow', '⛄': 'snow', '💨': 'wind', '🌵': 'cactus', '🌳': 'tree', '🌲': 'pine', '🍄': 'mushroom', '🎮': 'gamepad', '💡': 'bulb', '🪨': 'rock',
   '🔔': 'bell', '🌙': 'moon', '🎩': 'tophat', '🧢': 'cap', '🎓': 'grad', '👒': 'sunhat', '⛑': 'helmet', '🤖': 'robot', '🔗': 'link', '🥊': 'glove',
   '🚪': 'door', '🏮': 'lantern', '📡': 'dish', '🐞': 'ladybug', '🔟': 'ten', '🟡': 'yellow', '🟢': 'green', '🔷': 'diamondb', '🔺': 'tri',
-  '➡': 'arrow', '🧽': 'sponge', '📏': 'ruler', '🌈': 'rainbow', '🌶': 'chili', '🚨': 'siren', '💢': 'anger', '💥': 'boom', '👀': 'eyes', '👏': 'claps',
+  '➡': 'arrow', '🧽': 'sponge', '✈': 'plane', '💧': 'drop', '📏': 'ruler', '🌈': 'rainbow', '🌶': 'chili', '🚨': 'siren', '💢': 'anger', '💥': 'boom', '👀': 'eyes', '👏': 'claps',
   '🏗': 'blocks', '🤝': 'friend', '🎭': 'player',
   '😀': 'smile', '🙂': 'smile', '😊': 'smilesmall', '😁': 'grin', '😂': 'laugh', '😱': 'shock', '😮': 'shock', '😎': 'cool', '😕': 'sad', '😟': 'sad',
   '😐': 'meh', '😠': 'mad', '😤': 'mad', '😴': 'sleep', '😵': 'dizzy', '😒': 'meh', '😏': 'smirk', '🙄': 'roll', '😅': 'sweatsmile', '🤐': 'zip', '🤥': 'liar',

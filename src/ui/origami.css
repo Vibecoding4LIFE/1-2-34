@@ -362,3 +362,32 @@ html.big .pc-name { font-size:.85rem; } html.big .chip { font-size:.62rem; }
 .ctl-btn:nth-of-type(2n), .ctl-btn:nth-of-type(3n) { background:url('../assets/origami/ui/ui_03_aktion_normal.webp') center/100% 100% no-repeat !important; }
 .ctl-btn:nth-of-type(2n) { filter:hue-rotate(-40deg) saturate(.9); } .ctl-btn:nth-of-type(3n) { filter:hue-rotate(110deg) saturate(.85); }
 .ctl-btn.active { background-image:url('../assets/origami/ui/ui_04_aktion_gedrueckt.webp') !important; filter:none; }
+
+/* ===== Papier-Buttons (Bilder) ===== */
+.btn.pink, .btn.yellow, .btn.on, .btn.mint, .btn.cyan, .btn.danger, .btn.peach, .btn.lav {
+  border:0 !important; clip-path:none !important; box-shadow:none !important; filter:none;
+  background-size:100% 100% !important; background-repeat:no-repeat !important; background-position:center !important;
+  padding-bottom:.75rem !important; color:#241E1A;
+}
+.btn.pink::before, .btn.yellow::before, .btn.on::before, .btn.mint::before, .btn.cyan::before, .btn.danger::before, .btn.peach::before, .btn.lav::before { display:none; }
+.btn.pink { background-image:url('../assets/origami/ui/btn_06_rosa.webp') !important; }
+.btn.yellow, .btn.on { background-image:url('../assets/origami/ui/btn_04_gelb.webp') !important; }
+.btn.mint { background-image:url('../assets/origami/ui/btn_05_mint.webp') !important; }
+.btn.cyan { background-image:url('../assets/origami/ui/btn_01_blau.webp') !important; }
+.btn.danger { background-image:url('../assets/origami/ui/btn_02_rot.webp') !important; }
+.btn.peach { background-image:url('../assets/origami/ui/btn_03_pfirsich.webp') !important; }
+.btn.lav { background-image:url('../assets/origami/ui/btn_07_lavendel.webp') !important; }
+.btn.pink:active:not(:disabled), .btn.yellow:active:not(:disabled), .btn.on:active:not(:disabled), .btn.mint:active:not(:disabled), .btn.cyan:active:not(:disabled), .btn.danger:active:not(:disabled) { transform:translateY(3px) scale(.97); }
+.stage-game .btn.pink, .stage-game .btn.yellow, .stage-game .btn.on, .stage-game .btn.mint, .stage-game .btn.cyan, .stage-game .btn.danger { filter:none !important; }
+
+/* ===== Podest-Blöcke aus Papier ===== */
+.pod-block { clip-path:none !important; background-size:100% 100% !important; background-repeat:no-repeat !important; background-position:bottom center !important; }
+.pod.p1 .pod-block, .podium.big .pod.p1 .pod-block { background-image:url('../assets/origami/ui/rew_04_podest_1.webp') !important; }
+.pod.p2 .pod-block, .podium.big .pod.p2 .pod-block { background-image:url('../assets/origami/ui/rew_05_podest_2.webp') !important; }
+.pod.p3 .pod-block, .podium.big .pod.p3 .pod-block { background-image:url('../assets/origami/ui/rew_06_podest_3.webp') !important; }
+
+/* ===== Plaketten: Timer und Punkte ===== */
+.time-pill { background:url('../assets/origami/ui/pan_03_timer.webp') center/100% 100% no-repeat !important; border:0 !important; clip-path:none !important; box-shadow:none !important; padding-inline:1.1rem !important; }
+.time-pill::before { display:none; }
+.me-chip { background:url('../assets/origami/ui/pan_04_punkte.webp') center/100% 100% no-repeat !important; border:0 !important; clip-path:none !important; box-shadow:none !important; padding-inline:1.1rem .9rem !important; }
+.me-chip::before { display:none; }

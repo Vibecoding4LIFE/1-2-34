@@ -2,6 +2,7 @@
 // draws a construction-site scene with a crane, a camera that follows the tower and height lines of the other players.
 
 import type { ClientCtx, ClientGame } from '../../core/game-api';
+import { floor } from '../../ui/floors';
 import { OVERLAY } from '../../core/ranking';
 import { fitText } from '../../core/text-fit';
 import { FONT, Floats, avatar, outlinedText } from '../_arena/draw';
@@ -168,8 +169,9 @@ export class TowerClient implements ClientGame {
     const gy = this.groundY() + this.camY * s;   // ground in screen space (scrolls away)
     if (gy > H + 200) return;
     // distant skyline
-    g.fillStyle = 'rgba(40,24,80,.55)';
-    for (let i = 0; i < 12; i++) { const bw = 36 + (i * 37) % 40, bh = 40 + (i * 61) % 110, x = i * (W / 11) - 10; g.fillRect(x, gy - bh * 0.9, bw, bh); }
+    const sk = floor('skyline');
+    if (sk) { const dh = W * (sk.naturalHeight / sk.naturalWidth) * 0.6; g.drawImage(sk, 0, sk.naturalHeight * 0.4, sk.naturalWidth, sk.naturalHeight * 0.6, 0, gy - dh, W, dh); }
+    else { g.fillStyle = 'rgba(40,24,80,.55)'; for (let i = 0; i < 12; i++) { const bw = 36 + (i * 37) % 40, bh = 40 + (i * 61) % 110, x = i * (W / 11) - 10; g.fillRect(x, gy - bh * 0.9, bw, bh); } }
     g.fillStyle = '#3a2d54'; g.fillRect(0, gy, W, H - gy + 4);
     g.fillStyle = '#6b5a2e'; g.fillRect(0, gy, W, 10);
     // hazard tape

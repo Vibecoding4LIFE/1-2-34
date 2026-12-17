@@ -1,7 +1,7 @@
 // Canvas confetti burst / rain. No-ops (or tiny) under reduced motion.
 import { getSettings, reducedMotion } from '../core/app-settings';
 
-const COLORS = ['#ff3d7f', '#ffd23f', '#22e3a0', '#35c8ff', '#9b6bff', '#ff7a3d', '#ffffff'];
+const COLORS = ['#F7A6B8', '#FFD76A', '#9FE0C0', '#8EC5F2', '#C2A8EC', '#FFB48A', '#FFF3D6'];
 interface P { x: number; y: number; vx: number; vy: number; r: number; vr: number; w: number; h: number; c: string; life: number; shape: number }
 
 export interface ConfettiHandle { burst(x: number, y: number, n?: number): void; rain(on: boolean): void; destroy(): void }

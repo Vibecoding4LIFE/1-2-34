@@ -1,5 +1,6 @@
 // Münzen-Fang client: interpolated bodies, coins eased towards their snapshot position, arena rotated on portrait phones.
 import type { ControlLayout } from '../../core/game-api';
+import { floor } from '../../ui/floors';
 import { OVERLAY } from '../../core/ranking';
 import { ArenaClient } from '../_arena/client-base';
 import { dq, POS_Q, VEL_Q } from '../_arena/codec';
@@ -100,8 +101,9 @@ export class MuenzenClient extends ArenaClient {
     this.beginWorld();
     const hx = this.hx, hy = this.hy;
     g.fillStyle = '#34205f'; g.fillRect(-hx, -hy, hx * 2, hy * 2);
-    g.fillStyle = '#3d2870';
-    for (let x = -hx, i = 0; x < hx; x += 6, i++) for (let y = -hy, j = 0; y < hy; y += 6, j++) if ((i + j) & 1) g.fillRect(x, y, Math.min(6, hx - x), Math.min(6, hy - y));
+    const fl = floor('muenzen');
+    if (fl) g.drawImage(fl, -hx, -hy, hx * 2, hy * 2);
+    else { g.fillStyle = '#3d2870'; for (let x = -hx, i = 0; x < hx; x += 6, i++) for (let y = -hy, j = 0; y < hy; y += 6, j++) if ((i + j) & 1) g.fillRect(x, y, Math.min(6, hx - x), Math.min(6, hy - y)); }
     g.lineWidth = 1.1; g.strokeStyle = '#ffd23f'; g.strokeRect(-hx, -hy, hx * 2, hy * 2);
     g.lineWidth = 0.35; g.strokeStyle = 'rgba(255,255,255,.35)'; g.strokeRect(-hx + 0.8, -hy + 0.8, hx * 2 - 1.6, hy * 2 - 1.6);
     this.endWorld();

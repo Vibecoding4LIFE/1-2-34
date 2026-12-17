@@ -1,5 +1,6 @@
 // Eis-Hockey client: team-oriented rink (own goal at the bottom on portrait), interpolated players and puck.
 import type { ControlLayout } from '../../core/game-api';
+import { floor } from '../../ui/floors';
 import { dq, POS_Q, VEL_Q } from '../_arena/codec';
 import { avatar, cooldownRing, FONT, outlinedText, teamBadge } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
@@ -63,7 +64,7 @@ export class HockeyClient extends TeamArenaClient {
     g.moveTo(-L + c, -Hh); g.lineTo(L - c, -Hh); g.lineTo(L, -Hh + c); g.lineTo(L, -gw); g.lineTo(L + P, -gw); g.lineTo(L + P, gw); g.lineTo(L, gw); g.lineTo(L, Hh - c);
     g.lineTo(L - c, Hh); g.lineTo(-L + c, Hh); g.lineTo(-L, Hh - c); g.lineTo(-L, gw); g.lineTo(-L - P, gw); g.lineTo(-L - P, -gw); g.lineTo(-L, -gw); g.lineTo(-L, -Hh + c); g.closePath();
     const ice = g.createLinearGradient(0, -Hh, 0, Hh); ice.addColorStop(0, '#f3fbff'); ice.addColorStop(1, '#cfeaf7');
-    g.fillStyle = ice; g.fill(); g.lineWidth = 0.9; g.strokeStyle = '#2b4f7a'; g.lineJoin = 'round'; g.stroke();
+    g.fillStyle = ice; g.fill(); { const fl = floor('eis'); if (fl) { g.save(); g.clip(); g.drawImage(fl, -L - P, -Hh, 2 * (L + P), 2 * Hh); g.restore(); } } g.lineWidth = 0.9; g.strokeStyle = '#2b4f7a'; g.lineJoin = 'round'; g.stroke();
     // markings
     g.lineWidth = 0.35;
     g.strokeStyle = 'rgba(220,60,60,.7)'; g.beginPath(); g.moveTo(0, -Hh); g.lineTo(0, Hh); g.stroke();
