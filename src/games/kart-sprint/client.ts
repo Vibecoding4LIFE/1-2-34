@@ -10,6 +10,7 @@ import { InterpBuffer } from '../_arena/interp';
 import { MAX_SPEED, SPIN_T, ITEM_NAMES, makeBoxes, newBody, speedFactor, stepBody, type Body } from './logic';
 import { GRASS, TRACKS, buildTrack, pointAt, type Track } from './tracks';
 import { drawFace } from '../../core/figure-canvas';
+import { sprite } from '../../ui/floors';
 
 const STRIDE = 7;   // x, y, vx, vy, angle, flags, d
 const ROAD = ['#3c3f50', '#4a4036', '#5f7a96'];
@@ -260,12 +261,12 @@ export class KartClient implements ClientGame {
       g.fillText(d.e, d.x, d.y);
     }
     g.setLineDash([]);
-    g.strokeStyle = '#2d2f40'; g.lineWidth = 2 * (tr.hw + GRASS + 16); g.stroke(this.path);              // barrier base
-    g.strokeStyle = this.hc ? '#fff' : '#8b8fa8'; g.lineWidth = 2 * (tr.hw + GRASS + 16); g.setLineDash([22, 26]); g.stroke(this.path); g.setLineDash([]);
+    g.strokeStyle = '#BF9355'; g.lineWidth = 2 * (tr.hw + GRASS + 16); g.stroke(this.path);              // barrier base
+    g.strokeStyle = this.hc ? '#fff' : '#F1D6A8'; g.lineWidth = 2 * (tr.hw + GRASS + 16); g.setLineDash([22, 26]); g.stroke(this.path); g.setLineDash([]);
     g.strokeStyle = def.grass; g.lineWidth = 2 * (tr.hw + GRASS); g.stroke(this.path);                  // slow grass strip
     g.strokeStyle = '#e23b3b'; g.lineWidth = 2 * (tr.hw + 16); g.stroke(this.path);                     // kerbs
     g.strokeStyle = '#ffffff'; g.setLineDash([26, 26]); g.stroke(this.path); g.setLineDash([]);
-    g.strokeStyle = ROAD[tr.idx]; g.lineWidth = 2 * tr.hw; g.stroke(this.path);                        // asphalt
+    g.strokeStyle = this.hc ? ROAD[tr.idx] : '#D8CBB8'; g.lineWidth = 2 * tr.hw; g.stroke(this.path);                        // asphalt
     g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 4; g.setLineDash([30, 44]); g.stroke(this.path); g.setLineDash([]);
     // start / finish line
     const p = pointAt(tr, 0);
@@ -347,8 +348,9 @@ export class KartClient implements ClientGame {
     // mini-map (top-left)
     const tr = this.tr, mw = Math.min(110, W * 0.28), bw = tr.max[0] - tr.min[0], bh = tr.max[1] - tr.min[1], ms = Math.min((mw - 12) / bw, (mw * 0.72 - 12) / bh), mh = bh * ms + 12;
     const mx = 8, my = 8, cx0 = mx + 6 - tr.min[0] * ms + (mw - 12 - bw * ms) / 2, cy0 = my + 6 - tr.min[1] * ms;
-    g.fillStyle = 'rgba(11,3,32,.55)'; g.beginPath(); g.roundRect(mx, my, mw, mh, 10); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath();
+    const mapImg = sprite('kar_02_minikarte');
+    if (mapImg) g.drawImage(mapImg, mx, my, mw, mh); else { g.fillStyle = 'rgba(255,246,230,.85)'; g.beginPath(); g.roundRect(mx, my, mw, mh, 10); g.fill(); }
+    g.strokeStyle = '#6B5A6E'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath();
     for (let i = 0; i <= tr.n; i += 3) { const j = i % tr.n; const px = cx0 + tr.x[j] * ms, py = cy0 + tr.y[j] * ms; if (i) g.lineTo(px, py); else g.moveTo(px, py); }
     g.closePath(); g.stroke();
     const o = this.buf.out;
@@ -368,11 +370,11 @@ export class KartClient implements ClientGame {
     if (!this.ctx.isSpectator) {
       // item slot
       const item = (mf >> 5) & 3, ix = mx, iy = my + mh + 8, isz = 58;
-      g.fillStyle = 'rgba(11,3,32,.55)'; g.beginPath(); g.roundRect(ix, iy, isz + 18, isz, 12); g.fill();
-      g.strokeStyle = item ? '#ffd23f' : 'rgba(255,255,255,.25)'; g.lineWidth = 3; g.stroke();
+      const slot = sprite('kar_01_item_feld');
+      if (slot) g.drawImage(slot, ix, iy, isz + 18, isz); else { g.fillStyle = 'rgba(255,246,230,.85)'; g.beginPath(); g.roundRect(ix, iy, isz + 18, isz, 12); g.fill(); }
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (item) { g.font = `30px ${FONT}`; g.fillStyle = '#000'; g.fillText(ITEM_EMOJI[item], ix + (isz + 18) / 2, iy + 22); g.font = `800 13px ${FONT}`; g.fillStyle = '#fff'; g.fillText(ITEM_NAMES[item], ix + (isz + 18) / 2, iy + 46); }
-      else { g.font = `700 12px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.5)'; g.fillText('kein Item', ix + (isz + 18) / 2, iy + isz / 2); }
+      else { g.font = `700 12px ${FONT}`; g.fillStyle = 'rgba(43,33,28,.55)'; g.fillText('kein Item', ix + (isz + 18) / 2, iy + isz / 2); }
     }
     // drift charge (bars, not only colour)
     if (me && me.driftOn) {

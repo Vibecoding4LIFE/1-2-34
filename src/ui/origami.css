@@ -407,3 +407,16 @@ html.big .pc-name { font-size:.85rem; } html.big .chip { font-size:.62rem; }
 .pbtn { border:0 !important; border-radius:0 !important; box-shadow:none !important; filter:none !important; clip-path:none !important; padding-bottom:.5rem !important; }
 .pbtn.yy { background:url('../assets/origami/ui/btn_04_gelb.webp') center/100% 100% no-repeat !important; }
 .pbtn.mm { background:url('../assets/origami/ui/btn_05_mint.webp') center/100% 100% no-repeat !important; }
+
+/* Tipp-Tempo: Papier-Fläche */
+.tt-pad { border:0 !important; border-radius:0 !important; box-shadow:none !important; background:url('../assets/origami/ui2/tip_01_flaeche.webp') center/100% 100% no-repeat !important; clip-path:none !important; }
+.tt-pad:active { background-image:url('../assets/origami/ui2/tip_02_flaeche_gedrueckt.webp') !important; }
+.tt-pad.fz { filter:hue-rotate(170deg) saturate(.8); } .tt-pad.dbl { filter:hue-rotate(75deg); }
+
+/* ===== Fenster, Lobby-Plätze (Papier-Bilder) ===== */
+.sheet { background:none !important; border:0 solid transparent !important; border-width:22px 24px 30px !important; border-image:url('../assets/origami/ui2/fen_01_dialog.webp') 80 90 110 fill / 22px 24px 30px stretch !important; clip-path:none !important; box-shadow:none !important; }
+.sheet-head { padding:.2rem .5rem .2rem .7rem; } .sheet-body { padding:.2rem .6rem .6rem; }
+.sheet-x { background:url('../assets/origami/ui2/fen_09_schliessen.webp') center/100% 100% no-repeat !important; border:0 !important; clip-path:none !important; box-shadow:none !important; filter:none !important; }
+.sheet-x svg, .sheet-x i { display:none !important; }
+.toast { background:url('../assets/origami/ui2/fen_12_hinweisband.webp') center/100% 100% no-repeat !important; border:0 !important; clip-path:none !important; box-shadow:none !important; padding:.5rem 1.6rem !important; border-radius:0; }
+.qr-sheet .qr, .qr.big { padding:.6rem; background:url('../assets/origami/ui2/fen_11_qr_rahmen.webp') center/100% 100% no-repeat; }

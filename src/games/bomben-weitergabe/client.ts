@@ -5,6 +5,7 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createSwipe } from '../../input';
 import { DIRS, SYMBOLS } from './logic';
 import { drawFigure } from '../../core/figure-canvas';
+import { sprite } from '../../ui/floors';
 
 interface Snap { st: 0 | 1 | 2 | 3; h: number; e: number; n: number; tk: number[]; o: number[]; lk: 0 | 1; b: number; tl: number }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number }
@@ -57,6 +58,7 @@ export class BombClient implements ClientGame {
   private time = 0;
   private reduced = false;
   private pad: { x: number; y: number }[] = [];
+  private boomFx: { x: number; y: number; t: number } | null = null;
   private r = 20;
 
   init(ctx: ClientCtx, el: HTMLElement): void {
@@ -130,7 +132,7 @@ export class BombClient implements ClientGame {
     } else if (ev.k === 'boom' && typeof ev.p === 'number') {
       const p = this.pad[ev.p]; const pl = this.ctx.players[ev.p];
       this.ctx.audio.sfx('explode'); if (!this.reduced) this.shake = 0.5;
-      this.flash = this.reduced ? 0 : 0.35;
+      this.flash = this.reduced ? 0 : 0.35; if (p) this.boomFx = { x: p.x, y: p.y, t: 0 };
       if (p) for (let i = 0; i < (this.reduced ? 10 : 36); i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 260; this.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.8 + Math.random() * 0.5, c: ['#ff4d3d', '#ffb000', '#fff3b0'][i % 3], r: 3 + Math.random() * 5 }); }
       this.banner = `💥 ${pl?.name ?? ''} ist raus!`; this.bannerT = 1.8;
       if (ev.p === this.myIdx) this.ctx.haptics([300, 60, 200]);
@@ -202,6 +204,7 @@ export class BombClient implements ClientGame {
     if (this.bannerT > 0) this.bannerT -= dt;
     if (this.shake > 0) this.shake -= dt;
     if (this.flash > 0) this.flash -= dt;
+    if (this.boomFx && (this.boomFx.t += dt) > 0.8) this.boomFx = null;
     for (const p of this.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; }
     this.parts = this.parts.filter((p) => p.life > 0);
     this.draw(s);
@@ -251,6 +254,7 @@ export class BombClient implements ClientGame {
       const bx = this.w / 2 - (this.w < 500 ? 36 : 0);
       fitText(g, this.banner, bx, this.h / 2 + 46, Math.max(80, this.w - 110), 22, { stroke: '#FFF1DC', lineWidth: 5, family: 'system-ui,sans-serif', minPx: 12 }); g.globalAlpha = 1;
     }
+    if (this.boomFx) { const ex = sprite('bom_02_explosion'); if (ex) { const k = this.boomFx.t / 0.8, sz = r * (2 + 4 * k); g.globalAlpha = Math.max(0, 1 - k * k); g.drawImage(ex, this.boomFx.x - sz / 2, this.boomFx.y - sz / 2, sz, sz); g.globalAlpha = 1; } }
     for (const p of this.parts) { g.globalAlpha = Math.max(0, Math.min(1, p.life)); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
     g.globalAlpha = 1;
     g.restore();

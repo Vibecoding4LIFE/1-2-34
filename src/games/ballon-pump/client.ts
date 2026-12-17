@@ -7,6 +7,7 @@ import { mountControls, type Controls } from '../../input';
 import { balloonValue } from './logic';
 import { drawFace } from '../../core/figure-canvas';
 import type { FigureLike } from '../../core/figure';
+import { sprite } from '../../ui/floors';
 
 interface Pl { banked: number; n: number; bid: number; strain: number; bursts: number }
 interface Part { x: number; y: number; vx: number; vy: number; r: number; vr: number; life: number; max: number; c: string; w: number; h: number }
@@ -303,6 +304,7 @@ export class BalloonClient implements ClientGame {
       if (!c) return;
       const p = this.pl[i], v = this.vis[i];
       const r = 9 + 11 * Math.min(1, v.disp / MAX_N);
+      if (v.pop > 0.6) { const bs = sprite('bal_02_ballon_geplatzt'); if (bs) { const sz = r * (2.6 + 1.6 * (1 - v.pop) * 2.5); g.globalAlpha = Math.min(1, (v.pop - 0.5) * 3); g.drawImage(bs, c.x - sz / 2, c.y - sz / 2, sz, sz); g.globalAlpha = 1; } }
       if (v.pop <= 0.6) this.drawBalloon(c.x, c.y + 2, r, pl.color, i, p.strain > 0, v.wob + this.time * 3, 0, pl, v.pop > 0 ? 0 : 1);
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = v.bankFlash > 0 ? '#22e3a0' : '#fff';
