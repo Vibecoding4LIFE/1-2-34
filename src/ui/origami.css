@@ -423,5 +423,5 @@ html.big .pc-name { font-size:.85rem; } html.big .chip { font-size:.62rem; }
 
 .ctl-btn { box-sizing:border-box !important; display:flex !important; align-items:center; justify-content:center; text-align:center; padding:0 0 .55rem !important; line-height:1.1; }
 .ctl-btn.active { padding-bottom:.25rem !important; }
-html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
-button, .btn, [role=button] { touch-action: manipulation; }
+html, body, #app, .stage, .stage-game { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+button, .btn, [role=button], canvas { touch-action: pan-x pan-y; }
