@@ -6,7 +6,7 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { mountControls, type Controls } from '../../input';
 import { FONT, outlinedText } from '../_arena/draw';
 import { DX, DY, cellAt, cellsPerSec, encodePath, generateMaze, mazeDims, opposite, route, type Maze } from './logic';
-import { drawFace } from '../../core/figure-canvas';
+import { drawFigure } from '../../core/figure-canvas';
 
 interface Ghost { route: number[]; f: number; cell: number }
 const ROT1 = [3, 0, 1, 2];       // screen direction -> maze direction when the maze is rotated 90° clockwise
@@ -286,8 +286,7 @@ export class MazeClient implements ClientGame {
       if (this.bump > 0) { this.bump -= dt; mx += (Math.random() - 0.5) * 0.06; }
       const me = pl[this.myIdx];
       g.strokeStyle = '#fff'; g.globalAlpha = 0.5 + 0.3 * Math.sin(this.time * 8); g.lineWidth = 0.07; g.beginPath(); g.arc(mx, my, 0.5, 0, 7); g.stroke(); g.globalAlpha = 1;
-      g.fillStyle = me.color; g.strokeStyle = '#0b0320'; g.lineWidth = 0.08; g.beginPath(); g.arc(mx, my, 0.36, 0, 7); g.fill(); g.stroke();
-      drawFace(g, me, mx, my, 0.55);
+      drawFigure(g, me, mx, my, 0.3);
     }
     g.restore();
     g.setTransform(d, 0, 0, d, 0, 0);

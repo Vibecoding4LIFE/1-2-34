@@ -4,7 +4,7 @@ import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createSwipe } from '../../input';
 import { DIRS, SYMBOLS } from './logic';
-import { drawFace } from '../../core/figure-canvas';
+import { drawFigure } from '../../core/figure-canvas';
 
 interface Snap { st: 0 | 1 | 2 | 3; h: number; e: number; n: number; tk: number[]; o: number[]; lk: 0 | 1; b: number; tl: number }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number }
@@ -217,13 +217,12 @@ export class BombClient implements ClientGame {
       const pl = this.ctx.players[i], pos = this.pad[i]; if (!pos) continue;
       const out = s.o.includes(i), hold = s.st === 1 && s.h === i;
       g.globalAlpha = out ? 0.35 : 1;
-      g.beginPath(); g.arc(pos.x, pos.y, r, 0, 7); g.fillStyle = pl.color || '#888'; g.fill();
-      g.lineWidth = hold ? 5 : 3; g.strokeStyle = hold ? '#ffd23f' : '#0b0320';
-      if (hold) g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]);
-      drawFace(g, pl, pos.x, pos.y, r * 1.25);
+      g.beginPath(); g.arc(pos.x, pos.y, r * 1.08, 0, 7);
+      if (hold) { g.lineWidth = 5; g.strokeStyle = '#E8825A'; g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]); }
+      drawFigure(g, pl, pos.x, pos.y, r * 0.95);
       if (out) { g.font = `900 ${Math.round(r * 1.2)}px system-ui`; g.fillStyle = '#ff6b6b'; g.fillText('✖', pos.x, pos.y); }
       g.globalAlpha = out ? 0.5 : 1;
-      g.fillStyle = i === this.myIdx ? '#ffd23f' : '#fff';
+      g.fillStyle = i === this.myIdx ? '#B5672B' : '#2B211C';
       fitText(g, i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 10, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9 });
       g.globalAlpha = 1;
     }
@@ -240,17 +239,17 @@ export class BombClient implements ClientGame {
       g.fillText('💣', this.bx + wob, this.by);
       if (!this.reduced) { g.fillStyle = k > 0.6 ? '#ff3d3d' : '#ffb000'; g.beginPath(); g.arc(this.bx + size * 0.32 + wob, this.by - size * 0.45, 3 + 3 * Math.abs(Math.sin(this.time * 18)), 0, 7); g.fill(); }
       // centre text
-      g.fillStyle = '#fff'; g.textBaseline = 'middle';
+      g.fillStyle = '#2B211C'; g.textBaseline = 'middle';
       const mine = s.h === this.myIdx;
       const tw = Math.max(80, this.w - 110);
       fitText(g, mine ? 'DU HAST SIE!' : `${this.ctx.players[s.h]?.name ?? ''}`, cx, cy - 14, tw, 20, { family: 'system-ui,sans-serif', minPx: 12 });
-      g.fillStyle = 'rgba(255,255,255,.8)'; fitText(g, mine ? 'Schnell weitergeben!' : 'hält die Bombe', cx, cy + 10, tw, 14, { weight: 700, family: 'system-ui,sans-serif', minPx: 11 });
+      g.fillStyle = 'rgba(43,33,28,.8)'; fitText(g, mine ? 'Schnell weitergeben!' : 'hält die Bombe', cx, cy + 10, tw, 14, { weight: 700, family: 'system-ui,sans-serif', minPx: 11 });
     }
     // banner
     if (this.bannerT > 0) {
-      g.globalAlpha = Math.min(1, this.bannerT * 2); g.textAlign = 'center'; g.fillStyle = '#ffd23f';
+      g.globalAlpha = Math.min(1, this.bannerT * 2); g.textAlign = 'center'; g.fillStyle = '#B5672B';
       const bx = this.w / 2 - (this.w < 500 ? 36 : 0);
-      fitText(g, this.banner, bx, this.h / 2 + 46, Math.max(80, this.w - 110), 22, { stroke: '#0b0320', lineWidth: 5, family: 'system-ui,sans-serif', minPx: 12 }); g.globalAlpha = 1;
+      fitText(g, this.banner, bx, this.h / 2 + 46, Math.max(80, this.w - 110), 22, { stroke: '#FFF1DC', lineWidth: 5, family: 'system-ui,sans-serif', minPx: 12 }); g.globalAlpha = 1;
     }
     for (const p of this.parts) { g.globalAlpha = Math.max(0, Math.min(1, p.life)); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
     g.globalAlpha = 1;

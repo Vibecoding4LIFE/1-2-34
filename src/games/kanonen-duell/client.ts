@@ -4,7 +4,8 @@
 // the canvas OR two big sliders + FEUER button (keyboard: arrows + space).
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
-import { drawFace } from '../../core/figure-canvas';
+import { drawFigure } from '../../core/figure-canvas';
+import { sprite } from '../../ui/floors';
 import {
   A_MAX, A_MIN, HW, P_MAX, P_MIN, RH, ROWS, VMAX, groundTime, shellAt, towerX, windFor, wrap, ringLength, type DuelSnapshot,
 } from './logic';
@@ -249,8 +250,9 @@ export class DuelClient implements ClientGame {
       g.lineTo(W + 10, gy); g.fill();
     }
     // ground
-    g.fillStyle = this.hc ? '#222' : '#3b8a3e'; g.fillRect(-10, gy, W + 20, H - gy + 10);
-    g.fillStyle = this.hc ? '#fff' : '#2a6a30'; g.fillRect(-10, gy, W + 20, 5);
+    const meadow = this.hc ? null : sprite('kan_01_wiese');
+    if (meadow) g.drawImage(meadow, -10, gy - 6, W + 20, H - gy + 16);
+    else { g.fillStyle = this.hc ? '#222' : '#8FCB7E'; g.fillRect(-10, gy, W + 20, H - gy + 10); g.fillStyle = this.hc ? '#fff' : '#6FB062'; g.fillRect(-10, gy, W + 20, 5); }
     if (!sn) { g.restore(); return; }
     const sx = (x: number) => W / 2 + wrap(x - this.cx, this.C) * s;
     const sy = (y: number) => gy - y * s;
@@ -316,8 +318,7 @@ export class DuelClient implements ClientGame {
       g.fillStyle = '#333'; g.beginPath(); g.arc(x, top - 2 * s, Math.max(6, 11 * s), Math.PI, 0); g.fill(); g.stroke();
       // avatar + marks
       const ar = Math.max(11, 15 * s * 1.1), ay = top - bl - ar - 6;
-      g.fillStyle = pl.color; g.strokeStyle = '#0b0320'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, ay, ar, 0, 6.2832); g.fill(); g.stroke();
-      drawFace(g, pl, x, ay + 1, ar * 1.4);
+      drawFigure(g, pl, x, ay, ar * 0.95);
       if (mine) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.fillText('DU', x, ay - ar - 6); g.fillText('▼', x, ay - ar + 2 + 0); }
       if (sn.ph === 1 && sn.k[i]) { g.fillStyle = '#2ee6a6'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.font = `900 16px ${FONT}`; g.strokeText('✔', x + ar + 6, ay - ar * 0.5); g.fillText('✔', x + ar + 6, ay - ar * 0.5); }
     } else {
@@ -349,10 +350,11 @@ export class DuelClient implements ClientGame {
   private drawMini(g: CanvasRenderingContext2D, W: number, s: number, sn: DuelSnapshot, time: number): void {
     const x0 = 14, x1 = W - OVERLAY.right - 6, y = 20, len = Math.max(40, x1 - x0);
     const mx = (x: number) => x0 + (((x % this.C) + this.C) % this.C) / this.C * len;
-    g.fillStyle = '#0b0320aa'; g.beginPath(); g.roundRect(x0 - 8, y - 14, len + 16, 30, 10); g.fill();
-    g.strokeStyle = '#ffffff44'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y + 8); g.lineTo(x1, y + 8); g.stroke();
+    const band = sprite('kan_05_windband');
+    if (band) g.drawImage(band, x0 - 8, y - 14, len + 16, 30); else { g.fillStyle = '#FBE2BEcc'; g.beginPath(); g.roundRect(x0 - 8, y - 14, len + 16, 30, 10); g.fill(); }
+    g.strokeStyle = '#6B5A6E88'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y + 8); g.lineTo(x1, y + 8); g.stroke();
     // view window
-    const half = (W / s / 2); g.strokeStyle = '#ffffff'; g.lineWidth = 2;
+    const half = (W / s / 2); g.strokeStyle = '#2B211C'; g.lineWidth = 2;
     const a = mx(this.cx - half), b = mx(this.cx + half);
     if (half * 2 < this.C) { g.beginPath(); if (a <= b) g.rect(a, y - 10, b - a, 24); else { g.rect(a, y - 10, x1 - a, 24); g.rect(x0, y - 10, b - x0, 24); } g.stroke(); }
     for (let i = 0; i < this.n; i++) {
@@ -371,11 +373,12 @@ export class DuelClient implements ClientGame {
   private drawWind(g: CanvasRenderingContext2D, sn: DuelSnapshot, W: number, gy: number, time: number): void {
     const w = sn.ph >= 1 ? sn.w : 0;
     const x = 40, y = 52;
-    g.fillStyle = '#0b0320aa'; g.beginPath(); g.roundRect(x - 30, y - 14, 164, 30, 10); g.fill();
-    g.fillStyle = '#fff'; g.font = `900 16px ${FONT}`; g.textAlign = 'left'; g.fillText(sn.r ? `R${sn.r} Wind` : 'Wind', x - 22, y + 6);
+    const wb = sprite('kan_05_windband');
+    if (wb) g.drawImage(wb, x - 30, y - 15, 164, 32); else { g.fillStyle = '#FBE2BEcc'; g.beginPath(); g.roundRect(x - 30, y - 14, 164, 30, 10); g.fill(); }
+    g.fillStyle = '#2B211C'; g.font = `900 16px ${FONT}`; g.textAlign = 'left'; g.fillText(sn.r ? `R${sn.r} Wind` : 'Wind', x - 22, y + 6);
     const dir = w >= 0 ? 1 : -1, L = Math.min(30, 6 + Math.abs(w) * 0.7);
     const sway = this.rm ? 0 : Math.sin(time * 4) * 1.5;
-    g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 82 - dir * L / 2, y + sway * 0); g.lineTo(x + 82 + dir * L / 2, y); g.stroke();
+    g.strokeStyle = '#2B211C'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 82 - dir * L / 2, y + sway * 0); g.lineTo(x + 82 + dir * L / 2, y); g.stroke();
     g.beginPath(); g.moveTo(x + 82 + dir * L / 2, y); g.lineTo(x + 82 + dir * (L / 2 - 8), y - 6 + sway); g.moveTo(x + 82 + dir * L / 2, y); g.lineTo(x + 82 + dir * (L / 2 - 8), y + 6 - sway); g.stroke(); g.lineCap = 'butt';
     g.font = `900 16px ${FONT}`; g.textAlign = 'right'; g.fillText(String(Math.abs(w)), x + 126, y + 6);
     void W; void gy;

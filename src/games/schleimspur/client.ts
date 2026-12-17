@@ -6,7 +6,8 @@ import { fitText } from '../../core/text-fit';
 import { mountControls, type Controls } from '../../input';
 import { isTouch } from '../../ui/dom';
 import { applyTrail, cellsPerSec, DIRS, newTrail, type TrailState } from './logic';
-import { drawFace } from '../../core/figure-canvas';
+import { drawFigure } from '../../core/figure-canvas';
+import { sprite } from '../../ui/floors';
 
 interface CS {
   alive: boolean; ghost: boolean; dir: number; gen: number;
@@ -235,12 +236,9 @@ export class SchleimClient implements ClientGame {
     if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate((Math.random() - 0.5) * 12 * this.shake * 2, (Math.random() - 0.5) * 12 * this.shake * 2); }
     g.translate(ox, oy);
     // floor
-    const fl = g.createLinearGradient(0, 0, size * cp, size * cp);
-    fl.addColorStop(0, '#12503c'); fl.addColorStop(1, '#0c3a2c');
-    g.fillStyle = fl; g.fillRect(0, 0, size * cp, size * cp);
-    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 1; g.beginPath();
-    for (let i = 0; i <= size; i += 2) { g.moveTo(i * cp, 0); g.lineTo(i * cp, size * cp); g.moveTo(0, i * cp); g.lineTo(size * cp, i * cp); }
-    g.stroke();
+    const board = sprite('sch_01_boden');
+    if (board) g.drawImage(board, 0, 0, size * cp, size * cp);
+    else { g.fillStyle = '#CBE9D6'; g.fillRect(0, 0, size * cp, size * cp); }
     // wall (slime border)
     g.lineWidth = Math.max(4, cp * 0.5); g.strokeStyle = '#7dff4f'; g.globalAlpha = 0.8; g.strokeRect(-g.lineWidth / 2, -g.lineWidth / 2, size * cp + g.lineWidth, size * cp + g.lineWidth); g.globalAlpha = 1;
 
@@ -317,10 +315,10 @@ export class SchleimClient implements ClientGame {
     const r = cp * 0.62;
     g.globalAlpha = c.ghost ? 0.5 : 1;
     if (i === this.myIdx) { g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, cp * 0.14); g.globalAlpha = 0.5 + 0.4 * Math.sin(this.time * 8); g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); g.globalAlpha = c.ghost ? 0.5 : 1; }
-    g.fillStyle = p?.color ?? '#7dff4f'; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, cp * 0.14);
-    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+    const figure = cp >= 11 && !!p;
+    if (!figure) { g.fillStyle = p?.color ?? '#7dff4f'; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, cp * 0.14); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }
     const [dx, dy] = DIRS[c.dir];
-    if (cp >= 11 && p) { drawFace(g, p, x, y + cp * 0.04, cp * 1.0); }
+    if (figure && p) { drawFigure(g, p, x, y, r * 0.95); }
     else { // eyes
       g.fillStyle = '#fff';
       for (const s of [-1, 1]) { g.beginPath(); g.arc(x + dx * r * 0.35 - dy * s * r * 0.4, y + dy * r * 0.35 + dx * s * r * 0.4, r * 0.26, 0, 7); g.fill(); }

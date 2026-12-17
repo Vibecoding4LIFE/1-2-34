@@ -3,7 +3,7 @@
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { fitFont } from '../../core/text-fit';
 import { MAX_DIGITS, type DuelEvent } from './logic';
-import { drawFace } from '../../core/figure-canvas';
+import { drawFigure } from '../../core/figure-canvas';
 import { figureEl } from '../../core/figure-dom';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -323,9 +323,8 @@ export class DuelClient implements ClientGame {
       const p = this.ctx.players[e.i], best = r.best.includes(e.i) && r.t > tTruth;
       g.globalAlpha = Math.min(1, k * 1.5);
       g.strokeStyle = '#ffffff44'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x, axisY); g.stroke();
-      g.fillStyle = p.color; g.strokeStyle = e.i === this.me ? '#fff' : '#0b0320'; g.lineWidth = e.i === this.me ? 4 : 2;
-      g.beginPath(); g.arc(x, y, rad * (best ? 1.2 : 1), 0, 6.3); g.fill(); g.stroke();
-      drawFace(g, p, x, y + 1, rad * 1.2);
+      if (e.i === this.me || best) { g.strokeStyle = best ? '#E8B83A' : '#E8825A'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, rad * 1.25, 0, 6.3); g.stroke(); }
+      drawFigure(g, p, x, y, rad * (best ? 1.15 : 0.95));
       g.fillStyle = '#fff'; const vl = fmt(e.v), vs = fitFont(g, vl, Math.min(120, w - 6), 11, 700, FONT, 8), vw = g.measureText(vl).width;
       void vs; g.fillText(vl, Math.max(vw / 2 + 2, Math.min(w - vw / 2 - 2, x)), y - rad - 3);
       if (best) { g.font = `16px ${FONT}`; g.fillText('👑', x, y - rad - 16); }

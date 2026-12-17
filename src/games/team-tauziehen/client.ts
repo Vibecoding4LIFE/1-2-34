@@ -6,7 +6,8 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { TEAM_COLORS, TEAM_NAMES } from '../_arena/team-match';
 import { assign, beatMsFor, gradeTap, pmPlan, comboMult, PM_SYMBOLS, type PmPlan } from './logic';
-import { drawFace } from '../../core/figure-canvas';
+import { drawFigure } from '../../core/figure-canvas';
+import { sprite } from '../../ui/floors';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const SYM = ['▲', '●', '■', '★'];
@@ -166,11 +167,13 @@ export class TugClient implements ClientGame {
     g.save();
     if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate((Math.random() - 0.5) * 8 * this.shake, 0); }
     // backdrop
-    const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, this.hc ? '#000' : '#16311f'); sky.addColorStop(1, this.hc ? '#111' : '#3d6b3c');
+    const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, this.hc ? '#000' : '#BFE3F4'); sky.addColorStop(1, this.hc ? '#111' : '#E2F1D8');
     g.fillStyle = sky; g.fillRect(-10, -10, W + 20, H * 0.5 + 10);
     g.fillStyle = this.hc ? '#222' : '#5c3f24'; g.fillRect(-10, H * 0.5, W + 20, H * 0.5 + 10);
     const ry = H * 0.35;
-    g.fillStyle = this.hc ? '#333' : '#6f9a3f'; g.fillRect(-10, ry + 20, W + 20, H * 0.5 - ry - 20);
+    const meadow = this.hc ? null : sprite('tau_01_boden');
+    if (meadow) g.drawImage(meadow, -10, ry - 28, W + 20, H - ry + 38);
+    else { g.fillStyle = this.hc ? '#333' : '#A9D68A'; g.fillRect(-10, ry + 20, W + 20, H * 0.5 - ry - 20); }
     if (!this.hc) { g.fillStyle = '#ffffff10'; for (let i = 0; i < 8; i++) g.fillRect(((i * 120 + this.time * 6) % (Wu + 80)) - 60, 20 + (i % 3) * 18, 70, 12); }
     // zones
     const half = Wu / 2 - 44, kx = Wu / 2 + this.ropeVis * half;
@@ -182,8 +185,9 @@ export class TugClient implements ClientGame {
     }
     g.strokeStyle = '#ffffffaa'; g.setLineDash([5, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(Wu / 2, ry - 44); g.lineTo(Wu / 2, ry + 50); g.stroke(); g.setLineDash([]);
     // rope
-    g.strokeStyle = '#d9b27a'; g.lineWidth = 7; g.beginPath(); g.moveTo(10, ry); g.lineTo(Wu - 10, ry); g.stroke();
-    g.strokeStyle = '#8a6a3a'; g.lineWidth = 2; g.setLineDash([4, 5]); g.beginPath(); g.moveTo(10, ry); g.lineTo(Wu - 10, ry); g.stroke(); g.setLineDash([]);
+    const rope = sprite('tau_02_seil');
+    if (rope) g.drawImage(rope, 10, ry - 7, Wu - 20, 14);
+    else { g.strokeStyle = '#d9b27a'; g.lineWidth = 7; g.beginPath(); g.moveTo(10, ry); g.lineTo(Wu - 10, ry); g.stroke(); }
     // crowds
     const per = [0, 0]; const sz = Math.max(18, Math.min(32, (Wu / 2 - 70) / Math.max(1, Math.ceil(this.n / 2)) * 0.95));
     for (let i = 0; i < this.n; i++) {
@@ -191,9 +195,9 @@ export class TugClient implements ClientGame {
       const x = kx + dir * (30 + k * (sz * 1.05)), lean = dir * -6 * (0.5 + 0.5 * (this.cPulse[i] > 0 ? 1 : 0.3));
       const y = ry + 4 + (k % 2) * 6 - this.cPulse[i] * 5;
       const p = this.ctx.players[i];
-      g.fillStyle = p.color; g.strokeStyle = TEAM_COLORS[t]; g.lineWidth = i === this.me ? 4 : 2.5;
-      g.beginPath(); g.arc(x + lean, y, sz * 0.5, 0, 6.2832); g.fill(); g.stroke();
-      drawFace(g, p, x + lean, y + 1, sz * 0.7);
+      g.strokeStyle = TEAM_COLORS[t]; g.lineWidth = i === this.me ? 4 : 2.5;
+      g.beginPath(); g.arc(x + lean, y, sz * 0.62, 0, 6.2832); g.stroke();
+      drawFigure(g, p, x + lean, y, sz * 0.5);
       g.textBaseline = 'alphabetic';
       if (i === this.me) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.fillText('DU', x + lean, y - sz * 0.5 - 6); }
       if (this.snap && this.snap.k[i] >= 8) { g.font = `14px ${FONT}`; g.fillText('🔥', x + lean, y + sz * 0.5 + 14); }
@@ -215,7 +219,7 @@ export class TugClient implements ClientGame {
     const sums = [0, 0];
     if (this.snap) this.snap.c.forEach((c, i) => { sums[this.team[i]] += c; });
     const tot = Math.max(1, sums[0] + sums[1]), y = 62, w = Wu - 24;
-    g.fillStyle = '#0b0320aa'; g.beginPath(); g.roundRect(10, y - 14, w + 4, 30, 12); g.fill();
+    g.fillStyle = '#FBE2BEdd'; g.beginPath(); g.roundRect(10, y - 14, w + 4, 30, 12); g.fill();
     const f0 = this.snap ? sums[0] / tot : 0.5;
     g.fillStyle = TEAM_COLORS[0]; g.beginPath(); g.roundRect(12, y - 12, Math.max(6, w * f0), 26, 10); g.fill();
     g.fillStyle = TEAM_COLORS[1]; g.beginPath(); g.roundRect(12 + Math.max(6, w * f0), y - 12, Math.max(6, w * (1 - f0)) - 2, 26, 10); g.fill();

@@ -4,6 +4,7 @@
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { FONT, Floats, avatar, outlinedText } from '../_arena/draw';
+import { sprite } from '../../ui/floors';
 import {
   ACT_JUMP, ACT_SLIDE, DT, HZ, INVULN_T, MIN_ACTION_GAP, STUMBLE_T, baseSpeed, cfgFor, cloneSim, makeObstacles, newSim, simSpeed, stepSim,
   type Cfg, type Obstacle, type Sim,
@@ -221,14 +222,14 @@ export class RunClient implements ClientGame {
     g.lineTo(W, gy); g.fill();
     // tree layers (parallax)
     for (let layer = 0; layer < (this.lowQ ? 1 : 2); layer++) {
-      const f = layer === 0 ? 0.2 : 0.5, sp = layer === 0 ? 5.5 : 8.5, col = layer === 0 ? '#16593a' : '#0f4a2c';
+      const f = layer === 0 ? 0.2 : 0.5, sp = layer === 0 ? 5.5 : 8.5;
       const off = camX * f, first = Math.floor((off - px / scale) / sp) - 1;
       for (let i = first; i < first + W / (sp * scale) + 4; i++) {
         const h = ((i * 2654435761) >>> 0) / 4294967296, x = px + (i * sp - off) * scale + h * sp * scale * 0.5;
         const th = scale * (layer === 0 ? 3.2 : 4.4) * (0.7 + h * 0.6);
-        g.fillStyle = '#3b2a14'; g.fillRect(x - scale * 0.14, gy - th * 0.7, scale * 0.28, th * 0.7);
-        g.fillStyle = col; g.beginPath(); g.ellipse(x, gy - th * 0.78, scale * (0.9 + h * 0.5), th * 0.38, 0, 0, 7); g.fill();
-        g.beginPath(); g.ellipse(x - scale * 0.5, gy - th * 0.6, scale * 0.7, th * 0.26, 0, 0, 7); g.fill();
+        const tree = sprite(layer === 0 ? (h > 0.5 ? 'dsch_02_baum_gross' : 'dsch_01_baum_klein') : (h > 0.5 ? 'dsch_01_baum_klein' : 'dsch_03_busch'));
+        if (tree) { const tw = th * (tree.naturalWidth / tree.naturalHeight); g.globalAlpha = layer === 0 ? 0.7 : 1; g.drawImage(tree, x - tw / 2, gy - th, tw, th); g.globalAlpha = 1; }
+        else { g.fillStyle = '#7DB07A'; g.beginPath(); g.ellipse(x, gy - th * 0.78, scale * (0.9 + h * 0.5), th * 0.38, 0, 0, 7); g.fill(); }
       }
     }
     // hanging vines at the top
@@ -250,8 +251,9 @@ export class RunClient implements ClientGame {
       if (o.type !== 2) continue;
       const x0 = X(o.x), x1 = X(o.x + o.w);
       if (x1 < -10 || x0 > W + 10) continue;
-      g.fillStyle = '#0b3550'; g.fillRect(x0, gy, x1 - x0, H - gy);
-      g.fillStyle = '#2a8fc0'; g.fillRect(x0, gy + scale * 0.25, x1 - x0, scale * 0.12);
+      const water = sprite('dsch_04_wasser');
+      if (water) g.drawImage(water, x0, gy, x1 - x0, H - gy);
+      else { g.fillStyle = '#9CCBF0'; g.fillRect(x0, gy, x1 - x0, H - gy); }
       g.fillStyle = 'rgba(255,255,255,.35)';
       for (let k = 0; k < 3; k++) g.fillRect(x0 + ((this.time * 20 + k * 40) % Math.max(10, x1 - x0)), gy + scale * 0.25, scale * 0.35, 3);
       g.font = `${Math.round(scale * 0.8)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
