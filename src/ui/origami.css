@@ -353,3 +353,12 @@ html.big .pc-name { font-size:.85rem; } html.big .chip { font-size:.62rem; }
 .qr.big { width:min(300px,70vw,58vh) !important; }
 .qr-sheet { max-height:80vh; overflow:auto; }
 @media (max-height:420px) { .code-card > h3, .code-card .section-h, .lobby-left h3:not(.keep) { display:none; } .lobby-left { gap:.3rem; } .code-card, .set-card { padding:.35rem .5rem; } html.big .code-ch { height:2.2rem; width:1.7rem; font-size:1.2rem; } }
+
+/* ===== Papier-Steuerung (Joystick, Aktions-Knöpfe) ===== */
+.ctl-stick { background:url('../assets/origami/ui/ui_01_joystick_boden.webp') center/100% 100% no-repeat !important; border:0 !important; box-shadow:none !important; }
+.ctl-stick.active { filter:brightness(1.04); }
+.ctl-knob { background:url('../assets/origami/ui/ui_02_joystick_knauf.webp') center/100% 100% no-repeat !important; box-shadow:none !important; border-radius:0 !important; filter:drop-shadow(0 3px 2px rgba(107,90,110,.35)); }
+.ctl-btn { background:url('../assets/origami/ui/ui_03_aktion_normal.webp') center/100% 100% no-repeat !important; box-shadow:none !important; border-radius:0 !important; color:#241E1A; }
+.ctl-btn:nth-of-type(2n), .ctl-btn:nth-of-type(3n) { background:url('../assets/origami/ui/ui_03_aktion_normal.webp') center/100% 100% no-repeat !important; }
+.ctl-btn:nth-of-type(2n) { filter:hue-rotate(-40deg) saturate(.9); } .ctl-btn:nth-of-type(3n) { filter:hue-rotate(110deg) saturate(.85); }
+.ctl-btn.active { background-image:url('../assets/origami/ui/ui_04_aktion_gedrueckt.webp') !important; filter:none; }

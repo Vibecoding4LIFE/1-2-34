@@ -5,16 +5,23 @@
  */
 const URLS = import.meta.glob('../assets/icons/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 import { ownIcon } from './icons-own';
-const OBJ = import.meta.glob('../assets/origami/obj/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const OBJ_RAW = import.meta.glob('../assets/origami/{obj,ui}/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const OBJ: Record<string, string> = {};
+for (const [k, v] of Object.entries(OBJ_RAW)) OBJ[k.split('/').pop()!.replace('.webp', '')] = v;
 /** Origami-Papierobjekte ersetzen die Standard-Icons (Icon-Schlüssel → Dateiname). */
 const OBJ_KEY: Record<string, string> = {
   soccer: 'obj_01_fussball', 'tile-soccer': 'obj_01_fussball', 'tile-hockey': 'obj_02_puck', coin: 'obj_03_muenze', 'tile-coins': 'obj_03_muenze',
   rocket: 'obj_04_rakete', 'tile-rocket': 'obj_04_rakete', bomb: 'obj_05_bombe', 'tile-bomb': 'obj_05_bombe', balloon: 'obj_06_ballon', 'tile-balloon': 'obj_06_ballon',
   star: 'obj_08_stern', heart: 'obj_09_herz', crown: 'obj_10_krone', trophy: 'obj_11_pokal', kart: 'obj_14_kart', 'tile-kart': 'obj_14_kart',
   'tile-cannon': 'obj_15_kanone', 'tile-blocks': 'obj_17_holzklotz', traffic: 'obj_18_ampel', 'tile-traffic': 'obj_18_ampel',
+  banana: 'item_01_banane', magnet: 'item_02_magnet', shield: 'item_03_schild', bolt: 'item_04_blitz', flag: 'item_06_ziel_flagge', skull: 'item_07_totenkopf',
+  fire: 'item_08_feuer', target: 'item_09_zielscheibe', wind: 'item_10_wind', 'medal-gold': 'rew_01_medaille_gold', 'medal-silver': 'rew_02_medaille_silber',
+  'medal-bronze': 'rew_03_medaille_bronze', medal: 'rew_01_medaille_gold', sparkle: 'fig_08_funke', sparkles: 'fig_08_funke', check: 'pan_05_haken', checkbtn: 'pan_05_haken',
+  x: 'pan_06_kreuz', closebtn: 'pan_06_kreuz', plus: 'pan_07_plus', bulb: 'fig_03_gluehbirne', 'tile-penguin': 'fig_01_pinguin', 'tile-snake': 'fig_02_schlange',
+  settings: 'ui_07_zahnrad', arrowL: 'ui_08_zurueck',
   clock: 'obj_19_stoppuhr', question: 'obj_20_fragezeichen', music: 'obj_21_note', 'tile-pencil': 'obj_22_pinsel', 'tile-palette': 'obj_22_pinsel', 'tile-rope': 'obj_24_tau', rope: 'obj_24_tau',
 };
-const url = (k: string): string | undefined => (OBJ_KEY[k] ? OBJ[`../assets/origami/obj/${OBJ_KEY[k]}.webp`] : undefined) ?? URLS[`../assets/icons/${k}.png`] ?? ownIcon(k);
+const url = (k: string): string | undefined => (OBJ_KEY[k] ? OBJ[OBJ_KEY[k]] : undefined) ?? URLS[`../assets/icons/${k}.png`] ?? ownIcon(k);
 
 const MAP: Record<string, string> = {
   '🎲': 'dice', '🎟': 'ticket', '🏆': 'trophy', '📊': 'stats', '📈': 'stats', '⚙': 'settings', '❓': 'question', '❔': 'question',
