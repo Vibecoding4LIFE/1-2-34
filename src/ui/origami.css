@@ -441,3 +441,5 @@ button, .btn, [role=button], canvas { touch-action: pan-x pan-y; }
 .tgl:active .tgl-knob::after { width:2.2rem !important; }
 .tgl:active input:checked + .tgl-knob::after { transform:translateX(1.8rem) !important; }
 .tgl-check { left:.7rem !important; top:.55rem !important; width:1rem !important; height:1rem !important; z-index:0; transition:opacity .25s ease .1s; pointer-events:none; }
+.tgl-check { transition:opacity .08s ease !important; left:.65rem !important; }
+.tgl input:checked + .tgl-knob .tgl-check { transition:opacity .2s ease .24s !important; }
