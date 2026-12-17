@@ -1,7 +1,7 @@
 /** Origami look for the game canvases: wraps a 2D context and maps the old dark/neon palette to pastel paper colors.
  *  Full-canvas dark fills are skipped, so the origami scene behind the canvas shows through. */
-const INK = '#241E1A';
-const CREAM = '#FFFBF0';
+const INK = '#2B211C';
+const CREAM = '#FFF6E6';
 const cache = new Map<string, string>();
 
 function parse(c: string): [number, number, number, number] | null {
@@ -50,7 +50,9 @@ export function paper(c: string, role: 'fill' | 'stroke' | 'text' = 'fill'): str
     if (l < 0.3) out = role === 'stroke' ? `rgba(110,84,92,${Math.max(a, .55)})` : `rgba(80,62,74,${a})`;
     else if (l > 0.9 && s < 0.5) out = role === 'text' ? INK : c;
     else if (s > 0.45) {
-      const ns = Math.min(s, 0.62), nl = Math.max(0.64, Math.min(l + 0.16, 0.82));
+      const red = h < 18 || h > 342;                       // Rot bleibt kräftig statt blass
+      const ns = red ? Math.max(0.7, Math.min(s, 0.8)) : Math.min(Math.max(s, 0.55), 0.74);
+      const nl = red ? Math.max(0.6, Math.min(l + 0.08, 0.68)) : Math.max(0.66, Math.min(l + 0.16, 0.8));
       out = `hsla(${Math.round(h)},${Math.round(ns * 100)}%,${Math.round(nl * 100)}%,${a})`;
     } else out = c;
   }
@@ -94,9 +96,9 @@ export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number,
         return (x: number, y: number, w: number, h: number) => {
           const dg = typeof fill === 'object' && fill !== null && (fill as Record<symbol, boolean>)[SKIP_FULL];
           const [cw0, ch0] = size();
-          if (!full(w, h) && w * h * det(t)[0] * det(t)[1] > cw0 * ch0 * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,251,240,.72)'; t.fillRect(x, y, w, h); t.fillStyle = old; return; }
+          if (!full(w, h) && w * h * det(t)[0] * det(t)[1] > cw0 * ch0 * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,246,230,.72)'; t.fillRect(x, y, w, h); t.fillStyle = old; return; }
           if (full(w, h) && (isDark(fill) || dg)) { // dark background: let the origami scene through under a soft cream veil
-            const old = t.fillStyle; t.fillStyle = 'rgba(253,243,224,.38)'; t.fillRect(x, y, w, h); t.fillStyle = old; return;
+            const old = t.fillStyle; t.fillStyle = 'rgba(255,241,220,.38)'; t.fillRect(x, y, w, h); t.fillStyle = old; return;
           }
           t.fillRect(x, y, w, h);
         };
@@ -113,7 +115,7 @@ export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number,
           const [cw, ch] = size();
           const [sx, sy] = det(t);
           const area = Math.max(pathArea, bx1 > bx0 ? (bx1 - bx0) * (by1 - by0) : 0) * sx * sy;
-          if (area > cw * ch * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,251,240,.72)'; (t.fill as (...x: unknown[]) => void)(...a); t.fillStyle = old; } else (t.fill as (...x: unknown[]) => void)(...a);
+          if (area > cw * ch * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,246,230,.72)'; (t.fill as (...x: unknown[]) => void)(...a); t.fillStyle = old; } else (t.fill as (...x: unknown[]) => void)(...a);
         };
       }
       if (k === 'fillText') {

@@ -119,7 +119,7 @@ export class HuntView {
         g.beginPath(); g.arc(s.x, s.y, r, 0, 7);
         g.fillStyle = frozen ? `hsl(${hue} 20% 38%)` : `hsl(${hue} 78% 58%)`; g.fill();
       }
-      g.fillStyle = '#241E1A'; g.font = `900 ${Math.max(18, Math.round(s.size * (s.n >= 10 ? 0.44 : 0.52)))}px system-ui, sans-serif`;
+      g.fillStyle = '#2B211C'; g.font = `900 ${Math.max(18, Math.round(s.size * (s.n >= 10 ? 0.44 : 0.52)))}px system-ui, sans-serif`;
       g.fillText(String(s.n), s.x, s.y + 1);
     }
     // pop effects for found numbers

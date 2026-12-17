@@ -15,7 +15,7 @@ const FLUSH_MS = 90;
 
 const U = (n: string): string => `url("${spriteUrl(n)}")`;
 const CSS = `
-.mr{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;padding:4px 8px calc(14px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#241E1A;font-family:inherit;touch-action:manipulation}
+.mr{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;padding:4px 8px calc(14px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#2B211C;font-family:inherit;touch-action:manipulation}
 .mr *{box-sizing:border-box}
 .mr-head{padding-right:92px;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:30px}
 .mr-line{font-weight:800;font-size:.85rem;display:flex;gap:6px;align-items:baseline;flex-wrap:nowrap;white-space:nowrap}
@@ -27,7 +27,7 @@ const CSS = `
 .mr-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
 .mr-board{padding:2.2% 2.4% 4%;background:${U('mal_01_whiteboard')} center/100% 100% no-repeat;display:block}
 .mr-paper{background:#fff;touch-action:none;display:block}
-.mr-over{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(253,243,224,.95);border-radius:6px;text-align:center;padding:10px;font-weight:800}
+.mr-over{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(255,241,220,.95);border-radius:6px;text-align:center;padding:10px;font-weight:800}
 .mr-over .big{font-size:1.5rem;font-weight:900}
 .mr-opt{min-height:48px;min-width:200px;border-radius:10px;border:0;background:#FFF8E8;font-weight:900;font-size:1.1rem;cursor:pointer;font-family:inherit}
 .mr-opt small{display:block;font-size:.7rem;opacity:.7}
@@ -45,7 +45,7 @@ const CSS = `
 .mr-tb img{width:26px;height:26px;display:block;margin:auto;pointer-events:none}
 .mr-tb.sw::after{content:"✓";position:absolute;right:2px;top:-2px;font-size:.8rem;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 .mr-guess{display:flex;gap:6px}
-.mr-in{flex:1;min-width:0;min-height:44px;border-radius:0;border:0 !important;background:${U('mal_06_eingabefeld')} center/100% 100% no-repeat !important;padding:0 16px;font-size:1.05rem;font-weight:800;font-family:inherit;color:#241E1A}
+.mr-in{flex:1;min-width:0;min-height:44px;border-radius:0;border:0 !important;background:${U('mal_06_eingabefeld')} center/100% 100% no-repeat !important;padding:0 16px;font-size:1.05rem;font-weight:800;font-family:inherit;color:#2B211C}
 .mr-go{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#9FE0C0;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit}
 .mr-note{text-align:center;font-weight:800;min-height:1.2rem;font-size:.85rem}
 @media (orientation:landscape) and (max-height:520px){

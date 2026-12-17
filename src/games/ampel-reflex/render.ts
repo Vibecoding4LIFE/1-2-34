@@ -129,9 +129,9 @@ export class AmpelView {
     else if (wide) { d = Math.min(h * 0.36, (w - padR - 40) / 3.9, 150); hw = d * 3.7; hh = d * 1.3; hx = (w - padR - hw) / 2; hy = 10; }
     else { d = Math.min((w - padR) * 0.42, h * 0.16); hw = d * 1.3; hh = d * 3.6; hx = (w - padR - hw) / 2; hy = 10; }
     // housing
-    g.fillStyle = '#F5E4C4'; g.strokeStyle = '#B59461'; g.lineWidth = 5;
-    rr(g, hx, hy + 5, hw, hh, d * 0.3); g.fillStyle = '#B59461'; g.fill();
-    rr(g, hx, hy, hw, hh, d * 0.3); g.fillStyle = '#FDF3E0'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#E4CC9E'; g.stroke();
+    g.fillStyle = '#FBE2BE'; g.strokeStyle = '#BF9355'; g.lineWidth = 5;
+    rr(g, hx, hy + 5, hw, hh, d * 0.3); g.fillStyle = '#BF9355'; g.fill();
+    rr(g, hx, hy, hw, hh, d * 0.3); g.fillStyle = '#FFF1DC'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#EBC993'; g.stroke();
     const lamps: [string, number][] = [[red, 0], [yellow, 1], [green, 2]];
     for (const [c, i] of lamps) {
       const cx = wide ? hx + hw / 2 + (i - 1) * d * 1.15 : hx + hw / 2;
@@ -139,7 +139,7 @@ export class AmpelView {
       const on = c === COL.red || c === COL.green || c === COL.yellow;
       const lampImg = sprite(`amp_0${(on ? 5 : 2) + i}_${['rot', 'gelb', 'gruen'][i]}_${on ? 'an' : 'aus'}`);
       if (lampImg && c !== COL.blue) g.drawImage(lampImg, cx - d * 0.5, cy - d * 0.5, d, d);
-      else { g.beginPath(); g.arc(cx, cy, d * 0.44, 0, Math.PI * 2); g.fillStyle = c === COL.off ? '#E4CC9E' : c; g.fill(); }
+      else { g.beginPath(); g.arc(cx, cy, d * 0.44, 0, Math.PI * 2); g.fillStyle = c === COL.off ? '#EBC993' : c; g.fill(); }
       if (c !== COL.off) this.symbol(g, i, c, cx, cy, d * 0.44, redSym);
     }
     g.restore();
@@ -147,7 +147,7 @@ export class AmpelView {
     // status text
     const tx = side ? wl + (w - padR - wl) / 2 : (w - padR) / 2, ty = side ? 74 : wide ? hy + hh + 46 : hy + hh + 44;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    let main = '', sub = '', mc = '#241E1A';
+    let main = '', sub = '', mc = '#2B211C';
     if (this.r < 0) { main = 'Gleich geht’s los'; sub = 'Tippe erst bei Grün!'; }
     else if (done) { main = 'Geschafft!'; sub = ''; }
     else if (this.mine && (this.tapped || revealing)) {
@@ -161,7 +161,7 @@ export class AmpelView {
     const fs = Math.max(30, Math.min(56, w / 9));
     const tw = Math.max(60, (side ? w - padR - wl : w - padR) - 16);
     g.fillStyle = mc;
-    fitText(g, main, tx, ty, tw, fs, { stroke: 'rgba(253,243,224,.95)', lineWidth: 6 });
+    fitText(g, main, tx, ty, tw, fs, { stroke: 'rgba(255,241,220,.95)', lineWidth: 6 });
     g.fillStyle = '#4A3F46'; fitText(g, sub, tx, ty + fs * 0.75, tw, 18, { weight: 700, minPx: 14 });
 
     // round results of everybody (reveal) or my own history

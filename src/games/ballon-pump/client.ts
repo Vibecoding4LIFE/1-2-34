@@ -81,7 +81,7 @@ export class BalloonClient implements ClientGame {
     this.btnBar.style.cssText = 'position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:6;';
     const mk = (label: string, bg: string, flex: number) => {
       const b = document.createElement('button');
-      b.textContent = label;
+      b.textContent = label; b.className = bg === '#ffd23f' ? 'pbtn yy' : 'pbtn mm';
       b.style.cssText = `flex:${flex};min-height:72px;border-radius:26px;border:4px solid #0b0320;background:${bg};color:#0b0320;font:900 22px ${FONT};box-shadow:0 6px 0 #0b0320;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;`;
       b.disabled = ctx.isSpectator;
       return b;

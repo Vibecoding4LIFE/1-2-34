@@ -14,11 +14,11 @@ const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const COL = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#CC79A7', '#D55E00'];
 const STYLE_ID = 'sd-style';
 const CSS = `
-.sd-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#241E1A;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;background:rgba(253,243,224,.35)}
+.sd-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#2B211C;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;background:rgba(255,241,220,.35)}
 .sd-top{display:flex;align-items:center;gap:8px;padding:6px 10px;padding-right:${OVERLAY.right + 8}px;min-height:50px}
-.sd-pill{font-weight:900;font-size:clamp(16px,3.8vmin,22px);background:#ffd23f;color:#241E1A;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.sd-pill{font-weight:900;font-size:clamp(16px,3.8vmin,22px);background:#ffd23f;color:#2B211C;border-radius:999px;padding:4px 12px;white-space:nowrap}
 .sd-board{display:flex;gap:6px;overflow:hidden;flex:1;justify-content:flex-end}
-.sd-chip{display:flex;align-items:center;gap:3px;background:#ffffffd0;border:2px solid #B59461;border-radius:12px;padding:2px 7px;font-weight:900;font-size:16px;white-space:nowrap}
+.sd-chip{display:flex;align-items:center;gap:3px;background:#ffffffd0;border:2px solid #BF9355;border-radius:12px;padding:2px 7px;font-weight:900;font-size:16px;white-space:nowrap}
 .sd-chip.me{border-color:#ffd23f;background:#ffd23f33}
 .sd-bar{height:7px;margin:0 ${OVERLAY.right + 8}px 0 10px;border-radius:4px;background:#ffffff99;overflow:hidden}
 .sd-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4fd8,#ffd23f)}
@@ -29,7 +29,7 @@ const CSS = `
 .sd-nums span.on{font-size:clamp(90px,30vmin,230px);color:#ffd23f;text-shadow:0 0 30px #ff4fd8,0 6px 0 #5b1f7a;animation:sd-pop .5s cubic-bezier(.2,1.6,.4,1)}
 .sd-nums span.done{color:#2E8B62aa}
 @keyframes sd-pop{0%{transform:scale(.2) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
-.sd-name{font-weight:900;font-size:clamp(26px,7vmin,48px);letter-spacing:2px;color:#241E1A;text-shadow:0 3px 0 #5b1f7a}
+.sd-name{font-weight:900;font-size:clamp(26px,7vmin,48px);letter-spacing:2px;color:#2B211C;text-shadow:0 3px 0 #5b1f7a}
 .sd-rule{font-size:clamp(16px,3.6vmin,22px);font-weight:700;text-align:center;opacity:.92;margin:4px 0 8px;padding:0 8px;max-width:520px}
 .sd-rank{display:flex;flex-direction:column;gap:4px;width:min(420px,100%);margin-top:6px}
 .sd-row{display:flex;align-items:center;gap:8px;background:#ffffffc0;border-radius:14px;padding:3px 10px;font-weight:900;font-size:16px;animation:sd-in .4s both}
@@ -40,24 +40,24 @@ const CSS = `
 .sd-row .d{color:#2E8B62}
 @keyframes sd-in{0%{transform:translateX(-30px);opacity:0}100%{transform:none;opacity:1}}
 .sd-react{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:background .05s;cursor:pointer}
-.sd-react.wait{background:#FDF3E0cc}.sd-react.arm{background:#FBCCD8}.sd-react.go{background:#ffd23f;color:#241E1A}.sd-react.bad{background:#F7A6A3}.sd-react.ok{background:#CDEFDC}
+.sd-react.wait{background:#FDF3E0cc}.sd-react.arm{background:#FCC9D8}.sd-react.go{background:#ffd23f;color:#2B211C}.sd-react.bad{background:#F99A90}.sd-react.ok{background:#CBF1D5}
 .sd-react .t{font-weight:900;font-size:clamp(34px,11vmin,90px);text-align:center;padding:0 12px}
 .sd-react .s{font-weight:800;font-size:clamp(16px,4vmin,24px);opacity:.9}
 .sd-pips{display:flex;gap:6px 8px;margin-top:8px;flex-wrap:wrap;justify-content:center;max-width:100%;padding:0 6px}
-.sd-pips b{background:#FFFBF0;border-radius:12px;padding:4px 10px;font-size:16px;color:#241E1A;white-space:nowrap}
+.sd-pips b{background:#FFF6E6;border-radius:12px;padding:4px 10px;font-size:16px;color:#2B211C;white-space:nowrap}
 .sd-seq{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:clamp(70px,18vmin,120px)}
-.sd-sym{width:clamp(56px,16vmin,100px);height:clamp(56px,16vmin,100px);border-radius:20px;border:4px solid #B59461;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,10vmin,64px);color:#B59461;font-weight:900;animation:sd-pop .35s both}
+.sd-sym{width:clamp(56px,16vmin,100px);height:clamp(56px,16vmin,100px);border-radius:20px;border:4px solid #BF9355;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,10vmin,64px);color:#BF9355;font-weight:900;animation:sd-pop .35s both}
 .sd-pal{display:grid;gap:10px;width:min(480px,100%);margin-top:10px}
 .sd-pal.c3{grid-template-columns:repeat(3,1fr)}.sd-pal.c2{grid-template-columns:repeat(2,1fr)}
-.sd-btn{position:relative;min-height:clamp(64px,13vmin,96px);border-radius:22px;border:4px solid #B59461;box-shadow:0 5px 0 #B59461;color:#B59461;font-weight:900;font-size:clamp(34px,9vmin,56px);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
-.sd-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #B59461}
+.sd-btn{position:relative;min-height:clamp(64px,13vmin,96px);border-radius:22px;border:4px solid #BF9355;box-shadow:0 5px 0 #BF9355;color:#BF9355;font-weight:900;font-size:clamp(34px,9vmin,56px);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.sd-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #BF9355}
 .sd-btn[disabled]{filter:grayscale(.8) brightness(.6);cursor:default}
 .sd-btn b{position:absolute;left:9px;top:3px;font-size:16px;opacity:.8}
 .sd-main .sd-msg{padding-right:${OVERLAY.right}px;text-wrap:balance}
 .sd-msg{font-weight:900;font-size:clamp(20px,5vmin,30px);text-align:center;min-height:1.3em}
-.sd-card{background:#ffffffb0;border:3px solid #B59461;border-radius:26px;padding:10px 16px;text-align:center;min-width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:4px}
-.sd-card .rule{font-weight:900;font-size:clamp(16px,4vmin,24px);background:#ffd23f;color:#241E1A;border-radius:999px;padding:3px 12px}
-.sd-card .rule.inv{background:#ff4f6d;color:#241E1A}
+.sd-card{background:#ffffffb0;border:3px solid #BF9355;border-radius:26px;padding:10px 16px;text-align:center;min-width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:4px}
+.sd-card .rule{font-weight:900;font-size:clamp(16px,4vmin,24px);background:#ffd23f;color:#2B211C;border-radius:999px;padding:3px 12px}
+.sd-card .rule.inv{background:#ff4f6d;color:#2B211C}
 .sd-card .sym{font-size:clamp(60px,18vmin,120px);font-weight:900;line-height:1.1}
 .sd-fake{position:absolute;inset:0;pointer-events:none;background:#ff2a2a55;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(34px,10vmin,70px);animation:sd-fake .5s both;z-index:3}
 @keyframes sd-fake{0%{opacity:1}100%{opacity:0}}
