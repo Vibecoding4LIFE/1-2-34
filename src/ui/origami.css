@@ -430,11 +430,14 @@ button, .btn, [role=button], canvas { touch-action: pan-x pan-y; }
 .prof-name { text-align:center; align-self:stretch; }
 .me-chip { min-height:3.4rem !important; padding:.2rem 1.5rem .65rem 1.4rem !important; gap:.6rem !important; }
 .me-chip .avatar { width:2.1rem !important; height:2.1rem !important; flex:none; margin:0 !important; font-size:2.1rem; }
-/* Schalter: runder Papier-Pill mit weich gleitendem Knopf */
-.tgl-knob { width:3.5rem !important; height:2rem !important; border-radius:999px !important; background:linear-gradient(#E9E2D8,#DAD1C4) !important; box-shadow:inset 0 .12rem .3rem rgba(107,90,110,.35), 0 .1rem 0 #BFB39F !important; transition:background .3s ease; flex:none; position:relative; }
-.tgl-knob::after { display:block !important; content:""; position:absolute; left:.2rem !important; top:.2rem !important; width:1.6rem !important; height:1.6rem !important; border-radius:50% !important; background:radial-gradient(circle at 35% 30%,#FFFDF6,#F1E3C6) !important; border:0 !important; box-shadow:0 .14rem 0 #BF9355, 0 .2rem .35rem rgba(60,40,30,.25) !important; transform:translateX(0); transition:transform .32s cubic-bezier(.34,1.45,.64,1) !important; }
-.tgl input:checked + .tgl-knob { background:linear-gradient(#B4E6C3,#8FD4A5) !important; }
-.tgl input:checked + .tgl-knob::after { transform:translateX(1.5rem) !important; }
-.tgl:active .tgl-knob::after { width:1.9rem !important; }
-.tgl:active input:checked + .tgl-knob::after { transform:translateX(1.2rem) !important; }
-.tgl-check { left:.55rem !important; top:.5rem !important; width:1rem !important; height:1rem !important; transition:opacity .25s ease .08s; pointer-events:none; }
+/* Schalter: Origami-Textur (Papier-Pill + facettierter Knopf), weich gleitend */
+.tgl-knob { --h:2.1rem; width:4.2rem !important; height:var(--h) !important; border-radius:0 !important; background:none !important; box-shadow:none !important; border:0 !important; position:relative; flex:none; }
+.tgl-knob::before { content:""; position:absolute; inset:0; border-style:solid; border-width:0 calc(var(--h)/2); border-image:url('../assets/origami/ui2/fen_06b_track_aus.webp') 0 62 0 62 fill / 0 calc(var(--h)/2) stretch; }
+.tgl-knob .tgl-on, .tgl-knob::before { transition:opacity .3s ease; }
+.tgl-knob::after { display:block !important; content:""; position:absolute; left:.1rem !important; top:.05rem !important; width:1.95rem !important; height:1.95rem !important; border-radius:0 !important; background:url('../assets/origami/ui2/fen_06c_knopf.webp') center/100% 100% no-repeat !important; border:0 !important; box-shadow:none !important; transform:translateX(0); transition:transform .34s cubic-bezier(.34,1.4,.64,1) !important; }
+.tgl input:checked + .tgl-knob { background:none !important; }
+.tgl input:checked + .tgl-knob::before { border-image-source:url('../assets/origami/ui2/fen_05b_track_an.webp'); }
+.tgl input:checked + .tgl-knob::after { transform:translateX(2.05rem) !important; }
+.tgl:active .tgl-knob::after { width:2.2rem !important; }
+.tgl:active input:checked + .tgl-knob::after { transform:translateX(1.8rem) !important; }
+.tgl-check { left:.7rem !important; top:.55rem !important; width:1rem !important; height:1rem !important; z-index:0; transition:opacity .25s ease .1s; pointer-events:none; }
