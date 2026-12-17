@@ -420,3 +420,6 @@ html.big .pc-name { font-size:.85rem; } html.big .chip { font-size:.62rem; }
 .sheet-x svg, .sheet-x i { display:none !important; }
 .toast { background:url('../assets/origami/ui2/fen_12_hinweisband.webp') center/100% 100% no-repeat !important; border:0 !important; clip-path:none !important; box-shadow:none !important; padding:.5rem 1.6rem !important; border-radius:0; }
 .qr-sheet .qr, .qr.big { padding:.6rem; background:url('../assets/origami/ui2/fen_11_qr_rahmen.webp') center/100% 100% no-repeat; }
+
+.ctl-btn { box-sizing:border-box !important; display:flex !important; align-items:center; justify-content:center; text-align:center; padding:0 0 .55rem !important; line-height:1.1; }
+.ctl-btn.active { padding-bottom:.25rem !important; }

@@ -366,7 +366,7 @@ export class KartClient implements ClientGame {
     g.textAlign = 'left'; g.textBaseline = 'top';
     outlinedText(g, `${place}.`, mx + mw + 10, 6, big ? 48 : 40);
     g.font = `800 ${big ? 18 : 15}px ${FONT}`; g.fillStyle = '#fff'; g.strokeStyle = '#0b0320'; g.lineWidth = 4;
-    const lt = `Runde ${lap}/${this.laps}`; g.strokeText(lt, mx + mw + 12, big ? 58 : 50); g.fillText(lt, mx + mw + 12, big ? 58 : 50);
+    const lt = `Runde ${lap}/${this.laps}`; g.strokeText(lt, mx + mw + 12, big ? 68 : 56); g.fillText(lt, mx + mw + 12, big ? 68 : 56);
     if (!this.ctx.isSpectator) {
       // item slot
       const item = (mf >> 5) & 3, ix = mx, iy = my + mh + 8, isz = 58;
