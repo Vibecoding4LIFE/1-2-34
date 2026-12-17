@@ -41,3 +41,10 @@ patchCanvasEmoji();
 startIconify();
 void app.boot();
 registerServiceWorker();
+
+// Zoom komplett sperren (iOS Safari ignoriert user-scalable=no): Pinch, Doppeltipp, Strg+Mausrad.
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false } as AddEventListenerOptions);
+document.addEventListener('touchmove', (e) => { if ((e as TouchEvent).touches.length > 1) e.preventDefault(); }, { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => { const n = Date.now(); if (n - lastTouchEnd < 350) e.preventDefault(); lastTouchEnd = n; }, { passive: false });
+document.addEventListener('wheel', (e) => { if ((e as WheelEvent).ctrlKey) e.preventDefault(); }, { passive: false });
