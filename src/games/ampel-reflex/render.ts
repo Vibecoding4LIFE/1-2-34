@@ -3,6 +3,7 @@ import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { FALSE_START_MS, MISS_MS, judgeTap } from './logic';
 import { drawFace } from '../../core/figure-canvas';
+import { sprite } from '../../ui/floors';
 
 export interface AmpelSnap {
   r: number; n: number; ph: 0 | 1 | 2 | 3; g: number;
@@ -98,7 +99,7 @@ export class AmpelView {
     const fake = !live && !this.tapped && this.r >= 0 && !revealing ? this.fakeNow(now) : null;
 
     // background glow follows the light
-    g.fillStyle = '#10202b'; g.fillRect(0, 0, w, h);
+    g.clearRect(0, 0, w, h);
     const glow = live ? COL.green : this.mine?.fs ? COL.red : null;
     if (glow) { g.globalAlpha = live ? 0.22 : 0.18; g.fillStyle = glow; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
     if (this.flash > 0) { g.globalAlpha = this.flash; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
@@ -128,14 +129,17 @@ export class AmpelView {
     else if (wide) { d = Math.min(h * 0.36, (w - padR - 40) / 3.9, 150); hw = d * 3.7; hh = d * 1.3; hx = (w - padR - hw) / 2; hy = 10; }
     else { d = Math.min((w - padR) * 0.42, h * 0.16); hw = d * 1.3; hh = d * 3.6; hx = (w - padR - hw) / 2; hy = 10; }
     // housing
-    g.fillStyle = '#05080c'; g.strokeStyle = '#3d4b58'; g.lineWidth = 5;
-    rr(g, hx, hy, hw, hh, d * 0.3); g.fill(); g.stroke();
+    g.fillStyle = '#F5E4C4'; g.strokeStyle = '#B59461'; g.lineWidth = 5;
+    rr(g, hx, hy + 5, hw, hh, d * 0.3); g.fillStyle = '#B59461'; g.fill();
+    rr(g, hx, hy, hw, hh, d * 0.3); g.fillStyle = '#FDF3E0'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#E4CC9E'; g.stroke();
     const lamps: [string, number][] = [[red, 0], [yellow, 1], [green, 2]];
     for (const [c, i] of lamps) {
       const cx = wide ? hx + hw / 2 + (i - 1) * d * 1.15 : hx + hw / 2;
       const cy = wide ? hy + hh / 2 : hy + hh / 2 + (i - 1) * d * 1.15;
-      g.beginPath(); g.arc(cx, cy, d * 0.44, 0, Math.PI * 2);
-      g.fillStyle = c; g.shadowColor = c === COL.off ? 'transparent' : c; g.shadowBlur = c === COL.off ? 0 : 30; g.fill(); g.shadowBlur = 0;
+      const on = c === COL.red || c === COL.green || c === COL.yellow;
+      const lampImg = sprite(`amp_0${(on ? 5 : 2) + i}_${['rot', 'gelb', 'gruen'][i]}_${on ? 'an' : 'aus'}`);
+      if (lampImg && c !== COL.blue) g.drawImage(lampImg, cx - d * 0.5, cy - d * 0.5, d, d);
+      else { g.beginPath(); g.arc(cx, cy, d * 0.44, 0, Math.PI * 2); g.fillStyle = c === COL.off ? '#E4CC9E' : c; g.fill(); }
       if (c !== COL.off) this.symbol(g, i, c, cx, cy, d * 0.44, redSym);
     }
     g.restore();
@@ -143,22 +147,22 @@ export class AmpelView {
     // status text
     const tx = side ? wl + (w - padR - wl) / 2 : (w - padR) / 2, ty = side ? 74 : wide ? hy + hh + 46 : hy + hh + 44;
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    let main = '', sub = '', mc = '#fff';
+    let main = '', sub = '', mc = '#241E1A';
     if (this.r < 0) { main = 'Gleich geht’s los'; sub = 'Tippe erst bei Grün!'; }
     else if (done) { main = 'Geschafft!'; sub = ''; }
     else if (this.mine && (this.tapped || revealing)) {
-      if (this.mine.fs) { main = 'Fehlstart!'; sub = `Strafzeit ${FALSE_START_MS} ms`; mc = COL.red; }
-      else if (this.mine.miss) { main = 'Zu langsam'; sub = `${MISS_MS} ms`; mc = COL.yellow; }
-      else { main = `${this.mine.ms} ms`; sub = this.mine.ms < 250 ? 'Blitzschnell!' : this.mine.ms < 400 ? 'Stark!' : 'Geht schneller!'; mc = COL.green; }
-    } else if (live) { main = 'JETZT!'; mc = COL.green; sub = 'Tippen!'; }
-    else if (fake && fake[1] === 2) { main = 'Grün?'; mc = COL.red; sub = 'Nicht reinfallen …'; }
-    else if (fake && fake[1] === 3) { main = 'Blau?'; mc = COL.blue; sub = 'Nicht reinfallen …'; }
-    else { main = 'Warten …'; sub = 'Nicht zu früh tippen!'; mc = '#ffd23a'; }
+      if (this.mine.fs) { main = 'Fehlstart!'; sub = `Strafzeit ${FALSE_START_MS} ms`; mc = '#C23B3B'; }
+      else if (this.mine.miss) { main = 'Zu langsam'; sub = `${MISS_MS} ms`; mc = '#7A4E00'; }
+      else { main = `${this.mine.ms} ms`; sub = this.mine.ms < 250 ? 'Blitzschnell!' : this.mine.ms < 400 ? 'Stark!' : 'Geht schneller!'; mc = '#1F8A4C'; }
+    } else if (live) { main = 'JETZT!'; mc = '#1F8A4C'; sub = 'Tippen!'; }
+    else if (fake && fake[1] === 2) { main = 'Grün?'; mc = '#C23B3B'; sub = 'Nicht reinfallen …'; }
+    else if (fake && fake[1] === 3) { main = 'Blau?'; mc = '#2F6FC0'; sub = 'Nicht reinfallen …'; }
+    else { main = 'Warten …'; sub = 'Nicht zu früh tippen!'; mc = '#7A4E00'; }
     const fs = Math.max(30, Math.min(56, w / 9));
     const tw = Math.max(60, (side ? w - padR - wl : w - padR) - 16);
     g.fillStyle = mc;
-    fitText(g, main, tx, ty, tw, fs, { stroke: 'rgba(0,0,0,.55)', lineWidth: 6 });
-    g.fillStyle = '#cfe0ee'; fitText(g, sub, tx, ty + fs * 0.75, tw, 18, { weight: 700, minPx: 14 });
+    fitText(g, main, tx, ty, tw, fs, { stroke: 'rgba(253,243,224,.95)', lineWidth: 6 });
+    g.fillStyle = '#4A3F46'; fitText(g, sub, tx, ty + fs * 0.75, tw, 18, { weight: 700, minPx: 14 });
 
     // round results of everybody (reveal) or my own history
     if (revealing && this.snap) {

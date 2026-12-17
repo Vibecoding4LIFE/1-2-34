@@ -2,6 +2,7 @@
 // that is never shown to anybody else. Strokes arrive as versioned reliable events; the snapshot keyframe repairs gaps.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createDrawSurface, type Stroke as SurfStroke } from '../../input';
+import { spriteUrl } from '../../ui/floors';
 import { COORD_MAX, PALETTE, WIDTHS, quantize, simplifyPoints, type Stroke } from './logic';
 
 interface Snap {
@@ -12,6 +13,7 @@ interface Snap {
 const ASPECT = 8 / 5;
 const FLUSH_MS = 90;
 
+const U = (n: string): string => `url("${spriteUrl(n)}")`;
 const CSS = `
 .mr{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;padding:4px 8px calc(14px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#241E1A;font-family:inherit;touch-action:manipulation}
 .mr *{box-sizing:border-box}
@@ -23,25 +25,27 @@ const CSS = `
 .mr-bar i{display:block;height:100%;background:#E8825A;transform-origin:left;width:100%}
 .mr-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 .mr-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-.mr-paper{background:#fff;border:3px solid #E4CC9E;border-radius:6px;box-shadow:0 5px 0 #B59461;touch-action:none;display:block}
+.mr-board{padding:2.2% 2.4% 4%;background:${U('mal_01_whiteboard')} center/100% 100% no-repeat;display:block}
+.mr-paper{background:#fff;touch-action:none;display:block}
 .mr-over{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:rgba(253,243,224,.95);border-radius:6px;text-align:center;padding:10px;font-weight:800}
 .mr-over .big{font-size:1.5rem;font-weight:900}
 .mr-opt{min-height:48px;min-width:200px;border-radius:10px;border:0;background:#FFF8E8;font-weight:900;font-size:1.1rem;cursor:pointer;font-family:inherit}
 .mr-opt small{display:block;font-size:.7rem;opacity:.7}
 .mr-side{width:100%;flex:0 0 auto;max-height:42%;min-height:0;display:flex;flex-direction:column;gap:6px}
-.mr-chat{flex:1;min-height:70px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-radius:8px;background:rgba(255,251,240,.9);border-bottom:4px solid #B59461;font-size:.85rem;font-weight:700}
+.mr-chat{flex:1;min-height:70px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-radius:0;background:${U('mal_02_chat_flaeche')} center/100% 100% no-repeat;padding:14px 14px 18px;font-size:.85rem;font-weight:700}
 .mr-chat:empty::before{content:"Hier erscheinen die Tipps";opacity:.5;font-weight:700}
 .mr-msg{line-height:1.2;overflow-wrap:anywhere}
 .mr-msg b{font-weight:900}
-.mr-msg.good{font-weight:900;background:rgba(159,224,192,.55);border-radius:6px;padding:1px 5px}
-.mr-msg.near{background:rgba(255,215,106,.5);border-radius:6px;padding:1px 5px}
+.mr-msg.good{font-weight:900;background:${U('mal_04_blase_richtig')} center/100% 100% no-repeat;padding:5px 12px}
+.mr-msg.near{background:${U('mal_05_blase_nah_dran')} center/100% 100% no-repeat;padding:5px 12px}
 .mr-ctl{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
 .mr-tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}
 .mr-tb{min-width:40px;min-height:40px;border-radius:10px;border:0;background:#FFF8E8;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0 6px;font-family:inherit;position:relative}
 .mr-tb.sel{outline:3px solid #E8825A;transform:translateY(-2px)}
+.mr-tb img{width:26px;height:26px;display:block;margin:auto;pointer-events:none}
 .mr-tb.sw::after{content:"✓";position:absolute;right:2px;top:-2px;font-size:.8rem;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 .mr-guess{display:flex;gap:6px}
-.mr-in{flex:1;min-width:0;min-height:44px;border-radius:10px;border:2px solid #E4CC9E;background:#FFFBF0;padding:0 10px;font-size:1.05rem;font-weight:800;font-family:inherit;color:#241E1A}
+.mr-in{flex:1;min-width:0;min-height:44px;border-radius:0;border:0 !important;background:${U('mal_06_eingabefeld')} center/100% 100% no-repeat !important;padding:0 16px;font-size:1.05rem;font-weight:800;font-family:inherit;color:#241E1A}
 .mr-go{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#9FE0C0;font-weight:900;font-size:1rem;cursor:pointer;font-family:inherit}
 .mr-note{text-align:center;font-weight:800;min-height:1.2rem;font-size:.85rem}
 @media (orientation:landscape) and (max-height:520px){
@@ -116,7 +120,8 @@ export class MalClient implements ClientGame {
     const main = document.createElement('div'); main.className = 'mr-main';
     this.wrap = document.createElement('div'); this.wrap.className = 'mr-wrap';
     this.cv = document.createElement('canvas'); this.cv.className = 'mr-paper';
-    this.wrap.append(this.cv);
+    const board = document.createElement('div'); board.className = 'mr-board'; board.append(this.cv);
+    this.wrap.append(board);
     this.side = document.createElement('div'); this.side.className = 'mr-side';
     this.chatEl = document.createElement('div'); this.chatEl.className = 'mr-chat';
     this.ctl = document.createElement('div'); this.ctl.className = 'mr-ctl';
@@ -143,8 +148,9 @@ export class MalClient implements ClientGame {
   private fit(): void {
     const w = this.wrap.clientWidth, h = this.wrap.clientHeight;
     if (w < 20 || h < 20) return;
-    let cw = w - 6, ch = cw / ASPECT;
-    if (ch > h - 6) { ch = h - 6; cw = ch * ASPECT; }
+    const PX = Math.round(w * 0.05) + 4, PY = Math.round(h * 0.07) + 6;
+    let cw = w - PX, ch = cw / ASPECT;
+    if (ch > h - PY) { ch = h - PY; cw = ch * ASPECT; }
     cw = Math.floor(cw); ch = Math.floor(ch);
     if (cw === this.cssW && ch === this.cssH && this.cv.width) return;
     this.cssW = cw; this.cssH = ch;
@@ -277,6 +283,8 @@ export class MalClient implements ClientGame {
     this.hintEl.textContent = s.ph === 0 ? (me ? 'Wähle dein Wort!' : '…') : hint.split('').join(' ').replace(/ {2,}/g, '  ');
   }
 
+  private icon(n: string): HTMLImageElement { const i = document.createElement('img'); i.src = spriteUrl(n); i.alt = ''; i.draggable = false; return i; }
+
   private addChat(m: { r: number; p: number; t?: string; ok?: boolean; cl?: boolean }): void {
     if (m.p < 0 || m.p >= this.ctx.players.length || (!m.ok && !m.t)) return;
     this.chat.push(m); if (this.chat.length > 80) this.chat.shift();
@@ -342,7 +350,7 @@ export class MalClient implements ClientGame {
       b.addEventListener('click', () => { this.color = i; this.sigPanel = ''; this.paintPanel(); });
       t.append(b);
     });
-    const eraser = this.el('button', 'mr-tb' + (this.color === 6 ? ' sel' : ''), '🧽'); eraser.setAttribute('aria-label', 'Radierer');
+    const eraser = this.el('button', 'mr-tb' + (this.color === 6 ? ' sel' : '')); eraser.append(this.icon('mal_08_radierer')); eraser.setAttribute('aria-label', 'Radierer');
     eraser.addEventListener('click', () => { this.color = 6; this.sigPanel = ''; this.paintPanel(); });
     t.append(eraser);
     WIDTHS.forEach((_, i) => {
@@ -350,8 +358,8 @@ export class MalClient implements ClientGame {
       b.addEventListener('click', () => { this.width = i; this.sigPanel = ''; this.paintPanel(); });
       t.append(b);
     });
-    const un = this.el('button', 'mr-tb', '↩'); un.setAttribute('aria-label', 'Rückgängig'); un.addEventListener('click', () => this.tool('un'));
-    const cl = this.el('button', 'mr-tb', '🗑'); cl.setAttribute('aria-label', 'Alles löschen'); cl.addEventListener('click', () => this.tool('clr'));
+    const un = this.el('button', 'mr-tb'); un.append(this.icon('mal_09_rueckgaengig')); un.setAttribute('aria-label', 'Rückgängig'); un.addEventListener('click', () => this.tool('un'));
+    const cl = this.el('button', 'mr-tb'); cl.append(this.icon('mal_10_papierkorb')); cl.setAttribute('aria-label', 'Alles löschen'); cl.addEventListener('click', () => this.tool('clr'));
     t.append(un, cl);
     this.ctl.append(t);
   }

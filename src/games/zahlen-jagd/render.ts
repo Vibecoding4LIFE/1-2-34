@@ -3,8 +3,10 @@ import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { PENALTY_MS, placeNumbers, type Layout, type Spot } from './logic';
 import { drawFace } from '../../core/figure-canvas';
+import { sprite } from '../../ui/floors';
 
 const HUES = [8, 32, 50, 140, 170, 200, 260, 300];
+const TILES = ['zahl_01_blau', 'zahl_02_rot', 'zahl_03_pfirsich', 'zahl_04_gelb', 'zahl_05_mint', 'zahl_06_rosa', 'zahl_07_lavendel'];
 const HELP_AFTER_MS = 4000;
 
 export class HuntView {
@@ -107,10 +109,17 @@ export class HuntView {
       const isNext = s.n === this.next;
       const pulse = help && isNext ? 1 + Math.sin(now / 150) * 0.08 : 1;
       const r = (s.size / 2) * pulse;
-      g.beginPath(); g.arc(s.x, s.y, r, 0, 7);
-      g.fillStyle = frozen ? `hsl(${hue} 20% 38%)` : `hsl(${hue} 78% 58%)`; g.fill();
-      g.lineWidth = help && isNext ? 5 : 3; g.strokeStyle = help && isNext ? '#fff' : 'rgba(0,0,0,.4)'; g.stroke();
-      g.fillStyle = '#10202b'; g.font = `900 ${Math.max(18, Math.round(s.size * (s.n >= 10 ? 0.44 : 0.52)))}px system-ui, sans-serif`;
+      const tile = sprite(TILES[s.n % TILES.length]);
+      if (tile) {
+        if (frozen) g.globalAlpha = 0.45;
+        g.drawImage(tile, s.x - r, s.y - r, r * 2, r * 2); g.globalAlpha = 1;
+        const ring = help && isNext ? sprite('zahl_08_markierung') : null;
+        if (ring) g.drawImage(ring, s.x - r * 1.18, s.y - r * 1.18, r * 2.36, r * 2.36);
+      } else {
+        g.beginPath(); g.arc(s.x, s.y, r, 0, 7);
+        g.fillStyle = frozen ? `hsl(${hue} 20% 38%)` : `hsl(${hue} 78% 58%)`; g.fill();
+      }
+      g.fillStyle = '#241E1A'; g.font = `900 ${Math.max(18, Math.round(s.size * (s.n >= 10 ? 0.44 : 0.52)))}px system-ui, sans-serif`;
       g.fillText(String(s.n), s.x, s.y + 1);
     }
     // pop effects for found numbers

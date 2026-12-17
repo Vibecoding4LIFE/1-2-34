@@ -391,3 +391,14 @@ html.big .pc-name { font-size:.85rem; } html.big .chip { font-size:.62rem; }
 .time-pill::before { display:none; }
 .me-chip { background:url('../assets/origami/ui/pan_04_punkte.webp') center/100% 100% no-repeat !important; border:0 !important; clip-path:none !important; box-shadow:none !important; padding-inline:1.1rem .9rem !important; }
 .me-chip::before { display:none; }
+
+/* ===== ui2: Schalter, Regler, Antwort-Karten ===== */
+.tgl-knob { width:3.6rem; height:1.8rem; border-radius:0; background:url('../assets/origami/ui2/fen_06_schalter_aus.webp') center/100% 100% no-repeat; box-shadow:none; }
+.tgl-knob::after { display:none; }
+.tgl input:checked + .tgl-knob { background:url('../assets/origami/ui2/fen_05_schalter_an.webp') center/100% 100% no-repeat; }
+.sl::-webkit-slider-thumb { width:1.6rem; height:1.6rem; border-radius:0; background:url('../assets/origami/ui2/fen_08_regler_knopf.webp') center/100% 100% no-repeat; box-shadow:none; border:0; margin-top:-.45rem; }
+.qr-a { border:0 !important; border-radius:0 !important; box-shadow:none !important; filter:none !important; clip-path:none !important; padding:6px 20px !important; background-size:100% 100% !important; background-repeat:no-repeat !important; background-position:center !important; }
+.qr-a:nth-child(4n+1) { background-image:url('../assets/origami/ui2/ant_01_blau.webp') !important; } .qr-a:nth-child(4n+2) { background-image:url('../assets/origami/ui2/ant_02_pfirsich.webp') !important; }
+.qr-a:nth-child(4n+3) { background-image:url('../assets/origami/ui2/ant_03_mint.webp') !important; } .qr-a:nth-child(4n+4) { background-image:url('../assets/origami/ui2/ant_04_lavendel.webp') !important; }
+.qr-a.ok { background-image:url('../assets/origami/ui2/ant_05_richtig.webp') !important; } .qr-a.mine-bad { background-image:url('../assets/origami/ui2/ant_06_falsch.webp') !important; }
+.stage-game .sd-disp { background:rgba(255,251,240,.92) !important; border:0 !important; border-bottom:.3rem solid #B59461 !important; }

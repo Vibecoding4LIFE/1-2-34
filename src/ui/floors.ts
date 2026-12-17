@@ -14,3 +14,15 @@ export function floor(key: FloorKey): HTMLImageElement | null {
   if (!im) { im = new Image(); im.src = URLS[key]; cache.set(key, im); }
   return im.complete && im.naturalWidth > 0 ? im : null;
 }
+
+// Origami-Sprites (ui2): Name = Dateiname ohne .webp, z. B. sprite('zahl_01_blau'). null, solange das Bild lädt.
+const SPR_RAW = import.meta.glob('../assets/origami/ui2/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const SPR: Record<string, string> = {};
+for (const [k, v] of Object.entries(SPR_RAW)) SPR[k.split('/').pop()!.replace('.webp', '')] = v;
+const sprCache = new Map<string, HTMLImageElement>();
+export function sprite(name: string): HTMLImageElement | null {
+  let im = sprCache.get(name);
+  if (!im) { const u = SPR[name]; if (!u) return null; im = new Image(); im.src = u; sprCache.set(name, im); }
+  return im.complete && im.naturalWidth > 0 ? im : null;
+}
+export function spriteUrl(name: string): string { return SPR[name] ?? ''; }
