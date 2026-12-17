@@ -19,7 +19,7 @@ const OBJ_KEY: Record<string, string> = {
   'medal-bronze': 'rew_03_medaille_bronze', medal: 'rew_01_medaille_gold', sparkle: 'fig_08_funke', sparkles: 'fig_08_funke', check: 'pan_05_haken', checkbtn: 'pan_05_haken',
   x: 'pan_06_kreuz', closebtn: 'pan_06_kreuz', plus: 'pan_07_plus', bulb: 'fig_03_gluehbirne', 'tile-penguin': 'fig_01_pinguin', 'tile-snake': 'fig_02_schlange',
   settings: 'ui_07_zahnrad', sponge: 'fig_04_radierer', plane: 'fig_06_papierflieger', drop: 'fig_07_schleimtropfen', wish: 'fig_05_wunschmuenze', arrowL: 'ui_08_zurueck',
-  clock: 'obj_19_stoppuhr', question: 'obj_20_fragezeichen', music: 'obj_21_note', 'tile-pencil': 'obj_22_pinsel', 'tile-palette': 'obj_22_pinsel', 'tile-rope': 'obj_24_tau', rope: 'obj_24_tau',
+  dice: 'obj_25_wuerfel', clock: 'obj_19_stoppuhr', question: 'obj_20_fragezeichen', music: 'obj_21_note', 'tile-pencil': 'obj_22_pinsel', 'tile-palette': 'obj_22_pinsel', 'tile-rope': 'obj_24_tau', rope: 'obj_24_tau',
 };
 const url = (k: string): string | undefined => (OBJ_KEY[k] ? OBJ[OBJ_KEY[k]] : undefined) ?? URLS[`../assets/icons/${k}.png`] ?? ownIcon(k);
 
