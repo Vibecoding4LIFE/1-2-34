@@ -68,6 +68,8 @@ export function createFinalScreen(session: Session, a: { leave(): void }): Scree
     shown() {
       audio.music('final');
       if (rm) return;
+      timers.push(window.setTimeout(() => audio.sfx('stamp', { pitch: 0.85 }), 700), window.setTimeout(() => audio.sfx('stamp'), 1500));
+      timers.push(window.setTimeout(() => audio.sfx('flutter'), 3300));
       timers.push(window.setTimeout(() => { audio.sfx('win'); vibrate([60, 40, 60, 40, 160]); cf.burst(el.clientWidth / 2, el.clientHeight * 0.35, 140); cf.rain(true); }, 2500));
       timers.push(window.setTimeout(() => cf.burst(el.clientWidth * 0.2, el.clientHeight * 0.5, 60), 3300));
       timers.push(window.setTimeout(() => cf.burst(el.clientWidth * 0.8, el.clientHeight * 0.5, 60), 3600));

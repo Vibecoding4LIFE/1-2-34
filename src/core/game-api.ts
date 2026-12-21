@@ -103,7 +103,8 @@ export interface GameAudio {
 export type SfxName =
   | 'tap' | 'click' | 'hit' | 'miss' | 'score' | 'coin' | 'powerup' | 'explode' | 'pop'
   | 'countdown' | 'go' | 'win' | 'lose' | 'error' | 'whoosh' | 'tick' | 'jump' | 'splash' | 'buzz'
-  | 'fold' | 'unfold' | 'paper'; // paper: a sheet folds shut / folds open / rustles
+  | 'fold' | 'unfold' | 'paper'      // a sheet folds shut / folds open / rustles
+  | 'flip' | 'stamp' | 'flutter';     // a page is turned / a stamp lands on card / confetti rains down
 
 export interface HostGame {
   init(ctx: HostCtx): void;

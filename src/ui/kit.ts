@@ -24,7 +24,7 @@ export interface Field<T> { el: HTMLElement; set(v: T): void }
 export function toggle(label: string, value: boolean, onChange: (v: boolean) => void, hint?: string): Field<boolean> {
   const input = h('input', { type: 'checkbox', role: 'switch', checked: value });
   const el = h('label', { class: 'row tgl' }, h('span', { class: 'row-text' }, h('span', { class: 'row-label' }, label), hint ? h('small', null, hint) : null), input, h('i', { class: 'tgl-knob', 'aria-hidden': 'true' }, svgIcon(ICONS.check, 'ico tgl-check')));
-  input.addEventListener('change', () => { audio.sfx('tap'); onChange(input.checked); });
+  input.addEventListener('change', () => { audio.sfx('flip', { pitch: input.checked ? 1.15 : 0.85 }); onChange(input.checked); });
   return { el, set: (v) => { input.checked = v; } };
 }
 
@@ -32,7 +32,7 @@ export interface SegOpt<V> { value: V; label: string; sym?: string }
 export function seg<V>(label: string | null, opts: SegOpt<V>[], value: V, onChange: (v: V) => void): Field<V> {
   const btns = opts.map((o) => {
     const b = h('button', { type: 'button', class: 'seg-b', role: 'radio' }, o.sym ? h('span', { class: 'sym', 'aria-hidden': 'true' }, o.sym) : null, o.label);
-    b.addEventListener('click', () => { audio.sfx('tap'); onChange(o.value); });
+    b.addEventListener('click', () => { audio.sfx('flip'); onChange(o.value); });
     return b;
   });
   const set = (v: V) => btns.forEach((b, i) => { const on = opts[i].value === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
@@ -47,7 +47,7 @@ export function stepper(label: string, value: number, min: number, max: number, 
   const minus = h('button', { type: 'button', class: 'step-b', 'aria-label': '−' }, '−');
   const plus = h('button', { type: 'button', class: 'step-b', 'aria-label': '+' }, '+');
   const upd = () => { out.textContent = fmt(cur); minus.disabled = cur <= min; plus.disabled = cur >= max; };
-  const go = (d: number) => { const v = Math.min(max, Math.max(min, cur + d)); if (v !== cur) { cur = v; upd(); audio.sfx('tap'); onChange(v); } };
+  const go = (d: number) => { const v = Math.min(max, Math.max(min, cur + d)); if (v !== cur) { cur = v; upd(); audio.sfx('tap', { pitch: d > 0 ? 1.15 : 0.9 }); onChange(v); } };
   minus.addEventListener('click', () => go(-step));
   plus.addEventListener('click', () => go(step));
   upd();

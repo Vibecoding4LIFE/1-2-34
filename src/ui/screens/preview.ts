@@ -44,7 +44,7 @@ export function createPreviewScreen(session: Session): Screen {
     shown() {
       audio.music('intro');
       raf = requestAnimationFrame(tick);
-      if (pics.length > 1 && !reducedMotion()) timer = window.setInterval(() => { pics[cur].classList.remove('on'); cur = (cur + 1) % pics.length; pics[cur].classList.add('on'); }, PIC_MS);
+      if (pics.length > 1 && !reducedMotion()) timer = window.setInterval(() => { pics[cur].classList.remove('on'); cur = (cur + 1) % pics.length; pics[cur].classList.add('on'); audio.sfx('flip', { volume: 0.5 }); }, PIC_MS);
     },
     destroy() { alive = false; cancelAnimationFrame(raf); clearInterval(timer); },
   };

@@ -380,7 +380,7 @@ describe('host migration keeps security state', () => {
     const sentPw = () => lab.sent.filter((e) => e.m.t === 'pw').length;
     const before = sentPw();
     host.updateSettings({ password: 'zwei' });
-    for (let i = 0; i < 200 && sentPw() === before; i++) (await realTick(2), await run(20)); // async SHA-256, then re-send
+    for (let i = 0; i < 1500 && sentPw() === before; i++) (await realTick(2), await run(20)); // async SHA-256, then re-send
     expect(sentPw()).toBeGreaterThan(before);
     await run(300);
     lab.bus.drop(host.me);

@@ -94,8 +94,8 @@ export function createResultsScreen(session: Session): Screen {
     shown() {
       audio.music('results');
       if (rm) { for (const p of final) rows.get(p.id)!.pts.textContent = String(st.totals[p.id] ?? 0); animateStandings(); return; }
-      later(() => audio.sfx('pop', { pitch: 0.9 }), 300);
-      later(() => audio.sfx('pop', { pitch: 1.1 }), 900);
+      later(() => audio.sfx('stamp', { pitch: 0.85 }), 300);
+      later(() => audio.sfx('stamp'), 900);
       later(() => { audio.sfx('win'); vibrate([40, 30, 80]); const r = el.querySelector('.pod.first')?.getBoundingClientRect(), b = el.getBoundingClientRect(); if (r) cf.burst(r.left - b.left + r.width / 2, r.top - b.top + 40, 90); }, 1700);
       later(animateStandings, 3000);
     },
