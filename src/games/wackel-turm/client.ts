@@ -258,7 +258,7 @@ export class TowerClient implements ClientGame {
 
   private drawOthers(g: CanvasRenderingContext2D, W: number, H: number, s: number, dt: number): void {
     const players = this.ctx.players;
-    let drawn = 0;
+    let drawn = 0, above = 0;
     for (let i = 0; i < players.length; i++) {
       this.hd[i] += (this.hs[i] - this.hd[i]) * Math.min(1, dt * 5);
       if (i === this.myIdx || drawn > 7) continue;
@@ -266,12 +266,17 @@ export class TowerClient implements ClientGame {
       const clamped = Math.max(edges.t + 128, Math.min(H - 14, y));
       const off = clamped !== y;
       if (off && y > H) continue;
+      if (y < edges.t + 128) { // higher than the picture: one tidy column under the own number, not a pile
+        const ay = edges.t + 136 + above++ * 26; if (ay > H - 20) continue;
+        avatar(g, edges.l + 26, ay, 11, players[i].color, i % 4, players[i], false, this.time, 1); g.textAlign = 'left'; g.textBaseline = 'middle';
+        outlinedText(g, `${Math.round(this.hs[i])}`, edges.l + 42, ay, 16, '#2B211C', '#FFF9EE'); drawn++; continue;
+      }
       g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; g.setLineDash([6, 8]);
       g.beginPath(); g.moveTo(8, clamped); g.lineTo(W - OVERLAY.right * 0.2, clamped); g.stroke(); g.setLineDash([]);
-      const ax = edges.l + 16 + (drawn & 3) * 24;
+      const ax = edges.l + 100 + (drawn & 3) * 44;
       avatar(g, ax, clamped, 11, players[i].color, i % 4, players[i], false, this.time, 0.9);
       g.textAlign = 'left'; g.textBaseline = 'middle';
-      outlinedText(g, `${off ? '▲ ' : ''}${Math.round(this.hs[i])}`, ax + 14, clamped - 12, 13);
+      outlinedText(g, `${Math.round(this.hs[i])}`, ax + 14, clamped, 15, '#2B211C', '#FFF9EE');
       drawn++;
     }
   }
@@ -285,13 +290,13 @@ export class TowerClient implements ClientGame {
     g.fillText(tw.h === 1 ? 'Block' : 'Blöcke', edges.l + 16, big ? 104 : 94);
     if (tw.over) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      { const bw = Math.min(W - 80, 300); g.fillStyle = 'rgba(11,3,32,.6)'; g.beginPath(); g.roundRect((W - OVERLAY.right * 0.4) / 2 - bw / 2, H * 0.3 - 28, bw, 100, 14); g.fill(); }
-      outlinedText(g, 'Turm gekippt!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(40, W / 9), '#F58E84', '#0b0320', W - 110);
-      const cx = (W - OVERLAY.right * 0.4) / 2; g.fillStyle = '#fff'; fitText(g, this.msg, cx, H * 0.3 + 36, W - 110, big ? 20 : 17, { weight: 700 }); // while waiting: provisional place by height and how many are still building
+      { const bw = Math.min(W - 80, 320), bx = (W - OVERLAY.right * 0.4) / 2 - bw / 2, by = H * 0.3 - 32; g.fillStyle = '#D9B27C'; g.beginPath(); g.roundRect(bx, by + 5, bw, 112, 14); g.fill(); g.fillStyle = '#FFF9EE'; g.beginPath(); g.roundRect(bx, by, bw, 112, 14); g.fill(); g.fillStyle = '#FBE2BE'; g.beginPath(); g.moveTo(bx + bw - 26, by); g.lineTo(bx + bw, by + 26); g.lineTo(bx + bw - 26, by + 26); g.fill(); } // folded paper card
+      outlinedText(g, 'Turm gekippt!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(34, W / 9), '#2B211C', '#FFF9EE', 260);
+      const cx = (W - OVERLAY.right * 0.4) / 2; g.fillStyle = '#2B211C'; fitText(g, this.msg, cx, H * 0.3 + 36, 290, big ? 20 : 17, { weight: 700 }); // while waiting: provisional place by height and how many are still building
       const n = this.hs.length, building = this.hs.filter((_, i) => !(this.overMask & (1 << i))).length;
       const place = 1 + this.hs.filter((x) => x > tw.h).length;
       const wait = n > 1 ? `Platz ${place} von ${n} · ${building === 0 ? 'alle fertig' : building === 1 ? '1 baut noch' : `${building} bauen noch`}` : 'Warte auf die anderen …';
-      fitText(g, wait, cx, H * 0.3 + 60, W - 110, big ? 20 : 17, { weight: 700 });
+      fitText(g, wait, cx, H * 0.3 + 60, 290, big ? 20 : 17, { weight: 700 });
     } else if (this.rel() < 700 && this.tw.h === 0) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       outlinedText(g, 'Tippen = Block fallen lassen', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(30, W / 13), '#fff', '#0b0320', W - 110);

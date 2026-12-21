@@ -27,7 +27,7 @@ export const de: Record<string, string> = {
   'team.a': 'Team Raute', 'team.b': 'Team Kreis',
   'hs.title': 'Spiel-Einstellungen', 'hs.readOnly': 'Nur der Host kann Einstellungen ändern. Du siehst sie live.', 'hs.reset': 'Auf Standard zurücksetzen',
   'hs.secMatch': 'Spielablauf', 'hs.secGames': 'Spiele auswählen', 'hs.secRules': 'Regeln', 'hs.secRoom': 'Raum', 'hs.secContent': 'Eigene Inhalte',
-  'hs.rounds': 'Runden', 'hs.all': 'Alle', 'hs.all25': 'Alle 26 Spiele', 'hs.duration': 'Dauer pro Spiel', 'hs.short': 'Kurz', 'hs.normal': 'Normal', 'hs.long': 'Lang', 'hs.custom': 'Eigene', 'hs.seconds': 'Sekunden',
+  'hs.rounds': 'Runden', 'hs.all': 'Alle', 'hs.all25': 'Alle 27 Spiele', 'hs.duration': 'Dauer pro Spiel', 'hs.short': 'Kurz', 'hs.normal': 'Normal', 'hs.long': 'Lang', 'hs.custom': 'Eigene', 'hs.seconds': 'Sekunden',
   'hs.points': 'Punkte pro Platz', 'hs.pStd': 'Standard', 'hs.pLin': 'Gleichmäßig', 'hs.pWin': 'Nur Sieger', 'hs.place': 'Punkte für Platz {n}',
   'hs.finalDouble': 'Finalrunde zählt doppelt', 'hs.comeback': 'Comeback-Bonus', 'hs.comebackHint': 'Der Letzte jeder Runde bekommt Extrapunkte.',
   'hs.win': 'Gewinnbedingung', 'hs.winRounds': 'Nach allen Runden', 'hs.winFirst': 'Wer zuerst Y Punkte hat', 'hs.winPoints': 'Siegpunkte',
