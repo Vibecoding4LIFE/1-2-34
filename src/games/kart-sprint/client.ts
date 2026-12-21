@@ -61,6 +61,10 @@ export class KartClient implements ClientGame {
   private time = 0;
   private parts: Part[] = [];
   private shake = 0;
+  /** Tyre marks: line pieces that fade out. */
+  private skids: { x0: number; y0: number; x1: number; y1: number; life: number }[] = [];
+  private trailAt: { lx: number; ly: number; rx: number; ry: number; on: boolean }[] = [];
+  private lean: number[] = [];              // drawn drift angle per kart (eases in and out)
   private reduced = false; private lowQ = false; private hc = false;
   private lastItem = 0; private lastLap = 0; private lastSpin = false; private lastBoost = false; private finishShown = false;
   private wrongT = 0;
@@ -200,7 +204,7 @@ export class KartClient implements ClientGame {
     if (!this.camInit) { this.camX = tx; this.camY = ty; this.camInit = true; }
     const k = Math.min(1, dt * 6);
     this.camX += (tx - this.camX) * k; this.camY += (ty - this.camY) * k;
-    const z = Math.max(0.42, Math.min(1.5, Math.min(W, H) / 330)) * (1 - 0.14 * Math.min(1, fv / (MAX_SPEED * 1.4)));
+    const z = Math.max(0.42, Math.min(1.5, Math.min(W, H) / 290)) * (1 - 0.14 * Math.min(1, fv / (MAX_SPEED * 1.4)));
     const ox = W / 2, oy = H * 0.46;
     const d = this.cv.width / W;
     g.setTransform(d, 0, 0, d, 0, 0);
@@ -211,15 +215,16 @@ export class KartClient implements ClientGame {
     // visible world rect (for culling)
     const vx0 = this.camX - ox / z - 80, vx1 = this.camX + (W - ox) / z + 80, vy0 = this.camY - oy / z - 80, vy1 = this.camY + (H - oy) / z + 80;
     this.drawTrack(g, tr, vx0, vx1, vy0, vy1);
+    this.drawSkids(g, dt);
     this.drawPickups(g, vx0, vx1, vy0, vy1);
     // karts (others first, own on top)
     for (let i = 0; i < this.n; i++) {
       if (i === this.myIdx && me && !this.ctx.isSpectator && this.predict && !this.myFinished) continue;
       const o = i * STRIDE;
       if (out[o] < vx0 || out[o] > vx1 || out[o + 1] < vy0 || out[o + 1] > vy1) continue;
-      this.drawKart(g, out[o], out[o + 1], out[o + 4], i, this.flags[i], i === this.myIdx);
+      this.drawKart(g, out[o], out[o + 1], out[o + 4], i, this.flags[i], i === this.myIdx, dt, 0);
     }
-    if (me && !this.ctx.isSpectator && this.predict && !this.myFinished) this.drawKart(g, me.x, me.y, me.a, this.myIdx, this.flags[this.myIdx] | (me.driftOn ? 1 | (this.driftLv(me) << 7) : 0) | (me.boostT > 0 ? 2 : 0) | (me.spin > 0 ? 8 : 0), true);
+    if (me && !this.ctx.isSpectator && this.predict && !this.myFinished) this.drawKart(g, me.x, me.y, me.a, this.myIdx, this.flags[this.myIdx] | (me.driftOn ? 1 | (this.driftLv(me) << 7) : 0) | (me.boostT > 0 ? 2 : 0) | (me.spin > 0 ? 8 : 0), true, dt, me.driftDir);
     this.updateParts(g, dt);
     g.restore();
     g.setTransform(d, 0, 0, d, 0, 0);
@@ -284,32 +289,51 @@ export class KartClient implements ClientGame {
       if (b.x < vx0 || b.x > vx1 || b.y < vy0 || b.y > vy1) return;
       const active = !!((this.boxMask >> i) & 1);
       const bob = active ? Math.sin(t * 3 + i) * 2.5 : 0;
-      shadow(g, b.x, b.y + 12, 17, 10); g.globalAlpha = active ? 1 : 0.25; put(g, 'kiste', b.x, b.y - 4 + bob, 42, 0, active ? Math.sin(t * 2 + i) * 0.08 : 0); g.globalAlpha = 1;
+      shadow(g, b.x, b.y + 15, 22, 13); g.globalAlpha = active ? 1 : 0.25; put(g, 'kiste', b.x, b.y - 4 + bob, 54, 0, active ? Math.sin(t * 2 + i) * 0.08 : 0); g.globalAlpha = 1;
     });
-    for (let i = 0; i + 1 < this.bananas.length; i += 2) { const x = this.bananas[i], y = this.bananas[i + 1]; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue; shadow(g, x, y + 6, 14, 9); put(g, 'banane', x, y, 32); }
+    for (let i = 0; i + 1 < this.bananas.length; i += 2) { const x = this.bananas[i], y = this.bananas[i + 1]; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue; shadow(g, x, y + 8, 18, 11); put(g, 'banane', x, y, 42); }
   }
 
-  private drawKart(g: CanvasRenderingContext2D, x: number, y: number, a: number, i: number, f: number, isMe: boolean): void {
+  private drawKart(g: CanvasRenderingContext2D, x: number, y: number, a: number, i: number, f: number, isMe: boolean, dt: number, dir: number): void {
     const p = this.ctx.players[i]; if (!p) return;
     const spin = !!(f & 8), boost = !!(f & 2), shield = !!(f & 4), drift = !!(f & 1), fin = !!(f & 16);
-    if (isMe) { g.fillStyle = 'rgba(255,249,238,.6)'; g.beginPath(); g.arc(x, y, 29 + 1.5 * Math.sin(this.time * 6), 0, 7); g.fill(); }
-    shadow(g, x + 3, y + 5, 23, 19);
+    if (isMe) { g.fillStyle = 'rgba(255,249,238,.6)'; g.beginPath(); g.arc(x, y, 37 + 1.5 * Math.sin(this.time * 6), 0, 7); g.fill(); }
+    shadow(g, x + 4, y + 7, 30, 25);
+    // drift: the kart turns its nose into the bend; the direction for others comes from the sideways part of their speed
+    if (!dir && drift) { const o = i * STRIDE, vx = this.buf.out[o + 2], vy = this.buf.out[o + 3]; dir = Math.sign(wrapPi(a - (this.lastA[i] ?? a))) || (vx * Math.sin(a) - vy * Math.cos(a) > 0 ? 1 : -1); }
+    this.lastA[i] = a;
+    const want = drift ? dir * 0.42 : 0;
+    this.lean[i] = (this.lean[i] ?? 0) + (want - (this.lean[i] ?? 0)) * Math.min(1, dt * 7);
+    if (this.reduced) this.lean[i] = 0;
+    a += this.lean[i];
     g.save(); g.translate(x, y); g.rotate(a);
-    if (boost) put(g, 'flamme_s', -33, 0, 16, 26 + 5 * Math.sin(this.time * 34), Math.PI / 2);
-    // the picture covers the collision circle (radius 17): 46 long, 35 wide
-    if (!put(g, `kart_${colorIndex(p.color)}`, 0, 0, 46, 35.5)) { g.fillStyle = p.color; g.beginPath(); g.roundRect(-22, -12, 44, 24, 8); g.fill(); }
+    if (boost) put(g, 'flamme_s', -43, 0, 21, 34 + 5 * Math.sin(this.time * 34), Math.PI / 2);
+    // the picture covers the collision circle (radius 22): 60 long, 46 wide
+    if (!put(g, `kart_${colorIndex(p.color)}`, 0, 0, 60, 46)) { g.fillStyle = p.color; g.beginPath(); g.roundRect(-29, -16, 58, 32, 10); g.fill(); }
     g.restore();
     g.save(); g.translate(x, y);
-    drawFace(g, p, -2 * Math.cos(a), -2 * Math.sin(a) - 2, 25);
-    if (shield) { g.strokeStyle = '#A6DAF7'; g.fillStyle = 'rgba(127,224,255,.22)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 30 + Math.sin(this.time * 9) * 2, 0, 7); g.fill(); g.stroke(); g.font = `14px ${FONT}`; g.fillStyle = '#000'; g.fillText('🛡️', 0, -34); }
-    if (spin) { g.font = `18px ${FONT}`; g.fillText('💫', 0, -32); }
-    if (fin) { g.font = `16px ${FONT}`; g.fillText('🏁', 0, -32); }
+    drawFace(g, p, -2 * Math.cos(a), -2 * Math.sin(a) - 2, 33);
+    if (shield) { g.strokeStyle = '#A6DAF7'; g.fillStyle = 'rgba(127,224,255,.22)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 38 + Math.sin(this.time * 9) * 2, 0, 7); g.fill(); g.stroke(); g.font = `14px ${FONT}`; g.fillStyle = '#000'; g.fillText('🛡️', 0, -44); }
+    if (spin) { g.font = `18px ${FONT}`; g.fillText('💫', 0, -42); }
+    if (fin) { g.font = `16px ${FONT}`; g.fillText('🏁', 0, -42); }
     g.restore();
-    // drift sparks
+    // tyre marks + paper puffs + sparks
+    const bx = x - Math.cos(a) * 20, by = y - Math.sin(a) * 20, nx = -Math.sin(a) * 15, ny = Math.cos(a) * 15, tr = this.trailAt[i];
+    if (tr?.on && drift && Math.hypot(bx + nx - tr.lx, by + ny - tr.ly) < 60) { this.skids.push({ x0: tr.lx, y0: tr.ly, x1: bx + nx, y1: by + ny, life: 1.6 }, { x0: tr.rx, y0: tr.ry, x1: bx - nx, y1: by - ny, life: 1.6 }); if (this.skids.length > 420) this.skids.splice(0, 40); }
+    this.trailAt[i] = { lx: bx + nx, ly: by + ny, rx: bx - nx, ry: by - ny, on: drift };
+    if (drift && !this.lowQ && Math.random() < dt * 34 && this.parts.length < 160) this.parts.push({ x: bx, y: by, vx: (Math.random() - 0.5) * 50, vy: (Math.random() - 0.5) * 50, life: 0.5, c: 'rgba(255,249,238,.85)', r: 7 + Math.random() * 6 });
     if (drift) {
       const lv = (f >> 7) & 3, c = lv ? SPARK[lv] : '#dddddd';
-      for (let k = 0; k < (this.lowQ ? 1 : 2); k++) this.parts.length < 160 && this.parts.push({ x: x - Math.cos(a) * 20 + (k ? -Math.sin(a) : Math.sin(a)) * 12, y: y - Math.sin(a) * 20 + (k ? Math.cos(a) : -Math.cos(a)) * 12, vx: (Math.random() - 0.5) * 80, vy: (Math.random() - 0.5) * 80, life: 0.3 + 0.1 * lv, c, r: 2.5 + lv });
+      for (let k = 0; k < (this.lowQ ? 1 : 2); k++) this.parts.length < 160 && this.parts.push({ x: x - Math.cos(a) * 26 + (k ? -Math.sin(a) : Math.sin(a)) * 12, y: y - Math.sin(a) * 26 + (k ? Math.cos(a) : -Math.cos(a)) * 12, vx: (Math.random() - 0.5) * 80, vy: (Math.random() - 0.5) * 80, life: 0.3 + 0.1 * lv, c, r: 2.5 + lv });
     }
+  }
+
+  private lastA: number[] = [];
+  private drawSkids(g: CanvasRenderingContext2D, dt: number): void {
+    g.lineCap = 'butt'; g.lineWidth = 8; g.strokeStyle = '#75595F';
+    for (const s of this.skids) { s.life -= dt; if (s.life <= 0) continue; g.globalAlpha = Math.min(0.26, s.life * 0.26); g.beginPath(); g.moveTo(s.x0, s.y0); g.lineTo(s.x1, s.y1); g.stroke(); }
+    g.globalAlpha = 1; g.lineCap = 'butt';
+    while (this.skids.length && this.skids[0].life <= 0) this.skids.shift();
   }
 
   private burst(x: number, y: number, c: string, n: number): void { for (let k = 0; k < n && this.parts.length < 160; k++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 160; this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4, c, r: 3 }); } }

@@ -171,6 +171,19 @@ describe('schleimspur rules', () => {
     expect(g.pickups.length).toBeGreaterThan(n);
   });
 
+  it('power-ups: turbo doubles the speed, magnet pulls drops in, ghost passes through bodies, feast scores', () => {
+    const g = setup();
+    const at = (x: number, y: number) => y * g.size + x;
+    put(g, 1, 40, 40, 2, 4);
+    const run = (k: number) => { put(g, 0, 10, 10, 1, 4); g.pickups = []; g.items = [{ c: at(11, 10), k }]; advanceSteps(g, 1); };
+    run(0); expect(headXY(g, g.snakes[0])).toEqual([11, 10]); advanceSteps(g, 3); expect(headXY(g, g.snakes[0])).toEqual([17, 10]);
+    g.snakes[0].turbo = 0;
+    run(1); const before = g.snakes[0].pickups; g.pickups = [at(13, 13)]; advanceSteps(g, 1); expect(g.snakes[0].pickups).toBe(before + 1);
+    run(2); put(g, 1, 14, 12, 0, 6); advanceSteps(g, 4); expect(g.snakes[0].alive).toBe(true);
+    const p = g.snakes[0].pickups; run(3); expect(g.snakes[0].pickups).toBe(p + 3);
+    expect(g.items.length).toBeGreaterThan(0); // a new one appears
+  });
+
   it('is deterministic for a seed with bots, and score never negative', () => {
     const run = () => {
       const g = new SchleimGame(ids(6), 30, 2, 99);

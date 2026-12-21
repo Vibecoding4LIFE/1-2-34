@@ -6,14 +6,14 @@ import { rankByScore } from '../../core/ranking';
 import type { Highlight, PlayerId, Ranking } from '../../core/types';
 import { GRASS, buildTrack, locate, pointAt, type Loc, type Track } from './tracks';
 
-export const KART_R = 17;
+export const KART_R = 22;
 export const MAX_SPEED = 360;
 export const ACCEL = 240;
 export const BOOST_ACCEL = 720;
 export const TURN = 2.3;
-export const DRIFT_TURN = 2.75;
+export const DRIFT_TURN = 2.7;
 export const GRIP = 16;
-export const DRIFT_GRIP = 2.6;
+export const DRIFT_GRIP = 2.3;
 export const BOX_R = 36;
 export const BANANA_R = 26;
 export const BOX_RESPAWN = 5;
@@ -27,10 +27,13 @@ export const ITEM_NAMES = ['', 'Turbo', 'Banane', 'Schild'];
 
 const wrapPi = (a: number): number => { a %= 6.283185307179586; return a > Math.PI ? a - 6.283185307179586 : a < -Math.PI ? a + 6.283185307179586 : a; };
 
-export interface Body { x: number; y: number; a: number; vx: number; vy: number; driftOn: boolean; driftDir: number; driftT: number; boostT: number; spin: number; seg: number; cap: number; lat: number }
+export interface Body { x: number; y: number; a: number; vx: number; vy: number; driftOn: boolean; driftDir: number; driftT: number; boostT: number; spin: number; seg: number; cap: number; lat: number;
+  st: number;      // smoothed steering
+  dk: number;      // drift blend 0..1: the kart glides into and out of a drift instead of switching
+}
 export interface StepEvents { driftStart?(): void; driftBoost?(level: number): void; wall?(speed: number): void }
 
-export const newBody = (x: number, y: number, a: number, seg: number): Body => ({ x, y, a, vx: 0, vy: 0, driftOn: false, driftDir: 0, driftT: 0, boostT: 0, spin: 0, seg, cap: 1, lat: 0 });
+export const newBody = (x: number, y: number, a: number, seg: number): Body => ({ x, y, a, vx: 0, vy: 0, driftOn: false, driftDir: 0, driftT: 0, boostT: 0, spin: 0, seg, cap: 1, lat: 0, st: 0, dk: 0 });
 export const driftLevel = (t: number): number => (t >= 2 ? 3 : t >= 1.2 ? 2 : t >= 0.6 ? 1 : 0);
 
 const loc0: Loc = { i: 0, t: 0, s: 0, lat: 0, dist: 0 };
@@ -39,17 +42,20 @@ const loc0: Loc = { i: 0, t: 0, s: 0, lat: 0, dist: 0 };
 export function stepBody(k: Body, tr: Track, steer: number, driftBtn: boolean, dt: number, ev?: StepEvents): void {
   if (k.spin > 0) { k.spin -= dt; k.a += 9 * dt; const f = Math.exp(-2.4 * dt); k.vx *= f; k.vy *= f; steer = 0; driftBtn = false; if (k.driftOn) { k.driftOn = false; } }
   const sp0 = k.vx * Math.cos(k.a) + k.vy * Math.sin(k.a);
-  if (!k.driftOn && driftBtn && Math.abs(steer) > 0.3 && sp0 > 150) { k.driftOn = true; k.driftDir = steer > 0 ? 1 : -1; k.driftT = 0; ev?.driftStart?.(); }
+  if (!k.driftOn && driftBtn && Math.abs(steer) > 0.2 && sp0 > 120) { k.driftOn = true; k.driftDir = steer > 0 ? 1 : -1; k.driftT = 0; ev?.driftStart?.(); }
   if (k.driftOn) {
-    if (!driftBtn || sp0 < 110) {
+    if (!driftBtn || sp0 < 80) {
       const lv = driftLevel(k.driftT);
       if (lv > 0) { k.boostT = Math.max(k.boostT, lv === 1 ? 0.55 : lv === 2 ? 0.95 : 1.4); ev?.driftBoost?.(lv); }
       k.driftOn = false; k.driftT = 0;
     } else k.driftT += dt * (0.7 + 0.3 * Math.abs(steer));
   }
   // heading
+  k.st += (steer - k.st) * (1 - Math.exp(-11 * dt)); steer = k.st;
+  k.dk += ((k.driftOn ? 1 : 0) - k.dk) * (1 - Math.exp(-(k.driftOn ? 7 : 4.5) * dt));
+  const turnN = TURN * steer, turnD = DRIFT_TURN * (k.driftDir * 0.72 + steer * 0.55);
   const sp = Math.min(1, Math.abs(sp0) / 130);
-  k.a += (k.driftOn ? DRIFT_TURN * (k.driftDir * 0.8 + steer * 0.5) : TURN * steer) * sp * dt;
+  k.a += (turnN + (turnD - turnN) * k.dk) * sp * dt;
   const fx = Math.cos(k.a), fy = Math.sin(k.a), px = -fy, py = fx;
   let vf = k.vx * fx + k.vy * fy, vl = k.vx * px + k.vy * py;     // the old velocity seen from the new heading: the difference is the slide
   const onGrass = Math.abs(k.lat) > tr.hw;
@@ -59,7 +65,7 @@ export function stepBody(k: Body, tr: Track, steer: number, driftBtn: boolean, d
   if (k.driftOn) tgt *= 0.97;
   if (vf < tgt) vf = Math.min(tgt, vf + (k.boostT > 0 ? BOOST_ACCEL : ACCEL) * dt); else vf = Math.max(tgt, vf - 280 * dt);
   vf *= 1 - 0.2 * Math.abs(steer) * dt * (k.driftOn ? 0.3 : 1);
-  vl *= Math.exp(-(k.driftOn ? DRIFT_GRIP : GRIP) * dt);
+  vl *= Math.exp(-GRIP * Math.pow(DRIFT_GRIP / GRIP, k.dk) * dt);
   if (k.boostT > 0) k.boostT -= dt;
   k.vx = fx * vf + px * vl; k.vy = fy * vf + py * vl;
   k.x += k.vx * dt; k.y += k.vy * dt;
@@ -178,7 +184,7 @@ export class KartRace {
 
   private reset(k: Kart): void {
     const p = pointAt(this.tr, k.prevS, 0);
-    k.x = p.x; k.y = p.y; k.a = p.a; k.vx = k.vy = 0; k.spin = 0; k.driftOn = false; k.boostT = 0; k.inv = 1.2; k.stuckT = 0; k.stuckD = k.d; k.lat = 0;
+    k.x = p.x; k.y = p.y; k.a = p.a; k.vx = k.vy = 0; k.spin = 0; k.driftOn = false; k.st = k.dk = 0; k.boostT = 0; k.inv = 1.2; k.stuckT = 0; k.stuckD = k.d; k.lat = 0;
   }
 
   private collide(): void {
@@ -234,7 +240,7 @@ export class KartRace {
     if (k.item === 1) k.boostT = Math.max(k.boostT, TURBO_T);
     else if (k.item === 2) {
       const f = [Math.cos(k.a), Math.sin(k.a)];
-      this.bananas.push({ x: k.x - f[0] * 38, y: k.y - f[1] * 38, arm: 0.7, owner: k.idx });
+      this.bananas.push({ x: k.x - f[0] * 48, y: k.y - f[1] * 48, arm: 0.7, owner: k.idx });
       if (this.bananas.length > 16) this.bananas.shift();
     } else if (k.item === 3) k.shield = SHIELD_T;
     k.item = 0;

@@ -2,6 +2,8 @@
 //  - Small coin = 1, big coin = 5 (spawns near whoever is last: catch-up), magnet = 6 s of pulling + auto-collecting coins in range.
 //  - Bodies block each other. Dash (cooldown 3 s): the first body hit during the 0.35 s dash loses up to 3 coins,
 //    they drop around it (pick-up delay 0.6 s for everybody). The victim is immune for 1.5 s (no chain stealing).
+//  - Crown (one on the map, from second 5): whoever wears it gets +1 every 1.5 s. A dash takes it over, so everybody hunts the wearer.
+//  - Gold rain every ~15 s: ten coins fall around one spot (announced by `r` in the snapshot).
 //  - Most coins wins; ties share a place. The host decides every pick-up.
 import { forkRng } from '../../core/rng';
 import type { Rng } from '../../core/game-api';
@@ -23,10 +25,11 @@ export const MAGNET_T = 6;
 export const MAGNET_R = 9;
 export const STEAL = 3;
 export const STRIDE = 7;        // x y vx vy coins flags cd
-export const F_MAGNET = 1, F_IMMUNE = 2, F_DASH = 4;
-export const COIN_SMALL = 0, COIN_BIG = 1, COIN_MAGNET = 2;
-export const COIN_R = [0.8, 1.3, 1.1];
-export const VALUE = [1, 5, 0];
+export const F_MAGNET = 1, F_IMMUNE = 2, F_DASH = 4, F_CROWN = 8;
+export const COIN_SMALL = 0, COIN_BIG = 1, COIN_MAGNET = 2, COIN_CROWN = 3;
+export const CROWN_AT = 5, CROWN_S = 1.5, RAIN_N = 10;
+export const COIN_R = [0.8, 1.3, 1.1, 1.4];
+export const VALUE = [1, 5, 0, 0];
 export const CAP = 48;
 
 export function arenaHalf(n: number): { hx: number; hy: number } {
@@ -55,6 +58,10 @@ export class MuenzenGame {
   slots: InputSlot[];
   // coin pool
   cid: Int32Array; cx: Float64Array; cy: Float64Array; ctype: Uint8Array; calive: Uint8Array; cpick: Float64Array; cexp: Float64Array;
+  crown = -1;                      // wearer, -1 = lies on the map or has not appeared yet
+  crownCoins: Int32Array;
+  rain = { x: 0, y: 0, until: 0 };
+  private crownT = 0; private crownOut = false; private rainAt: number;
   private nextId = 1;
   private spawnAt = 0.8; private bigAt: number; private magAt: number;
   private crng: Rng; private brng: Rng;
@@ -67,14 +74,14 @@ export class MuenzenGame {
     const { hx, hy } = arenaHalf(this.n); this.hx = hx; this.hy = hy;
     this.w = new World(this.n); buildWalls(this.w, hx, hy);
     this.crng = forkRng(seed, 'coins'); this.brng = forkRng(seed, 'bots');
-    this.coins = new Int32Array(this.n); this.steals = new Int32Array(this.n); this.magnetCoins = new Int32Array(this.n);
+    this.coins = new Int32Array(this.n); this.steals = new Int32Array(this.n); this.magnetCoins = new Int32Array(this.n); this.crownCoins = new Int32Array(this.n);
     this.dashT = new Float64Array(this.n); this.cd = new Float64Array(this.n); this.immune = new Float64Array(this.n); this.magnet = new Float64Array(this.n);
     this.slots = ids.map(() => newSlot());
     this.cid = new Int32Array(CAP); this.cx = new Float64Array(CAP); this.cy = new Float64Array(CAP);
     this.ctype = new Uint8Array(CAP); this.calive = new Uint8Array(CAP); this.cpick = new Float64Array(CAP); this.cexp = new Float64Array(CAP);
     this.rate = speed >= 3 ? 0.75 : speed <= 1 ? 1.2 : 1;
     this.maxCoins = Math.round(8 + 1.2 * this.n);
-    this.bigAt = 7 * this.rate; this.magAt = 12 * this.rate;
+    this.bigAt = 7 * this.rate; this.magAt = 12 * this.rate; this.rainAt = 11 * this.rate;
     const a0 = this.crng.next() * 6.283;
     for (let i = 0; i < this.n; i++) {
       const a = a0 + (i / this.n) * 6.2832;
@@ -134,6 +141,7 @@ export class MuenzenGame {
     this.dashHits();
     this.pickups(dt);
     this.spawns();
+    if (this.crown >= 0) { this.crownT += dt; if (this.crownT >= CROWN_S) { this.crownT -= CROWN_S; this.coins[this.crown]++; this.crownCoins[this.crown]++; } }
     if (this.time >= this.dur) this.over = true;
   }
 
@@ -147,6 +155,7 @@ export class MuenzenGame {
         if (d > R_BODY * 2 + 0.25) continue;
         this.dashT[i] = 0;
         this.immune[j] = IMMUNE_T;
+        if (this.crown === j) { this.crown = i; this.crownT = 0; this.immune[i] = Math.max(this.immune[i], 1); }
         const lose = Math.min(STEAL, this.coins[j]);
         this.coins[j] -= lose; this.steals[i] += lose;
         const a0 = this.crng.next() * 6.283;
@@ -170,7 +179,7 @@ export class MuenzenGame {
       let got = -1;
       for (let i = 0; i < this.n; i++) {
         let d = Math.hypot(w.x[i] - this.cx[k], w.y[i] - this.cy[k]);
-        if (this.magnet[i] > 0 && this.ctype[k] !== COIN_MAGNET && d < MAGNET_R) {
+        if (this.magnet[i] > 0 && this.ctype[k] < COIN_MAGNET && d < MAGNET_R) {
           // pull the coin towards the magnet holder, 'got' when it arrives
           const v = Math.min(d, 16 * dt) / (d || 1);
           this.cx[k] += (w.x[i] - this.cx[k]) * v; this.cy[k] += (w.y[i] - this.cy[k]) * v;
@@ -182,11 +191,19 @@ export class MuenzenGame {
       this.calive[k] = 0;
       const t = this.ctype[k];
       if (t === COIN_MAGNET) this.magnet[got] = MAGNET_T;
+      else if (t === COIN_CROWN) { this.crown = got; this.crownT = 0; }
       else { this.coins[got] += VALUE[t]; if (this.magnet[got] > 0) this.magnetCoins[got] += VALUE[t]; }
     }
   }
 
   private spawns(): void {
+    if (!this.crownOut && this.time >= CROWN_AT) { this.crownOut = true; this.put(COIN_CROWN, 0, 0, 0, 0); }
+    if (this.time >= this.rainAt) {
+      this.rainAt = this.time + (13 + this.crng.next() * 4) * this.rate;
+      const x = (this.crng.next() * 2 - 1) * (this.hx - 7), y = (this.crng.next() * 2 - 1) * (this.hy - 6);
+      this.rain = { x, y, until: this.time + 2.2 };
+      for (let k = 0; k < RAIN_N; k++) { const a = this.crng.next() * 6.283, d = 1 + this.crng.next() * 4; this.put(COIN_SMALL, x + Math.cos(a) * d, y + Math.sin(a) * d, 0.7 + k * 0.08, 10); }
+    }
     if (this.time >= this.spawnAt) {
       this.spawnAt = this.time + 0.55 * this.rate;
       let small = 0; for (let k = 0; k < CAP; k++) if (this.calive[k] && this.ctype[k] === COIN_SMALL) small++;
@@ -210,22 +227,24 @@ export class MuenzenGame {
     if (t && t.score > 0) hl.push({ title: 'Goldfinger', playerId: t.playerId, detail: `${t.score} Münzen` });
     const th = best(this.steals);
     if (th >= 0) hl.push({ title: 'Meisterdieb', playerId: this.ids[th], detail: `${this.steals[th]} Münzen geklaut` });
+    const cr = best(this.crownCoins);
+    if (cr >= 0) hl.push({ title: 'Kronenträger', playerId: this.ids[cr], detail: `${this.crownCoins[cr]} Münzen mit der Krone` });
     const mg = best(this.magnetCoins);
     if (mg >= 0) hl.push({ title: 'Magnet-Meister', playerId: this.ids[mg], detail: `${this.magnetCoins[mg]} per Magnet` });
     return { placements, highlights: hl.slice(0, 3) };
   }
 
-  snapshot(): { k: number; t: number; e: number[]; c: number[] } {
+  snapshot(): { k: number; t: number; e: number[]; c: number[]; r?: number[] } {
     const e = new Array<number>(this.n * STRIDE);
     for (let i = 0, o = 0; i < this.n; i++, o += STRIDE) {
       e[o] = qi(this.w.x[i], POS_Q); e[o + 1] = qi(this.w.y[i], POS_Q); e[o + 2] = qi(this.w.vx[i], VEL_Q); e[o + 3] = qi(this.w.vy[i], VEL_Q);
       e[o + 4] = this.coins[i];
-      e[o + 5] = (this.magnet[i] > 0 ? F_MAGNET : 0) | (this.immune[i] > 0 ? F_IMMUNE : 0) | (this.dashT[i] > 0 ? F_DASH : 0);
+      e[o + 5] = (this.magnet[i] > 0 ? F_MAGNET : 0) | (this.immune[i] > 0 ? F_IMMUNE : 0) | (this.dashT[i] > 0 ? F_DASH : 0) | (this.crown === i ? F_CROWN : 0);
       e[o + 6] = Math.ceil(this.cd[i] * 10);
     }
     const c: number[] = [];
     for (let k = 0; k < CAP; k++) if (this.calive[k]) c.push(this.cid[k] * 4 + this.ctype[k], Math.round(this.cx[k] * 4), Math.round(this.cy[k] * 4));
-    return { k: this.tick, t: Math.max(0, Math.ceil(this.dur - this.time)), e, c };
+    return { k: this.tick, t: Math.max(0, Math.ceil(this.dur - this.time)), e, c, ...(this.time < this.rain.until ? { r: [Math.round(this.rain.x), Math.round(this.rain.y)] } : {}) };
   }
 
   // ------------------------------------------------------------ bots
@@ -243,18 +262,20 @@ export class MuenzenGame {
         if (!this.calive[k]) continue;
         const d = Math.hypot(this.cx[k] - w.x[i], this.cy[k] - w.y[i]);
         const t = this.ctype[k];
-        const val = diff === 1 ? 1 : t === COIN_BIG ? 5 : t === COIN_MAGNET ? (diff === 3 ? 4 : 2) : 1;
+        const val = diff === 1 ? 1 : t === COIN_BIG ? 5 : t === COIN_CROWN ? 7 : t === COIN_MAGNET ? (diff === 3 ? 4 : 2) : 1;
         const sc = val / (d + 4) + (diff === 1 ? this.brng.next() * 0.05 : 0);
         if (sc > bs) { bs = sc; bk = k; }
       }
       if (bk >= 0) { tx = this.cx[bk] - w.x[i]; ty = this.cy[bk] - w.y[i]; }
       if (diff >= 2 && this.cd[i] <= 0) {
         for (let j = 0; j < this.n; j++) {
-          if (j === i || this.coins[j] < (diff === 3 ? 3 : 5) || this.immune[j] > 0) continue;
+          if (j === i || (this.crown !== j && this.coins[j] < (diff === 3 ? 3 : 5)) || this.immune[j] > 0) continue;
           const d = Math.hypot(w.x[j] - w.x[i], w.y[j] - w.y[i]);
           if (d < (diff === 3 ? 7 : 5) && this.brng.next() < (diff === 3 ? 0.7 : 0.3)) { tx = w.x[j] - w.x[i]; ty = w.y[j] - w.y[i]; dash = true; break; }
         }
       }
+      // hunt the crown when nothing better is close
+      if (!dash && diff >= 2 && this.crown >= 0 && this.crown !== i && bs < (diff === 3 ? 0.14 : 0.1)) { tx = w.x[this.crown] - w.x[i]; ty = w.y[this.crown] - w.y[i]; bk = 0; }
       const l = Math.hypot(tx, ty) || 1, c = Math.cos(b.jit), s = Math.sin(b.jit);
       const mag = diff === 1 ? 0.65 : diff === 2 ? 0.9 : 1;
       b.sx = Math.round(((tx / l) * c - (ty / l) * s) * mag * 16); b.sy = Math.round(((tx / l) * s + (ty / l) * c) * mag * 16);

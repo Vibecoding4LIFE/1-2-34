@@ -13,14 +13,14 @@ import { qi, POS_Q, VEL_Q } from '../_arena/codec';
 import { assignTeams, buildRink, goalAt, G_BALL, G_PLAYER, PAUSE, rinkFor, TeamMatch, type RinkSpec } from '../_arena/team-match';
 
 export const R_PLAYER = 1.5;
-export const R_PUCK = 0.85;
+export const R_PUCK = 1.2;
 export const ACCEL = 42;
 export const MAX_V = 14;
 export const DAMP = 1.3;
 export const PUCK_DAMP = 0.12;
-export const SHOT_V = 30;
+export const SHOT_V = 40;
 export const SHOT_CD = 0.45;
-export const REACH = 1.5;
+export const REACH = 1.7;
 export const STRIDE = 6;        // x y vx vy flags cd
 
 export function drive(w: World, i: number, sx: number, sy: number, dt: number): void { driveStick(w, i, sx, sy, dt, ACCEL, MAX_V); }
@@ -28,7 +28,7 @@ export function drive(w: World, i: number, sx: number, sy: number, dt: number): 
 export function buildWorld(n: number): { w: World; rink: RinkSpec } {
   const rink = rinkFor(n, 'hockey');
   const w = new World(n + 1);
-  buildRink(w, rink, 0.88);
+  buildRink(w, rink, 0.9);
   return { w, rink };
 }
 

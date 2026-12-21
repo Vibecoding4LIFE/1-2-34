@@ -22,18 +22,18 @@ const CSS = `
 .sd-stage{position:relative;min-height:0}
 .sd-view{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;min-height:0}
 .sd-view.off{visibility:hidden;pointer-events:none}
-.sd-disp{display:flex;align-items:baseline;justify-content:center;gap:10px;background:#00000040;border:4px solid #D9B27C;border-radius:20px;padding:8px 14px;min-height:64px;margin-right:4px;font-weight:900;overflow:hidden}
+.sd-disp{display:flex;align-items:baseline;justify-content:center;gap:10px;background:#FFF9EE;border:4px solid #D9B27C;border-radius:20px;padding:8px 14px;min-height:64px;margin-right:4px;font-weight:900;overflow:hidden}
 .sd-num{font-size:clamp(34px,8.5vmin,64px);line-height:1;font-variant-numeric:tabular-nums;color:#7FCF97;white-space:nowrap}
 .sd-num.empty{color:#ffffff66}
 .sd-unit{font-size:clamp(16px,3.6vmin,24px);opacity:.9;text-align:left;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd-row .gv{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd-row .pt{flex:none}
 .sd-pad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:7px}
-.sd-k{border:4px solid #D9B27C;border-radius:16px;background:#f2f4ff;color:#0b0320;font:900 clamp(22px,5.6vmin,38px)/1 ${FONT};box-shadow:0 4px 0 #D9B27C;min-height:44px;cursor:pointer;touch-action:manipulation}
+.sd-k{border:4px solid #D9B27C;border-radius:16px;background:#FFF9EE;color:#2B211C;font:900 clamp(22px,5.6vmin,38px)/1 ${FONT};box-shadow:0 4px 0 #D9B27C;min-height:44px;cursor:pointer;touch-action:manipulation}
 .sd-k:active{transform:translateY(3px);box-shadow:0 1px 0 #D9B27C}
 .sd-k.del{background:#F58E84}
 .sd-k.zz{font-size:clamp(18px,4.4vmin,30px)}
-.sd-ok{grid-column:1/-1;background:#7FCF97;font-size:clamp(20px,5vmin,32px)}
+.sd-ok{grid-column:1/-1;background:#FFD95E;font-size:clamp(20px,5vmin,32px)}
 .sd-ok.done{background:#A8E6BC}
 .sd-wait{text-align:center;font-weight:800;font-size:18px;opacity:.85;padding:12px}
 .sd-cv{flex:1;min-height:90px;position:relative}
@@ -134,7 +134,7 @@ export class DuelClient implements ClientGame {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.press(key); });
       this.padEl.append(b);
     }
-    this.okBtn = h('button', 'sd-k sd-ok', 'OK – Schätzung abgeben') as HTMLButtonElement;
+    this.okBtn = h('button', 'sd-k sd-ok', 'Fertig!') as HTMLButtonElement;
     this.okBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); this.submit(true); });
     this.padEl.append(this.okBtn);
     this.padView.append(disp, this.padEl);
@@ -192,7 +192,7 @@ export class DuelClient implements ClientGame {
     this.fitNum();
     const done = !!this.text && this.sent === this.text;
     this.okBtn.classList.toggle('done', done);
-    this.okBtn.textContent = done ? '✔ Abgegeben' : 'OK – Schätzung abgeben';
+    this.okBtn.textContent = done ? '✔ Abgegeben' : 'Fertig!';
   }
 
   /** Shrinks the typed number so it (and the unit) always fits the display box. */

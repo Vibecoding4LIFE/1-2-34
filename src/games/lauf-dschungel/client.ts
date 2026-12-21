@@ -8,7 +8,7 @@ import { preload, put, sprite, stand } from '../../ui/floors';
 import { drawRunner, preloadRunner } from '../../ui/runner';
 import {
   ACT_JUMP, ACT_SLIDE, DT, HZ, INVULN_T, MIN_ACTION_GAP, STUMBLE_T, baseSpeed, cfgFor, cloneSim, makeObstacles, newSim, simSpeed, stepSim,
-  type Cfg, type Obstacle, type Sim,
+  type Cfg, type Obstacle, type Sim, DJUMP_V, TALL_H,
 } from './logic';
 
 interface Ghost { x: number; err: number; init: boolean; stumble: boolean }
@@ -44,7 +44,8 @@ export class RunClient implements ClientGame {
   private floats = new Floats();
   private shake = 0;
   private lastMilestone = 0;
-  private slideBtn = { x: 0, y: 0, r: 0 };
+  private slideBtn = { x: 0, y: 0, r: 0 }; private jumpBtn = { x: 0, y: 0, r: 0 };
+  private press = { jump: 0, slide: 0 };     // 1 right after a press, fades out (button feedback)
   private msgT = 0;
 
   init(ctx: ClientCtx, el: HTMLElement): void {
@@ -60,7 +61,7 @@ export class RunClient implements ClientGame {
     el.appendChild(this.root);
     const cv = ctx.createCanvas(this.root);
     this.g = cv.ctx; this.cw = cv.width; this.ch = cv.height; this.resizeCanvas = cv.resize;
-    preloadRunner(); preload('stein', 'stamm', 'haenge', 'krokodil', 'busch_l', 'farn', 'blume');
+    preloadRunner(); preload('saeule', 'stein', 'stamm', 'haenge', 'krokodil', 'busch_l', 'farn', 'blume');
     if (!ctx.isSpectator) {
       const c = cv.canvas;
       let pid = -1, sx = 0, sy = 0, slid = false;
@@ -131,6 +132,7 @@ export class RunClient implements ClientGame {
 
   private onAction(act: number): void {
     const sm = this.sim, a = this.ctx.audio;
+    if (act === ACT_JUMP) this.press.jump = 1; else this.press.slide = 1;
     if (act === ACT_JUMP) { a.sfx('jump', { volume: 0.5, pitch: sm.y > 0 ? 1.35 : 1 }); this.ctx.haptics(8); this.dust(this.sim.x, 0, 4); }
     else { a.sfx('whoosh', { volume: 0.4, pitch: 1.1 }); this.ctx.haptics(6); this.dust(this.sim.x, 0, 6); }
   }
@@ -258,6 +260,12 @@ export class RunClient implements ClientGame {
         shadow(g, x0 + w / 2, gy + 4, w * 0.65, 5);
         const h = scale * 0.98;
         stand(g, o.w > 1.15 || Math.floor(o.x * 7) % 3 === 0 ? 'stamm' : 'stein', x0 + w / 2, gy + 3, Math.max(w * 1.12, scale * 0.95), h);
+      } else if (o.type === 3) {
+        shadow(g, x0 + w / 2, gy + 4, w * 0.8, 6);
+        const h = scale * TALL_H;
+        if (!stand(g, 'saeule', x0 + w / 2, gy + 3, w * 1.25, h)) { g.fillStyle = '#B79BEA'; g.fillRect(x0, gy - h, w, h); }
+        g.fillStyle = '#FFF9EE'; const ax = x0 + w / 2, as = scale * 0.17;
+        for (const q of [0, 1]) { const ay = gy - h - as * (1.4 + q * 1.5); g.beginPath(); g.moveTo(ax - as, ay + as * 0.7); g.lineTo(ax + as, ay + as * 0.7); g.lineTo(ax, ay - as * 0.7); g.fill(); }
       } else if (o.type === 1) {
         const bw = w + scale * 0.5, bot = gy - scale * 0.9, im = sprite('haenge'), bh = im ? bw * (im.naturalHeight / im.naturalWidth) : scale;
         g.strokeStyle = '#6FB58B'; g.lineWidth = Math.max(3, bw * 0.05); g.beginPath(); for (const fx of [0.215, 0.79]) { g.moveTo(x0 + w / 2 + bw * (fx - 0.5), 0); g.lineTo(x0 + w / 2 + bw * (fx - 0.5), bot - bh + 3); } g.stroke();
@@ -306,6 +314,8 @@ export class RunClient implements ClientGame {
     else if (sm.y > 0 && !this.reduced) { g.rotate(Math.max(-0.16, Math.min(0.16, -sm.vy * 0.018))); const st = 1 + Math.min(0.08, Math.abs(sm.vy) * 0.008); g.scale(1 / st, st); }
     drawRunner(g, me, 0, 0, u, sliding ? 'slide' : sm.y > 0 ? 'air' : 'run', sm.x / 2.6);
     g.restore();
+    // second jump: a paper ring stays behind for a moment
+    if (sm.air2 && sm.vy > 2 && !this.reduced) { g.strokeStyle = 'rgba(255,249,238,.9)'; g.lineWidth = 4; g.beginPath(); g.ellipse(px, y + (DJUMP_V - sm.vy) * 5, u * (0.35 + (DJUMP_V - sm.vy) * 0.07), u * 0.12, 0, 0, 7); g.stroke(); }
     if (sm.stumble > 0 && sm.inv > INVULN_T - 0.6) { g.font = `${Math.round(scale * 0.5)}px ${FONT}`; g.textAlign = 'center'; g.fillText('💫', px, y - scale * 1.75); }
   }
 
@@ -318,17 +328,23 @@ export class RunClient implements ClientGame {
       const t = `Platz ${this.place}/${this.ctx.players.length}`; g.strokeText(t, 14, big ? 58 : 50); g.fillText(t, 14, big ? 58 : 50);
     }
     if (!this.ctx.isSpectator) {
-      const r = Math.max(32, Math.min(44, W / 12)), bx = r + 12, by = H - r - 14;
-      this.slideBtn = { x: bx, y: by, r };
-      g.fillStyle = '#D9B27C'; g.beginPath(); g.arc(bx, by + 4, r, 0, 7); g.fill();
-      g.fillStyle = '#FFF9EE'; g.beginPath(); g.arc(bx, by, r, 0, 7); g.fill();
-      g.fillStyle = '#2B211C'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(r * 0.9)}px ${FONT}`; g.fillText('⬇', bx, by - r * 0.1);
-      g.font = `800 ${Math.round(r * 0.34)}px ${FONT}`; g.fillText('Rutschen', bx, by + r * 0.62);
+      const r = Math.max(40, Math.min(56, W / 13)), by = H - r - 14;
+      this.slideBtn = { x: r + 16, y: by, r }; this.jumpBtn = { x: W - r - 16, y: by, r };
+      const me = this.ctx.players[this.myIdx];
+      for (const [b, col, edge, pose, label, k] of [[this.slideBtn, '#A6DAF7', '#7DBDF0', 'slide', 'Rutschen', 'slide'], [this.jumpBtn, '#FFD95E', '#F5C242', 'air', 'Springen', 'jump']] as const) {
+        const on = this.press[k]; this.press[k] = Math.max(0, on - 0.09);
+        const y = b.y + on * 5;
+        g.fillStyle = 'rgba(117,89,95,.25)'; g.beginPath(); g.ellipse(b.x, b.y + 9, r, r * 0.96, 0, 0, 7); g.fill();
+        const oct = (rr: number, yy: number) => { g.beginPath(); for (let a = 0; a < 8; a++) { const t = (a + 0.5) * Math.PI / 4; g.lineTo(b.x + Math.cos(t) * rr, yy + Math.sin(t) * rr); } g.closePath(); g.fill(); };
+        g.fillStyle = edge; oct(r * 1.04, b.y + 6); g.fillStyle = col; oct(r * 1.04, y); g.fillStyle = '#FFF9EE'; oct(r * 0.82, y);
+        if (me) drawRunner(g, me, b.x, y + r * (pose === 'slide' ? 0.3 : 0.32), r * 0.72, pose, 0);
+        g.fillStyle = '#2B211C'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(r * 0.27)}px ${FONT}`; g.fillText(label, b.x, y + r * 0.55);
+      }
     }
     if (this.time < 3.2 && !this.ctx.isSpectator) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      outlinedText(g, 'Tippen = Springen', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2, Math.min(28, W / 13), '#fff', '#0b0320', W - 110);
-      outlinedText(g, 'Wischen ⬇ = Rutschen', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2 + 34, Math.min(22, W / 17), '#fff', '#0b0320', W - 110);
+      outlinedText(g, 'Springen – in der Luft nochmal!', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2, Math.min(28, W / 13), '#fff', '#0b0320', W - 110);
+      outlinedText(g, 'Säule = Doppelsprung, Ast = Rutschen', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2 + 34, Math.min(22, W / 17), '#fff', '#0b0320', W - 110);
     }
     void this.msgT;
   }

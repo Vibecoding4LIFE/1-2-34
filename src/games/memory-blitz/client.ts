@@ -26,9 +26,9 @@ const CSS = `
 .mb-board.p4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .mb-board.p6{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr}
 @media (max-aspect-ratio:3/4){.mb-board.p6{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr}}
-.mb-pad{border:5px solid #D9B27C;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:clamp(44px,13vmin,110px);color:#0b0320;cursor:pointer;touch-action:none;filter:saturate(.55) brightness(.9);transition:filter .08s,transform .08s;box-shadow:0 6px 0 #D9B27C;min-height:44px;position:relative}
+.mb-pad{border:5px solid #D9B27C;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:clamp(44px,13vmin,110px);color:#0b0320;cursor:pointer;touch-action:none;filter:saturate(.7) opacity(.62);transition:filter .08s,transform .08s;box-shadow:0 6px 0 #D9B27C;min-height:44px;position:relative}
 .mb-pad span{pointer-events:none;opacity:.85}
-.mb-pad.lit{filter:saturate(1.5) brightness(1.06);transform:scale(1.05);border-color:#FFF9EE!important;box-shadow:0 0 0 6px #F5C242,0 10px 0 4px #D9B27C!important;z-index:1}
+.mb-pad.lit{filter:saturate(1.25);transform:scale(1.05);border-color:#FFF9EE!important;box-shadow:0 0 0 6px #F5C242,0 10px 0 4px #D9B27C!important;z-index:1}
 .mb-pad.dis{cursor:default}
 .mb-pad .nr{position:absolute;left:10px;top:4px;font-size:16px;font-weight:900;opacity:.7}
 html.rm .mb-pad,html.rm .mb-pad.lit{transition:none;transform:none}

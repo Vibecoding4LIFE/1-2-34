@@ -10,7 +10,7 @@ import {
 } from './logic';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-const COL = ['#7DBDF0', '#FFB46E', '#7FCF97', '#FFD95E', '#F285A8'];
+const COL = ['#A6DAF7', '#FFB46E', '#A8E6BC', '#F285A8', '#B79BEA'];
 const SHAPE = ['●', '▲', '■', '◆'];
 export const CAL_KEY = 'rhythmus-party.cal';
 const hz = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
@@ -239,7 +239,7 @@ export class RhythmClient implements ClientGame {
         const y = hitY - (dtn / fall) * span, cx = x0 + l * lw + lw / 2, r = Math.min(lw * 0.34, 36, H * 0.08);
         if (y < -r) continue;
         g.globalAlpha = this.res[i] < 0 ? 0.3 : 1;
-        g.fillStyle = COL[l]; g.strokeStyle = '#0b0320'; g.lineWidth = 4; g.beginPath(); g.arc(cx, y, r, 0, 6.2832); g.fill(); g.stroke();
+        g.fillStyle = COL[l]; g.strokeStyle = '#FFF9EE'; g.lineWidth = 5; g.beginPath(); g.arc(cx, y, r, 0, 6.2832); g.fill(); g.stroke();
         g.fillStyle = '#0b0320'; g.font = `900 ${Math.round(r * 1.05)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SHAPE[l], cx, y + 1); g.textBaseline = 'alphabetic';
         g.globalAlpha = 1;
       }
@@ -270,7 +270,7 @@ export class RhythmClient implements ClientGame {
     } else if (songMs > this.chart.endMs + 700) {
       const c = this.counts, tot = Math.max(1, this.chart.notes.length);
       const bw = Math.min(308, wl - 8), bx = wl / 2 + 4, tw = bw - 16;
-      g.fillStyle = '#0b0320dd'; g.beginPath(); g.roundRect(bx - bw / 2, H * 0.28, bw, 176, 20); g.fill();
+      g.fillStyle = '#FFF9EE'; g.beginPath(); g.roundRect(bx - bw / 2, H * 0.28, bw, 176, 20); g.fill();
       g.fillStyle = '#fff'; g.textAlign = 'center';
       fitText(g, `Geschafft! ${Math.round(((c[0] + c[1]) / tot) * 100)} %`, bx, H * 0.28 + 40, tw, 26);
       fitText(g, `★ ${c[0]}  ✓ ${c[1]}  ✗ ${c[2]}  Verpasst ${c[3]}`, bx, H * 0.28 + 76, tw, 17, { weight: 800 });

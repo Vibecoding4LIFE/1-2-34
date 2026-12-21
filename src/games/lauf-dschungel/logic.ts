@@ -21,11 +21,12 @@ export const MAX_ACTIONS = 700;
 export const FUTURE_TICKS = 30;       // an action may be stamped this far ahead of the host clock
 export const COMMIT_LAG = 10;         // actions older than this many ticks (client flush delay) are final
 
-export type ObType = 0 | 1 | 2;       // stone (jump), hanging log (slide), pit (jump)
+export const TALL_H = 2.3;            // needs a double jump
+export type ObType = 0 | 1 | 2 | 3;   // stone (jump), hanging log (slide), pit (jump), tall pillar (double jump)
 export interface Obstacle { x: number; w: number; type: ObType }
 export interface Cfg { v0: number; acc: number; vmax: number }
 
-export const cfgFor = (speed: 1 | 2 | 3): Cfg => { const m = [0, 0.92, 1, 1.12][speed]; return { v0: 5.5 * m, acc: 0.045 * m, vmax: 9.6 * m }; };
+export const cfgFor = (speed: 1 | 2 | 3): Cfg => { const m = [0, 0.92, 1, 1.12][speed]; return { v0: 7 * m, acc: 0.08 * m, vmax: 12 * m }; };
 export const baseSpeed = (c: Cfg, t: number): number => Math.min(c.vmax, c.v0 + c.acc * t);
 /** Largest distance anybody can have covered after `t` seconds (no stumble, never slower than the base curve). */
 export function maxDistance(c: Cfg, t: number): number {
@@ -36,19 +37,24 @@ export function maxDistance(c: Cfg, t: number): number {
 /** Identical level for everyone: obstacles along the track, spaced so a human can always react. */
 export function makeObstacles(rng: Rng, difficulty: 1 | 2 | 3, cfg: Cfg, maxX = 1600): Obstacle[] {
   const out: Obstacle[] = [];
-  const spread = [0, 1.1, 0.8, 0.55][difficulty], pairP = [0, 0.06, 0.14, 0.24][difficulty];
+  const spread = [0, 0.8, 0.45, 0.3][difficulty], pairP = [0, 0.15, 0.3, 0.45][difficulty], tallP = [0, 0.08, 0.16, 0.22][difficulty];
   let x = FIRST_OBSTACLE;
   while (x < maxX) {
     const r = rng.next(), wr = rng.next(), gr = rng.next(), pr = rng.next();
-    const type: ObType = r < 0.4 ? 0 : r < 0.72 ? 1 : 2;
-    const w = type === 0 ? 0.9 : type === 1 ? 1.0 : 2.2 + wr * 1.2;
+    const type: ObType = r < tallP && x > 60 ? 3 : r < 0.42 ? 0 : r < 0.74 ? 1 : 2;
+    const w = type === 0 ? 0.9 : type === 1 ? 1.0 : type === 3 ? 0.8 : 2.2 + wr * 1.2;
     out.push({ x, w, type });
     const v = Math.min(cfg.vmax, Math.sqrt(cfg.v0 * cfg.v0 + 2 * cfg.acc * x));
-    const minGap = v * 1.0 + 4 + (type === 2 ? w : 0);
+    const minGap = v * 0.87 + 2.5 + (type === 2 ? w * 0.5 : type === 3 ? v * 0.45 : 0);
     x += w + minGap + (pr < pairP ? 0 : gr * v * spread);
   }
   return out;
 }
+
+/** Distance to the obstacle at which a flawless runner acts at speed `v`. */
+export const actDistance = (type: ObType, v: number): number => (type === 1 ? 0.3 * v - 0.5 : type === 3 ? 0.52 * v : 0.365 * v - 0.45);
+/** Right moment for the second jump: near the top of the first one. */
+export const wantsSecondJump = (s: Sim): boolean => s.y > 1.5 && s.vy < 2.4 && s.vy > -1 && !s.air2 && s.stumble <= 0;
 
 export interface Sim { pace: number; tick: number; x: number; y: number; vy: number; slide: number; stumble: number; inv: number; crashes: number; air2: boolean; oi: number; jumps: number; slides: number }
 export const newSim = (): Sim => ({ pace: 1, tick: 0, x: 0, y: 0, vy: 0, slide: 0, stumble: 0, inv: 0, crashes: 0, air2: false, oi: 0, jumps: 0, slides: 0 });
@@ -80,6 +86,7 @@ export function stepSim(s: Sim, obs: Obstacle[], c: Cfg, act: number): boolean {
       let hit = false;
       if (o.type === 0) hit = s.x > o.x - HALF_W && s.x < o.x + o.w + HALF_W && s.y < STONE_H;
       else if (o.type === 1) hit = s.x > o.x - HALF_W && s.x < o.x + o.w + HALF_W && !(s.slide > 0 && s.y < 0.2);
+      else if (o.type === 3) hit = s.x > o.x - HALF_W && s.x < o.x + o.w + HALF_W && s.y < TALL_H;
       else hit = s.x > o.x + 0.2 && s.x < o.x + o.w - 0.2 && s.y < 0.3;
       if (hit) { crashed = true; break; }
     }
@@ -192,10 +199,11 @@ export class RunGame {
       if (o) {
         const v = simSpeed(s, c);
         if (!b.plan || b.plan.oi !== s.oi) {
-          const ideal = o.type === 1 ? 0.3 * v - 0.5 : 0.365 * v - 0.45;
+          const ideal = actDistance(o.type, v);
           b.plan = { oi: s.oi, d: Math.max(0.4, ideal + gauss(this.botRng) * sigma), skip: this.botRng.next() < miss };
         }
-        if (!b.plan.skip && o.x - s.x <= b.plan.d && o.x - s.x > -0.2 && s.stumble <= 0) {
+        if (o.type === 3 && b.plan.skip && wantsSecondJump(s)) act = ACT_JUMP;
+        else if (!b.plan.skip && o.x - s.x <= b.plan.d && o.x - s.x > -0.2 && s.stumble <= 0) {
           act = o.type === 1 ? ACT_SLIDE : ACT_JUMP;
           const last = b.acts.length ? b.acts[b.acts.length - 1] >> 2 : -10;
           if (s.tick - last < MIN_ACTION_GAP) act = 0; else b.plan.skip = true;

@@ -3,7 +3,7 @@ import type { HostCtx } from '../../src/core/game-api';
 import { createRng } from '../../src/core/rng';
 import type { Player } from '../../src/core/types';
 import mod from '../../src/games/lauf-dschungel';
-import { ACT_JUMP, ACT_SLIDE, HZ, cfgFor, makeObstacles, maxDistance, newSim, parseActions, parseReport, replay, simSpeed, stepSim } from '../../src/games/lauf-dschungel/logic';
+import { ACT_JUMP, ACT_SLIDE, HZ, actDistance, wantsSecondJump, cfgFor, makeObstacles, maxDistance, newSim, parseActions, parseReport, replay, simSpeed, stepSim } from '../../src/games/lauf-dschungel/logic';
 
 const player = (id: string, isBot = false): Player => ({ id, name: id, emoji: '😎', color: '#fff', joinedAt: 0, connected: true, ready: true, isBot, muted: false, spectator: false });
 
@@ -23,9 +23,10 @@ function perfectActions(obs: ReturnType<typeof makeObstacles>, cfg: ReturnType<t
     let act = 0;
     const o = obs[s.oi];
     if (o && planned !== s.oi) {
-      const v = simSpeed(s, cfg), d = o.x - s.x, ideal = o.type === 1 ? 0.3 * v - 0.5 : 0.365 * v - 0.45;
+      const v = simSpeed(s, cfg), d = o.x - s.x, ideal = actDistance(o.type, v);
       if (d <= Math.max(0.4, ideal)) { act = o.type === 1 ? ACT_SLIDE : ACT_JUMP; planned = s.oi; acts.push(s.tick * 4 + act); }
     }
+    if (!act && o?.type === 3 && planned === s.oi && wantsSecondJump(s)) { act = ACT_JUMP; acts.push(s.tick * 4 + act); }
     stepSim(s, obs, cfg, act);
   }
   return acts;
@@ -38,8 +39,8 @@ describe('lauf-dschungel logic', () => {
     expect(makeObstacles(createRng(3), 2, cfg)).not.toEqual(makeObstacles(createRng(4), 2, cfg));
     const o = makeObstacles(createRng(8), 3, cfg);
     expect(o[0].x).toBeGreaterThanOrEqual(20);
-    for (let i = 1; i < o.length; i++) expect(o[i].x - (o[i - 1].x + o[i - 1].w)).toBeGreaterThanOrEqual(9);
-    expect(new Set(o.map((x) => x.type)).size).toBe(3);
+    for (let i = 1; i < o.length; i++) expect(o[i].x - (o[i - 1].x + o[i - 1].w)).toBeGreaterThanOrEqual(8);
+    expect(new Set(o.map((x) => x.type)).size).toBe(4);
   });
   it('running without input crashes into the first obstacle and slows down but keeps going', () => {
     const { obs, cfg } = setup(['a']);

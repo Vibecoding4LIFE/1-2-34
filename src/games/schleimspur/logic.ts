@@ -1,7 +1,9 @@
 // Schleimspur: pure, deterministic rules (no DOM) for a grid snake / tron arena with up to 12 snakes.
 //
 // RULES (documented choice: everybody keeps playing)
-//  * Square grid, side = 22 + 2 * players cells. All snakes move one cell per global step (same speed, slight ramp-up).
+//  * Square grid, side = 44 + 4 * players cells: much larger than the screen, the camera follows your own snake.
+//    All snakes move one cell per global step (slight ramp-up); a turbo snake moves an extra cell on every half step.
+//  * Power-ups (POWER): turbo (2x speed), magnet (pulls in pickups), ghost (pass through everything), feast (3 pickups).
 //  * A snake is a slime trail of `len` cells behind its head; pickups ("Schleimtropfen") make it 3 cells longer.
 //  * Hitting the wall, any snake body (also your own) or a head-on collision kills you. The trail's owner gets +5 (kill credit).
 //  * Dead snakes drop a few pickups, respawn after 3 s with 2 s invulnerability (ghost: no collisions, no trail occupancy),
@@ -24,12 +26,18 @@ export const INVULN_S = 2;
 export const REDUNDANCY_S = 1.2;
 export const KEYFRAME_S = 2.5;
 export const POINTS = { pickup: 5, kill: 5, death: 5 };
-export const MAX_PICKUPS = 28;
+export const MAX_PICKUPS = 60;
+/** Drops kept on the map (bodies of crashed snakes come on top). */
+export const pickupCount = (players: number): number => 12 + 2 * players;
+export const itemCount = (players: number): number => 4 + Math.ceil(players / 2);
+export const POWER = { turbo: 0, magnet: 1, ghost: 2, feast: 3 } as const;
+export const POWER_S = [3.5, 7, 4, 0];
+export const MAGNET_R = 5;
 export const MAX_QUEUE = 2;
 
-export const arenaSize = (players: number): number => 22 + 2 * Math.max(1, players);
+export const arenaSize = (players: number): number => 44 + 4 * Math.max(1, players);
 /** Cells per second; `progress` 0..1 of the round (the game gets a bit faster). */
-export const cellsPerSec = (speed: 1 | 2 | 3, progress: number): number => [7, 8.5, 10][speed - 1] * (1 + 0.25 * Math.min(1, Math.max(0, progress)));
+export const cellsPerSec = (speed: 1 | 2 | 3, progress: number): number => [5.8, 7, 8.4][speed - 1] * (1 + 0.25 * Math.min(1, Math.max(0, progress)));
 
 import { rankByScore } from '../../core/ranking';
 export { rankByScore }; // shared helper (ties share a place)
@@ -47,6 +55,7 @@ export interface Snake {
   vc: number;                // number of vertices ever added in this life (absolute index of next vertex)
   gen: number;               // life counter
   invuln: number;            // seconds left
+  turbo: number; magnet: number; // power-up seconds left
   respawnAt: number;
   bornAt: number;
   // stats
@@ -61,6 +70,9 @@ export class SchleimGame {
   /** Cell owner (snake index) or -1. Ghost snakes occupy nothing. */
   readonly occ: Int8Array;
   pickups: number[] = [];
+  /** Power-ups on the map: cell + kind (POWER). */
+  items: { c: number; k: number }[] = [];
+  private half = false;      // turbo half step of the current global step already done
   elapsed = 0;
   stepCount = 0;
   private acc = 0;
@@ -88,11 +100,12 @@ export class SchleimGame {
       const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
       this.place(s, i, x, y, dir, 1.5);
     });
-    for (let i = 0; i < ids.length + 3; i++) this.spawnPickup();
+    for (let i = 0; i < pickupCount(ids.length); i++) this.spawnPickup();
+    for (let i = 0; i < itemCount(ids.length); i++) this.spawnItem();
   }
 
   private blank(id: PlayerId): Snake {
-    return { id, alive: false, dir: 0, queue: [], cells: [], len: START_LEN, grow: 0, verts: [], vTimes: [], vc: 0, gen: 0, invuln: 0, respawnAt: 0, bornAt: 0, pickups: 0, kills: 0, deaths: 0, surv: 0, maxLen: START_LEN, bestLife: 0 };
+    return { id, alive: false, dir: 0, queue: [], cells: [], len: START_LEN, grow: 0, verts: [], vTimes: [], vc: 0, gen: 0, invuln: 0, turbo: 0, magnet: 0, respawnAt: 0, bornAt: 0, pickups: 0, kills: 0, deaths: 0, surv: 0, maxLen: START_LEN, bestLife: 0 };
   }
 
   get over(): boolean { return this.elapsed >= this.durationSec; }
@@ -101,7 +114,7 @@ export class SchleimGame {
 
   /** Put a snake into the arena (tail of START_LEN cells behind the head, bounded by the wall). */
   private place(s: Snake, idx: number, x: number, y: number, dir: number, invuln: number): void {
-    s.alive = true; s.dir = dir; s.queue = []; s.cells = []; s.grow = 0; s.len = START_LEN; s.invuln = invuln;
+    s.alive = true; s.dir = dir; s.queue = []; s.cells = []; s.grow = 0; s.len = START_LEN; s.invuln = invuln; s.turbo = s.magnet = 0;
     s.gen++; s.vc = 0; s.verts = []; s.vTimes = []; s.bornAt = this.elapsed;
     this.lastDirs[idx] = dir;
     const [dx, dy] = DIRS[dir];
@@ -136,12 +149,16 @@ export class SchleimGame {
     if (this.over) return;
     this.elapsed += dt;
     for (const s of this.snakes) {
-      if (s.alive) { s.surv += dt; if (s.invuln > 0) { s.invuln -= dt; if (s.invuln <= 0) { s.invuln = 0; this.solidify(s, this.snakes.indexOf(s)); } } }
+      if (s.alive) { s.surv += dt; s.turbo = Math.max(0, s.turbo - dt); s.magnet = Math.max(0, s.magnet - dt); if (s.invuln > 0) { s.invuln -= dt; if (s.invuln <= 0) { s.invuln = 0; this.solidify(s, this.snakes.indexOf(s)); } } }
       else if (this.elapsed >= s.respawnAt) this.respawn(s);
     }
     this.acc += dt * cellsPerSec(this.speed, this.elapsed / this.durationSec);
     let guard = 0;
-    while (this.acc >= 1 && guard++ < 4) { this.acc -= 1; this.step(); }
+    while (guard++ < 8) {
+      if (!this.half && this.acc >= 0.5) { this.half = true; if (this.snakes.some((s) => s.alive && s.turbo > 0)) this.step(true); }
+      if (this.acc < 1) break;
+      this.acc -= 1; this.half = false; this.step(false);
+    }
   }
 
   private respawn(s: Snake): void {
@@ -163,14 +180,16 @@ export class SchleimGame {
     this.place(s, idx, bx, by, dir, INVULN_S);
   }
 
-  private step(): void {
-    this.stepCount++;
+  /** One grid step; `turboOnly` = the extra half step in which only turbo snakes move. */
+  private step(turboOnly: boolean): void {
+    if (!turboOnly) this.stepCount++;
+    const moves = (s: Snake) => s.alive && (!turboOnly || s.turbo > 0);
     const n = this.snakes.length;
     // 1. directions + tails
     const target = new Array<number>(n).fill(-1);
     for (let i = 0; i < n; i++) {
       const s = this.snakes[i];
-      if (!s.alive) continue;
+      if (!moves(s)) continue;
       if (s.queue.length) s.dir = s.queue.shift()!;
       const h = this.head(s), hx = h % this.size, hy = (h / this.size) | 0;
       let [dx, dy] = DIRS[s.dir];
@@ -190,7 +209,7 @@ export class SchleimGame {
     for (let i = 0; i < n; i++) if (target[i] >= 0 && this.snakes[i].invuln <= 0) claim.set(target[i], (claim.get(target[i]) ?? 0) + 1);
     for (let i = 0; i < n; i++) {
       const s = this.snakes[i];
-      if (!s.alive || s.invuln > 0) continue;
+      if (!moves(s) || s.invuln > 0) continue;
       const t = target[i];
       if (t === -2) dead.push({ i, killer: -1 });
       else if (this.occ[t] >= 0) dead.push({ i, killer: this.occ[t] === i ? -1 : this.occ[t] });
@@ -200,12 +219,15 @@ export class SchleimGame {
     const deadSet = new Set(dead.map((d) => d.i));
     for (let i = 0; i < n; i++) {
       const s = this.snakes[i];
-      if (!s.alive || deadSet.has(i)) continue;
+      if (!moves(s) || deadSet.has(i)) continue;
       const t = target[i];
       s.cells.push(t);
       if (s.invuln <= 0 && this.occ[t] < 0) this.occ[t] = i;
       const pi = this.pickups.indexOf(t);
-      if (pi >= 0) { this.pickups.splice(pi, 1); s.grow += GROW; s.len += GROW; s.pickups++; this.spawnPickup(); }
+      if (pi >= 0) this.eat(s, pi);
+      const ii = this.items.findIndex((it) => it.c === t);
+      if (ii >= 0) { const k = this.items[ii].k; this.items.splice(ii, 1); this.power(s, i, k); this.spawnItem(); }
+      if (s.magnet > 0) for (let q = this.pickups.length - 1; q >= 0; q--) { const p = this.pickups[q]; if (Math.hypot((p % this.size) - (t % this.size), ((p / this.size) | 0) - ((t / this.size) | 0)) <= MAGNET_R) this.eat(s, q); }
       if (s.len > s.maxLen) s.maxLen = s.len;
       this.trimVerts(s);
     }
@@ -215,6 +237,25 @@ export class SchleimGame {
       this.kill(d.i);
     }
     this.lastDirs = this.snakes.map((s) => s.dir);
+  }
+
+  private eat(s: Snake, at: number): void {
+    this.pickups.splice(at, 1); s.grow += GROW; s.len += GROW; s.pickups++;
+    if (this.pickups.length < pickupCount(this.snakes.length)) this.spawnPickup();
+  }
+
+  private power(s: Snake, i: number, k: number): void {
+    if (k === POWER.turbo) s.turbo = POWER_S[k];
+    else if (k === POWER.magnet) s.magnet = POWER_S[k];
+    else if (k === POWER.ghost) { s.invuln = Math.max(s.invuln, POWER_S[k]); for (const c of s.cells) if (this.occ[c] === i) this.occ[c] = -1; }
+    else { s.pickups += 3; s.grow += GROW; s.len += GROW; }
+  }
+
+  private spawnItem(): void {
+    for (let tries = 0; tries < 30; tries++) {
+      const c = this.cell(this.rng.int(3, this.size - 4), this.rng.int(3, this.size - 4));
+      if (this.occ[c] < 0 && !this.pickups.includes(c) && !this.items.some((it) => it.c === c)) { this.items.push({ c, k: this.rng.int(0, 3) }); return; }
+    }
   }
 
   private lastDir(s: Snake): number { const i = this.snakes.indexOf(s); return this.lastDirs[i] ?? s.dir; }
@@ -273,15 +314,15 @@ export class SchleimGame {
   // ---------------------------------------------------------------- snapshots
   /**
    * Per snake: [state, gen, hx, hy, len, vc, score, ...verts]
-   *   state = dir | alive << 2 | invuln << 3 ; dead snakes only carry [state, gen, 0, 0, 0, 0, score, respawnIn(s)]
-   * Top level: t = seconds left, a = step phase 0..9, k = 1 on keyframes, u = pickup cells.
+   *   state = dir | alive << 2 | invuln << 3 | turbo << 4 | magnet << 5 ; dead snakes only carry [state, gen, 0, 0, 0, 0, score, respawnIn(s)]
+   * Top level: t = seconds left, a = step phase 0..9, k = 1 on keyframes, u = pickup cells, i = power-ups as [cell, kind, cell, kind, ...].
    * Delta: only vertices added within REDUNDANCY_S. Keyframe: all vertices still needed for the body.
    */
-  snapshot(): { t: number; a: number; k: number; u: number[]; s: number[][] } {
+  snapshot(): { t: number; a: number; k: number; u: number[]; i: number[]; s: number[][] } {
     const key = this.elapsed - this.lastKey >= KEYFRAME_S;
     if (key) this.lastKey = this.elapsed;
     const s = this.snakes.map((sn) => {
-      const state = sn.dir | (sn.alive ? 4 : 0) | (sn.invuln > 0 ? 8 : 0);
+      const state = sn.dir | (sn.alive ? 4 : 0) | (sn.invuln > 0 ? 8 : 0) | (sn.alive && sn.turbo > 0 ? 16 : 0) | (sn.alive && sn.magnet > 0 ? 32 : 0);
       if (!sn.alive) return [state, sn.gen, 0, 0, 0, 0, this.score(sn), Math.max(0, Math.ceil(sn.respawnAt - this.elapsed))];
       const h = this.head(sn);
       const out = [state, sn.gen, h % this.size, (h / this.size) | 0, sn.cells.length, sn.vc, this.score(sn)];
@@ -290,7 +331,7 @@ export class SchleimGame {
       for (let k = from; k < sn.verts.length; k++) out.push(sn.verts[k]);
       return out;
     });
-    return { t: Math.max(0, Math.round((this.durationSec - this.elapsed) * 10) / 10), a: Math.min(9, Math.floor(this.acc * 10)), k: key ? 1 : 0, u: this.pickups.slice(), s };
+    return { t: Math.max(0, Math.round((this.durationSec - this.elapsed) * 10) / 10), a: Math.min(9, Math.floor(this.acc * 10)), k: key ? 1 : 0, u: this.pickups.slice(), i: this.items.flatMap((it) => [it.c, it.k]), s };
   }
 
   // ---------------------------------------------------------------- bots
@@ -298,8 +339,8 @@ export class SchleimGame {
   bot(id: PlayerId, difficulty: 1 | 2 | 3): { d: number } | null {
     const i = this.snakes.findIndex((s) => s.id === id);
     const s = this.snakes[i];
-    if (!s || !s.alive || this.over || this.botStep[i] === this.stepCount) return null;
-    this.botStep[i] = this.stepCount;
+    if (!s || !s.alive || this.over || this.botStep[i] === this.stepCount * 2 + (this.half ? 1 : 0)) return null;
+    this.botStep[i] = this.stepCount * 2 + (this.half ? 1 : 0);
     const r = this.botRng;
     const look = [2, 4, 7][difficulty - 1];
     const cur = s.queue.length ? s.queue[s.queue.length - 1] : s.dir;
@@ -328,7 +369,9 @@ export class SchleimGame {
     const want = [0.02, 0.1, 0.25][difficulty - 1];
     if (r.next() < want && this.pickups.length) {
       let best = -1, bd = 1e9;
-      for (const p of this.pickups) { const d = Math.abs((p % this.size) - hx) + Math.abs(((p / this.size) | 0) - hy); if (d < bd) { bd = d; best = p; } }
+      const look2 = (p: number, bonus: number) => { const d = Math.abs((p % this.size) - hx) + Math.abs(((p / this.size) | 0) - hy) - bonus; if (d < bd) { bd = d; best = p; } };
+      for (const p of this.pickups) look2(p, 0);
+      for (const it of this.items) look2(it.c, 5);
       const px = best % this.size, py = (best / this.size) | 0;
       const opts: number[] = [];
       if (px > hx) opts.push(1); else if (px < hx) opts.push(3);

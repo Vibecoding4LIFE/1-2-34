@@ -20,12 +20,13 @@ const CSS = `
 .rm .wb-word.shake{animation:none}
 @keyframes wbshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .wb-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,60px));gap:8px;justify-content:center}
-.wb-tile{height:60px;border-radius:14px;border:3px solid #D9B27C;background:#FFD95E;color:#1b2a49;font-weight:900;font-size:1.8rem;box-shadow:0 4px 0 #D9B27C;cursor:pointer;padding:0;font-family:inherit}
+.wb-tile{height:60px;border-radius:14px;border:3px solid #D9B27C;background:#FFF9EE;color:#2B211C;font-weight:900;font-size:1.8rem;box-shadow:0 4px 0 #D9B27C;cursor:pointer;padding:0;font-family:inherit}
+.wb-tile:nth-child(3n+1){background:#FFE9B0}.wb-tile:nth-child(3n+2){background:#D9F3E1}.wb-tile:nth-child(3n){background:#FBD9E3}
 .wb-tile:active{transform:translateY(2px);box-shadow:0 2px 0 #D9B27C}
-.wb-tile[disabled]{background:#EBDCC3;color:#75595F;box-shadow:none;transform:translateY(3px);border-style:dashed}
+.wb-tiles .wb-tile[disabled]{background:#EBDCC3;color:#75595F;box-shadow:none;transform:translateY(3px);border-style:dashed}
 .wb-acts{display:flex;gap:8px;justify-content:center}
 .wb-btn{min-height:48px;min-width:48px;padding:0 16px;border-radius:14px;border:3px solid #D9B27C;background:#fff;color:#1b2a49;font-weight:900;font-size:1.05rem;box-shadow:0 3px 0 #D9B27C;cursor:pointer;font-family:inherit}
-.wb-btn.go{background:#7FCF97;flex:1;max-width:190px}
+.wb-btn.go{background:#A8E6BC;flex:1;max-width:190px}
 .wb-btn:disabled{opacity:.5}
 .wb-play{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
 .wb-ctl{display:flex;flex-direction:column;gap:8px}

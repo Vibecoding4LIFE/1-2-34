@@ -32,7 +32,7 @@ const schleimspur: GameModule = {
     id: 'schleimspur',
     name: 'Schleimspur',
     emoji: '🐍',
-    description: 'Lenke deine Schleimschlange, sammle Tropfen und lass die anderen in deine Spur knallen. Wer crasht, kommt nach 3 Sekunden zurück!',
+    description: 'Lenke deine Schleimschlange, sammle Edelsteine und Power-Ups auf der großen Wiese und lass die anderen in deine Spur knallen. Wer crasht, kommt nach 3 Sekunden zurück!',
     category: 'arena',
     formats: ['ffa', 'highscore'],
     minPlayers: 2,

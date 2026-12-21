@@ -13,35 +13,28 @@ import {
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const STYLE_ID = 'kd-style';
 const CSS = `
-.kd-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+.kd-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#2B211C;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
 .kd-view{position:relative;flex:1;min-height:0}
-.kd-panel{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#1b0d2ee6;border-top:3px solid #FFB46E}
-.kd-sl{display:flex;flex-direction:column;gap:0}
-.kd-sl label{font-weight:900;font-size:16px;display:flex;justify-content:space-between}
-.kd-sl input{width:100%;height:36px;margin:0;accent-color:#FFB46E;touch-action:none}
-.kd-fire{grid-row:1/3;grid-column:2;min-width:96px;min-height:64px;border:4px solid #D9B27C;border-radius:22px;background:linear-gradient(#FFB46E,#F58E84);color:#2a0d00;font-weight:900;font-size:22px;box-shadow:0 5px 0 #D9B27C;cursor:pointer;touch-action:manipulation}
-.kd-fire:active{transform:translateY(3px);box-shadow:0 2px 0 #D9B27C}
-.kd-fire[disabled]{filter:none!important;background:#FBE2BE!important;cursor:default}
-.kd-msg{position:absolute;left:0;padding:0 8px;overflow-wrap:anywhere;box-sizing:border-box;right:${OVERLAY.right}px;top:44%;text-align:center;font-weight:900;font-size:clamp(22px,6vmin,44px);text-shadow:0 3px 0 #0b0320,0 0 14px #0b0320;pointer-events:none}
-@media (max-height:480px){.kd-panel{grid-template-columns:1fr 1fr auto;padding:4px 12px calc(6px + env(safe-area-inset-bottom,0px))}.kd-fire{grid-row:1;grid-column:3;min-height:52px}.kd-sl input{height:34px}}
-html.big .kd-sl label{font-size:20px}html.big .kd-fire{font-size:26px}
-html.hc .kd-panel{background:#000;border-top-color:#fff}
+.kd-msg{position:absolute;left:0;padding:0 8px;overflow-wrap:anywhere;box-sizing:border-box;right:${OVERLAY.right}px;bottom:max(4px,env(safe-area-inset-bottom,0px));text-align:center;font-weight:900;font-size:clamp(20px,6.4vmin,34px);text-shadow:0 0 10px #FFF9EE,0 0 4px #FFF9EE;pointer-events:none}
 `;
 
 const h = (tag: string, cls?: string, text?: string): HTMLElement => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
-const VIEW_W = 700;
+const VIEW_W = 560;
+const GROUND = 0.88, MIN_PULL = 16;
+const VIEW_AIM = 215, VIEW_FLY = 345;      // world units above the ground: close while aiming, wide while the shells fly
 
 interface Part { x: number; y: number; vx: number; vy: number; life: number; max: number; c: string; r: number }
 interface Pop { x: number; y: number; t: number; text: string }
 
 export class DuelClient implements ClientGame {
   private ctx!: ClientCtx;
-  private root!: HTMLElement; private view!: HTMLElement; private panel!: HTMLElement;
+  private root!: HTMLElement; private view!: HTMLElement;
   private styleEl: HTMLStyleElement | null = null;
   private g!: CanvasRenderingContext2D; private W = () => 1; private H = () => 1;
   private offs: (() => void)[] = [];
-  private msgEl!: HTMLElement; private angIn!: HTMLInputElement; private powIn!: HTMLInputElement; private angLab!: HTMLElement; private powLab!: HTMLElement; private fire!: HTMLButtonElement;
+  private msgEl!: HTMLElement;
+  private zoom = VIEW_AIM; private shotsFired = 0;
   private n = 0; private C = 480; private me = -1;
   private snap: DuelSnapshot | null = null;
   private a = 62; private p = 72;
@@ -52,7 +45,8 @@ export class DuelClient implements ClientGame {
   private parts: Part[] = []; private pops: Pop[] = [];
   private time = 0; private shake = 0; private flash = 0;
   private rm = false; private low = false; private hc = false;
-  private drag: { x: number; y: number } | null = null;
+  /** Slingshot: where the finger went down (x0, y0) and where it is now. */
+  private drag: { x0: number; y0: number; x: number; y: number } | null = null;
   private lastMsg = '';
   private windSeen = 0;
 
@@ -65,33 +59,16 @@ export class DuelClient implements ClientGame {
     const cl = document.documentElement.classList;
     this.rm = cl.contains('rm'); this.low = cl.contains('q-low'); this.hc = cl.contains('hc');
     this.styleEl = document.createElement('style'); this.styleEl.id = STYLE_ID; this.styleEl.textContent = CSS; document.head.append(this.styleEl);
-    this.root = h('div', 'kd-root'); this.view = h('div', 'kd-view'); this.panel = h('div', 'kd-panel');
+    this.root = h('div', 'kd-root'); this.view = h('div', 'kd-view');
     this.msgEl = h('div', 'kd-msg'); this.view.append(this.msgEl);
-    const mk = (label: string, min: number, max: number, v: number): [HTMLElement, HTMLInputElement, HTMLElement] => {
-      const w = h('div', 'kd-sl'); const lab = h('label'); const name = h('span', '', label); const val = h('b'); lab.append(name, val);
-      const inp = document.createElement('input'); inp.type = 'range'; inp.min = String(min); inp.max = String(max); inp.value = String(v); inp.setAttribute('aria-label', label);
-      w.append(lab, inp); return [w, inp, val];
-    };
-    const [w1, angIn, angLab] = mk('Winkel', A_MIN, A_MAX, 180 - this.a);
-    const [w2, powIn, powLab] = mk('Kraft', P_MIN, P_MAX, this.p);
-    this.angIn = angIn; this.powIn = powIn; this.angLab = angLab; this.powLab = powLab;
-    this.fire = document.createElement('button'); this.fire.className = 'kd-fire'; this.fire.textContent = 'FEUER!';
-    this.fire.setAttribute('aria-label', 'Feuer');
-    this.panel.append(w1, w2, this.fire);
-    this.root.append(this.view, this.panel); el.append(this.root);
+    this.root.append(this.view); el.append(this.root);
     const cv = ctx.createCanvas(this.view);
     this.g = cv.ctx; this.W = cv.width; this.H = cv.height;
     cv.canvas.style.touchAction = 'none';
     cv.canvas.style.position = 'absolute'; cv.canvas.style.inset = '0';
     this.view.insertBefore(cv.canvas, this.msgEl);
-    this.syncUi();
 
     if (!ctx.isSpectator) {
-      const onAng = () => { this.a = 180 - Number(angIn.value); this.touch(); };
-      const onPow = () => { this.p = Number(powIn.value); this.touch(); };
-      angIn.addEventListener('input', onAng); powIn.addEventListener('input', onPow);
-      const onFire = (e: Event) => { e.preventDefault(); this.doFire(); };
-      this.fire.addEventListener('click', onFire);
       const key = (e: KeyboardEvent) => {
         const st = e.shiftKey ? 5 : 1;
         if (e.key === 'ArrowLeft') this.setAim(this.a + st, this.p);
@@ -102,56 +79,49 @@ export class DuelClient implements ClientGame {
       };
       window.addEventListener('keydown', key);
       const c = cv.canvas;
-      const pd = (e: PointerEvent) => { if (!this.canAim()) return; c.setPointerCapture?.(e.pointerId); this.drag = { x: e.offsetX, y: e.offsetY }; this.dragAim(); };
-      const pm = (e: PointerEvent) => { if (!this.drag) return; this.drag = { x: e.offsetX, y: e.offsetY }; this.dragAim(); };
-      const pu = () => { this.drag = null; };
-      c.addEventListener('pointerdown', pd); c.addEventListener('pointermove', pm); c.addEventListener('pointerup', pu); c.addEventListener('pointercancel', pu);
-      this.offs.push(() => { angIn.removeEventListener('input', onAng); powIn.removeEventListener('input', onPow); this.fire.removeEventListener('click', onFire); window.removeEventListener('keydown', key); c.removeEventListener('pointerdown', pd); c.removeEventListener('pointermove', pm); c.removeEventListener('pointerup', pu); c.removeEventListener('pointercancel', pu); });
-    } else { this.panel.style.display = 'none'; }
+      const pd = (e: PointerEvent) => { if (!this.canAim()) return; c.setPointerCapture?.(e.pointerId); this.drag = { x0: e.offsetX, y0: e.offsetY, x: e.offsetX, y: e.offsetY }; };
+      const pm = (e: PointerEvent) => { if (!this.drag) return; this.drag.x = e.offsetX; this.drag.y = e.offsetY; this.dragAim(); };
+      const pu = () => { const d = this.drag; this.drag = null; if (d && Math.hypot(d.x - d.x0, d.y - d.y0) >= MIN_PULL) this.doFire(); };   // a short tap cancels
+      const pc = () => { this.drag = null; };
+      c.addEventListener('pointerdown', pd); c.addEventListener('pointermove', pm); c.addEventListener('pointerup', pu); c.addEventListener('pointercancel', pc);
+      this.offs.push(() => { window.removeEventListener('keydown', key); c.removeEventListener('pointerdown', pd); c.removeEventListener('pointermove', pm); c.removeEventListener('pointerup', pu); c.removeEventListener('pointercancel', pc); });
+    }
   }
 
   start(): void { /* the host clock drives everything */ }
-  hud(): string { return ''; }   // round + wind are drawn in the canvas (the bottom HUD text would cover the sliders)
+  hud(): string { return ''; }   // round + wind are drawn in the canvas
 
   private canAim(): boolean { return !this.ctx.isSpectator && !!this.snap && this.snap.ph === 1 && !this.locked && this.me >= 0 && (this.snap.hp[this.me] ?? 0) > 0; }
-  private setAim(a: number, p: number): void { this.a = clamp(Math.round(a), A_MIN, A_MAX); this.p = clamp(Math.round(p), P_MIN, P_MAX); this.syncUi(); this.touch(); }
-  private touch(): void { this.dirty = true; this.syncUi(); }
-  private syncUi(): void {
-    this.angIn.value = String(180 - this.a); this.powIn.value = String(this.p);
-    const side = this.a < 85 ? ' ▶' : this.a > 95 ? ' ◀' : ' ▲';
-    this.angLab.textContent = `${this.a}°${side}`; this.powLab.textContent = `${this.p} %`;
-    const can = this.canAim() || !this.snap;
-    this.angIn.disabled = this.powIn.disabled = this.fire.disabled = !can;
-    this.fire.textContent = this.locked ? 'Bereit ✔' : 'FEUER!';
-  }
+  private setAim(a: number, p: number): void { this.a = clamp(Math.round(a), A_MIN, A_MAX); this.p = clamp(Math.round(p), P_MIN, P_MAX); this.dirty = true; }
   private muzzleScreen(): { x: number; y: number; s: number; gy: number } {
-    const s = this.scale(), gy = this.H() * 0.86;
+    const s = this.scale(), gy = this.H() * GROUND;
     const hp = this.dispHp[this.me] ?? ROWS;
     return { x: this.W() / 2 + wrap(towerX(this.me, this.n) - this.cx, this.C) * s, y: gy - (hp * RH + 8) * s, s, gy };
   }
   private dragAim(): void {
     if (!this.drag || this.me < 0) return;
-    const m = this.muzzleScreen();
-    const dx = m.x - this.drag.x, dy = this.drag.y - m.y;      // pull back = shoot the other way
+    const dx = this.drag.x0 - this.drag.x, dy = this.drag.y - this.drag.y0, len = Math.hypot(dx, dy);      // pull back = shoot the other way
+    if (len < MIN_PULL) return;
     let ang = (Math.atan2(dy, dx) * 180) / Math.PI;
     if (ang < 0) ang = dx >= 0 ? A_MIN : A_MAX;
-    const len = Math.hypot(dx, dy);
-    this.setAim(ang, (len / (Math.min(this.W(), this.H()) * 0.28)) * 100);
+    const before = this.p;
+    this.setAim(ang, (len / (Math.min(this.W(), this.H()) * 0.42)) * 100);
+    if (Math.floor(before / 10) !== Math.floor(this.p / 10)) { this.ctx.haptics(4); this.ctx.audio.sfx('tick', { volume: 0.15, pitch: 0.7 + this.p / 120 }); }
   }
   private doFire(): void {
     if (!this.canAim() || !this.snap) return;
-    this.locked = true; this.lockedR = this.snap.r;
+    this.locked = true; this.shotsFired++; this.lockedR = this.snap.r;
     this.ctx.send({ r: this.snap.r, a: this.a, p: this.p, f: 1 });
-    this.ctx.audio.sfx('click'); this.ctx.haptics(15); this.syncUi();
+    this.ctx.audio.sfx('click'); this.ctx.haptics(15);
   }
-  private scale(): number { return Math.min(this.W() / VIEW_W, (this.H() * 0.86 - 36) / 345); }
+  private scale(): number { return Math.min(this.W() / VIEW_W, (this.H() * GROUND - 40) / this.zoom); }
 
   applySnapshot(s: unknown): void {
     const sn = s as DuelSnapshot;
     if (!sn || !Array.isArray(sn.hp)) return;
     const prev = this.snap; this.snap = sn;
     if (sn.ph === 1 && (!prev || prev.r !== sn.r || prev.ph !== 1)) {
-      this.locked = false; this.dispHp = sn.hp.slice(); this.syncUi(); this.dirty = true;
+      this.locked = false; this.dispHp = sn.hp.slice(); this.drag = null; this.dirty = true;
       this.ctx.audio.sfx('countdown', { pitch: 1.3, volume: 0.6 });
     }
     if (sn.ph === 2 && sn.sh && this.flightR !== sn.r) {
@@ -204,7 +174,7 @@ export class DuelClient implements ClientGame {
       this.sentAt = performance.now(); this.dirty = false; this.sentR = sn.r;
       this.ctx.send({ r: sn.r, a: this.a, p: this.p, f: 0 });
     }
-    if (this.locked && sn.ph === 1 && this.lockedR !== sn.r) { this.locked = false; this.syncUi(); }
+    if (this.locked && sn.ph === 1 && this.lockedR !== sn.r) { this.locked = false; }
     // camera: follow my shell during the flight, otherwise my tower
     let target = this.me >= 0 ? towerX(this.me, this.n) : this.C / 2;
     if (sn.ph === 2 && sn.sh && this.me >= 0) {
@@ -212,21 +182,16 @@ export class DuelClient implements ClientGame {
       if (mine >= 0) { const sh = sn.sh[mine]; const t = (now - sn.t) / 1000; target = shellAt({ x: towerX(this.me, this.n), y: (this.hpBefore[this.me] ?? ROWS) * RH + 8 }, { a: sh[1], p: sh[2] }, sn.w, Math.max(0, t)).x; }
     }
     this.cx += wrap(target - this.cx, this.C) * Math.min(1, dt * (sn.ph === 2 ? 5 : 3));
+    this.zoom += ((sn.ph === 2 ? VIEW_FLY : VIEW_AIM) - this.zoom) * (this.rm ? 1 : Math.min(1, dt * 4));
     this.drawBase(dt, this.time);
-    this.syncDisabled();
     this.message(now);
-  }
-
-  private syncDisabled(): void {
-    const can = this.canAim();
-    if (this.fire.disabled === can) { this.angIn.disabled = this.powIn.disabled = this.fire.disabled = !can; this.fire.textContent = this.locked ? 'Bereit ✔' : 'FEUER!'; }
   }
 
   private message(now: number): void {
     const sn = this.snap!; let m = '';
     const dead = this.me >= 0 && sn.hp[this.me] <= 0;
     if (sn.ph === 0) m = 'Kanonen laden …';
-    else if (sn.ph === 1) { const left = Math.max(0, sn.t + sn.m - now); m = now - sn.t < 900 ? `Runde ${sn.r}` : dead ? 'Dein Turm ist gefallen – schau zu!' : left < 2500 && !this.locked ? 'Gleich geht\'s los!' : ''; }
+    else if (sn.ph === 1) { const left = Math.max(0, sn.t + sn.m - now); m = this.shotsFired === 0 && !dead && !this.ctx.isSpectator ? 'Ziehen, zielen, loslassen!' : now - sn.t < 900 ? `Runde ${sn.r}` : dead ? 'Dein Turm ist gefallen – schau zu!' : this.locked ? 'Bereit! Warte auf die anderen …' : left < 2500 ? 'Schnell, zielen!' : ''; }
     else if (sn.ph === 4) m = 'Schluss!';
     if (m !== this.lastMsg) { this.lastMsg = m; this.msgEl.textContent = m; }
   }
@@ -234,7 +199,7 @@ export class DuelClient implements ClientGame {
   // ------------------------------------------------------------------ drawing
   private drawBase(dt: number, time: number): void {
     const g = this.g, W = this.W(), H = this.H();
-    const sn = this.snap, s = this.scale(), gy = H * 0.86;
+    const sn = this.snap, s = this.scale(), gy = H * GROUND;
     g.save();
     if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate((Math.random() - 0.5) * 8 * this.shake, (Math.random() - 0.5) * 8 * this.shake); }
     // sky
@@ -313,7 +278,7 @@ export class DuelClient implements ClientGame {
       let ang = 70 + 8 * Math.sin(time * 1.3 + i);
       if (mine) ang = this.a; else if ((sn.ph === 2 || sn.ph === 3) && sn.sh) { const sh = sn.sh.find((q) => q[0] === i); if (sh) ang = sh[1]; }
       const rad = (ang * Math.PI) / 180, bl = Math.max(11, 24 * s);
-      put(g, 'rohr', x + Math.cos(rad) * bl * 0.4, top - 4 * s - Math.sin(rad) * bl * 0.4, bl * 1.6, 0, -rad + 0.09, pl.color);
+      put(g, 'rohr', x + Math.cos(rad) * bl * 0.4, top - 4 * s - Math.sin(rad) * bl * 0.4, bl * 1.9, 0, -rad + 0.09, pl.color);
       g.fillStyle = '#75595F'; g.beginPath(); g.arc(x, top + 1, Math.max(6, 10 * s), Math.PI, 0); g.fill();
       // avatar + marks
       const ar = Math.max(11, 15 * s * 1.1), ay = top - bl - ar - 6;
@@ -342,7 +307,21 @@ export class DuelClient implements ClientGame {
     const k = this.low ? 0.24 : 0.12;
     for (let t = k; t < tEnd; t += k) { const p = shellAt(mz, { a: this.a, p: this.p }, sn.w, t); g.globalAlpha = 1 - t / (tEnd + 0.4); g.beginPath(); g.arc(sx(p.x), sy(p.y), Math.max(2.2, 3.4 * s * 1.3), 0, 6.2832); g.fill(); }
     g.globalAlpha = 1;
-    if (this.drag) { const m = this.muzzleScreen(); g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(this.drag.x, this.drag.y); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(this.drag.x, this.drag.y, 10, 0, 6.2832); g.stroke(); }
+    const m = this.muzzleScreen(), max = Math.min(this.W(), this.H()) * 0.42;
+    let px = 0, py = 0, demo = false;
+    if (this.drag) { px = this.drag.x - this.drag.x0; py = this.drag.y - this.drag.y0; }
+    else if (this.shotsFired === 0) { demo = true; const c = this.rm ? 1 : Math.min(1, (this.time % 2) / 1.1); px = -max * 0.5 * c; py = max * 0.32 * c; }   // first round: show the gesture
+    const len = Math.hypot(px, py);
+    if (len > 4) {
+      const f = Math.min(1, max / len), hx = m.x + px * f, hy = Math.min(this.H() - 14, m.y + py * f), pw = Math.min(1, len / max);
+      const col = pw > 0.8 ? '#F58E84' : pw > 0.45 ? '#FFB46E' : '#7FCF97', nx = -(hy - m.y) / len, ny = (hx - m.x) / len, w = 9 - pw * 4;
+      g.globalAlpha = demo ? 0.55 : 1;
+      g.fillStyle = col; g.beginPath(); g.moveTo(m.x + nx * w, m.y + ny * w); g.lineTo(hx + nx * 3, hy + ny * 3); g.lineTo(hx - nx * 3, hy - ny * 3); g.lineTo(m.x - nx * w, m.y - ny * w); g.closePath(); g.fill();
+      g.fillStyle = '#D9B27C'; g.beginPath(); g.arc(hx, hy + 3, 17, 0, 6.2832); g.fill(); g.fillStyle = '#FFF9EE'; g.beginPath(); g.arc(hx, hy, 17, 0, 6.2832); g.fill();
+      g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(hx, hy, 13, -Math.PI / 2, -Math.PI / 2 + 6.2832 * pw); g.stroke();
+      if (!demo) { g.fillStyle = '#2B211C'; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(Math.round(pw * 100)), hx, hy + 1); g.textBaseline = 'alphabetic'; }
+      g.globalAlpha = 1;
+    }
     void VMAX;
   }
 
@@ -372,6 +351,7 @@ export class DuelClient implements ClientGame {
   private drawWind(g: CanvasRenderingContext2D, sn: DuelSnapshot, W: number, gy: number, time: number): void {
     const w = sn.ph >= 1 ? sn.w : 0;
     const x = 40, y = 52;
+    g.textBaseline = 'alphabetic';
     const wb = sprite('kan_05_windband');
     if (wb) g.drawImage(wb, x - 30, y - 15, 164, 32); else { g.fillStyle = '#FBE2BEcc'; g.beginPath(); g.roundRect(x - 30, y - 14, 164, 30, 10); g.fill(); }
     g.fillStyle = '#2B211C'; g.font = `900 16px ${FONT}`; g.textAlign = 'left'; g.fillText(sn.r ? `R${sn.r} Wind` : 'Wind', x - 22, y + 6);

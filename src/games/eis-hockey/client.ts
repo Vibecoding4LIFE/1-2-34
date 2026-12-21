@@ -3,7 +3,7 @@ import type { ControlLayout } from '../../core/game-api';
 import { floor, preload, put } from '../../ui/floors';
 import { drawFigure } from '../../core/figure-canvas';
 import { dq, POS_Q, VEL_Q } from '../_arena/codec';
-import { cooldownRing, shadow, teamBadge } from '../_arena/draw';
+import { cooldownRing, Scraps, shadow, teamBadge } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
 import { Predictor, World } from '../_arena/physics';
 import { assignTeams, G_BALL, G_PLAYER, TEAM_COLORS } from '../_arena/team-match';
@@ -16,6 +16,10 @@ export class HockeyClient extends TeamArenaClient {
   private flags: number[] = [];
   private aim: number[] = [];
   private swing: number[] = [];
+  private hit = { t: 0, x: 0, y: 0, col: '#FFF9EE' };   // last hard shot: ring + chips + kick of the camera
+  private newHit = -1;
+  private chips = new Scraps();
+  private lastV = 0;
 
   protected layout(): ControlLayout { return meta.controls; }
   protected makeBuffer(): InterpBuffer {
@@ -41,7 +45,9 @@ export class HockeyClient extends TeamArenaClient {
       into[o] = dq(e[o], POS_Q); into[o + 1] = dq(e[o + 1], POS_Q); into[o + 2] = dq(e[o + 2], VEL_Q); into[o + 3] = dq(e[o + 3], VEL_Q);
       into[o + 4] = e[o + 4]; into[o + 5] = e[o + 5] / 10;
       if (i < n - 1) {
-        if (e[o + 4] && !this.flags[i]) { this.swing[i] = 0.25; this.ctx.audio.sfx('hit', { volume: i === this.myIdx ? 0.6 : 0.25, pitch: 1.3 }); }
+        if (e[o + 4] && !this.flags[i]) { this.swing[i] = 0.25; this.newHit = i;
+          this.ctx.audio.sfx('hit', { volume: i === this.myIdx ? 0.9 : 0.4, pitch: 0.85 });
+          if (i === this.myIdx) { this.ctx.audio.sfx('whoosh', { volume: 0.5, pitch: 1.4 }); this.ctx.haptics([35, 15, 25]); } }
         this.flags[i] = e[o + 4];
       }
     }
@@ -61,6 +67,8 @@ export class HockeyClient extends TeamArenaClient {
     this.fitRink(); const s = this.vs; void s0;
     const r = this.rink;
     g.fillStyle = '#10253f'; g.fillRect(0, 0, W, H);
+    g.save();
+    if (this.hit.t > 0 && !this.reduced) { const k = this.hit.t * this.hit.t * 60; g.translate(Math.sin(this.hit.t * 90) * k, Math.cos(this.hit.t * 70) * k * 0.6); }
     this.beginWorld();
     const L = r.L, Hh = r.H, c = r.chamfer, P = r.pocket, gw = r.goalW / 2;
     // ice + boards outline
@@ -81,7 +89,12 @@ export class HockeyClient extends TeamArenaClient {
 
     // puck trail + puck
     const po = n * STRIDE, px = this.px(f[po], f[po + 1]), py = this.py(f[po], f[po + 1]), pr = R_PUCK * s;
-    if (Math.hypot(f[po + 2], f[po + 3]) > 10) { g.strokeStyle = 'rgba(117,89,95,.28)'; g.lineWidth = pr * 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - this.svx(f[po + 2], f[po + 3]) * 0.06, py - this.svy(f[po + 2], f[po + 3]) * 0.06); g.stroke(); }
+    const pv = Math.hypot(f[po + 2], f[po + 3]);
+    if (this.newHit >= 0) { const col = TEAM_COLORS[this.team[this.newHit]]; this.hit = { t: 0.32, x: px, y: py, col }; this.chips.burst(px, py, this.reduced ? 5 : 16, [col, '#FFF9EE', '#A6DAF7']); this.newHit = -1; }
+    else if (this.lastV > 22 && pv < this.lastV * 0.8) { this.ctx.audio.sfx('hit', { volume: 0.35, pitch: 0.6 }); this.chips.burst(px, py, 6, ['#FFF9EE', '#D9B27C']); }   // bounced off the boards
+    this.lastV = pv;
+    if (pv > 24) { const l = 0.13, ex = px - this.svx(f[po + 2], f[po + 3]) * l, ey = py - this.svy(f[po + 2], f[po + 3]) * l, q = pr * 0.95 / (Math.hypot(px - ex, py - ey) || 1), ax = -(py - ey) * q, ay = (px - ex) * q; g.fillStyle = 'rgba(245,142,132,.55)'; g.beginPath(); g.moveTo(px + ax, py + ay); g.lineTo(ex, ey); g.lineTo(px - ax, py - ay); g.closePath(); g.fill(); }
+    if (pv > 10) { g.strokeStyle = 'rgba(117,89,95,.28)'; g.lineWidth = pr * 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py); g.lineTo(px - this.svx(f[po + 2], f[po + 3]) * 0.06, py - this.svy(f[po + 2], f[po + 3]) * 0.06); g.stroke(); }
     // players (me last): team disc on the ice, head on top, stick towards the way they skate
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < n; i++) {
@@ -101,6 +114,9 @@ export class HockeyClient extends TeamArenaClient {
     }
     shadow(g, px, py + pr * 0.3, pr * 1.1, pr);
     put(g, 'puck', px, py, Math.max(10, pr * 2.2));
+    if (this.hit.t > 0) { this.hit.t -= dt; const k = 1 - Math.max(0, this.hit.t) / 0.32; g.globalAlpha = 1 - k; g.strokeStyle = this.hit.col; g.lineWidth = 6 * (1 - k) + 1; g.beginPath(); g.arc(this.hit.x, this.hit.y, pr * (1 + k * 3), 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
+    this.chips.draw(g, dt);
+    g.restore();
     this.drawBanner(dt);
   }
 }

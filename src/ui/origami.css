@@ -466,3 +466,14 @@ html:not(.tv) .live-rank li { height:1.75rem; box-sizing:border-box; padding:0 .
 html:not(.tv) .live-rank .lr-pos { display:none; }
 .results .pod-who .avatar { width:3.4rem !important; height:3.4rem !important; }
 .stage-game [class*="panel"] { border-radius:14px; }
+
+/* results: podium, 4th place and highlights share the column without covering each other */
+@media (orientation:landscape) and (max-height:520px) {
+  .results .res-left { overflow:visible; }
+  .results .res-left > * { flex:0 0 auto; }
+  .results .res-left .rest { position:static; margin:0; }
+  .results .podium { height:auto !important; padding-top:.3rem; }
+  .results .pod.p1 .pod-block { height:19vh !important; } .results .pod.p2 .pod-block { height:14vh !important; } .results .pod.p3 .pod-block { height:10vh !important; }
+  .results .standings li { padding:.35rem .7rem; font-size:1rem; }
+  .results .hl { font-size:.8rem; } .results .hl small { font-size:.72rem; }
+}

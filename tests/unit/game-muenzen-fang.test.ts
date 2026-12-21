@@ -70,6 +70,19 @@ describe('muenzen-fang rules', () => {
     expect(g.coins[0]).toBe(0);   // victim with fewer than 3 only loses what it has
   });
 
+  it('crown pays its wearer and changes hands with a dash; gold rain drops coins', () => {
+    const g = new MuenzenGame(ids(2), 40, 2, 1);
+    while (g.time < 5.1) g.update(STEP);
+    expect([...g.ctype].some((t, k) => t === 3 && g.calive[k] === 1)).toBe(true);
+    g.w.x[0] = 0; g.w.y[0] = 0; g.w.x[1] = 15; g.w.y[1] = 8; g.update(STEP);
+    expect(g.crown).toBe(0);
+    const c0 = g.crownCoins[0]; for (let k = 0; k < 50; k++) g.update(STEP); expect(g.crownCoins[0]).toBe(c0 + 1);
+    g.w.x[1] = g.w.x[0] + 2; g.w.y[1] = g.w.y[0]; g.immune[0] = 0; g.dashT[1] = 0.3; g.update(STEP);
+    expect(g.crown).toBe(1);
+    while (g.time < 11.2) g.update(STEP);
+    expect(g.snapshot().r).toHaveLength(2);
+  });
+
   it('dash has a cooldown and bodies stay in the arena', () => {
     const g = new MuenzenGame(ids(3), 30, 2, 1);
     for (let k = 0; k < 20; k++) g.update(STEP);
