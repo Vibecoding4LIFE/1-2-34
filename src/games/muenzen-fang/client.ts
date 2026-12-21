@@ -74,7 +74,7 @@ export class MuenzenClient extends ArenaClient {
   private onCoinGone(v: CoinView, f: Float64Array): void {
     if (this.myIdx < 0 || v.type === COIN_MAGNET) return;
     const o = this.myIdx * STRIDE;
-    if (Math.hypot(f[o] - v.x, f[o + 1] - v.y) < 5) this.floats.add(this.px(v.x, v.y), this.py(v.x, v.y) - 10, v.type === COIN_BIG ? '+5' : '+1', '#ffe066');
+    if (Math.hypot(f[o] - v.x, f[o + 1] - v.y) < 5) this.floats.add(this.px(v.x, v.y), this.py(v.x, v.y) - 10, v.type === COIN_BIG ? '+5' : '+1', '#FFD95E');
   }
 
   protected onAction(): void {
@@ -132,16 +132,16 @@ export class MuenzenClient extends ArenaClient {
         const x = this.px(f[o], f[o + 1]), y = this.py(f[o], f[o + 1]), r = R_BODY * s;
         if (fl & F_DASH) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * 0.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - this.svx(f[o + 2], f[o + 3]) * 0.07, y - this.svy(f[o + 2], f[o + 3]) * 0.07); g.stroke(); }
         avatar(g, x, y, r, p.color, i % 4, p, i === this.myIdx, this.time, fl & F_IMMUNE ? 0.5 + 0.3 * Math.sin(this.time * 20) : 1);
-        if (fl & F_IMMUNE) { g.setLineDash([4, 4]); g.strokeStyle = '#9fe8ff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 1.2, 0, 6.2832); g.stroke(); g.setLineDash([]); }
+        if (fl & F_IMMUNE) { g.setLineDash([4, 4]); g.strokeStyle = '#A6DAF7'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 1.2, 0, 6.2832); g.stroke(); g.setLineDash([]); }
         // coin count badge
         const cnt = f[o + 4];
-        if (cnt > 0) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, String(cnt), x, y - r * 1.55, Math.max(11, Math.min(18, r * 0.95)), '#ffe066'); }
+        if (cnt > 0) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, String(cnt), x, y - r * 1.55, Math.max(11, Math.min(18, r * 0.95)), '#FFD95E'); }
         if (i === this.myIdx) cooldownRing(g, x, y, r * 1.65, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / DASH_CD);
       }
     }
     this.floats.draw(g, dt, 20);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (this.myIdx >= 0 && (this.flags[this.myIdx] & F_MAGNET)) outlinedText(g, '🧲 Magnet!', (W - OVERLAY.right) / 2, 24, 18, '#ff9fb2', '#0b0320', W - OVERLAY.right - 24);
+    if (this.myIdx >= 0 && (this.flags[this.myIdx] & F_MAGNET)) outlinedText(g, '🧲 Magnet!', (W - OVERLAY.right) / 2, 24, 18, '#F58E84', '#0b0320', W - OVERLAY.right - 24);
   }
 
   private drawCoin(x: number, y: number, r: number, type: number): void {
@@ -152,7 +152,7 @@ export class MuenzenClient extends ArenaClient {
       return;
     }
     if (put(g, 'obj_03_muenze', x, y, r * 2.15)) { if (type === COIN_BIG) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '5', x, y, Math.max(12, r * 1.15), '#2B211C', '#FFF9EE'); } return; }
-    g.fillStyle = type === COIN_BIG ? '#ffb300' : '#ffd23f'; g.strokeStyle = '#7a4b00'; g.lineWidth = Math.max(2, r * 0.22);
+    g.fillStyle = type === COIN_BIG ? '#FFD95E' : '#FFD95E'; g.strokeStyle = '#7a4b00'; g.lineWidth = Math.max(2, r * 0.22);
     g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = Math.max(1.5, r * 0.14); g.beginPath(); g.arc(x, y, r * 0.62, 0, 6.2832); g.stroke();
     if (type === COIN_BIG) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '5', x, y + r * 0.04, Math.max(12, r * 1.15), '#fff', '#7a4b00'); }

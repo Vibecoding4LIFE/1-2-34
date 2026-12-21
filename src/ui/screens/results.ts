@@ -34,7 +34,7 @@ export function createResultsScreen(session: Session): Screen {
   const podium = h('div', { class: 'podium' }, slot(top[1], 'second', 1), slot(top[0], 'first', 0), slot(top[2], 'third', 2));
   const rest = plc.slice(3);
   const restList = rest.length ? h('ol', { class: 'rest', start: 4 }, rest.map((p) => { const pl = nameOf(st, p.playerId); return h('li', null, h('span', { class: 'rk' }, String(p.place)), pl ? avatar(pl, 30) : null, h('span', { class: 'rn' }, pl?.name ?? '?'), h('small', null, p.label ?? String(p.score)), h('b', { class: 'plus' }, `+${p.points ?? 0}`)); })) : null;
-  const hl = rec?.ranking.highlights.length ? h('div', { class: 'hls' }, rec.ranking.highlights.map((x) => { const pl = nameOf(st, x.playerId); return h('div', { class: 'hl' }, h('span', { class: 'hl-e' }, '✨'), h('div', null, h('b', null, x.title), h('small', null, `${pl?.emoji ?? ''} ${pl?.name ?? ''}${x.detail ? ' · ' + x.detail : ''}`))); })) : null;
+  const hl = rec?.ranking.highlights.length ? h('div', { class: 'hls' }, rec.ranking.highlights.map((x) => { const pl = nameOf(st, x.playerId); return h('div', { class: 'hl' }, h('span', { class: 'hl-e' }, '✨'), h('div', null, h('b', null, x.title), h('small', null, `${pl?.name ?? ''}${x.detail ? ' · ' + x.detail : ''}`))); })) : null;
 
   // overall standings with FLIP animation
   const final = [...st.players.filter((p) => !p.spectator || st.totals[p.id] != null)].sort((a, b) => (st.totals[b.id] ?? 0) - (st.totals[a.id] ?? 0));

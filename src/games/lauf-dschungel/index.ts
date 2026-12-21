@@ -44,7 +44,7 @@ const laufDschungel: GameModule = {
     durationSec: 60,
     netMode: 'parallel',
     controls: { kind: ['tap', 'swipe', 'keys'], hint: 'Tippen = springen (nochmal = Doppelsprung), nach unten wischen = rutschen', keyboardHint: 'Leertaste springen, Pfeil runter rutschen' },
-    theme: { bg: '#0c3b24', accent: '#ffd23f' },
+    theme: { bg: '#0c3b24', accent: '#FFD95E' },
     music: { bpm: 132, mood: 'epic' },
   },
   createHost: () => new RunHost(),

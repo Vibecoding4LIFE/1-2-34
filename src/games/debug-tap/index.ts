@@ -81,7 +81,7 @@ class DebugTapClient implements ClientGame {
     const button = document.createElement('button');
     button.textContent = 'TAP!';
     button.disabled = ctx.isSpectator;
-    button.style.cssText = 'flex:1;font-size:48px;border-radius:32px;border:0;background:#ffb000;touch-action:manipulation';
+    button.style.cssText = 'flex:1;font-size:48px;border-radius:32px;border:0;background:#FFD95E;touch-action:manipulation';
     button.addEventListener('pointerdown', this.onDown);
     this.root.append(this.board, button);
     el.append(this.root);
@@ -119,7 +119,7 @@ const debugTap: GameModule = {
     durationSec: 10,
     netMode: 'shared',
     controls: { kind: ['tap'], hint: 'Tippe auf den Knopf', keyboardHint: 'Leertaste' },
-    theme: { bg: '#20242f', accent: '#ffb000' },
+    theme: { bg: '#20242f', accent: '#FFD95E' },
     music: { bpm: 120, mood: 'hype' },
     hidden: true,
   },

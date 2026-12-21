@@ -64,7 +64,7 @@ const ballonPump: GameModule = {
       hint: 'Pumpen (tippen oder halten) – kurz vorm Platzen sichern!',
       keyboardHint: 'Leertaste = pumpen, Shift = sichern',
     },
-    theme: { bg: '#1b2a6b', accent: '#ff4f8b' },
+    theme: { bg: '#1b2a6b', accent: '#F285A8' },
     music: { bpm: 132, mood: 'tense' },
   },
   createHost: () => new BalloonPumpHost(),

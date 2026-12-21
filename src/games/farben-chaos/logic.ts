@@ -4,10 +4,10 @@ import type { Rng } from '../../core/game-api';
 export interface ColorDef { id: number; name: string; word: string; hex: string; symbol: string }
 /** Fixed order = button order. Every colour has its own shape so colour alone is never needed. */
 export const COLORS: readonly ColorDef[] = [
-  { id: 0, name: 'Rot', word: 'ROT', hex: '#ff3d52', symbol: '●' },
-  { id: 1, name: 'Blau', word: 'BLAU', hex: '#3b8cff', symbol: '■' },
-  { id: 2, name: 'Grün', word: 'GRÜN', hex: '#2fe071', symbol: '▲' },
-  { id: 3, name: 'Gelb', word: 'GELB', hex: '#ffd42a', symbol: '◆' },
+  { id: 0, name: 'Rot', word: 'ROT', hex: '#F58E84', symbol: '●' },
+  { id: 1, name: 'Blau', word: 'BLAU', hex: '#7DBDF0', symbol: '■' },
+  { id: 2, name: 'Grün', word: 'GRÜN', hex: '#7FCF97', symbol: '▲' },
+  { id: 3, name: 'Gelb', word: 'GELB', hex: '#FFD95E', symbol: '◆' },
 ];
 
 /** One task: a colour word printed in `ink`. mode 0 = pick the ink colour, mode 1 = pick the colour the WORD names. */

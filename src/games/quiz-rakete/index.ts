@@ -48,7 +48,7 @@ const quizRakete: GameModule = {
     durationSec: 60,
     netMode: 'shared',
     controls: { kind: ['choice'], hint: 'Tippe die richtige Antwort – je schneller, desto mehr Punkte', keyboardHint: 'Tasten 1 bis 4' },
-    theme: { bg: '#0b1a4a', accent: '#ff6b3d' },
+    theme: { bg: '#0b1a4a', accent: '#F58E84' },
     music: { bpm: 128, mood: 'tense' },
   },
   createHost: () => new QuizHost(),

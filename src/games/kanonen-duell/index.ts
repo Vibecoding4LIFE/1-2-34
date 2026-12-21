@@ -43,7 +43,7 @@ const kanonenDuell: GameModule = {
     durationSec: 75,
     netMode: 'shared',
     controls: { kind: ['draw', 'buttons'], hint: 'Ziehe zurück wie bei einer Schleuder oder nimm die Regler, dann FEUER', keyboardHint: 'Pfeile = Winkel/Kraft, Leertaste = Feuer' },
-    theme: { bg: '#2a1442', accent: '#ff8a3d' },
+    theme: { bg: '#2a1442', accent: '#FFB46E' },
     music: { bpm: 126, mood: 'hype' },
   },
   createHost: () => new DuelHost(),

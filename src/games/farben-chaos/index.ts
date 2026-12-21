@@ -115,7 +115,7 @@ const farbenChaos: GameModule = {
     durationSec: 40,
     netMode: 'parallel',
     controls: { kind: ['choice'], hint: 'Tippe die Farbe der Schrift', keyboardHint: 'Tasten 1 bis 4' },
-    theme: { bg: '#1c1038', accent: '#ff4fd8' },
+    theme: { bg: '#1c1038', accent: '#F285A8' },
     music: { bpm: 132, mood: 'funky' },
   },
   createHost: () => new ChaosHost(),

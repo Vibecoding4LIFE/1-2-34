@@ -30,8 +30,8 @@ export const VALUE = [1, 5, 0];
 export const CAP = 48;
 
 export function arenaHalf(n: number): { hx: number; hy: number } {
-  const hy = 14 + 0.9 * Math.max(2, n);
-  return { hx: Math.round(hy * 1.45), hy: Math.round(hy) };
+  const hy = 12.4 + 0.85 * Math.max(2, n);
+  return { hx: Math.round(hy * 1.75), hy: Math.round(hy) };
 }
 
 export function buildWalls(w: World, hx: number, hy: number): void {

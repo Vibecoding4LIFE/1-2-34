@@ -18,14 +18,14 @@ const CSS = `
 .bb-panel{flex:0 0 auto;padding:6px 10px calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;align-items:center;min-height:170px;justify-content:center}
 .bb-q{font-weight:900;font-size:1.25rem;text-align:center}
 .bb-opts{display:grid;grid-template-columns:repeat(4,minmax(0,76px));gap:10px}
-.bb-o{height:76px;border-radius:18px;border:4px solid #0b0320;background:#fff;font-size:2.2rem;cursor:pointer;box-shadow:0 4px 0 #0b0320;padding:0;font-family:inherit;color:#222}
+.bb-o{height:76px;border-radius:18px;border:4px solid #D9B27C;background:#fff;font-size:2.2rem;cursor:pointer;box-shadow:0 4px 0 #D9B27C;padding:0;font-family:inherit;color:#222}
 .bb-o:active{transform:translateY(2px)}
 .bb-o small{display:block;font-size:.7rem;font-weight:900;margin-top:-6px;color:#555}
 .bb-pad{display:grid;grid-template-columns:repeat(4,56px);gap:8px}
-.bb-pad button{height:56px;border-radius:14px;border:3px solid #0b0320;background:#ffd23f;font-size:1.6rem;font-weight:900;cursor:pointer;padding:0}
-.bb-swipe{width:min(100%,300px);height:84px;border-radius:20px;border:4px dashed #ffd23f;display:flex;align-items:center;justify-content:center;font-size:3rem;background:rgba(255,255,255,.08)}
+.bb-pad button{height:56px;border-radius:14px;border:3px solid #D9B27C;background:#FFD95E;font-size:1.6rem;font-weight:900;cursor:pointer;padding:0}
+.bb-swipe{width:min(100%,300px);height:84px;border-radius:20px;border:4px dashed #FFD95E;display:flex;align-items:center;justify-content:center;font-size:3rem;background:rgba(255,255,255,.08)}
 .bb-wait{font-weight:800;opacity:.9;text-align:center}
-.bb-lock{color:#ff8a8a}
+.bb-lock{color:#F58E84}
 @media (orientation:landscape) and (max-height:520px){
   .bb{flex-direction:row}
   .bb-panel{width:250px;min-height:0;margin-right:86px;padding:6px 6px 28px}
@@ -133,7 +133,7 @@ export class BombClient implements ClientGame {
       const p = this.pad[ev.p]; const pl = this.ctx.players[ev.p];
       this.ctx.audio.sfx('explode'); if (!this.reduced) this.shake = 0.5;
       this.flash = this.reduced ? 0 : 0.35; if (p) this.boomFx = { x: p.x, y: p.y, t: 0 };
-      if (p) for (let i = 0; i < (this.reduced ? 10 : 36); i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 260; this.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.8 + Math.random() * 0.5, c: ['#ff4d3d', '#F5C242', '#fff3b0'][i % 3], r: 3 + Math.random() * 5 }); }
+      if (p) for (let i = 0; i < (this.reduced ? 10 : 36); i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 260; this.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.8 + Math.random() * 0.5, c: ['#F58E84', '#F5C242', '#FFD95E'][i % 3], r: 3 + Math.random() * 5 }); }
       this.banner = `💥 ${pl?.name ?? ''} ist raus!`; this.bannerT = 1.8;
       if (ev.p === this.myIdx) this.ctx.haptics([300, 60, 200]);
     }
@@ -216,24 +216,25 @@ export class BombClient implements ClientGame {
     g.clearRect(0, 0, this.w, this.h);
     if (this.shake > 0) g.translate((Math.random() - 0.5) * 14 * this.shake, (Math.random() - 0.5) * 14 * this.shake);
     // players
+    g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < n; i++) {
       const pl = this.ctx.players[i], pos = this.pad[i]; if (!pos) continue;
       const out = s.o.includes(i), hold = s.st === 1 && s.h === i;
       g.globalAlpha = out ? 0.35 : 1;
       g.beginPath(); g.arc(pos.x, pos.y, r * 1.08, 0, 7);
-      if (hold) { g.lineWidth = 5; g.strokeStyle = '#E8825A'; g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]); }
+      if (hold) { g.lineWidth = 5; g.strokeStyle = '#F58E84'; g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]); }
       drawFigure(g, pl, pos.x, pos.y, r * 0.95);
-      if (out) { g.font = `900 ${Math.round(r * 1.2)}px system-ui`; g.fillStyle = '#ff6b6b'; g.fillText('✖', pos.x, pos.y); }
+      if (out) { g.font = `900 ${Math.round(r * 1.2)}px system-ui`; g.fillStyle = '#F58E84'; g.fillText('✖', pos.x, pos.y); }
       g.globalAlpha = out ? 0.5 : 1;
       g.fillStyle = i === this.myIdx ? '#B5672B' : '#2B211C';
-      fitText(g, i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 10, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9 });
+      fitText(g, i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 14, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9 });
       g.globalAlpha = 1;
     }
     // bomb
     if (s.st === 1 && s.h >= 0 && this.pad[s.h]) {
       const t = this.pad[s.h];
       const cx = this.w / 2 - (this.w < 500 ? 36 : 0), cy = this.h / 2;
-      const tx = t.x + (cx - t.x) * 0.32, ty = t.y + (cy - t.y) * 0.32;
+      const tx = t.x + (cx - t.x) * 0.44, ty = t.y + (cy - t.y) * 0.44;
       const k = Math.min(1, this.age / 14);
       this.bx += (tx - this.bx) * Math.min(1, 14 * (1 / 60)); this.by += (ty - this.by) * Math.min(1, 14 * (1 / 60));
       const wob = this.reduced ? 0 : Math.sin(this.time * (8 + 24 * k)) * (2 + 6 * k);

@@ -73,7 +73,7 @@ export class SchleimClient implements ClientGame {
         const b = document.createElement('button');
         b.textContent = label;
         b.setAttribute('aria-label', side === 'left' ? 'Links' : 'Rechts');
-        b.style.cssText = `position:absolute;${side}:calc(10px + env(safe-area-inset-${side},0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:4px solid #0b0320;background:rgba(125,255,79,.55);color:#0b0320;font:900 40px ${FONT};box-shadow:0 5px 0 #0b0320;touch-action:none;user-select:none;-webkit-user-select:none;z-index:6;cursor:pointer;`;
+        b.style.cssText = `position:absolute;${side}:calc(10px + env(safe-area-inset-${side},0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:4px solid #D9B27C;background:rgba(168,230,188,.85);color:#0b0320;font:900 40px ${FONT};box-shadow:0 5px 0 #D9B27C;touch-action:none;user-select:none;-webkit-user-select:none;z-index:6;cursor:pointer;`;
         const down = (e: Event) => { e.preventDefault(); e.stopPropagation(); this.turnRel(turn); };
         b.addEventListener('pointerdown', down);
         this.offs.push(() => b.removeEventListener('pointerdown', down));
@@ -173,9 +173,9 @@ export class SchleimClient implements ClientGame {
   private lastScore = 0;
 
   private onDeath(i: number, c: CS): void {
-    const col = this.ctx.players[i]?.color ?? '#7dff4f';
+    const col = this.ctx.players[i]?.color ?? '#A8E6BC';
     this.splat(c.px, c.py, col, this.reduced ? 6 : 26);
-    if (i === this.myIdx) { this.ctx.audio.sfx('explode', { volume: 0.8 }); this.ctx.haptics([60, 30, 120]); this.shake = this.reduced ? 0 : 0.4; this.floatAt(c.px, c.py - 1, '-5', '#ff5d5d'); }
+    if (i === this.myIdx) { this.ctx.audio.sfx('explode', { volume: 0.8 }); this.ctx.haptics([60, 30, 120]); this.shake = this.reduced ? 0 : 0.4; this.floatAt(c.px, c.py - 1, '-5', '#F58E84'); }
     else if (this.visible(c.px, c.py)) this.ctx.audio.sfx('pop', { volume: 0.2, pitch: 0.8 });
   }
 
@@ -216,7 +216,7 @@ export class SchleimClient implements ClientGame {
     if (me) {
       if (me.score > this.lastScore && this.lastScore >= 0 && me.alive && this.got) {
         const d = me.score - this.lastScore;
-        if (d >= 4) { this.ctx.audio.sfx('coin', { volume: 0.6 }); this.ctx.haptics(15); this.floatAt(me.px, me.py - 1, `+${d}`, '#ffd23f'); }
+        if (d >= 4) { this.ctx.audio.sfx('coin', { volume: 0.6 }); this.ctx.haptics(15); this.floatAt(me.px, me.py - 1, `+${d}`, '#FFD95E'); }
       }
       this.lastScore = me.score;
     }
@@ -240,14 +240,14 @@ export class SchleimClient implements ClientGame {
     if (board) g.drawImage(board, 0, 0, size * cp, size * cp);
     else { g.fillStyle = '#CBE9D6'; g.fillRect(0, 0, size * cp, size * cp); }
     // wall (slime border)
-    g.lineWidth = Math.max(4, cp * 0.5); g.strokeStyle = '#7dff4f'; g.globalAlpha = 0.8; g.strokeRect(-g.lineWidth / 2, -g.lineWidth / 2, size * cp + g.lineWidth, size * cp + g.lineWidth); g.globalAlpha = 1;
+    g.lineWidth = Math.max(4, cp * 0.5); g.strokeStyle = '#A8E6BC'; g.globalAlpha = 0.8; g.strokeRect(-g.lineWidth / 2, -g.lineWidth / 2, size * cp + g.lineWidth, size * cp + g.lineWidth); g.globalAlpha = 1;
 
     // pickups
     for (const p of this.pickups) {
       const x = ((p % size) + 0.5) * cp, y = (((p / size) | 0) + 0.5) * cp;
       const pr = cp * (0.42 + 0.07 * Math.sin(this.time * 6 + p));
       g.fillStyle = 'rgba(255,240,120,.35)'; g.beginPath(); g.arc(x, y, pr * 2, 0, 7); g.fill();
-      g.fillStyle = '#fff36b'; g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2, cp * 0.14);
+      g.fillStyle = '#FFD95E'; g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(2, cp * 0.14);
       g.beginPath(); g.moveTo(x, y - pr * 1.4); g.quadraticCurveTo(x + pr * 1.2, y, x, y + pr); g.quadraticCurveTo(x - pr * 1.2, y, x, y - pr * 1.4); g.stroke(); g.fill();
     }
 
@@ -290,7 +290,7 @@ export class SchleimClient implements ClientGame {
       pts.push(vx + 0.5, vy + 0.5); remain -= seg; lx = vx; ly = vy;
     }
     if (pts.length < 4) return;
-    const col = this.ctx.players[i]?.color ?? '#7dff4f';
+    const col = this.ctx.players[i]?.color ?? '#A8E6BC';
     const w = cp;
     g.lineCap = 'round'; g.lineJoin = 'round';
     g.globalAlpha = c.ghost ? 0.4 + 0.2 * Math.sin(this.time * 20) : 1;
@@ -312,11 +312,11 @@ export class SchleimClient implements ClientGame {
   private drawHead(i: number, cp: number): void {
     const c = this.sn[i], g = this.g, p = this.ctx.players[i];
     const x = (c.px + 0.5) * cp, y = (c.py + 0.5) * cp;
-    const r = cp * 0.62;
+    const r = cp * 0.85;
     g.globalAlpha = c.ghost ? 0.5 : 1;
     if (i === this.myIdx) { g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, cp * 0.14); g.globalAlpha = 0.5 + 0.4 * Math.sin(this.time * 8); g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); g.globalAlpha = c.ghost ? 0.5 : 1; }
     const figure = cp >= 11 && !!p;
-    if (!figure) { g.fillStyle = p?.color ?? '#7dff4f'; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, cp * 0.14); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }
+    if (!figure) { g.fillStyle = p?.color ?? '#A8E6BC'; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, cp * 0.14); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }
     const [dx, dy] = DIRS[c.dir];
     if (figure && p) { drawFigure(g, p, x, y, r * 0.95); }
     else { // eyes
@@ -340,7 +340,7 @@ export class SchleimClient implements ClientGame {
     g.textAlign = 'center';
     if (!this.got) { g.fillStyle = '#fff'; fitText(g, 'Gleich geht\'s los …', W / 2, H / 2, W - 24, 22, { family: FONT }); return; }
     if (me && !me.alive && !this.ctx.isSpectator) {
-      g.fillStyle = '#ffd23f';
+      g.fillStyle = '#FFD95E';
       const t = me.respawn > 0 ? `Zurück in ${me.respawn} …` : 'Gleich zurück …';
       fitText(g, t, W / 2, H * 0.4, W - 24, Math.min(44, Math.max(28, W * 0.1)), { stroke: '#0b0320', lineWidth: 8, family: FONT });
       g.fillStyle = '#fff';

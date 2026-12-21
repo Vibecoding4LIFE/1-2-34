@@ -8,7 +8,7 @@ import { TIERS } from './words';
 
 export { rankByScore };
 
-export const PALETTE = ['#111111', '#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#ffffff'] as const;   // last = eraser (paper colour)
+export const PALETTE = ['#111111', '#F58E84', '#7DBDF0', '#43a047', '#FFD95E', '#B79BEA', '#ffffff'] as const;   // last = eraser (paper colour)
 export const WIDTHS = [0.008, 0.024] as const;
 export const COORD_MAX = 500;
 export const MAX_STROKES = 300;

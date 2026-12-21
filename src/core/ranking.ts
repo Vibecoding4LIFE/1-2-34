@@ -13,4 +13,4 @@ export function rankByScore(scores: Record<string, number>, higherIsBetter = tru
 }
 
 /** Screen areas covered by the framework over a game's `el` (CSS px): HUD strip on top, live ranking on the right. */
-export const OVERLAY = { top: 0, right: 90 } as const;
+export const OVERLAY = { top: 0, right: 8 } as const;

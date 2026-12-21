@@ -75,7 +75,7 @@ const wortblitz: GameModule = {
     durationSec: 60,
     netMode: 'parallel',
     controls: { kind: ['tap', 'keys'], hint: 'Tippe Buchstaben, dann ✔ Senden', keyboardHint: 'Tippen, Enter = senden, Leertaste = mischen' },
-    theme: { bg: '#1b2a49', accent: '#ffd23f' },
+    theme: { bg: '#1b2a49', accent: '#FFD95E' },
     music: { bpm: 126, mood: 'funky' },
   },
   createHost: () => new WortblitzHost(),

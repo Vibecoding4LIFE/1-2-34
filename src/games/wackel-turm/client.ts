@@ -11,7 +11,7 @@ import { BLOCK_H, HALF, MIN_HOLD_MS, W0, blockPos, canDrop, dropBlock, makeLevel
 interface Placed { cx: number; w: number; type: number; landT: number }
 interface Debris { x: number; y: number; w: number; vx: number; vy: number; rot: number; vr: number; type: number; life: number }
 
-const COL = ['#ffb02e', '#ff4d5e', '#35d0c4'];
+const COL = ['#FFB46E', '#F58E84', '#7DBDF0'];
 const DARK = ['#a85f00', '#8a1020', '#12766e'];
 
 export class TowerClient implements ClientGame {
@@ -99,7 +99,7 @@ export class TowerClient implements ClientGame {
     if (r.kind === 'perfect') {
       a.sfx('coin', { pitch: 1 + 0.07 * Math.min(8, tw.streak) }); this.ctx.haptics([12, 20, 12]);
       this.flash = this.reduced ? 0 : 0.35;
-      this.floats.add(sx, this.screenY(topY) - 30, tw.streak > 1 ? `PERFEKT x${tw.streak}` : 'PERFEKT!', '#ffe14a');
+      this.floats.add(sx, this.screenY(topY) - 30, tw.streak > 1 ? `PERFEKT x${tw.streak}` : 'PERFEKT!', '#FFD95E');
     } else {
       const lo = r.newCx - r.newW / 2, hi = r.newCx + r.newW / 2;
       const left = r.x > r.oldCx ? hi : r.x - r.oldW / 2, right = r.x > r.oldCx ? r.x + r.oldW / 2 : lo;
@@ -176,7 +176,7 @@ export class TowerClient implements ClientGame {
     g.fillStyle = '#6b5a2e'; g.fillRect(0, gy, W, 10);
     // hazard tape
     g.save(); g.beginPath(); g.rect(0, gy + 10, W, 14); g.clip();
-    for (let x = -20; x < W + 20; x += 28) { g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x, gy + 24); g.lineTo(x + 14, gy + 24); g.lineTo(x + 28, gy + 10); g.lineTo(x + 14, gy + 10); g.fill(); }
+    for (let x = -20; x < W + 20; x += 28) { g.fillStyle = '#FFD95E'; g.beginPath(); g.moveTo(x, gy + 24); g.lineTo(x + 14, gy + 24); g.lineTo(x + 28, gy + 10); g.lineTo(x + 14, gy + 10); g.fill(); }
     g.restore();
     // base platform
     const bw = W0 * s, bx = this.worldX(0) - bw / 2;
@@ -285,7 +285,7 @@ export class TowerClient implements ClientGame {
     if (tw.over) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       { const bw = Math.min(W - 80, 300); g.fillStyle = 'rgba(11,3,32,.6)'; g.beginPath(); g.roundRect((W - OVERLAY.right * 0.4) / 2 - bw / 2, H * 0.3 - 28, bw, 100, 14); g.fill(); }
-      outlinedText(g, 'Turm gekippt!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(40, W / 9), '#ff7a8a', '#0b0320', W - 110);
+      outlinedText(g, 'Turm gekippt!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, Math.min(40, W / 9), '#F58E84', '#0b0320', W - 110);
       const cx = (W - OVERLAY.right * 0.4) / 2; g.fillStyle = '#fff'; fitText(g, this.msg, cx, H * 0.3 + 36, W - 110, big ? 20 : 17, { weight: 700 }); // while waiting: provisional place by height and how many are still building
       const n = this.hs.length, building = this.hs.filter((_, i) => !(this.overMask & (1 << i))).length;
       const place = 1 + this.hs.filter((x) => x > tw.h).length;

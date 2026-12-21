@@ -7,17 +7,17 @@ import { figureEl } from '../../core/figure-dom';
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const STYLE_ID = 'mb-style';
 // Okabe-Ito based colours + distinct shapes
-const COLORS = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#CC79A7', '#D55E00'];
+const COLORS = ['#FFB46E', '#7DBDF0', '#7FCF97', '#FFD95E', '#F285A8', '#B79BEA'];
 const SHAPES = ['▲', '●', '■', '◆', '★', '⬢'];
 const CSS = `
 .mb-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 10px calc(30px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-.mb-top{display:flex;flex-direction:column;gap:6px;padding-right:94px}
+.mb-top{display:flex;flex-direction:column;gap:6px;padding-right:4px}
 .mb-msg{font-weight:900;font-size:clamp(18px,4.6vmin,30px);min-height:1.3em}
 @media (max-width:520px){.mb-msg{min-height:2.6em;line-height:1.25}}
 .mb-prog{display:flex;gap:4px;flex-wrap:wrap;min-height:16px}
 .mb-prog i{width:14px;height:14px;border-radius:50%;background:#ffffff33;border:2px solid #fff6}
-.mb-prog i.ok{background:#2ee6a6;border-color:#fff}
-.mb-prog i.bad{background:#ff5d6c;border-color:#fff}
+.mb-prog i.ok{background:#7FCF97;border-color:#fff}
+.mb-prog i.bad{background:#F58E84;border-color:#fff}
 .mb-chips{display:flex;flex-wrap:wrap;gap:4px}
 .mb-chip{position:relative;width:34px;height:34px;border-radius:10px;background:#ffffff1c;display:flex;align-items:center;justify-content:center;font-size:19px}
 .mb-chip b{position:absolute;right:-3px;bottom:-5px;font-size:13px;text-shadow:0 0 3px #000}
@@ -26,9 +26,9 @@ const CSS = `
 .mb-board.p4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .mb-board.p6{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr}
 @media (max-aspect-ratio:3/4){.mb-board.p6{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr}}
-.mb-pad{border:5px solid #0b0320;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:clamp(44px,13vmin,110px);color:#0b0320;cursor:pointer;touch-action:none;filter:brightness(.55) saturate(.8);transition:filter .08s,transform .08s;box-shadow:0 6px 0 #0b0320;min-height:44px;position:relative}
+.mb-pad{border:5px solid #D9B27C;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:clamp(44px,13vmin,110px);color:#0b0320;cursor:pointer;touch-action:none;filter:saturate(.55) brightness(.9);transition:filter .08s,transform .08s;box-shadow:0 6px 0 #D9B27C;min-height:44px;position:relative}
 .mb-pad span{pointer-events:none;opacity:.85}
-.mb-pad.lit{filter:brightness(1.25) saturate(1.2);transform:scale(1.04);box-shadow:0 0 36px 8px #fff9,0 6px 0 #0b0320}
+.mb-pad.lit{filter:saturate(1.5) brightness(1.06);transform:scale(1.05);border-color:#FFF9EE!important;box-shadow:0 0 0 6px #F5C242,0 10px 0 4px #D9B27C!important;z-index:1}
 .mb-pad.dis{cursor:default}
 .mb-pad .nr{position:absolute;left:10px;top:4px;font-size:16px;font-weight:900;opacity:.7}
 html.rm .mb-pad,html.rm .mb-pad.lit{transition:none;transform:none}

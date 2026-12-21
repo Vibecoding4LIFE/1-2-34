@@ -4,17 +4,17 @@ import { COLORS, FREEZE_MS, MIN_ANSWER_MS, correctChoice, scoreAnswer, type Item
 
 const CSS = `
 .fc-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:10px 12px 40px;box-sizing:border-box;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.fc-root{padding-right:96px}
+.fc-root{padding-right:4px}
 .fc-main{max-width:1000px;width:100%;margin:0 auto}
 .fc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:17px;min-height:28px}
 .fc-top span:empty{display:none}
-.fc-top span{background:rgba(255,255,255,.1);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.fc-top span{background:rgba(255,249,238,.8);padding:3px 10px;border-radius:99px;white-space:nowrap}
 .fc-main{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
-.fc-card{flex:1.1;min-height:120px;border-radius:26px;background:#120a26;border:4px solid #4b3a86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;transition:border-color .1s;container-type:inline-size;min-width:0}
-.fc-card.ok{border-color:#2fe071;box-shadow:0 0 24px #2fe07188}
-.fc-card.bad{border-color:#ff3d52;box-shadow:0 0 24px #ff3d5288;animation:fcshake .3s}
+.fc-card{flex:1.1;min-height:120px;border-radius:26px;background:#FFF9EE;border:4px solid #D9B27C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;transition:border-color .1s;container-type:inline-size;min-width:0}
+.fc-card.ok{border-color:#7FCF97;box-shadow:0 0 24px #7FCF9788}
+.fc-card.bad{border-color:#F58E84;box-shadow:0 0 24px #F58E8488;animation:fcshake .3s}
 @keyframes fcshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.fc-cue{font-weight:900;font-size:16px;letter-spacing:.04em;padding:4px 14px;border-radius:99px;background:#4b3a86;color:#fff}
+.fc-cue{font-weight:900;font-size:16px;letter-spacing:.04em;padding:4px 14px;border-radius:99px;background:#FBE2BE;color:#fff}
 .fc-cue.word{background:#fff;color:#1c1038}
 .fc-word{font-weight:900;font-size:min(22vw,22vh,120px);font-size:min(22vh,120px,27cqw);max-width:100%;line-height:1.2;letter-spacing:.02em;text-shadow:0 4px 0 rgba(0,0,0,.45)}
 .fc-mark{font-size:34px;line-height:1;height:34px;color:#fff;opacity:.95}
@@ -116,7 +116,7 @@ export class ChaosView {
     this.card.classList.remove('ok', 'bad'); void this.card.offsetWidth;
     this.card.classList.add(ok ? 'ok' : 'bad');
     const pop = document.createElement('div');
-    pop.className = 'fc-pop'; pop.style.color = ok ? '#2fe071' : '#ff3d52'; pop.textContent = (delta > 0 ? '+' : '') + delta;
+    pop.className = 'fc-pop'; pop.style.color = ok ? '#7FCF97' : '#F58E84'; pop.textContent = (delta > 0 ? '+' : '') + delta;
     this.card.append(pop); setTimeout(() => pop.remove(), 650);
     clearTimeout(this.cardTimer);
     this.cardTimer = window.setTimeout(() => this.card.classList.remove('ok', 'bad'), 350);

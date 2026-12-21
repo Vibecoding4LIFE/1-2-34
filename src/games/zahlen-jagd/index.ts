@@ -120,7 +120,7 @@ const zahlenJagd: GameModule = {
     durationSec: 60,
     netMode: 'parallel',
     controls: { kind: ['tap'], hint: 'Tippe 1, 2, 3 … der Reihe nach' },
-    theme: { bg: '#0d2a3a', accent: '#ffb02e' },
+    theme: { bg: '#0d2a3a', accent: '#FFB46E' },
     music: { bpm: 140, mood: 'hype' },
   },
   createHost: () => new HuntHost(),

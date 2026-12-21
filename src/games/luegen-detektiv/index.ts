@@ -88,7 +88,7 @@ const luegenDetektiv: GameModule = {
     durationSec: 90,
     netMode: 'shared',
     controls: { kind: ['tap', 'choice'], hint: 'Wahr oder gelogen? Tippe deine Wahl.', keyboardHint: 'W = wahr, G = gelogen' },
-    theme: { bg: '#2b1b3d', accent: '#ff9f1c' },
+    theme: { bg: '#2b1b3d', accent: '#FFB46E' },
     music: { bpm: 100, mood: 'tense' },
   },
   createHost: () => new LuegenHost(),

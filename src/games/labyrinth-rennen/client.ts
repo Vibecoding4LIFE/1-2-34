@@ -226,7 +226,7 @@ export class MazeClient implements ClientGame {
     }
     g.lineCap = 'round'; g.lineJoin = 'round';
     const hc = document.documentElement.classList.contains('hc');
-    const passes: [number, string][] = this.lowQ ? [[0.1, hc ? '#ffffff' : '#52eaff']] : [[0.4, 'rgba(25,227,255,.10)'], [0.22, 'rgba(25,227,255,.22)'], [hc ? 0.14 : 0.09, hc ? '#ffffff' : '#7df3ff']];
+const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16, '#D9B27C']] : [[0.3, 'rgba(117,89,95,.16)'], [0.2, '#D9B27C'], [0.08, '#FFF1DC']]; // card strips standing on the floor
     for (const [w, c] of passes) { g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
     void s;
   }
@@ -257,10 +257,10 @@ export class MazeClient implements ClientGame {
       g.stroke(); g.globalAlpha = 1;
     }
     // start ring + goal
-    const [stx, sty] = this.pos(m.start); g.strokeStyle = '#4dffa0'; g.lineWidth = 0.08; g.beginPath(); g.arc(stx, sty, 0.34, 0, 7); g.stroke();
+    const [stx, sty] = this.pos(m.start); g.strokeStyle = '#A8E6BC'; g.lineWidth = 0.08; g.beginPath(); g.arc(stx, sty, 0.34, 0, 7); g.stroke();
     const [gx, gy] = this.pos(m.goal), pulse = 1 + Math.sin(this.time * 5) * 0.08;
-    g.fillStyle = 'rgba(255,60,200,.28)'; g.beginPath(); g.arc(gx, gy, 0.62 * pulse, 0, 7); g.fill();
-    g.strokeStyle = '#ff4fd8'; g.lineWidth = 0.1; g.beginPath(); g.arc(gx, gy, 0.4 * pulse, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(245,194,66,.35)'; g.beginPath(); g.arc(gx, gy, 0.62 * pulse, 0, 7); g.fill();
+    g.strokeStyle = '#F285A8'; g.lineWidth = 0.1; g.beginPath(); g.arc(gx, gy, 0.4 * pulse, 0, 7); g.stroke();
     g.font = `${0.62}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('🏁', gx, gy + 0.04);
     // exits hint while standing still at a junction
     if (this.to < 0 && !this.finishedAt && !this.ctx.isSpectator) {
@@ -286,15 +286,15 @@ export class MazeClient implements ClientGame {
       if (this.bump > 0) { this.bump -= dt; mx += (Math.random() - 0.5) * 0.06; }
       const me = pl[this.myIdx];
       g.strokeStyle = '#fff'; g.globalAlpha = 0.5 + 0.3 * Math.sin(this.time * 8); g.lineWidth = 0.07; g.beginPath(); g.arc(mx, my, 0.5, 0, 7); g.stroke(); g.globalAlpha = 1;
-      drawFigure(g, me, mx, my, 0.3);
+      drawFigure(g, me, mx, my, 0.36);
     }
     g.restore();
     g.setTransform(d, 0, 0, d, 0, 0);
     if (this.finishedAt) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      outlinedText(g, 'Geschafft!', (W - 52) / 2, H * 0.5, Math.min(48, W / 8), '#7dff9a', '#0b0320', W - 100);
+      outlinedText(g, 'Geschafft!', (W - 52) / 2, H * 0.5, Math.min(48, W / 8), '#A8E6BC', '#0b0320', W - 100);
       outlinedText(g, `${(this.finishedAt / 1000).toFixed(1).replace('.', ',')} s`, (W - 52) / 2, H * 0.5 + Math.min(40, W / 10), Math.min(28, W / 13), '#fff', '#0b0320', W - 100);
-      outlinedText(g, `Platz ${this.place} von ${this.ctx.players.length}`, (W - 52) / 2, H * 0.5 + Math.min(40, W / 10) + 34, 20, '#ffd23f', '#0b0320', W - 100);
+      outlinedText(g, `Platz ${this.place} von ${this.ctx.players.length}`, (W - 52) / 2, H * 0.5 + Math.min(40, W / 10) + 34, 20, '#FFD95E', '#0b0320', W - 100);
     }
     void s;
   }

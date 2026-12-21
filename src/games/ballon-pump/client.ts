@@ -82,13 +82,13 @@ export class BalloonClient implements ClientGame {
     this.btnBar.style.cssText = 'position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:6;';
     const mk = (label: string, bg: string, flex: number) => {
       const b = document.createElement('button');
-      b.textContent = label; b.className = bg === '#ffd23f' ? 'pbtn yy' : 'pbtn mm';
-      b.style.cssText = `flex:${flex};min-height:72px;border-radius:26px;border:4px solid #0b0320;background:${bg};color:#0b0320;font:900 22px ${FONT};box-shadow:0 6px 0 #0b0320;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;`;
+      b.textContent = label; b.className = bg === '#FFD95E' ? 'pbtn yy' : 'pbtn mm';
+      b.style.cssText = `flex:${flex};min-height:72px;border-radius:26px;border:4px solid #D9B27C;background:${bg};color:#0b0320;font:900 22px ${FONT};box-shadow:0 6px 0 #D9B27C;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;`;
       b.disabled = ctx.isSpectator;
       return b;
     };
-    this.pumpBtn = mk('💨 PUMPEN', '#ffd23f', 1.5);
-    this.bankBtn = mk('✅ SICHERN', '#22e3a0', 1);
+    this.pumpBtn = mk('💨 PUMPEN', '#FFD95E', 1.5);
+    this.bankBtn = mk('✅ SICHERN', '#7FCF97', 1);
     this.btnBar.append(this.pumpBtn, this.bankBtn);
     this.root.appendChild(this.btnBar);
 
@@ -177,8 +177,8 @@ export class BalloonClient implements ClientGame {
       if (v) v.bankFlash = 1;
       this.ctx.audio.sfx('coin', { pitch: 1 + Math.min(0.6, (m.v ?? 0) / 120) });
       this.ctx.haptics(25);
-      this.floatText(lay.cx, lay.cy - lay.r, `+${m.v}`, '#22e3a0', 34);
-      this.confetti(lay.cx, lay.cy, 18, ['#ffd23f', '#22e3a0', '#ffffff']);
+      this.floatText(lay.cx, lay.cy - lay.r, `+${m.v}`, '#7FCF97', 34);
+      this.confetti(lay.cx, lay.cy, 18, ['#FFD95E', '#7FCF97', '#ffffff']);
     } else if (m.k === 'x') {
       this.burstMain(lay);
       this.myBid = m.bid; this.myN = 0; this.myStrain = 0; this.inflight = 0; this.pending = 0; this.lockT = 1.0;
@@ -187,8 +187,8 @@ export class BalloonClient implements ClientGame {
   }
 
   private burstMain(lay: { cx: number; cy: number; r: number }): void {
-    const c = this.ctx.players[this.myIdx]?.color ?? '#ff4f8b';
-    this.confetti(lay.cx, lay.cy, 70, [c, shade(c, 0.5), '#ffffff', '#ffd23f']);
+    const c = this.ctx.players[this.myIdx]?.color ?? '#F285A8';
+    this.confetti(lay.cx, lay.cy, 70, [c, shade(c, 0.5), '#ffffff', '#FFD95E']);
     this.shake = this.reduced ? 0 : 0.5;
     this.bang = 1;
     this.ctx.audio.sfx('explode');
@@ -220,7 +220,7 @@ export class BalloonClient implements ClientGame {
       const v = this.vis[i];
       const cell = lay.minis[i];
       if (bursts > p.bursts && cell) { this.confetti(cell.x, cell.y, 14, [this.ctx.players[i].color, '#ffffff']); v.pop = 1; this.ctx.audio.sfx('pop', { volume: 0.25, pitch: 1.2 }); }
-      if (banked > p.banked && cell) { v.bankFlash = 1; this.floatText(cell.x, cell.y - 14, `+${banked - p.banked}`, '#22e3a0', 18); }
+      if (banked > p.banked && cell) { v.bankFlash = 1; this.floatText(cell.x, cell.y - 14, `+${banked - p.banked}`, '#7FCF97', 18); }
       p.banked = banked; p.n = n; p.bid = bid; p.strain = strain; p.bursts = bursts;
     });
   }
@@ -274,7 +274,7 @@ export class BalloonClient implements ClientGame {
     const g = this.g, W = this.cw(), H = this.ch();
     g.lineJoin = 'round';
     const lay = this.layout();
-    const acc = this.ctx.players[lay.focus]?.color ?? '#ff4f8b';
+    const acc = this.ctx.players[lay.focus]?.color ?? '#F285A8';
 
     // smooth sizes
     this.pl.forEach((p, i) => {
@@ -307,7 +307,7 @@ export class BalloonClient implements ClientGame {
       if (v.pop > 0.6) { const bs = sprite('bal_02_ballon_geplatzt'); if (bs) { const sz = r * (2.6 + 1.6 * (1 - v.pop) * 2.5); g.globalAlpha = Math.min(1, (v.pop - 0.5) * 3); g.drawImage(bs, c.x - sz / 2, c.y - sz / 2, sz, sz); g.globalAlpha = 1; } }
       if (v.pop <= 0.6) this.drawBalloon(c.x, c.y + 2, r, pl.color, i, p.strain > 0, v.wob + this.time * 3, 0, pl, v.pop > 0 ? 0 : 1);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = v.bankFlash > 0 ? '#22e3a0' : '#fff';
+      g.fillStyle = v.bankFlash > 0 ? '#7FCF97' : '#fff';
       fitText(g, String(p.banked), c.x, c.y + 28, 54, 17, { stroke: '#0b0320', lineWidth: 4, family: FONT, minPx: 11 });
       if (i === leaderIdx && p.banked > 0) { g.font = `16px ${FONT}`; g.fillText('👑', c.x - r - 4, c.y - r + 2); }
     });
@@ -340,7 +340,7 @@ export class BalloonClient implements ClientGame {
       this.bang = Math.max(0, this.bang - dt * 1.4);
       const s = 1 + (1 - this.bang) * 0.6;
       g.save(); g.translate(lay.cx, lay.cy); g.rotate(-0.12); g.scale(s, s); g.globalAlpha = Math.min(1, this.bang * 2);
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffd23f';
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FFD95E';
       fitText(g, 'PENG!', 0, 0, Math.max(60, (W - 100) / s), Math.min(W * 0.2, 84), { stroke: '#0b0320', lineWidth: 9, family: FONT }); g.restore();
     }
 
@@ -352,7 +352,7 @@ export class BalloonClient implements ClientGame {
     const sw = Math.max(80, W - 24), sp = H < 420 ? 17 : 20;
     fitText(g, label, lay.cx, lay.btnTop - 4, sw, sp, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
     if (this.left > 0 && this.left <= 6 && this.shownN() > 0 && !this.ctx.isSpectator) {
-      g.fillStyle = '#ff5d5d'; const t = 'Gleich vorbei – sichern!';
+      g.fillStyle = '#F58E84'; const t = 'Gleich vorbei – sichern!';
       fitText(g, t, lay.cx, lay.btnTop - 30, sw, sp, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
     }
     this.pumpBtn.style.opacity = this.lockT > 0 ? '0.55' : '1';

@@ -185,7 +185,7 @@ const ampelReflex: GameModule = {
     durationSec: 40,
     netMode: 'parallel',
     controls: { kind: ['tap'], hint: 'Tippe erst bei Grün!', keyboardHint: 'Leertaste' },
-    theme: { bg: '#10202b', accent: '#33e06a' },
+    theme: { bg: '#10202b', accent: '#7FCF97' },
     music: { bpm: 112, mood: 'tense' },
   },
   createHost: () => new AmpelHost(),

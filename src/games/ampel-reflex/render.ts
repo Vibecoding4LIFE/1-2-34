@@ -11,7 +11,7 @@ export interface AmpelSnap {
 }
 
 const FAKE_MS = 560;
-const COL = { red: '#ff3b3b', yellow: '#ffd23a', green: '#33e06a', blue: '#3a9bff', off: '#26303a' };
+const COL = { red: '#F58E84', yellow: '#FFD95E', green: '#7FCF97', blue: '#7DBDF0', off: '#26303a' };
 
 export class AmpelView {
   private g: CanvasRenderingContext2D;
@@ -156,7 +156,7 @@ export class AmpelView {
       else { main = `${this.mine.ms} ms`; sub = this.mine.ms < 250 ? 'Blitzschnell!' : this.mine.ms < 400 ? 'Stark!' : 'Geht schneller!'; mc = '#1F8A4C'; }
     } else if (live) { main = 'JETZT!'; mc = '#1F8A4C'; sub = 'Tippen!'; }
     else if (fake && fake[1] === 2) { main = 'Grün?'; mc = '#C23B3B'; sub = 'Nicht reinfallen …'; }
-    else if (fake && fake[1] === 3) { main = 'Blau?'; mc = '#2F6FC0'; sub = 'Nicht reinfallen …'; }
+    else if (fake && fake[1] === 3) { main = 'Blau?'; mc = '#7DBDF0'; sub = 'Nicht reinfallen …'; }
     else { main = 'Warten …'; sub = 'Nicht zu früh tippen!'; mc = '#7A4E00'; }
     const fs = Math.max(30, Math.min(56, w / 9));
     const tw = Math.max(60, (side ? w - padR - wl : w - padR) - 16);

@@ -45,7 +45,7 @@ const schaetzDuell: GameModule = {
     durationSec: 75,
     netMode: 'shared',
     controls: { kind: ['choice', 'keys'], hint: 'Tippe deine Schätzung ein und bestätige mit OK', keyboardHint: 'Zifferntasten, Enter = OK' },
-    theme: { bg: '#102a43', accent: '#2ee6a6' },
+    theme: { bg: '#102a43', accent: '#7FCF97' },
     music: { bpm: 112, mood: 'chill' },
   },
   createHost: () => new DuelHost(),

@@ -11,7 +11,7 @@ import type { FigureLike } from '../../core/figure';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const SHAPES = ['▲', '●', '■', '◆'];
-const COLORS = ['#ff5d6c', '#3ea6ff', '#ffc531', '#34d58c'];
+const COLORS = ['#F58E84', '#A6DAF7', '#FFD95E', '#7FCF97'];
 const STYLE_ID = 'qr-style';
 const CSS = `
 .qr-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -22,18 +22,18 @@ const CSS = `
 .qr-cat{background:#ffffff22;border-radius:999px;padding:3px 10px}
 .qr-q{font-weight:900;font-size:clamp(20px,5.2vmin,34px);line-height:1.15;min-height:2.4em;display:flex;align-items:center;text-wrap:balance}
 .qr-timer{height:12px;border-radius:8px;background:#ffffff26;overflow:hidden;flex:none}
-.qr-timer i{display:block;height:100%;width:100%;transform-origin:left center;background:#ffd23f}
+.qr-timer i{display:block;height:100%;width:100%;transform-origin:left center;background:#FFD95E}
 .qr-ans{flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:8px}
-.qr-a{position:relative;display:flex;align-items:center;gap:10px;border:4px solid #0b0320;border-radius:18px;padding:6px 12px;font:800 clamp(17px,4.4vmin,26px)/1.15 ${FONT};color:#0b0320;text-align:left;min-height:48px;box-shadow:0 5px 0 #0b0320;cursor:pointer;touch-action:manipulation;transition:transform .08s,opacity .2s}
-.qr-a:active{transform:translateY(3px);box-shadow:0 2px 0 #0b0320}
+.qr-a{position:relative;display:flex;align-items:center;gap:10px;border:4px solid #D9B27C;border-radius:18px;padding:6px 12px;font:800 clamp(17px,4.4vmin,26px)/1.15 ${FONT};color:#0b0320;text-align:left;min-height:48px;box-shadow:0 5px 0 #D9B27C;cursor:pointer;touch-action:manipulation;transition:transform .08s,opacity .2s}
+.qr-a:active{transform:translateY(3px);box-shadow:0 2px 0 #D9B27C}
 .qr-a .sh{font-size:1.25em;width:1.3em;text-align:center;flex:none}
 .qr-a .tx{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
-.qr-a .vt{flex:none;white-space:nowrap;font-size:.8em;background:#0b032022;border-radius:999px;padding:1px 8px}
+.qr-a .vt{flex:none;white-space:nowrap;font-size:.8em;background:#FBE2BE;border-radius:999px;padding:1px 8px}
 .qr-a.dim{opacity:.45}
 .qr-a.sel{outline:5px solid #fff;outline-offset:2px}
-.qr-a.ok{background:#34d58c !important;opacity:1}
+.qr-a.ok{background:#7FCF97 !important;opacity:1}
 .qr-a.bad{opacity:.5}
-.qr-a.mine-bad{background:#ff5d6c !important;opacity:1}
+.qr-a.mine-bad{background:#F58E84 !important;opacity:1}
 @media (min-aspect-ratio:6/5){
  .qr-root{flex-direction:row}
  .qr-sky{flex:0 0 36%}
@@ -41,7 +41,7 @@ const CSS = `
  .qr-a{font-size:clamp(15px,3.6vmin,22px);gap:8px;padding:6px 10px}
  .qr-a .vt{font-size:.7em;padding:1px 6px}
  .qr-main{padding-top:10px}
- .qr-head,.qr-q,.qr-timer{margin-right:94px}
+ .qr-head,.qr-q,.qr-timer{margin-right:4px}
 }
 @media (max-height:640px) and (max-aspect-ratio:6/5){
  .qr-sky{flex-basis:25%}
@@ -175,6 +175,7 @@ export class QuizClient implements ClientGame {
       this.btns.forEach((b, k) => {
         b.style.display = k < this.nAns ? '' : 'none';
         b.className = 'qr-a'; b.style.background = COLORS[k];
+        (b.querySelector('.sh') as HTMLElement).textContent = SHAPES[k]; // drop the ✔/✖ of the previous question
         (b.querySelector('.tx') as HTMLElement).textContent = e.a[k] ?? '';
         const vt = b.querySelector('.vt') as HTMLElement; vt.style.display = 'none'; vt.textContent = '';
         b.disabled = this.ctx.isSpectator;
@@ -215,7 +216,7 @@ export class QuizClient implements ClientGame {
     if (this.qi >= 0 && !this.revealed) {
       const f = Math.max(0, Math.min(1, 1 - (now - this.qAt) / this.qW));
       this.timerBar.style.transform = `scaleX(${f})`;
-      this.timerBar.style.background = f < 0.25 ? '#ff5d6c' : '#ffd23f';
+      this.timerBar.style.background = f < 0.25 ? '#F58E84' : '#FFD95E';
       if (f <= 0 && this.chosen < 0) this.btns.forEach((b) => { b.disabled = true; b.classList.add('dim'); });
     } else if (this.revealed) this.timerBar.style.transform = 'scaleX(0)';
     this.drawSky(dt);
@@ -226,7 +227,7 @@ export class QuizClient implements ClientGame {
     if (w < 10 || hgt < 10) return;
     g.clearRect(0, 0, w, hgt);
     const grad = g.createLinearGradient(0, 0, 0, hgt);
-    grad.addColorStop(0, '#050b2a'); grad.addColorStop(0.6, '#1a2a78'); grad.addColorStop(1, '#ff8a4a');
+    grad.addColorStop(0, '#050b2a'); grad.addColorStop(0.6, '#1a2a78'); grad.addColorStop(1, '#FFB46E');
     g.fillStyle = grad; g.fillRect(0, 0, w, hgt);
     g.fillStyle = '#fff';
     for (const s of this.stars) {
@@ -235,7 +236,7 @@ export class QuizClient implements ClientGame {
     }
     g.globalAlpha = 1;
     // ground
-    g.fillStyle = '#10163c'; g.fillRect(0, hgt - 12, w, 12);
+    g.fillStyle = '#A8E6BC'; g.fillRect(0, hgt - 12, w, 12); g.fillStyle = '#7FCF97'; g.fillRect(0, hgt - 12, w, 3);
     const n = this.ctx.players.length;
     const padR = w > 260 ? Math.min(OVERLAY.right - 6, w * 0.22) : 0;
     const left = 10, areaW = w - left - padR - 4;
@@ -264,7 +265,7 @@ export class QuizClient implements ClientGame {
       if (f.t > 1.6) { this.floats.splice(k, 1); continue; }
       const r = this.rockets[f.idx];
       const cx = left + slot * (f.idx + 0.5), cy = base - r.y * (base - top) - rw * 2.2 - f.t * 28;
-      g.globalAlpha = Math.max(0, 1 - f.t / 1.6); g.fillStyle = '#ffe66b'; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
+      g.globalAlpha = Math.max(0, 1 - f.t / 1.6); g.fillStyle = '#FFD95E'; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
       g.strokeText(f.text, cx, cy); g.fillText(f.text, cx, cy);
     }
     g.globalAlpha = 1;

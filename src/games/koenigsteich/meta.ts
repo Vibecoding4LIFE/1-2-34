@@ -17,6 +17,6 @@ export const meta: GameMeta = {
       hint: 'Stick = rutschen, 💨 = Rempler (kurze Pause). Bleib auf dem Eis!',
       keyboardHint: 'Pfeile/WASD, Leertaste = Rempler',
     },
-    theme: { bg: '#0b2a4a', accent: '#7fdcff' },
+    theme: { bg: '#0b2a4a', accent: '#A6DAF7' },
     music: { bpm: 118, mood: 'tense' },
   };

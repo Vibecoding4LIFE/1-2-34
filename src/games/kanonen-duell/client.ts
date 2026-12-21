@@ -15,13 +15,13 @@ const STYLE_ID = 'kd-style';
 const CSS = `
 .kd-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
 .kd-view{position:relative;flex:1;min-height:0}
-.kd-panel{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#1b0d2ee6;border-top:3px solid #ff8a3d}
+.kd-panel{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#1b0d2ee6;border-top:3px solid #FFB46E}
 .kd-sl{display:flex;flex-direction:column;gap:0}
 .kd-sl label{font-weight:900;font-size:16px;display:flex;justify-content:space-between}
-.kd-sl input{width:100%;height:36px;margin:0;accent-color:#ff8a3d;touch-action:none}
-.kd-fire{grid-row:1/3;grid-column:2;min-width:96px;min-height:64px;border:4px solid #0b0320;border-radius:22px;background:linear-gradient(#ffb347,#ff5a2a);color:#2a0d00;font-weight:900;font-size:22px;box-shadow:0 5px 0 #0b0320;cursor:pointer;touch-action:manipulation}
-.kd-fire:active{transform:translateY(3px);box-shadow:0 2px 0 #0b0320}
-.kd-fire[disabled]{filter:grayscale(.7) brightness(.8);cursor:default}
+.kd-sl input{width:100%;height:36px;margin:0;accent-color:#FFB46E;touch-action:none}
+.kd-fire{grid-row:1/3;grid-column:2;min-width:96px;min-height:64px;border:4px solid #D9B27C;border-radius:22px;background:linear-gradient(#FFB46E,#F58E84);color:#2a0d00;font-weight:900;font-size:22px;box-shadow:0 5px 0 #D9B27C;cursor:pointer;touch-action:manipulation}
+.kd-fire:active{transform:translateY(3px);box-shadow:0 2px 0 #D9B27C}
+.kd-fire[disabled]{filter:none!important;background:#FBE2BE!important;cursor:default}
 .kd-msg{position:absolute;left:0;padding:0 8px;overflow-wrap:anywhere;box-sizing:border-box;right:${OVERLAY.right}px;top:44%;text-align:center;font-weight:900;font-size:clamp(22px,6vmin,44px);text-shadow:0 3px 0 #0b0320,0 0 14px #0b0320;pointer-events:none}
 @media (max-height:480px){.kd-panel{grid-template-columns:1fr 1fr auto;padding:4px 12px calc(6px + env(safe-area-inset-bottom,0px))}.kd-fire{grid-row:1;grid-column:3;min-height:52px}.kd-sl input{height:34px}}
 html.big .kd-sl label{font-size:20px}html.big .kd-fire{font-size:26px}
@@ -183,7 +183,7 @@ export class DuelClient implements ClientGame {
       const pos = shellAt(mz, { a: sh[1], p: sh[2] }, sn.w, sh[3] / 1000);
       const hit = sh[4];
       const ix = pos.x, iy = Math.max(0, pos.y);
-      this.burst(ix, iy, hit >= 0 ? 16 : 9, hit >= 0 ? '#ffb347' : '#a0764a');
+      this.burst(ix, iy, hit >= 0 ? 16 : 9, hit >= 0 ? '#FFB46E' : '#a0764a');
       if (hit >= 0) {
         this.dispHp[hit] = Math.max(0, this.dispHp[hit] - 1);
         this.pops.push({ x: ix, y: iy + 30, t: 0, text: '−1' });
@@ -238,16 +238,15 @@ export class DuelClient implements ClientGame {
     g.save();
     if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate((Math.random() - 0.5) * 8 * this.shake, (Math.random() - 0.5) * 8 * this.shake); }
     // sky
-    const sky = g.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, this.hc ? '#000' : '#2b1450'); sky.addColorStop(0.6, this.hc ? '#111' : '#a1366b'); sky.addColorStop(1, this.hc ? '#222' : '#ff9a52');
+    const sky = g.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, this.hc ? '#000' : '#CFE6F5'); sky.addColorStop(0.6, this.hc ? '#111' : '#EADFF6'); sky.addColorStop(1, this.hc ? '#222' : '#FDE8CF');
     g.fillStyle = sky; g.fillRect(-10, -10, W + 20, gy + 10);
     if (!this.hc) {
-      g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(W * 0.78 - (wrap(this.cx, this.C) * s * 0.05), gy - 90 * s - 40, 26, 0, 6.2832); g.fill();
-      // far hills (parallax)
-      g.fillStyle = '#5b2a66';
-      g.beginPath(); g.moveTo(-10, gy);
-      const off = wrap(this.cx, this.C) * s * 0.35;
-      for (let x = -10; x <= W + 10; x += 12) g.lineTo(x, gy - 28 - 22 * Math.sin((x + off) * 0.012) - 12 * Math.sin((x + off) * 0.031));
-      g.lineTo(W + 10, gy); g.fill();
+      g.fillStyle = '#FFD95E'; g.beginPath(); g.arc(W * 0.78 - (wrap(this.cx, this.C) * s * 0.05), gy - 90 * s - 40, 24, 0, 6.2832); g.fill();
+      // folded hills (parallax): each one has a lit and a shaded side
+      for (const [f, sp, hh, a, b] of [[0.18, 230, 74, '#DCCDF2', '#CDBBE9'], [0.38, 170, 46, '#CBE9CF', '#B7DDBE']] as [number, number, number, string, string][]) {
+        const off = (((this.cx * s * f) % sp) + sp) % sp;
+        for (let x = -sp - off; x < W + sp; x += sp) { g.fillStyle = a; g.beginPath(); g.moveTo(x - sp * 0.15, gy); g.lineTo(x + sp * 0.42, gy - hh); g.lineTo(x + sp * 0.55, gy); g.fill(); g.fillStyle = b; g.beginPath(); g.moveTo(x + sp * 0.42, gy - hh); g.lineTo(x + sp * 1.1, gy); g.lineTo(x + sp * 0.55, gy); g.fill(); }
+      }
     }
     // ground
     const meadow = this.hc ? null : sprite('kan_01_wiese');
@@ -319,8 +318,8 @@ export class DuelClient implements ClientGame {
       // avatar + marks
       const ar = Math.max(11, 15 * s * 1.1), ay = top - bl - ar - 6;
       drawFigure(g, pl, x, ay, ar * 0.95);
-      if (mine) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.fillText('DU', x, ay - ar - 6); g.fillText('▼', x, ay - ar + 2 + 0); }
-      if (sn.ph === 1 && sn.k[i]) { g.fillStyle = '#2ee6a6'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.font = `900 16px ${FONT}`; g.strokeText('✔', x + ar + 6, ay - ar * 0.5); g.fillText('✔', x + ar + 6, ay - ar * 0.5); }
+      if (mine) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.textAlign = 'center'; g.fillText('DU ▼', x, ay - ar - 8); }
+      if (sn.ph === 1 && sn.k[i]) { g.fillStyle = '#7FCF97'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.font = `900 16px ${FONT}`; g.strokeText('✔', x + ar + 6, ay - ar * 0.5); g.fillText('✔', x + ar + 6, ay - ar * 0.5); }
     } else {
       stand(g, 'turm_k', x, gy + 3, Math.max(44, w * 1.8));
     }

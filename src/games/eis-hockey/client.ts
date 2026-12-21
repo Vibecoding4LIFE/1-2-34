@@ -67,7 +67,7 @@ export class HockeyClient extends TeamArenaClient {
     g.beginPath();
     g.moveTo(-L + c, -Hh); g.lineTo(L - c, -Hh); g.lineTo(L, -Hh + c); g.lineTo(L, -gw); g.lineTo(L + P, -gw); g.lineTo(L + P, gw); g.lineTo(L, gw); g.lineTo(L, Hh - c);
     g.lineTo(L - c, Hh); g.lineTo(-L + c, Hh); g.lineTo(-L, Hh - c); g.lineTo(-L, gw); g.lineTo(-L - P, gw); g.lineTo(-L - P, -gw); g.lineTo(-L, -gw); g.lineTo(-L, -Hh + c); g.closePath();
-    const ice = g.createLinearGradient(0, -Hh, 0, Hh); ice.addColorStop(0, '#f3fbff'); ice.addColorStop(1, '#cfeaf7');
+    const ice = g.createLinearGradient(0, -Hh, 0, Hh); ice.addColorStop(0, '#f3fbff'); ice.addColorStop(1, '#A6DAF7');
     g.fillStyle = ice; g.fill(); { const fl = floor('eis'); if (fl) { g.save(); g.clip(); g.drawImage(fl, -L - P, -Hh, 2 * (L + P), 2 * Hh); g.restore(); } } g.lineWidth = 1.3; g.strokeStyle = '#D9B27C'; g.lineJoin = 'round'; g.stroke(); g.lineWidth = 0.75; g.strokeStyle = '#FFF9EE'; g.stroke();
     // markings
     g.lineWidth = 0.35;

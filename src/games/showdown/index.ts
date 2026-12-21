@@ -55,7 +55,7 @@ const showdown: GameModule = {
     durationSec: 70,
     netMode: 'parallel',
     controls: { kind: ['tap', 'draw', 'choice'], hint: 'Vier Mini-Aufgaben: tippen, merken, Punkt führen, Chaos', keyboardHint: 'Leertaste, Tasten 1 bis 6, Maus ziehen' },
-    theme: { bg: '#0d0a1f', accent: '#ffd23f' },
+    theme: { bg: '#0d0a1f', accent: '#FFD95E' },
     music: { bpm: 132, mood: 'epic' },
   },
   createHost: () => new ShowdownHost(),

@@ -55,7 +55,7 @@ const kartSprint: GameModule = {
       hint: 'Joystick lenkt, Gas gibt dein Kart automatisch. Drift halten und lenken = Mini-Boost beim Loslassen!',
       keyboardHint: 'Pfeile/WASD lenken, Leertaste Drift, Shift Item',
     },
-    theme: { bg: '#1b2a41', accent: '#ff4d4d' },
+    theme: { bg: '#1b2a41', accent: '#F58E84' },
     music: { bpm: 150, mood: 'hype' },
   },
   createHost: () => new KartHost(),

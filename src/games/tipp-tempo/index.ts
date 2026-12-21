@@ -51,7 +51,7 @@ const tippTempo: GameModule = {
     durationSec: 30,
     netMode: 'shared',
     controls: { kind: ['tap'], hint: 'Tippe wild auf die Fläche – Power-Ups zuerst antippen!', keyboardHint: 'Leertaste tippt, Maus für Power-Ups' },
-    theme: { bg: '#2a0d3d', accent: '#ffcf33' },
+    theme: { bg: '#2a0d3d', accent: '#FFD95E' },
     music: { bpm: 150, mood: 'hype' },
   },
   createHost: () => new TipHost(),

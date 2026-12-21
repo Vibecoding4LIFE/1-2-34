@@ -120,9 +120,9 @@ export class KoenigClient extends ArenaClient {
     }
     // floe
     const gr = g.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
-    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.75, '#d5f1ff'); gr.addColorStop(1, '#a9dcf5');
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.75, '#d5f1ff'); gr.addColorStop(1, '#A6DAF7');
     g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill();
-    g.strokeStyle = '#6fb7dc'; g.lineWidth = Math.max(3, s * 0.5); g.stroke();
+    g.strokeStyle = '#A6DAF7'; g.lineWidth = Math.max(3, s * 0.5); g.stroke();
     // cracks
     g.strokeStyle = 'rgba(90,150,190,.35)'; g.lineWidth = 1.5; g.beginPath();
     for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.3; g.moveTo(cx + Math.cos(a) * R * 0.15, cy + Math.sin(a) * R * 0.15); g.lineTo(cx + Math.cos(a + 0.2) * R * 0.55, cy + Math.sin(a + 0.2) * R * 0.55); g.lineTo(cx + Math.cos(a - 0.1) * R * 0.92, cy + Math.sin(a - 0.1) * R * 0.92); }
@@ -149,7 +149,7 @@ export class KoenigClient extends ArenaClient {
         } else {
           if (st & DASHING) { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = rad * 0.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - f[o + 2] * s * 0.07, y - f[o + 3] * s * 0.07); g.stroke(); }
           avatar(g, x, y, rad, p.color, i % 4, p, i === this.myIdx, this.time);
-          if (st & DASHING) { g.strokeStyle = '#fff59a'; g.lineWidth = Math.max(2, rad * 0.2); g.beginPath(); g.arc(x, y, rad * 1.25, 0, 6.2832); g.stroke(); }
+          if (st & DASHING) { g.strokeStyle = '#FFD95E'; g.lineWidth = Math.max(2, rad * 0.2); g.beginPath(); g.arc(x, y, rad * 1.25, 0, 6.2832); g.stroke(); }
         }
         if (i === this.myIdx && kind !== FALLING) this.drawCd(x, y, rad, kind === GHOST);
       }
@@ -161,7 +161,7 @@ export class KoenigClient extends ArenaClient {
       if (e.t > life) { this.fx.splice(k, 1); continue; }
       const u = e.t / life, x = this.px(e.x, e.y), y = this.py(e.x, e.y);
       g.globalAlpha = 1 - u;
-      g.strokeStyle = e.kind === 2 ? '#c9b6ff' : '#ffffff'; g.lineWidth = Math.max(2, s * 0.35 * (1 - u));
+      g.strokeStyle = e.kind === 2 ? '#B79BEA' : '#ffffff'; g.lineWidth = Math.max(2, s * 0.35 * (1 - u));
       g.beginPath(); g.arc(x, y, (e.kind === 0 ? 1.2 + u * 3.5 : e.kind === 2 ? GHOST_RANGE * u : 1 + u * 1.8) * s, 0, 6.2832); g.stroke();
       g.globalAlpha = 1;
     }
@@ -173,7 +173,7 @@ export class KoenigClient extends ArenaClient {
     if (me >= 0) {
       const st = this.prevSt[me] & 3;
       if (st === GHOST) outlinedText(g, 'Eisgeist: 💨 pustet Gegner weg', (W - OVERLAY.right) / 2, 24, 16, '#e7dcff', '#0b0320', W - OVERLAY.right - 24);
-      else if (st === FALLING) outlinedText(g, 'Platsch!', W / 2, H * 0.3, 40, '#ffd23f');
+      else if (st === FALLING) outlinedText(g, 'Platsch!', W / 2, H * 0.3, 40, '#FFD95E');
     }
     g.font = `16px ${FONT}`;
   }
@@ -190,7 +190,7 @@ export class KoenigClient extends ArenaClient {
     g.lineWidth = Math.max(3, rad * 0.22); g.lineCap = 'round';
     g.strokeStyle = 'rgba(11,3,32,.5)'; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.stroke();
     const ready = this.cdLocal <= 0;
-    g.strokeStyle = ready ? '#7dff9a' : '#ffd23f';
+    g.strokeStyle = ready ? '#A8E6BC' : '#FFD95E';
     g.beginPath(); g.arc(x, y, r, -1.5708, -1.5708 + 6.2832 * (ready ? 1 : 1 - this.cdLocal / max)); g.stroke();
   }
 }

@@ -53,7 +53,7 @@ export class Floats {
   private x = new Float32Array(24); private y = new Float32Array(24); private life = new Float32Array(24);
   private text: string[] = new Array(24).fill(''); private col: string[] = new Array(24).fill('#fff');
   private n = 0;
-  add(x: number, y: number, text: string, col = '#ffd23f'): void {
+  add(x: number, y: number, text: string, col = '#FFD95E'): void {
     const k = this.n < 24 ? this.n++ : 0;
     this.x[k] = x; this.y[k] = y; this.life[k] = 1; this.text[k] = text; this.col[k] = col;
   }

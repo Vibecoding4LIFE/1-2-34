@@ -187,7 +187,7 @@ export class RunClient implements ClientGame {
 
     // milestones
     const m100 = Math.floor(sm.x / 100);
-    if (m100 > this.lastMilestone) { this.lastMilestone = m100; this.ctx.audio.sfx('coin', { volume: 0.5, pitch: 1.2 }); this.floats.add(px, gy - scale * 3, `${m100 * 100} m`, '#ffe14a'); }
+    if (m100 > this.lastMilestone) { this.lastMilestone = m100; this.ctx.audio.sfx('coin', { volume: 0.5, pitch: 1.2 }); this.floats.add(px, gy - scale * 3, `${m100 * 100} m`, '#FFD95E'); }
     this.ctx.audio.setIntensity(Math.min(1, baseSpeed(this.cfg, this.time) / this.cfg.vmax));
 
     g.save();
@@ -213,7 +213,7 @@ export class RunClient implements ClientGame {
   private drawBackdrop(g: CanvasRenderingContext2D, W: number, H: number, gy: number, scale: number, camX: number): void {
     const px = W * 0.25;
     const grd = g.createLinearGradient(0, 0, 0, gy);
-    grd.addColorStop(0, '#0b4d3a'); grd.addColorStop(0.55, '#2f9d5a'); grd.addColorStop(1, '#b4e86a');
+    grd.addColorStop(0, '#0b4d3a'); grd.addColorStop(0.55, '#2f9d5a'); grd.addColorStop(1, '#A8E6BC');
     g.fillStyle = grd; g.fillRect(0, 0, W, H);
     // one calm far layer behind a light haze, one low layer right behind the path: whatever you must react to stands out
     for (let layer = 0; layer < (this.lowQ ? 1 : 2); layer++) {
@@ -240,7 +240,7 @@ export class RunClient implements ClientGame {
       if (x1 < -10 || x0 > W + 10) continue;
       const water = sprite('dsch_04_wasser');
       if (water) g.drawImage(water, x0, gy, x1 - x0, H - gy);
-      else { g.fillStyle = '#9CCBF0'; g.fillRect(x0, gy, x1 - x0, H - gy); }
+      else { g.fillStyle = '#A6DAF7'; g.fillRect(x0, gy, x1 - x0, H - gy); }
       const cw = Math.min((x1 - x0) * 0.8, scale * 1.5);
       put(g, 'krokodil', (x0 + x1) / 2, gy + scale * 0.62 + (this.reduced ? 0 : Math.sin(this.time * 3 + o.x) * 3), cw);
       g.fillStyle = '#7FCF97'; g.fillRect(x0 - 4, gy, 5, scale * 0.4); g.fillRect(x1 - 1, gy, 5, scale * 0.4);
@@ -318,11 +318,11 @@ export class RunClient implements ClientGame {
       const t = `Platz ${this.place}/${this.ctx.players.length}`; g.strokeText(t, 14, big ? 58 : 50); g.fillText(t, 14, big ? 58 : 50);
     }
     if (!this.ctx.isSpectator) {
-      const r = Math.max(26, Math.min(36, W / 12)), bx = r + 12, by = H - r - 14;
+      const r = Math.max(32, Math.min(44, W / 12)), bx = r + 12, by = H - r - 14;
       this.slideBtn = { x: bx, y: by, r };
-      g.fillStyle = 'rgba(11,3,32,.45)'; g.beginPath(); g.arc(bx, by, r, 0, 7); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.stroke();
-      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(r * 0.9)}px ${FONT}`; g.fillText('⬇', bx, by - r * 0.1);
+      g.fillStyle = '#D9B27C'; g.beginPath(); g.arc(bx, by + 4, r, 0, 7); g.fill();
+      g.fillStyle = '#FFF9EE'; g.beginPath(); g.arc(bx, by, r, 0, 7); g.fill();
+      g.fillStyle = '#2B211C'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${Math.round(r * 0.9)}px ${FONT}`; g.fillText('⬇', bx, by - r * 0.1);
       g.font = `800 ${Math.round(r * 0.34)}px ${FONT}`; g.fillText('Rutschen', bx, by + r * 0.62);
     }
     if (this.time < 3.2 && !this.ctx.isSpectator) {

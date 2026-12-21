@@ -67,7 +67,7 @@ const bombenWeitergabe: GameModule = {
     durationSec: 60,
     netMode: 'shared',
     controls: { kind: ['tap', 'swipe', 'keys'], hint: 'Tippe das Symbol oder wische in Pfeilrichtung', keyboardHint: 'Pfeiltasten oder 1–4' },
-    theme: { bg: '#3a1020', accent: '#ff4d3d' },
+    theme: { bg: '#3a1020', accent: '#F58E84' },
     music: { bpm: 150, mood: 'tense' },
   },
   createHost: () => new BombHost(),

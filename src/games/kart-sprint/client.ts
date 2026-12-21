@@ -16,7 +16,7 @@ import { preload, put, sprite } from '../../ui/floors';
 const STRIDE = 7;   // x, y, vx, vy, angle, flags, d
 const ROAD = ['#3c3f50', '#4a4036', '#5f7a96']; // high contrast mode
 const ITEM_EMOJI = ['', '🚀', '🍌', '🛡️'];
-const SPARK = ['', '#66ccff', '#ffaa33', '#cc66ff'];
+const SPARK = ['', '#A6DAF7', '#FFB46E', '#B79BEA'];
 const wrapPi = (a: number): number => { a %= 6.283185307179586; return a > Math.PI ? a - 6.283185307179586 : a < -Math.PI ? a + 6.283185307179586 : a; };
 
 interface Part { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number }
@@ -301,7 +301,7 @@ export class KartClient implements ClientGame {
     g.restore();
     g.save(); g.translate(x, y);
     drawFace(g, p, -2 * Math.cos(a), -2 * Math.sin(a) - 2, 25);
-    if (shield) { g.strokeStyle = '#7fe0ff'; g.fillStyle = 'rgba(127,224,255,.22)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 30 + Math.sin(this.time * 9) * 2, 0, 7); g.fill(); g.stroke(); g.font = `14px ${FONT}`; g.fillStyle = '#000'; g.fillText('🛡️', 0, -34); }
+    if (shield) { g.strokeStyle = '#A6DAF7'; g.fillStyle = 'rgba(127,224,255,.22)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 30 + Math.sin(this.time * 9) * 2, 0, 7); g.fill(); g.stroke(); g.font = `14px ${FONT}`; g.fillStyle = '#000'; g.fillText('🛡️', 0, -34); }
     if (spin) { g.font = `18px ${FONT}`; g.fillText('💫', 0, -32); }
     if (fin) { g.font = `16px ${FONT}`; g.fillText('🏁', 0, -32); }
     g.restore();
@@ -365,13 +365,13 @@ export class KartClient implements ClientGame {
       for (let k = 0; k < 3; k++) { g.fillStyle = k < lv ? SPARK[lv] : 'rgba(255,255,255,.25)'; g.fillRect(W / 2 - 40 + k * 28, H * 0.46 + 52, 24, 8); }
     }
     // countdown / go / finish / wrong way
-    if (this.cd > 0) this.text(g, String(this.cdShown), (W - OVERLAY.right * 0.4) / 2, H * 0.3, 96, '#ffd23f');
-    else if (this.goT > 0) this.text(g, 'LOS!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, 80, '#7dff9a');
-    if (this.myFinished) { this.text(g, 'Im Ziel!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, 54, '#7dff9a'); this.text(g, `Platz ${place}`, (W - OVERLAY.right * 0.4) / 2, H * 0.3 + 48, 30); }
+    if (this.cd > 0) this.text(g, String(this.cdShown), (W - OVERLAY.right * 0.4) / 2, H * 0.3, 96, '#FFD95E');
+    else if (this.goT > 0) this.text(g, 'LOS!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, 80, '#A8E6BC');
+    if (this.myFinished) { this.text(g, 'Im Ziel!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, 54, '#A8E6BC'); this.text(g, `Platz ${place}`, (W - OVERLAY.right * 0.4) / 2, H * 0.3 + 48, 30); }
     if (me && this.cd <= 0 && !this.myFinished) {
       const t = this.tr, i = me.seg, along = me.vx * t.tx[i] + me.vy * t.ty[i];
       this.wrongT = along < -30 ? this.wrongT + 1 / 60 : 0;
-      if (this.wrongT > 1) this.text(g, '↻ Falsche Richtung!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, 28, '#ff7a8a');
+      if (this.wrongT > 1) this.text(g, '↻ Falsche Richtung!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, 28, '#F58E84');
     }
   }
 

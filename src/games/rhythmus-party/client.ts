@@ -10,7 +10,7 @@ import {
 } from './logic';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-const COL = ['#56B4E9', '#E69F00', '#009E73', '#F0E442'];
+const COL = ['#7DBDF0', '#FFB46E', '#7FCF97', '#FFD95E', '#F285A8'];
 const SHAPE = ['●', '▲', '■', '◆'];
 export const CAL_KEY = 'rhythmus-party.cal';
 const hz = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
@@ -109,8 +109,8 @@ export class RhythmClient implements ClientGame {
     const cv = ctx.createCanvas(this.root); this.g = cv.ctx; this.W = cv.width; this.H = cv.height; cv.canvas.style.touchAction = 'none';
     // calibration widget (bottom left, under the hit line)
     this.calEl = document.createElement('div');
-    this.calEl.style.cssText = 'position:absolute;left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:44px 44px;gap:2px 4px;justify-content:center;color:#fff;font-weight:800;font-size:14px;background:#0b0320aa;border-radius:14px;padding:4px 3px;text-align:center;box-sizing:border-box;width:98px';
-    const mkb = (t: string, d: number) => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-label', d < 0 ? 'Takt früher' : 'Takt später'); b.style.cssText = 'width:44px;height:44px;border-radius:12px;border:2px solid #fff6;background:#2b1459;color:#fff;font-size:22px;font-weight:900;touch-action:manipulation'; b.addEventListener('click', () => this.setCal(this.cal + d)); return b; };
+    this.calEl.style.cssText = 'position:absolute;left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:44px 44px;gap:2px 4px;justify-content:center;color:#fff;font-weight:800;font-size:14px;background:#FBE2BE;border-radius:14px;padding:4px 3px;text-align:center;box-sizing:border-box;width:98px';
+    const mkb = (t: string, d: number) => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-label', d < 0 ? 'Takt früher' : 'Takt später'); b.style.cssText = 'width:44px;height:44px;border-radius:12px;border:2px solid #D9B27C;background:#FFF9EE;color:#2B211C;font-size:22px;font-weight:900;touch-action:manipulation'; b.addEventListener('click', () => this.setCal(this.cal + d)); return b; };
     this.calVal = document.createElement('span'); this.calVal.style.cssText = 'grid-column:1/3;line-height:1.1;grid-row:1;font-size:13px;white-space:nowrap';
     this.calEl.append(this.calVal, mkb('−', -10), mkb('+', 10));
     this.root.append(this.calEl); this.paintCal();
@@ -164,10 +164,10 @@ export class RhythmClient implements ClientGame {
     const note = this.chart.notes[best], j = judge(tt - note.t)!;
     this.hits.push([best, Math.round(tt)]); if (this.hits.length > 40) this.hits.shift(); this.cnt++;
     const x = j === 'perfect' ? 1 : j === 'good' ? 2 : 3; this.res[best] = x; this.counts[x - 1]++;
-    if (j === 'daneben') { this.combo = 0; this.fx.push({ lane, text: '✗ Daneben', col: '#ff8a8a', t: 0 }); this.ctx.audio.sfx('miss', { volume: 0.4 }); this.ctx.haptics(12); this.shake = 0.6; }
+    if (j === 'daneben') { this.combo = 0; this.fx.push({ lane, text: '✗ Daneben', col: '#F58E84', t: 0 }); this.ctx.audio.sfx('miss', { volume: 0.4 }); this.ctx.haptics(12); this.shake = 0.6; }
     else {
       this.score += BASE_POINTS[j] * multiplier(this.combo); this.combo++; this.maxCombo = Math.max(this.maxCombo, this.combo);
-      this.fx.push({ lane, text: j === 'perfect' ? '★ Perfekt' : '✓ Gut', col: j === 'perfect' ? '#ffe36b' : '#9ff3c4', t: 0 });
+      this.fx.push({ lane, text: j === 'perfect' ? '★ Perfekt' : '✓ Gut', col: j === 'perfect' ? '#FFD95E' : '#A8E6BC', t: 0 });
       if (this.song?.ok) this.song.blip(noteMidi(note.p) + 0, j === 'perfect' ? 0.8 : 0.5); else this.ctx.audio.sfx('tap', { pitch: 0.8 + note.p * 0.06 });
       this.ctx.haptics(j === 'perfect' ? 8 : 5);
       if (this.combo > 0 && this.combo % 10 === 0) { this.ctx.audio.sfx('powerup', { volume: 0.5 }); }
@@ -193,7 +193,7 @@ export class RhythmClient implements ClientGame {
       while (this.lanePtr[l] < list.length) {
         const i = list[this.lanePtr[l]];
         if (this.res[i] !== 0) { this.lanePtr[l]++; continue; }
-        if (this.chart.notes[i].t < cutoff) { this.res[i] = -1; this.counts[3]++; this.combo = 0; this.lanePtr[l]++; if (!this.ctx.isSpectator && !this.fx.some((f) => f.lane === l && f.t < 0.5)) { this.fx.push({ lane: l, text: 'Verpasst', col: '#ff9ab0', t: 0 }); } continue; }
+        if (this.chart.notes[i].t < cutoff) { this.res[i] = -1; this.counts[3]++; this.combo = 0; this.lanePtr[l]++; if (!this.ctx.isSpectator && !this.fx.some((f) => f.lane === l && f.t < 0.5)) { this.fx.push({ lane: l, text: 'Verpasst', col: '#F58E84', t: 0 }); } continue; }
         break;
       }
     }
@@ -222,9 +222,9 @@ export class RhythmClient implements ClientGame {
     g.strokeStyle = `rgba(255,255,255,${0.6 + pulse * 0.4})`; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, hitY); g.lineTo(x0 + L * lw, hitY); g.stroke();
     for (let l = 0; l < L; l++) {
       const cx = x0 + l * lw + lw / 2, r = Math.min(lw * 0.36, 40, H * 0.085) * (1 + this.laneFlash[l] * 0.18);
-      g.fillStyle = this.laneFlash[l] > 0.1 ? COL[l] : '#0b0320cc'; g.strokeStyle = COL[l]; g.lineWidth = 4;
+      g.fillStyle = this.laneFlash[l] > 0.1 ? COL[l] : '#FFF9EE'; g.strokeStyle = COL[l]; g.lineWidth = 4;
       g.beginPath(); g.arc(cx, hitY, r, 0, 6.2832); g.fill(); g.stroke();
-      g.fillStyle = this.laneFlash[l] > 0.1 ? '#0b0320' : COL[l]; g.font = `900 ${Math.round(r * 0.9)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SHAPE[l], cx, hitY + 1);
+      g.fillStyle = this.laneFlash[l] > 0.1 ? '#2B211C' : '#75595F'; g.font = `900 ${Math.round(r * 0.9)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SHAPE[l], cx, hitY + 1);
       g.fillStyle = '#ffffffcc'; g.font = `800 14px ${FONT}`; g.fillText(this.keys[l] === ' ' ? '␣' : this.keys[l].toUpperCase(), cx, hitY + r + 16); g.textBaseline = 'alphabetic';
     }
     // notes
@@ -258,9 +258,9 @@ export class RhythmClient implements ClientGame {
     g.strokeText(String(this.score), 12, 30); g.fillText(String(this.score), 12, 30);
     g.font = `800 15px ${FONT}`; g.fillStyle = '#ffffffcc'; g.fillText(`${Math.min(100, Math.round((this.score / this.max) * 100))} %`, 12, 50);
     if (this.combo >= 2) {
-      g.textAlign = 'center'; g.fillStyle = '#ffd23f';
+      g.textAlign = 'center'; g.fillStyle = '#FFD95E';
       fitText(g, `${this.combo}× Kombo`, wl / 2 + 4, 70, wl - 16, 28 + Math.min(10, this.combo) * 0.8, { stroke: '#0b0320', lineWidth: 5 });
-      g.fillStyle = '#ff4fd8'; fitText(g, `Punkte ×${multiplier(this.combo)}`, wl / 2 + 4, 92, wl - 16, 18);
+      g.fillStyle = '#F285A8'; fitText(g, `Punkte ×${multiplier(this.combo)}`, wl / 2 + 4, 92, wl - 16, 18);
     }
     // count-in
     if (songMs < 0) {

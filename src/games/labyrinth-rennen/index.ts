@@ -43,7 +43,7 @@ const labyrinthRennen: GameModule = {
     durationSec: 60,
     netMode: 'parallel',
     controls: { kind: ['swipe', 'joystick', 'keys'], hint: 'Wische in eine Richtung – du läufst automatisch bis zur nächsten Kreuzung', keyboardHint: 'Pfeiltasten / WASD' },
-    theme: { bg: '#0a0620', accent: '#19e3ff' },
+    theme: { bg: '#0a0620', accent: '#7DBDF0' },
     music: { bpm: 122, mood: 'funky' },
   },
   createHost: () => new MazeHost(),

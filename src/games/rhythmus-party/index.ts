@@ -39,7 +39,7 @@ const rhythmusParty: GameModule = {
     durationSec: 60,
     netMode: 'parallel',
     controls: { kind: ['tap', 'keys'], hint: 'Tippe die Spur, wenn die Note die Linie trifft', keyboardHint: 'D F J K (3 Spuren: F, Leertaste, J)' },
-    theme: { bg: '#12082b', accent: '#ff4fd8' },
+    theme: { bg: '#12082b', accent: '#F285A8' },
     music: { bpm: 118, mood: 'funky' },
   },
   createHost: () => new RhythmHost(),

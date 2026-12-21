@@ -51,6 +51,7 @@ export function paper(c: string, role: 'fill' | 'stroke' | 'text' = 'fill'): str
     const [h, s, l] = hsl(r, g, b);
     if (l < 0.3) out = role === 'stroke' ? `rgba(110,84,92,${Math.max(a, .55)})` : `rgba(80,62,74,${a})`;
     else if (l > 0.9 && s < 0.5) out = role === 'text' ? INK : c;
+    else if (l >= 0.82 && role === 'fill') out = c;        // already a pastel tone
     else if (s > 0.45) {
       const red = h < 18 || h > 342;                       // Rot bleibt kräftig statt blass
       const ns = red ? Math.max(0.7, Math.min(s, 0.8)) : Math.min(Math.max(s, 0.55), 0.74);

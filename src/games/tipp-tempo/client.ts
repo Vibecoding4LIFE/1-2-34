@@ -5,7 +5,7 @@ import { figureEl } from '../../core/figure-dom';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const FLUSH_MS = 90;
-const PAD_BG = 'radial-gradient(circle at 50% 40%,#ffd75a,#ff8a1f 70%)';
+const PAD_BG = 'radial-gradient(circle at 50% 40%,#FFD95E,#FFB46E 70%)';
 
 interface Chip { el: HTMLElement; bar: HTMLElement; num: HTMLElement; tag: HTMLElement; shown: number }
 interface Icon { id: number; ty: 'x' | 'f'; el: HTMLElement; ex: number; at: number; claimed: boolean }
@@ -51,7 +51,7 @@ export class TipClient implements ClientGame {
     this.scores = ctx.players.map(() => 0);
     this.root = h('div', `position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden`);
     // rival chips (leave room for the live ranking overlay at the top right)
-    const strip = h('div', 'display:flex;flex-wrap:wrap;gap:4px;padding:6px 94px 4px 8px;flex:none');
+    const strip = h('div', 'display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px 4px 8px;flex:none');
     ctx.players.forEach((p, i) => {
       const c = h('div', `position:relative;width:62px;height:34px;border-radius:10px;background:#ffffff1c;overflow:hidden;border:2px solid ${i === this.me ? '#fff' : 'transparent'};box-sizing:border-box`);
       const bar = h('i', `position:absolute;left:0;top:0;bottom:0;width:0;background:${p.color};opacity:.55;transition:width .2s`);
@@ -63,7 +63,7 @@ export class TipClient implements ClientGame {
       this.chips.push({ el: c, bar, num, tag, shown: 0 });
     });
     // the pad
-    this.pad = h('div', 'position:relative;flex:1;margin:6px 10px calc(34px + env(safe-area-inset-bottom,0px));border-radius:36px;border:5px solid #1a0628;box-shadow:0 8px 0 #1a0628;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;overflow:hidden;transition:background .15s'); this.pad.className = 'tt-pad';
+    this.pad = h('div', 'position:relative;flex:1;margin:6px 10px calc(34px + env(safe-area-inset-bottom,0px));border-radius:36px;border:5px solid #D9B27C;box-shadow:0 8px 0 #1a0628;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;overflow:hidden;transition:background .15s'); this.pad.className = 'tt-pad';
     this.big = h('b', 'font-size:clamp(64px,22vmin,170px);line-height:1;color:#1a0628;pointer-events:none;font-variant-numeric:tabular-nums', '0');
     this.sub = h('span', 'font-size:clamp(20px,5vmin,34px);font-weight:900;color:#1a0628;margin-top:6px;pointer-events:none', 'TIPPEN!');
     this.banner = h('div', 'position:absolute;left:0;right:0;top:12px;text-align:center;font-weight:900;font-size:clamp(18px,4.6vmin,30px);color:#1a0628;pointer-events:none;min-height:30px');
@@ -104,7 +104,7 @@ export class TipClient implements ClientGame {
     if (!e || typeof e !== 'object') return;
     if (e.k === 'pu') {
       if (this.icons.has(e.id)) return;
-      const el = h('button', `position:absolute;left:${(e.x * 100).toFixed(1)}%;top:${(e.y * 100).toFixed(1)}%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:5px solid #1a0628;background:${e.ty === 'x' ? '#2cf29b' : '#7fe3ff'};font-size:34px;line-height:1;font-weight:900;color:#1a0628;box-shadow:0 5px 0 #1a0628;cursor:pointer;touch-action:none;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0`);
+      const el = h('button', `position:absolute;left:${(e.x * 100).toFixed(1)}%;top:${(e.y * 100).toFixed(1)}%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:5px solid #D9B27C;background:${e.ty === 'x' ? '#7FCF97' : '#A6DAF7'};font-size:34px;line-height:1;font-weight:900;color:#1a0628;box-shadow:0 5px 0 #1a0628;cursor:pointer;touch-action:none;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0`);
       el.setAttribute('aria-label', e.ty === 'x' ? 'Power-Up Doppel-Tipp' : 'Power-Up Frost');
       el.append(h('span', 'font-size:32px;line-height:34px', e.ty === 'x' ? '⚡' : '❄️'), h('span', 'font-size:13px;line-height:14px', e.ty === 'x' ? 'x2' : 'FROST'));
       const icon: Icon = { id: e.id, ty: e.ty, el, ex: e.ex, at: e.at, claimed: false };
@@ -170,7 +170,7 @@ export class TipClient implements ClientGame {
     else if (dbl) b = `⚡ DOPPEL-TIPP ${(Math.max(0, this.doubleUntil - now) / 1000).toFixed(1).replace('.', ',')} s`;
     if (b !== this.lastBanner) { this.lastBanner = b; this.banner.textContent = b; }
     this.pad.classList.toggle('fz', frozen); this.pad.classList.toggle('dbl', !frozen && dbl);
-    this.pad.style.background = frozen ? 'repeating-linear-gradient(45deg,#bfeeff 0 18px,#8fd3f0 18px 36px)' : dbl ? 'radial-gradient(circle at 50% 40%,#9bffd0,#13c97d 72%)' : PAD_BG;
+    this.pad.style.background = frozen ? 'repeating-linear-gradient(45deg,#A6DAF7 0 18px,#A6DAF7 18px 36px)' : dbl ? 'radial-gradient(circle at 50% 40%,#A8E6BC,#7FCF97 72%)' : PAD_BG;
     this.sub.textContent = this.ctx.isSpectator ? 'Du schaust zu' : frozen ? 'Warte kurz …' : 'TIPPEN!';
     if (this.toastUntil && performance.now() > this.toastUntil) { this.toast.style.opacity = '0'; this.toastUntil = 0; }
     for (const ic of this.icons.values()) {

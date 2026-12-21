@@ -17,12 +17,12 @@ const U = (n: string): string => `url("${spriteUrl(n)}")`;
 const CSS = `
 .mr{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;padding:4px 8px calc(14px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#2B211C;font-family:inherit;touch-action:manipulation}
 .mr *{box-sizing:border-box}
-.mr-head{padding-right:92px;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:30px}
+.mr-head{padding-right:4px;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:30px}
 .mr-line{font-weight:800;font-size:.85rem;display:flex;gap:6px;align-items:baseline;flex-wrap:nowrap;white-space:nowrap}
 .mr-line small{opacity:.8}
 .mr-hint{flex:1;text-align:center;font-weight:900;font-size:clamp(1rem,4.4vw,1.45rem);letter-spacing:.14em;min-height:1.5rem;overflow-wrap:normal;white-space:nowrap}
-.mr-bar{height:5px;border-radius:99px;background:rgba(107,90,110,.2);overflow:hidden;margin-right:92px;flex:none}
-.mr-bar i{display:block;height:100%;background:#E8825A;transform-origin:left;width:100%}
+.mr-bar{height:5px;border-radius:99px;background:rgba(107,90,110,.2);overflow:hidden;margin-right:4px;flex:none}
+.mr-bar i{display:block;height:100%;background:#F58E84;transform-origin:left;width:100%}
 .mr-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 .mr-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
 .mr-board{padding:2.2% 2.4% 4%;background:${U('mal_01_whiteboard')} center/100% 100% no-repeat;display:block}
@@ -41,7 +41,7 @@ const CSS = `
 .mr-ctl{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
 .mr-tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}
 .mr-tb{min-width:40px;min-height:40px;border-radius:10px;border:0;background:#FFF8E8;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0 6px;font-family:inherit;position:relative}
-.mr-tb.sel{outline:3px solid #E8825A;transform:translateY(-2px)}
+.mr-tb.sel{outline:3px solid #F58E84;transform:translateY(-2px)}
 .mr-tb img{width:26px;height:26px;display:block;margin:auto;pointer-events:none}
 .mr-tb.sw::after{content:"✓";position:absolute;right:2px;top:-2px;font-size:.8rem;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 .mr-guess{display:flex;gap:6px}
@@ -267,7 +267,7 @@ export class MalClient implements ClientGame {
   }
 
   // ---------- UI ----------
-  private name(i: number): string { const p = this.ctx.players[i]; return p ? `${p.emoji} ${p.name}` : '?'; }
+  private name(i: number): string { const p = this.ctx.players[i]; return p ? `${p.name}` : '?'; }
 
   private paintHead(): void {
     const s = this.snap!;
@@ -300,8 +300,8 @@ export class MalClient implements ClientGame {
       if (m.r !== r) continue;
       const pl = this.ctx.players[m.p]; if (!pl) continue;
       const row = this.el('div', 'mr-msg' + (m.ok ? ' good' : m.cl ? ' near' : ''));
-      if (m.ok) row.textContent = `✓ ${pl.emoji} ${pl.name} hat es erraten!`;
-      else { const b = this.el('b', '', `${pl.emoji} ${pl.name}: `); row.append(b, document.createTextNode(m.t ?? '')); if (m.cl) row.append(document.createTextNode(' 🔥')); }
+      if (m.ok) row.textContent = `✓ ${pl.name} hat es erraten!`;
+      else { const b = this.el('b', '', `${pl.name}: `); row.append(b, document.createTextNode(m.t ?? '')); if (m.cl) row.append(document.createTextNode(' 🔥')); }
       log.append(row);
     }
     if (stick) log.scrollTop = log.scrollHeight;

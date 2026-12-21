@@ -101,7 +101,7 @@ const malRaten: GameModule = {
     durationSec: 120,
     netMode: 'shared',
     controls: { kind: ['draw', 'tap', 'keys'], hint: 'Zeichnen mit dem Finger – oder Begriff eintippen und raten', keyboardHint: 'Enter = raten' },
-    theme: { bg: '#10324a', accent: '#ff7a59' },
+    theme: { bg: '#10324a', accent: '#F58E84' },
     music: { bpm: 108, mood: 'chill' },
   },
   createHost: () => new MalHost(),

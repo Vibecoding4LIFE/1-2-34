@@ -17,6 +17,6 @@ export const meta: GameMeta = {
     hint: 'Stick = gleiten, 🏒 = Schuss in Stick-Richtung, wenn der Puck nah ist.',
     keyboardHint: 'Pfeile/WASD, Leertaste = Schuss',
   },
-  theme: { bg: '#0d2b4d', accent: '#8be9ff' },
+  theme: { bg: '#0d2b4d', accent: '#A6DAF7' },
   music: { bpm: 140, mood: 'hype' },
 };

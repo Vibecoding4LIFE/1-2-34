@@ -16,31 +16,31 @@ const STYLE_ID = 'sd-style';
 const CSS = `
 .sd-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#2B211C;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;background:rgba(255,241,220,.35)}
 .sd-top{display:flex;align-items:center;gap:8px;padding:6px 10px;padding-right:${OVERLAY.right + 8}px;min-height:50px}
-.sd-pill{font-weight:900;font-size:clamp(16px,3.8vmin,22px);background:#ffd23f;color:#2B211C;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.sd-pill{font-weight:900;font-size:clamp(16px,3.8vmin,22px);background:#FFD95E;color:#2B211C;border-radius:999px;padding:4px 12px;white-space:nowrap}
 .sd-board{display:flex;gap:6px;overflow:hidden;flex:1;justify-content:flex-end}
 .sd-chip{display:flex;align-items:center;gap:3px;background:#ffffffd0;border:2px solid #BF9355;border-radius:12px;padding:2px 7px;font-weight:900;font-size:16px;white-space:nowrap}
-.sd-chip.me{border-color:#ffd23f;background:#ffd23f33}
+.sd-chip.me{border-color:#FFD95E;background:#FFD95E33}
 .sd-bar{height:7px;margin:0 ${OVERLAY.right + 8}px 0 10px;border-radius:4px;background:#ffffff99;overflow:hidden}
-.sd-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4fd8,#ffd23f)}
+.sd-bar i{display:block;height:100%;background:linear-gradient(90deg,#F285A8,#FFD95E)}
 .sd-main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px calc(34px + env(safe-area-inset-bottom,0px))}
 .sd-big{font-weight:900;text-align:center;line-height:1.05}
 .sd-nums{display:flex;gap:clamp(8px,3vmin,24px);align-items:baseline;justify-content:center;font-weight:900}
 .sd-nums span{font-size:clamp(34px,10vmin,80px);color:#241E1Afff40;transition:all .3s}
-.sd-nums span.on{font-size:clamp(90px,30vmin,230px);color:#ffd23f;text-shadow:0 0 30px #ff4fd8,0 6px 0 #5b1f7a;animation:sd-pop .5s cubic-bezier(.2,1.6,.4,1)}
+.sd-nums span.on{font-size:clamp(90px,30vmin,230px);color:#FFD95E;text-shadow:0 0 30px #F285A8,0 6px 0 #5b1f7a;animation:sd-pop .5s cubic-bezier(.2,1.6,.4,1)}
 .sd-nums span.done{color:#2E8B62aa}
 @keyframes sd-pop{0%{transform:scale(.2) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 .sd-name{font-weight:900;font-size:clamp(26px,7vmin,48px);letter-spacing:2px;color:#2B211C;text-shadow:0 3px 0 #5b1f7a}
 .sd-rule{font-size:clamp(16px,3.6vmin,22px);font-weight:700;text-align:center;opacity:.92;margin:4px 0 8px;padding:0 8px;max-width:520px}
 .sd-rank{display:flex;flex-direction:column;gap:4px;width:min(420px,100%);margin-top:6px}
 .sd-row{display:flex;align-items:center;gap:8px;background:#ffffffc0;border-radius:14px;padding:3px 10px;font-weight:900;font-size:16px;animation:sd-in .4s both}
-.sd-row.me{background:#ffd23f33;outline:2px solid #ffd23f}
-.sd-row .p{width:28px;text-align:center;color:#ffd23f}
+.sd-row.me{background:#FFD95E33;outline:2px solid #FFD95E}
+.sd-row .p{width:28px;text-align:center;color:#FFD95E}
 .sd-row .e{font-size:22px}
 .sd-row .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd-row .d{color:#2E8B62}
 @keyframes sd-in{0%{transform:translateX(-30px);opacity:0}100%{transform:none;opacity:1}}
 .sd-react{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:background .05s;cursor:pointer}
-.sd-react.wait{background:#FDF3E0cc}.sd-react.arm{background:#FCC9D8}.sd-react.go{background:#ffd23f;color:#2B211C}.sd-react.bad{background:#F99A90}.sd-react.ok{background:#CBF1D5}
+.sd-react.wait{background:#FDF3E0cc}.sd-react.arm{background:#F285A8}.sd-react.go{background:#FFD95E;color:#2B211C}.sd-react.bad{background:#F58E84}.sd-react.ok{background:#A8E6BC}
 .sd-react .t{font-weight:900;font-size:clamp(34px,11vmin,90px);text-align:center;padding:0 12px}
 .sd-react .s{font-weight:800;font-size:clamp(16px,4vmin,24px);opacity:.9}
 .sd-pips{display:flex;gap:6px 8px;margin-top:8px;flex-wrap:wrap;justify-content:center;max-width:100%;padding:0 6px}
@@ -56,10 +56,10 @@ const CSS = `
 .sd-main .sd-msg{padding-right:${OVERLAY.right}px;text-wrap:balance}
 .sd-msg{font-weight:900;font-size:clamp(20px,5vmin,30px);text-align:center;min-height:1.3em}
 .sd-card{background:#ffffffb0;border:3px solid #BF9355;border-radius:26px;padding:10px 16px;text-align:center;min-width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:4px}
-.sd-card .rule{font-weight:900;font-size:clamp(16px,4vmin,24px);background:#ffd23f;color:#2B211C;border-radius:999px;padding:3px 12px}
-.sd-card .rule.inv{background:#ff4f6d;color:#2B211C}
+.sd-card .rule{font-weight:900;font-size:clamp(16px,4vmin,24px);background:#FFD95E;color:#2B211C;border-radius:999px;padding:3px 12px}
+.sd-card .rule.inv{background:#F58E84;color:#2B211C}
 .sd-card .sym{font-size:clamp(60px,18vmin,120px);font-weight:900;line-height:1.1}
-.sd-fake{position:absolute;inset:0;pointer-events:none;background:#ff2a2a55;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(34px,10vmin,70px);animation:sd-fake .5s both;z-index:3}
+.sd-fake{position:absolute;inset:0;pointer-events:none;background:#F58E8455;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(34px,10vmin,70px);animation:sd-fake .5s both;z-index:3}
 @keyframes sd-fake{0%{opacity:1}100%{opacity:0}}
 .sd-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 @media (max-width:560px){.sd-board{display:none}}
@@ -282,7 +282,7 @@ export class ShowdownClient implements ClientGame {
     sq.replaceChildren(...this.seq.map((s, k) => {
       const e = h('div', 'sd-sym');
       if (showing) { if (k >= v.shown) { e.style.visibility = 'hidden'; } e.style.background = COL[s]; e.textContent = MEM_SYMBOLS[s]; }
-      else { const got = k < v.att.length; e.style.background = got ? (v.att[k] === s ? '#2ee6a6' : '#ff5d6c') : '#ffffff22'; e.textContent = got ? MEM_SYMBOLS[v.att[k]] : '?'; e.style.animation = 'none'; }
+      else { const got = k < v.att.length; e.style.background = got ? (v.att[k] === s ? '#7FCF97' : '#F58E84') : '#ffffff22'; e.textContent = got ? MEM_SYMBOLS[v.att[k]] : '?'; e.style.animation = 'none'; }
       return e;
     }));
   }
@@ -337,11 +337,11 @@ export class ShowdownClient implements ClientGame {
     const c = circleAt(this.path, this.R, tau), cx = ox + c.x * u, cy = oy + c.y * u, cr = this.R * u;
     const inside = Math.hypot(v.x - c.x, v.y - c.y) <= this.R;
     g.fillStyle = inside ? 'rgba(46,230,166,.28)' : 'rgba(255,210,63,.18)'; g.beginPath(); g.arc(cx, cy, cr, 0, 6.2832); g.fill();
-    g.strokeStyle = inside ? '#2ee6a6' : '#ffd23f'; g.lineWidth = 6; g.setLineDash(inside ? [] : [14, 10]); g.beginPath(); g.arc(cx, cy, cr, 0, 6.2832); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = inside ? '#7FCF97' : '#FFD95E'; g.lineWidth = 6; g.setLineDash(inside ? [] : [14, 10]); g.beginPath(); g.arc(cx, cy, cr, 0, 6.2832); g.stroke(); g.setLineDash([]);
     g.strokeStyle = '#ffffff55'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 10, cy); g.lineTo(cx + 10, cy); g.moveTo(cx, cy - 10); g.lineTo(cx, cy + 10); g.stroke();
     // my dot (with a ring + cross so it is not colour-only)
     const px = ox + v.x * u, py = oy + v.y * u;
-    g.fillStyle = '#ff4fd8'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(px, py, 14, 0, 6.2832); g.fill(); g.stroke();
+    g.fillStyle = '#F285A8'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(px, py, 14, 0, 6.2832); g.fill(); g.stroke();
     g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(px - 6, py); g.lineTo(px + 6, py); g.moveTo(px, py - 6); g.lineTo(px, py + 6); g.stroke();
     g.fillStyle = '#fff'; g.font = `900 20px ${FONT}`; g.textAlign = 'center';
     g.fillText(`Im Kreis: ${v.total ? Math.round((v.inside / v.total) * 100) : 0} %`, W / 2, oy + 22);

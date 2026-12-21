@@ -17,6 +17,6 @@ export const meta: GameMeta = {
     hint: 'Stick = laufen, 💨 = Rempler: der Getroffene verliert 3 Münzen.',
     keyboardHint: 'Pfeile/WASD, Leertaste = Rempler',
   },
-  theme: { bg: '#2a1650', accent: '#ffd23f' },
+  theme: { bg: '#2a1650', accent: '#FFD95E' },
   music: { bpm: 132, mood: 'funky' },
 };

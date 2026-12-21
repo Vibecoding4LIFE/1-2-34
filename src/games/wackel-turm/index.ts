@@ -60,7 +60,7 @@ const wackelTurm: GameModule = {
     durationSec: 60,
     netMode: 'parallel',
     controls: { kind: ['tap', 'keys'], hint: 'Tippe, wenn der Block genau über dem Turm schwebt', keyboardHint: 'Leertaste oder Klick' },
-    theme: { bg: '#1c1f4a', accent: '#ffb02e' },
+    theme: { bg: '#1c1f4a', accent: '#FFB46E' },
     music: { bpm: 104, mood: 'tense' },
   },
   createHost: () => new TowerHost(),

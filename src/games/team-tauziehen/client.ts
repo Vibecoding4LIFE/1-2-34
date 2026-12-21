@@ -6,7 +6,8 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { TEAM_COLORS, TEAM_NAMES } from '../_arena/team-match';
 import { assign, beatMsFor, gradeTap, pmPlan, comboMult, PM_SYMBOLS, type PmPlan } from './logic';
-import { drawFigure } from '../../core/figure-canvas';
+import { drawRunner, preloadRunner } from '../../ui/runner';
+import { shadow, teamBadge } from '../_arena/draw';
 import { sprite } from '../../ui/floors';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -38,6 +39,7 @@ export class TugClient implements ClientGame {
   private lastQ = -1;
 
   init(ctx: ClientCtx, el: HTMLElement): void {
+    preloadRunner();
     this.ctx = ctx;
     this.n = ctx.players.length;
     this.me = ctx.players.findIndex((p) => p.id === ctx.me);
@@ -106,11 +108,11 @@ export class TugClient implements ClientGame {
     this.pulse = 1;
     if (g.grade === 'off') {
       this.combo = 0; this.ctx.audio.sfx('miss', { pitch: 1.2, volume: 0.35 }); this.ctx.haptics(12);
-      this.pops.push({ text: g.err < 0 ? '✗ zu früh' : '✗ zu spät', t: 0, col: '#ff8a8a', x: 0 });
+      this.pops.push({ text: g.err < 0 ? '✗ zu früh' : '✗ zu spät', t: 0, col: '#F58E84', x: 0 });
     } else {
       this.lastBeat = g.beat; this.combo++;
       this.ctx.audio.sfx('tap', { pitch: g.grade === 'perfect' ? 1.5 + Math.min(10, this.combo) * 0.03 : 1.1, volume: 0.9 }); this.ctx.haptics(g.grade === 'perfect' ? 8 : 5);
-      this.pops.push({ text: g.grade === 'perfect' ? '★ PERFEKT' : '✓ gut', t: 0, col: g.grade === 'perfect' ? '#ffe36b' : '#9ff3c4', x: 0 });
+      this.pops.push({ text: g.grade === 'perfect' ? '★ PERFEKT' : '✓ gut', t: 0, col: g.grade === 'perfect' ? '#FFD95E' : '#A8E6BC', x: 0 });
     }
     if (this.pops.length > 2) this.pops.shift();
     this.flush();
@@ -124,7 +126,7 @@ export class TugClient implements ClientGame {
     if (this.att.length === seq.length) {
       this.pmDone.add(q); this.ctx.send({ k: 'q', q, s: this.att.slice(), t: Math.round(this.ctx.now()) });
       this.att = []; this.ctx.audio.sfx('powerup'); this.ctx.haptics([20, 20, 40]);
-      this.pops.push({ text: '💪 POWER!', t: 0, col: '#ffd23f', x: 0 });
+      this.pops.push({ text: '💪 POWER!', t: 0, col: '#FFD95E', x: 0 });
     }
   }
   private flush(): void {
@@ -167,7 +169,7 @@ export class TugClient implements ClientGame {
     g.save();
     if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate((Math.random() - 0.5) * 8 * this.shake, 0); }
     // backdrop
-    const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, this.hc ? '#000' : '#BFE3F4'); sky.addColorStop(1, this.hc ? '#111' : '#E2F1D8');
+    const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, this.hc ? '#000' : '#A6DAF7'); sky.addColorStop(1, this.hc ? '#111' : '#E2F1D8');
     g.fillStyle = sky; g.fillRect(-10, -10, W + 20, H * 0.5 + 10);
     g.fillStyle = this.hc ? '#222' : '#5c3f24'; g.fillRect(-10, H * 0.5, W + 20, H * 0.5 + 10);
     const ry = H * 0.35;
@@ -187,24 +189,23 @@ export class TugClient implements ClientGame {
     // rope
     const rope = sprite('tau_02_seil');
     if (rope) g.drawImage(rope, 10, ry - 7, Wu - 20, 14);
-    else { g.strokeStyle = '#d9b27a'; g.lineWidth = 7; g.beginPath(); g.moveTo(10, ry); g.lineTo(Wu - 10, ry); g.stroke(); }
+    else { g.strokeStyle = '#FFB46E'; g.lineWidth = 7; g.beginPath(); g.moveTo(10, ry); g.lineTo(Wu - 10, ry); g.stroke(); }
     // crowds
-    const per = [0, 0]; const sz = Math.max(18, Math.min(32, (Wu / 2 - 70) / Math.max(1, Math.ceil(this.n / 2)) * 0.95));
+    const per = [0, 0], gap = Math.min(54, (Wu / 2 - 74) / Math.max(1, Math.ceil(this.n / 2))), u = Math.max(26, gap * 0.95), foot = ry + u * 0.62;
     for (let i = 0; i < this.n; i++) {
-      const t = this.team[i], k = per[t]++, dir = t === 0 ? -1 : 1;
-      const x = kx + dir * (30 + k * (sz * 1.05)), lean = dir * -6 * (0.5 + 0.5 * (this.cPulse[i] > 0 ? 1 : 0.3));
-      const y = ry + 4 + (k % 2) * 6 - this.cPulse[i] * 5;
-      const p = this.ctx.players[i];
-      g.strokeStyle = TEAM_COLORS[t]; g.lineWidth = i === this.me ? 4 : 2.5;
-      g.beginPath(); g.arc(x + lean, y, sz * 0.62, 0, 6.2832); g.stroke();
-      drawFigure(g, p, x + lean, y, sz * 0.5);
-      g.textBaseline = 'alphabetic';
-      if (i === this.me) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.fillText('DU', x + lean, y - sz * 0.5 - 6); }
-      if (this.snap && this.snap.k[i] >= 8) { g.font = `14px ${FONT}`; g.fillText('🔥', x + lean, y + sz * 0.5 + 14); }
+      const t = this.team[i], k = per[t]++, dir = t === 0 ? -1 : 1, p = this.ctx.players[i], pull = this.rm ? 0 : this.cPulse[i];
+      const x = kx + dir * (gap * 0.8 + k * gap + pull * 5), y = foot + (k % 2) * 5;
+      shadow(g, x, y + 2, u * 0.55, 5);
+      if (i === this.me) { g.fillStyle = 'rgba(255,249,238,.75)'; g.beginPath(); g.ellipse(x, y + 2, u * 0.7, 8, 0, 0, 6.2832); g.fill(); }
+      g.save(); g.translate(x, y); g.scale(-dir, 1); g.rotate(-0.08 - pull * 0.12); drawRunner(g, p, 0, 0, u, 'pull'); g.restore();
+      teamBadge(g, x, y + 13, 5, t, TEAM_COLORS[t]);
+      g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+      if (i === this.me) { g.fillStyle = '#2B211C'; g.font = `900 14px ${FONT}`; g.fillText('DU', x, y - u * 1.45); }
+      if (this.snap && this.snap.k[i] >= 8) { g.font = `14px ${FONT}`; g.fillText('🔥', x + u * 0.5, y - u * 1.1); }
     }
     // knot / flag
-    g.fillStyle = '#e63946'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.beginPath(); g.moveTo(kx - 10, ry - 4); g.lineTo(kx + 10, ry - 4); g.lineTo(kx, ry + 16); g.closePath(); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(kx, ry - 4); g.lineTo(kx, ry - 30); g.stroke(); g.fillStyle = '#ffd23f'; g.fillRect(kx, ry - 30, 18, 11); g.strokeRect(kx, ry - 30, 18, 11);
+    g.fillStyle = '#F58E84'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.beginPath(); g.moveTo(kx - 10, ry - 4); g.lineTo(kx + 10, ry - 4); g.lineTo(kx, ry + 16); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(kx, ry - 4); g.lineTo(kx, ry - 30); g.stroke(); g.fillStyle = '#FFD95E'; g.fillRect(kx, ry - 30, 18, 11); g.strokeRect(kx, ry - 30, 18, 11);
     // team bars
     this.drawBars(g, Wu);
     // lower zone
@@ -236,27 +237,27 @@ export class TugClient implements ClientGame {
     const toNext = now < this.snap.t0 ? (this.snap.t0 - now) / this.beatMs : 1 - ph;
     const f = this.ended() ? 0 : Math.min(1, toNext);
     // target ring
-    g.lineWidth = 8; g.strokeStyle = this.pulse > 0 ? '#fff' : '#ffd23f'; g.beginPath(); g.arc(cx, cy, R0, 0, 6.2832); g.stroke();
+    g.lineWidth = 8; g.strokeStyle = this.pulse > 0 ? '#fff' : '#FFD95E'; g.beginPath(); g.arc(cx, cy, R0, 0, 6.2832); g.stroke();
     const flash = ph < 0.12 || ph > 0.9 ? 1 : 0;
-    g.fillStyle = flash ? '#ffd23f55' : '#ffffff14'; g.beginPath(); g.arc(cx, cy, R0 - 4, 0, 6.2832); g.fill();
+    g.fillStyle = flash ? '#FFD95E55' : '#ffffff14'; g.beginPath(); g.arc(cx, cy, R0 - 4, 0, 6.2832); g.fill();
     // approach ring closes on the beat
     const R = R0 * (1 + 0.65 * f);
-    g.lineWidth = 6; g.strokeStyle = f < 0.2 ? '#7dffb1' : '#ffffffcc'; g.setLineDash(f < 0.2 ? [] : [10, 8]); g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke(); g.setLineDash([]);
+    g.lineWidth = 6; g.strokeStyle = f < 0.2 ? '#A8E6BC' : '#ffffffcc'; g.setLineDash(f < 0.2 ? [] : [10, 8]); g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#fff'; g.font = `900 ${Math.round(R0 * 0.55)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(this.ended() ? '' : 'TIPP', cx, cy); g.textBaseline = 'alphabetic';
     // one text line: Power-Moment warning beats combo / hint
     const nxt = this.plan.findIndex((p) => now < this.snap!.t0 + p.at);
     const left = nxt >= 0 ? this.snap.t0 + this.plan[nxt].at - now : 1e9;
     const land = Wu > H * 1.25, tx = land ? Wu * 0.2 : cx, ty = land ? cy : H * 0.6, tw = land ? Wu * 0.3 : Wu - 36;   // landscape: beside the ring
-    if (left < 3500 && left > 0) { g.fillStyle = '#ff4fa3'; fitText(g, `⚡ Power-Moment in ${Math.ceil(left / 1000)} …`, tx, ty, tw, 22); }
-    else { g.fillStyle = '#ffd23f'; fitText(g, this.combo > 1 ? `Kombo ×${comboMult(this.combo).toFixed(1).replace('.', ',')}  🔥${this.combo}` : 'Tippe im Takt!', tx, ty, tw, 22); }
+    if (left < 3500 && left > 0) { g.fillStyle = '#F285A8'; fitText(g, `⚡ Power-Moment in ${Math.ceil(left / 1000)} …`, tx, ty, tw, 22); }
+    else { g.fillStyle = '#FFD95E'; fitText(g, this.combo > 1 ? `Kombo ×${comboMult(this.combo).toFixed(1).replace('.', ',')}  🔥${this.combo}` : 'Tippe im Takt!', tx, ty, tw, 22); }
     // beat dots
-    for (let i = 0; i < 4; i++) { const k = Math.floor((now - this.snap.t0) / this.beatMs); const on = ((k % 4) + 4) % 4 === i; g.fillStyle = on ? '#ffd23f' : '#ffffff44'; g.beginPath(); g.arc(cx + (i - 1.5) * 26, H * 0.9, on ? 8 : 6, 0, 6.2832); g.fill(); }
+    for (let i = 0; i < 4; i++) { const k = Math.floor((now - this.snap.t0) / this.beatMs); const on = ((k % 4) + 4) % 4 === i; g.fillStyle = on ? '#FFD95E' : '#ffffff44'; g.beginPath(); g.arc(cx + (i - 1.5) * 26, H * 0.9, on ? 8 : 6, 0, 6.2832); g.fill(); }
   }
 
   private drawPm(g: CanvasRenderingContext2D, Wu: number, H: number, q: number, now: number): void {
     const p = this.plan[q], start = this.t0() + p.at, left = Math.max(0, start + p.ms - now);
     g.fillStyle = '#2a0a3acc'; g.beginPath(); g.roundRect(8, H * 0.54, Wu - 16, H * 0.45, 24); g.fill();
-    g.fillStyle = '#ffd23f'; g.textAlign = 'center';
+    g.fillStyle = '#FFD95E'; g.textAlign = 'center';
     const land = Wu > H * 1.25;
     fitText(g, this.pmDone.has(q) ? '💪 Geschafft!' : '⚡ POWER-MOMENT!', land ? Wu * 0.3 : Wu / 2, land ? H * 0.54 + 44 : H * 0.585, (land ? Wu * 0.5 : Wu) - 36, Math.min(26, Wu / 14));
     // the sequence to copy
@@ -264,7 +265,7 @@ export class TugClient implements ClientGame {
     for (let k = 0; k < p.len; k++) {
       const x = (land ? Wu * 0.72 : Wu / 2) + (k - (p.len - 1) / 2) * (sw + 8), y = land ? H * 0.54 + 20 : H * 0.6;
       const done = k < this.att.length || this.pmDone.has(q);
-      g.fillStyle = done ? '#2ee6a6' : SYM_COL[p.seq[k]]; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
+      g.fillStyle = done ? '#7FCF97' : SYM_COL[p.seq[k]]; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
       g.beginPath(); g.roundRect(x - sw / 2, y, sw, sw * 0.8, 10); g.fill(); g.stroke();
       g.fillStyle = '#0b0320'; g.font = `900 ${Math.round(sw * 0.55)}px ${FONT}`; g.textBaseline = 'middle'; g.fillText(SYM[p.seq[k]], x, y + sw * 0.42); g.textBaseline = 'alphabetic';
     }
@@ -277,7 +278,7 @@ export class TugClient implements ClientGame {
       g.font = `900 16px ${FONT}`; g.textAlign = 'left'; g.fillText(String(i + 1), r.x + 10, r.y + 22); g.textAlign = 'center';
     }
     // timer bar
-    g.fillStyle = '#ffffff33'; g.fillRect(16, H * 0.54 + 4, Wu - 32, 6); g.fillStyle = '#ff4fa3'; g.fillRect(16, H * 0.54 + 4, (Wu - 32) * (left / p.ms), 6);
+    g.fillStyle = '#ffffff33'; g.fillRect(16, H * 0.54 + 4, Wu - 32, 6); g.fillStyle = '#F285A8'; g.fillRect(16, H * 0.54 + 4, (Wu - 32) * (left / p.ms), 6);
   }
 
   private drawPops(g: CanvasRenderingContext2D, Wu: number, H: number, dt: number): void {

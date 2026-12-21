@@ -147,13 +147,13 @@ export class HuntView {
     const hunting = others.length - fin;
     const total = this.ctx.players.length;
     const lines: { t: string; px: number; c: string; wt: number }[] = [
-      { t: 'Geschafft! 🏁', px: 44, c: '#ffd23a', wt: 900 },
+      { t: 'Geschafft! 🏁', px: 44, c: '#FFD95E', wt: 900 },
       { t: `${((this.doneAt - this.startAt) / 1000).toFixed(1).replace('.', ',')} s`, px: 28, c: '#fff', wt: 800 },
     ];
     if (total > 1) {
-      lines.push({ t: `Platz ${this.placeAtDone} von ${total}${hunting > 0 ? ' (vorläufig)' : ''}`, px: 24, c: '#ffd23a', wt: 800 });
-      lines.push({ t: hunting > 0 ? (hunting === 1 ? '1 Spieler jagt noch' : `${hunting} Spieler jagen noch`) : 'Alle sind im Ziel', px: 20, c: '#cfe6f2', wt: 700 });
-    } else lines.push({ t: 'Warte auf das Ende', px: 20, c: '#cfe6f2', wt: 700 });
+      lines.push({ t: `Platz ${this.placeAtDone} von ${total}${hunting > 0 ? ' (vorläufig)' : ''}`, px: 24, c: '#FFD95E', wt: 800 });
+      lines.push({ t: hunting > 0 ? (hunting === 1 ? '1 Spieler jagt noch' : `${hunting} Spieler jagen noch`) : 'Alle sind im Ziel', px: 20, c: '#A6DAF7', wt: 700 });
+    } else lines.push({ t: 'Warte auf das Ende', px: 20, c: '#A6DAF7', wt: 700 });
     const lh = lines.map((l) => l.px * 1.3);
     const boxH = lh.reduce((a, b) => a + b, 0) + 24;
     const top = Math.max(60, Math.min(h * 0.36, h - boxH - 40));
@@ -176,7 +176,7 @@ export class HuntView {
       drawFace(g, p, x + 8, y, 18);
       const bx = x + 22, bw = cw - 28;
       g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx, y - 4, bw, 8);
-      g.fillStyle = me ? '#ffd23a' : p.color; g.fillRect(bx, y - 4, bw * frac, 8);
+      g.fillStyle = me ? '#FFD95E' : p.color; g.fillRect(bx, y - 4, bw * frac, 8);
       if (frac >= 1) { g.fillStyle = '#fff'; g.fillRect(bx + bw - 2, y - 6, 2, 12); }
     });
   }
