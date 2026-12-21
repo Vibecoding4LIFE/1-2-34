@@ -8,7 +8,7 @@ interface Snap {
 }
 
 const CSS = `
-.lgd{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:8px 8px calc(30px + env(safe-area-inset-bottom,0px)) 10px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-y:auto;touch-action:manipulation}
+.lgd{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px)) 10px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-y:auto;touch-action:manipulation}
 .lgd *{box-sizing:border-box}
 .lgd-head{padding-right:4px;font-weight:800;font-size:1rem;display:flex;gap:8px;align-items:center;min-height:30px}
 .lgd-head small{opacity:.8;font-weight:700}
@@ -39,10 +39,11 @@ const CSS = `
 .lgd-chip.me{outline:3px solid #FFD95E}
 @media (orientation:landscape) and (max-height:520px){
   .lgd{gap:6px;padding-top:4px}
-  .lgd-card{min-height:60px;font-size:1.25rem;padding:8px 12px}
+  .lgd>*{flex-shrink:0}.lgd-panel{flex:1.4 1 0;min-height:0}.lgd-rx,.lgd-votes{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .lgd-card{flex:1 1 0;min-height:60px;font-size:1.6rem;padding:8px 12px}
   .lgd-secret{padding:6px 10px;font-size:1rem}.lgd-secret small{display:inline;margin-left:8px}
-  .lgd-rx{grid-template-columns:repeat(8,minmax(0,1fr))}.lgd-rxb{min-height:50px;font-size:.72rem}.lgd-rxb b{font-size:1.2rem}
-  .lgd-vb{min-height:60px;flex-direction:row;gap:10px}.lgd-vb b{font-size:1.6rem}
+  .lgd-rx{grid-template-columns:repeat(4,minmax(0,1fr))}.lgd-rxb{min-height:44px;font-size:.95rem;flex-direction:row;gap:8px}.lgd-rxb b{font-size:1.5rem}
+  .lgd-vb{min-height:60px;flex-direction:row;gap:12px;font-size:1.7rem}.lgd-vb b{font-size:2.4rem}
   .lgd-verdict{padding:6px;font-size:1.3rem}.lgd-note{padding:2px 0}
 }
 .lgd-panel{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}

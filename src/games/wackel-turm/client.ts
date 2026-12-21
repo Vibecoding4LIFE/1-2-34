@@ -1,6 +1,7 @@
 // Wackel-Turm client: simulates the own tower locally (same logic as the host), sends cumulative drop times,
 // draws a construction-site scene with a crane, a camera that follows the tower and height lines of the other players.
 
+import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { floor, put, stand } from '../../ui/floors';
 import { OVERLAY } from '../../core/ranking';
@@ -222,8 +223,8 @@ export class TowerClient implements ClientGame {
   private drawSwinger(g: CanvasRenderingContext2D, W: number, s: number): void {
     const tw = this.tw, t = this.rel();
     // crane rail at the top
-    g.fillStyle = '#D9B27C'; g.fillRect(0, 8, W, 9);
-    g.fillStyle = '#FBE2BE'; g.fillRect(0, 8, W, 4);
+    g.fillStyle = '#D9B27C'; g.fillRect(0, edges.t + 4, W, 9);
+    g.fillStyle = '#FBE2BE'; g.fillRect(0, edges.t + 4, W, 4);
     if (tw.over || t < tw.S || t > this.ctx.durationSec * 1000) return;
     const lv = this.levels[Math.min(tw.h, this.levels.length - 1)];
     const x = blockPos(lv, t - tw.S), sx = this.worldX(x);
@@ -231,11 +232,11 @@ export class TowerClient implements ClientGame {
     const bh = BLOCK_H * s, bw = tw.w * s;
     const top = this.screenY(tw.h * BLOCK_H + BLOCK_H * 2.4) - (1 - appear) * 30;
     // rope + trolley
-    const hk = Math.min(44, Math.max(16, (top - 17) * 0.55)), ky = top - 12;
+    const hk = Math.min(44, Math.max(16, (top - edges.t - 13) * 0.55)), ky = top - 12;
     g.strokeStyle = '#75595F'; g.lineWidth = 2.5; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(sx, 14); g.lineTo(sx, ky - hk * 0.8); g.moveTo(sx, ky); g.lineTo(sx - bw * 0.4, top + 2); g.moveTo(sx, ky); g.lineTo(sx + bw * 0.4, top + 2); g.stroke();
+    g.beginPath(); g.moveTo(sx, edges.t + 10); g.lineTo(sx, ky - hk * 0.8); g.moveTo(sx, ky); g.lineTo(sx - bw * 0.4, top + 2); g.moveTo(sx, ky); g.lineTo(sx + bw * 0.4, top + 2); g.stroke();
     stand(g, 'haken', sx, ky + 4, hk * 0.4, hk);
-    g.fillStyle = '#75595F'; g.beginPath(); g.roundRect(sx - 15, 6, 30, 13, 4); g.fill();
+    g.fillStyle = '#75595F'; g.beginPath(); g.roundRect(sx - 15, edges.t + 2, 30, 13, 4); g.fill();
     this.drawBlock(g, sx, top, bw, bh, lv.type, appear);
     // aim guide: faint line down to the tower top
     const ty = this.screenY(tw.h * BLOCK_H);
@@ -262,12 +263,12 @@ export class TowerClient implements ClientGame {
       this.hd[i] += (this.hs[i] - this.hd[i]) * Math.min(1, dt * 5);
       if (i === this.myIdx || drawn > 7) continue;
       const y = this.screenY(this.hd[i] * BLOCK_H + BLOCK_H);
-      const clamped = Math.max(128, Math.min(H - 14, y));
+      const clamped = Math.max(edges.t + 128, Math.min(H - 14, y));
       const off = clamped !== y;
       if (off && y > H) continue;
       g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; g.setLineDash([6, 8]);
       g.beginPath(); g.moveTo(8, clamped); g.lineTo(W - OVERLAY.right * 0.2, clamped); g.stroke(); g.setLineDash([]);
-      const ax = 16 + (drawn & 3) * 24;
+      const ax = edges.l + 16 + (drawn & 3) * 24;
       avatar(g, ax, clamped, 11, players[i].color, i % 4, players[i], false, this.time, 0.9);
       g.textAlign = 'left'; g.textBaseline = 'middle';
       outlinedText(g, `${off ? '▲ ' : ''}${Math.round(this.hs[i])}`, ax + 14, clamped - 12, 13);
@@ -279,9 +280,9 @@ export class TowerClient implements ClientGame {
     const tw = this.tw;
     g.textAlign = 'left'; g.textBaseline = 'top';
     const big = document.documentElement.classList.contains('big');
-    outlinedText(g, `${tw.h}`, 14, 46, big ? 54 : 44, '#fff', '#0b0320', W - OVERLAY.right - 30);
+    outlinedText(g, `${tw.h}`, edges.l + 14, 46, big ? 54 : 44, '#fff', '#0b0320', W - OVERLAY.right - 30);
     g.font = `800 ${big ? 18 : 15}px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.85)';
-    g.fillText(tw.h === 1 ? 'Block' : 'Blöcke', 16, big ? 104 : 94);
+    g.fillText(tw.h === 1 ? 'Block' : 'Blöcke', edges.l + 16, big ? 104 : 94);
     if (tw.over) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       { const bw = Math.min(W - 80, 300); g.fillStyle = 'rgba(11,3,32,.6)'; g.beginPath(); g.roundRect((W - OVERLAY.right * 0.4) / 2 - bw / 2, H * 0.3 - 28, bw, 100, 14); g.fill(); }

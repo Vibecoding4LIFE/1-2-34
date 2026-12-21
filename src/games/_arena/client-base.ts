@@ -1,6 +1,7 @@
 // Base class for the shared-world arena clients: canvas + resize, joystick/button input (quantised, throttled,
 // reliable cumulative counters), snapshot interpolation, light prediction of the own avatar and a world->screen view
 // with quarter-turn rotation (long rinks are drawn vertically on portrait phones). Contains no exports of GameModule.
+import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame, ControlLayout } from '../../core/game-api';
 import { mountControls, type Controls } from '../../input';
 import { quantStick } from './input';
@@ -131,7 +132,7 @@ export abstract class ArenaClient implements ClientGame {
     this.updateStick();
   }
   /** Fit a world rectangle (half sizes hw, hh around cx, cy) into the canvas. */
-  protected fitView(cx: number, cy: number, hw: number, hh: number, rot: number, pad = 8, padBottom = pad, padTop = pad): void {
+  protected fitView(cx: number, cy: number, hw: number, hh: number, rot: number, pad = 6, padBottom = pad, padTop = edges.t + 4): void {
     const odd = rot % 2 !== 0;
     const w = (odd ? hh : hw) * 2, h = (odd ? hw : hh) * 2;
     const aw = Math.max(10, this.cw() - pad * 2), ah = Math.max(10, this.ch() - padTop - padBottom);

@@ -63,7 +63,7 @@ export class TipClient implements ClientGame {
       this.chips.push({ el: c, bar, num, tag, shown: 0 });
     });
     // the pad
-    this.pad = h('div', 'position:relative;flex:1;margin:6px 10px calc(34px + env(safe-area-inset-bottom,0px));border-radius:36px;border:5px solid #D9B27C;box-shadow:0 8px 0 #1a0628;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;overflow:hidden;transition:background .15s'); this.pad.className = 'tt-pad';
+    this.pad = h('div', 'position:relative;flex:1;margin:6px 10px calc(10px + env(safe-area-inset-bottom,0px));border-radius:36px;border:5px solid #D9B27C;box-shadow:0 8px 0 #1a0628;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;overflow:hidden;transition:background .15s'); this.pad.className = 'tt-pad';
     this.big = h('b', 'font-size:clamp(64px,22vmin,170px);line-height:1;color:#1a0628;pointer-events:none;font-variant-numeric:tabular-nums', '0');
     this.sub = h('span', 'font-size:clamp(20px,5vmin,34px);font-weight:900;color:#1a0628;margin-top:6px;pointer-events:none', 'TIPPEN!');
     this.banner = h('div', 'position:absolute;left:0;right:0;top:12px;text-align:center;font-weight:900;font-size:clamp(18px,4.6vmin,30px);color:#1a0628;pointer-events:none;min-height:30px');

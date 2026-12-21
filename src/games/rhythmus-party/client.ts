@@ -145,7 +145,7 @@ export class RhythmClient implements ClientGame {
 
   private layout(): { x0: number; lw: number; wl: number; hitY: number } {
     const W = this.W(), H = this.H(), wl = Math.max(200, W - OVERLAY.right - 8), L = this.chart.lanes;
-    const lw = Math.min(120, wl / L); const land = W > H * 1.25; return { x0: (wl - lw * L) / 2 + 4 + (land ? 40 : 0), lw, wl, hitY: H * (land ? 0.76 : 0.8) };
+    const land = W > H * 1.25, lw = land ? Math.min(170, (wl - 130) / L) : Math.min(120, wl / L); return { x0: (wl - lw * L) / 2 + 4 + (land ? 60 : 0), lw, wl, hitY: H * (land ? 0.76 : 0.8) };
   }
 
   private tap(lane: number): void {
@@ -221,7 +221,7 @@ export class RhythmClient implements ClientGame {
     // hit line + pads
     g.strokeStyle = `rgba(255,255,255,${0.6 + pulse * 0.4})`; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, hitY); g.lineTo(x0 + L * lw, hitY); g.stroke();
     for (let l = 0; l < L; l++) {
-      const cx = x0 + l * lw + lw / 2, r = Math.min(lw * 0.36, 40, H * 0.085) * (1 + this.laneFlash[l] * 0.18);
+      const cx = x0 + l * lw + lw / 2, r = Math.min(lw * 0.36, 44, H * 0.12) * (1 + this.laneFlash[l] * 0.18);
       g.fillStyle = this.laneFlash[l] > 0.1 ? COL[l] : '#FFF9EE'; g.strokeStyle = COL[l]; g.lineWidth = 4;
       g.beginPath(); g.arc(cx, hitY, r, 0, 6.2832); g.fill(); g.stroke();
       g.fillStyle = this.laneFlash[l] > 0.1 ? '#2B211C' : '#75595F'; g.font = `900 ${Math.round(r * 0.9)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SHAPE[l], cx, hitY + 1);

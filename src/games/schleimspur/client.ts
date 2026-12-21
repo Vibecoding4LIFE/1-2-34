@@ -1,6 +1,7 @@
 // Schleimspur client: heads are predicted between snapshots (the own one with the joystick, same rule as the host) and
 // every body follows the numbered path nodes: predicted ones first, then eased onto the host's exact nodes.
 
+import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { mountControls, type Controls } from '../../input';
@@ -262,7 +263,7 @@ export class SchleimClient implements ClientGame {
     g.globalAlpha = 1;
     g.restore();
 
-    this.drawOverlay(W, H, me);
+    g.save(); g.translate(edges.l, edges.t); this.drawOverlay(W - edges.l - edges.r, H - edges.t, me); g.restore();
   }
 
   /** Body = smooth curve from the head through the path nodes, cut to `len`. */

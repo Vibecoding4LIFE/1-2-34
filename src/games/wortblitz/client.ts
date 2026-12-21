@@ -5,7 +5,7 @@ import { MIN_LEN, baseScore, canForm, normalizeWord, setupWordsLocal, wordScore 
 interface Snap { c: number[]; l: number; p: 0 | 1; w?: string[][] }
 
 const CSS = `
-.wb{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 8px calc(30px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
+.wb{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 8px calc(10px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
 .wb *{box-sizing:border-box}
 .wb-top{display:flex;align-items:baseline;gap:10px;padding-right:4px;font-weight:800;min-height:24px;font-size:1rem}
 .wb-top .wb-msg{margin-left:auto;font-size:1rem;opacity:.95}
@@ -32,9 +32,10 @@ const CSS = `
 .wb-ctl{display:flex;flex-direction:column;gap:8px}
 @media (orientation:landscape) and (max-height:520px){
   .wb-play{flex-direction:row;gap:12px}
-  .wb-ctl{flex:0 0 auto;justify-content:center;order:0}
+  .wb-ctl{flex:0 0 62%;justify-content:center;order:0}
   .wb-play .wb-left{order:1}
-  .wb-tile{height:66px}.wb-tiles{grid-template-columns:repeat(5,72px)}
+  .wb-tile{height:auto;min-height:44px;font-size:2.2rem}.wb-tiles{flex:1;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}.wb-btn{min-height:54px;font-size:1.2rem}.wb-btn.go{max-width:none}
+  .wb-found:empty::before{content:'Hier landen deine Wörter';margin:auto;font-weight:800;opacity:.55}
   .wb-left{background:rgba(255,249,238,.6);border-radius:16px;padding:10px}.wb-play{padding-right:8px}
   .wb-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;min-height:0}
   .wb-wordbox{flex-basis:34px;height:50px;font-size:1.5rem}.wb-word{min-height:54px}

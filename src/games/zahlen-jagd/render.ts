@@ -1,4 +1,5 @@
 // Canvas view of Zahlen-Jagd: numbers on a seeded layout, progress strip of all players on top.
+import { edges } from '../../ui/device';
 import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { PENALTY_MS, placeNumbers, type Layout, type Spot } from './logic';
@@ -49,15 +50,15 @@ export class HuntView {
   private others(): number[] { return this.ctx.players.map((_, i) => i).filter((i) => i !== this.myIdx); }
 
   /** Keep clear of the live-ranking overlay on small screens. */
-  private padR(w: number): number { return w < 130 ? 0 : 88; }
+  private padR(w: number): number { return w < 130 ? 0 : 4; }
 
   private layoutNow(): void {
     const w = this.cv.width(), h = this.cv.height();
     const padR = this.padR(w);
     const per = Math.max(1, Math.floor((w - padR - 8) / 64));
     const rows = Math.ceil(this.ctx.players.length / per);
-    const top = Math.min(rows, 3) * 22 + 6;
-    this.area = { x: 0, y: top, w: w - padR, h: h - top - 36 };
+    const top = Math.min(rows, 3) * 22 + 6 + edges.t;
+    this.area = { x: edges.l, y: top, w: w - padR - edges.l - edges.r, h: h - top - 4 };
     const key = `${this.area.w}|${this.area.h}`;
     if (key === this.spotKey) return;
     this.spotKey = key;
@@ -166,11 +167,11 @@ export class HuntView {
   private drawProgress(g: CanvasRenderingContext2D, w: number): void {
     const padR = this.padR(w);
     const per = Math.max(1, Math.floor((w - padR - 8) / 64));
-    const cw = (w - padR - 8) / per;
+    const cw = (w - padR - 8 - edges.l - edges.r) / per;
     g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '16px system-ui, sans-serif';
     this.ctx.players.forEach((p, i) => {
       if (Math.floor(i / per) >= 3) return;
-      const x = 4 + (i % per) * cw, y = 14 + Math.floor(i / per) * 22;
+      const x = 4 + edges.l + (i % per) * cw, y = edges.t + 14 + Math.floor(i / per) * 22;
       const me = i === this.myIdx;
       const frac = Math.min(1, (me ? this.next - 1 : this.prog[i] ?? 0) / this.count);
       drawFace(g, p, x + 8, y, 18);

@@ -33,8 +33,8 @@ export const VALUE = [1, 5, 0, 0];
 export const CAP = 48;
 
 export function arenaHalf(n: number): { hx: number; hy: number } {
-  const hy = 12.4 + 0.85 * Math.max(2, n);
-  return { hx: Math.round(hy * 1.75), hy: Math.round(hy) };
+  const hy = (12.4 + 0.85 * Math.max(2, n)) * 0.88;
+  return { hx: Math.round(hy * 2.3), hy: Math.round(hy) };
 }
 
 export function buildWalls(w: World, hx: number, hy: number): void {
@@ -262,7 +262,7 @@ export class MuenzenGame {
         if (!this.calive[k]) continue;
         const d = Math.hypot(this.cx[k] - w.x[i], this.cy[k] - w.y[i]);
         const t = this.ctype[k];
-        const val = diff === 1 ? 1 : t === COIN_BIG ? 5 : t === COIN_CROWN ? 7 : t === COIN_MAGNET ? (diff === 3 ? 4 : 2) : 1;
+        const val = diff === 1 ? 1 : t === COIN_BIG ? 5 : t === COIN_CROWN ? (diff === 3 ? 4 : 7) : t === COIN_MAGNET ? 2 : 1;
         const sc = val / (d + 4) + (diff === 1 ? this.brng.next() * 0.05 : 0);
         if (sc > bs) { bs = sc; bk = k; }
       }
@@ -271,11 +271,11 @@ export class MuenzenGame {
         for (let j = 0; j < this.n; j++) {
           if (j === i || (this.crown !== j && this.coins[j] < (diff === 3 ? 3 : 5)) || this.immune[j] > 0) continue;
           const d = Math.hypot(w.x[j] - w.x[i], w.y[j] - w.y[i]);
-          if (d < (diff === 3 ? 7 : 5) && this.brng.next() < (diff === 3 ? 0.7 : 0.3)) { tx = w.x[j] - w.x[i]; ty = w.y[j] - w.y[i]; dash = true; break; }
+          if (d < (diff === 3 ? 4 : 5) && this.brng.next() < (diff === 3 ? 0.7 : 0.3)) { tx = w.x[j] - w.x[i]; ty = w.y[j] - w.y[i]; dash = true; break; }
         }
       }
-      // hunt the crown when nothing better is close
-      if (!dash && diff >= 2 && this.crown >= 0 && this.crown !== i && bs < (diff === 3 ? 0.14 : 0.1)) { tx = w.x[this.crown] - w.x[i]; ty = w.y[this.crown] - w.y[i]; bk = 0; }
+      // hunt the crown only while it is near: chasing it across the field costs more coins than it brings
+      if (!dash && diff >= 2 && this.crown >= 0 && this.crown !== i && Math.hypot(w.x[this.crown] - w.x[i], w.y[this.crown] - w.y[i]) < 6 && bs < 0.14) { tx = w.x[this.crown] - w.x[i]; ty = w.y[this.crown] - w.y[i]; bk = 0; }
       const l = Math.hypot(tx, ty) || 1, c = Math.cos(b.jit), s = Math.sin(b.jit);
       const mag = diff === 1 ? 0.65 : diff === 2 ? 0.9 : 1;
       b.sx = Math.round(((tx / l) * c - (ty / l) * s) * mag * 16); b.sy = Math.round(((tx / l) * s + (ty / l) * c) * mag * 16);

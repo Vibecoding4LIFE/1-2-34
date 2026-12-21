@@ -41,7 +41,7 @@ const teamTauziehen: GameModule = {
     minPlayers: 2,
     maxPlayers: 12,
     durationSec: 60,
-    netMode: 'shared',
+    fullscreen: true, netMode: 'shared',
     controls: { kind: ['tap'], hint: 'Tippe genau im Takt, bei POWER tippe die Symbole', keyboardHint: 'Leertaste im Takt, 1 bis 4 bei POWER' },
     theme: { bg: '#1c2b1f', accent: '#FFD95E' },
     music: { bpm: 100, mood: 'funky' },

@@ -70,7 +70,7 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
   // ---- own figure: shape+colour combinations worn by others are locked ----------------
   let figPicker: FigurePicker | null = null;
   const takenByOthers = () => takenLooks(state.players, session.me);
-  const figBtn = btn('🎭 ' + t('profile.change'), { kind: 'cyan', class: 'fig-btn', onClick: () => {
+  const figBtn = btn('🎭 ' + t('profile.change'), { kind: 'yellow', class: 'fig-btn', onClick: () => {
     const me = session.meAsPlayer();
     if (!me) return;
     const picker = createFigurePicker(me, takenByOthers(), (v) => {

@@ -15,7 +15,7 @@ const FLUSH_MS = 90;
 
 const U = (n: string): string => `url("${spriteUrl(n)}")`;
 const CSS = `
-.mr{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;padding:4px 8px calc(14px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#2B211C;font-family:inherit;touch-action:manipulation}
+.mr{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;padding:4px 8px calc(8px + env(safe-area-inset-bottom,0px)) 8px;box-sizing:border-box;color:#2B211C;font-family:inherit;touch-action:manipulation}
 .mr *{box-sizing:border-box}
 .mr-head{padding-right:4px;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:30px}
 .mr-line{font-weight:800;font-size:.85rem;display:flex;gap:6px;align-items:baseline;flex-wrap:nowrap;white-space:nowrap}
@@ -50,7 +50,7 @@ const CSS = `
 .mr-note{text-align:center;font-weight:800;min-height:1.2rem;font-size:.85rem}
 @media (orientation:landscape) and (max-height:520px){
   .mr-main{flex-direction:row}
-  .mr-side{width:210px;max-height:none;margin-right:84px}
+  .mr-side{width:30%;max-height:none}
   .mr-hint{font-size:1.2rem}
 }
 `;

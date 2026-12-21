@@ -1,4 +1,5 @@
 // Münzen-Fang client: interpolated bodies, coins eased towards their snapshot position, arena rotated on portrait phones.
+import { edges } from '../../ui/device';
 import type { ControlLayout } from '../../core/game-api';
 import { drawIcon } from '../../ui/icons';
 import { floor, put } from '../../ui/floors';
@@ -106,7 +107,7 @@ export class MuenzenClient extends ArenaClient {
     const g = this.g, W = this.cw(), H = this.ch(), n = this.buf.count;
     this.cdLocal = Math.max(0, this.cdLocal - dt);
     const rot = H > W * 1.05 ? 1 : 0;
-    this.fitView(0, 0, this.hx + 1.2, this.hy + 1.2, rot, 6, 6);
+    this.fitView(0, 0, this.hx + 1.2, this.hy + 1.2, rot, 6);
     const s = this.vs;
     g.fillStyle = '#1b0d3a'; g.fillRect(0, 0, W, H);
     // floor + walls (world space)
@@ -156,7 +157,7 @@ export class MuenzenClient extends ArenaClient {
     this.floats.draw(g, dt, 20);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (this.note.t > 0) { this.note.t -= dt; g.globalAlpha = Math.min(1, this.note.t * 3); outlinedText(g, this.note.text, W / 2, 54, 24, '#2B211C', '#FFF9EE', W * 0.7); g.globalAlpha = 1; }
-    if (this.myIdx >= 0 && (this.flags[this.myIdx] & F_MAGNET)) outlinedText(g, '🧲 Magnet!', (W - OVERLAY.right) / 2, 24, 18, '#F58E84', '#0b0320', W - OVERLAY.right - 24);
+    if (this.myIdx >= 0 && (this.flags[this.myIdx] & F_MAGNET)) outlinedText(g, '🧲 Magnet!', (W - OVERLAY.right) / 2, edges.t + 24, 18, '#F58E84', '#0b0320', W - OVERLAY.right - 24);
   }
 
   private drawCoin(x: number, y: number, r: number, type: number): void {

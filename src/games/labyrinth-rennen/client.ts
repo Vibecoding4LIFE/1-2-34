@@ -181,7 +181,7 @@ export class MazeClient implements ClientGame {
 
   // ------------------------------------------------------------------ layout + static layer
   private layout(): void {
-    const W = this.cw(), H = this.ch(), m = this.maze, mr = 52, pad = 8;
+    const W = this.cw(), H = this.ch(), m = this.maze, mr = 0, pad = 6;
     const aw = W - mr - pad * 2, ah = H - pad * 2;
     const s0 = Math.min(aw / m.cols, ah / m.rows), s1 = Math.min(aw / m.rows, ah / m.cols);
     const rot = s1 > s0 * 1.05 ? 1 : 0, s = Math.floor(Math.max(s0, rot ? s1 : s0));
@@ -234,6 +234,9 @@ const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16
   // ------------------------------------------------------------------ render
   private pos(c: number): [number, number] { return [(c % this.maze.cols) + 0.5, ((c / this.maze.cols) | 0) + 0.5]; }
 
+  /** The maze is turned on wide screens; heads and signs stay upright. */
+  private upright(g: CanvasRenderingContext2D, x: number, y: number, draw: () => void): void { g.save(); g.translate(x, y); if (this.lay.rot) g.rotate(-Math.PI / 2); draw(); g.restore(); }
+
   render(dt: number): void {
     if (!this.alive) return;
     dt = Math.min(dt, 0.05);
@@ -261,7 +264,7 @@ const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16
     const [gx, gy] = this.pos(m.goal), pulse = 1 + Math.sin(this.time * 5) * 0.08;
     g.fillStyle = 'rgba(245,194,66,.35)'; g.beginPath(); g.arc(gx, gy, 0.62 * pulse, 0, 7); g.fill();
     g.strokeStyle = '#F285A8'; g.lineWidth = 0.1; g.beginPath(); g.arc(gx, gy, 0.4 * pulse, 0, 7); g.stroke();
-    g.font = `${0.62}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('🏁', gx, gy + 0.04);
+    g.font = `${0.62}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; this.upright(g, gx, gy, () => g.fillText('🏁', 0, 0.04));
     // exits hint while standing still at a junction
     if (this.to < 0 && !this.finishedAt && !this.ctx.isSpectator) {
       const [cx, cy] = this.pos(this.cell); g.fillStyle = `rgba(255,255,255,${0.35 + 0.25 * Math.sin(this.time * 6)})`;
@@ -286,15 +289,15 @@ const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16
       if (this.bump > 0) { this.bump -= dt; mx += (Math.random() - 0.5) * 0.06; }
       const me = pl[this.myIdx];
       g.strokeStyle = '#fff'; g.globalAlpha = 0.5 + 0.3 * Math.sin(this.time * 8); g.lineWidth = 0.07; g.beginPath(); g.arc(mx, my, 0.5, 0, 7); g.stroke(); g.globalAlpha = 1;
-      drawFigure(g, me, mx, my, 0.36);
+      this.upright(g, mx, my, () => drawFigure(g, me, 0, 0, 0.36));
     }
     g.restore();
     g.setTransform(d, 0, 0, d, 0, 0);
     if (this.finishedAt) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      outlinedText(g, 'Geschafft!', (W - 52) / 2, H * 0.5, Math.min(48, W / 8), '#A8E6BC', '#0b0320', W - 100);
-      outlinedText(g, `${(this.finishedAt / 1000).toFixed(1).replace('.', ',')} s`, (W - 52) / 2, H * 0.5 + Math.min(40, W / 10), Math.min(28, W / 13), '#fff', '#0b0320', W - 100);
-      outlinedText(g, `Platz ${this.place} von ${this.ctx.players.length}`, (W - 52) / 2, H * 0.5 + Math.min(40, W / 10) + 34, 20, '#FFD95E', '#0b0320', W - 100);
+      outlinedText(g, 'Geschafft!', W / 2, H * 0.5, Math.min(48, W / 8), '#A8E6BC', '#0b0320', W - 100);
+      outlinedText(g, `${(this.finishedAt / 1000).toFixed(1).replace('.', ',')} s`, W / 2, H * 0.5 + Math.min(40, W / 10), Math.min(28, W / 13), '#fff', '#0b0320', W - 100);
+      outlinedText(g, `Platz ${this.place} von ${this.ctx.players.length}`, W / 2, H * 0.5 + Math.min(40, W / 10) + 34, 20, '#FFD95E', '#0b0320', W - 100);
     }
     void s;
   }

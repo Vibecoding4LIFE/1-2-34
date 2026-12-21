@@ -50,7 +50,7 @@ export abstract class TeamArenaClient extends ArenaClient {
     return portrait ? (this.myTeam === 0 ? 3 : 1) : (this.myTeam === 0 ? 0 : 2);
   }
 
-  protected fitRink(pad = 8): void {
+  protected fitRink(pad = 6): void {
     const r = this.rink;
     this.fitView(0, 0, r.L + r.pocket + 0.8, r.H + 0.8, this.rotFor(), pad);
   }

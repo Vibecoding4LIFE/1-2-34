@@ -10,7 +10,7 @@ export const meta: GameMeta = {
   minPlayers: 2,
   maxPlayers: 12,
   durationSec: 60,
-  netMode: 'shared',
+  fullscreen: true, netMode: 'shared',
   controls: {
     kind: ['joystick', 'buttons', 'keys'],
     buttons: [{ id: 'a', label: '💨' }],

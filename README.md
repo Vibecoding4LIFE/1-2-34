@@ -1,6 +1,6 @@
 # 1-2-34 – Partyspiel im Browser
 
-25 Minispiele für 2 bis 12 Spieler. Jeder spielt auf dem eigenen Handy oder PC, ohne App und ohne Konto.
+26 Minispiele für 2 bis 12 Spieler. Jeder spielt auf dem eigenen Handy oder PC, ohne App und ohne Konto.
 
 - **Online-Version (mit Freunden):** https://vibecoding4life.github.io/1-2-34/
 - **QR-Code zur Startseite:** `docs/qr/1-2-34-qr.png` (nur Code) und `docs/qr/1-2-34-plakat.png` (zum Teilen/Drucken),
@@ -21,29 +21,30 @@ Weitere Knöpfe auf dem Startbildschirm: **Bestenlisten**, **Statistiken** (mit 
 **So wird gespielt** (alle Regeln), **Großer Bildschirm** (ein Laptop oder Fernseher zeigt Code und Rangliste groß),
 **Spiel des Tages** (mit Serie und Deko-Belohnungen).
 
-## Die 25 Spiele
+## Die 26 Spiele
 
-Alle 25 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit Ende-zu-Ende-Test über das echte Netz.
+Alle 26 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit Ende-zu-Ende-Test über das echte Netz.
 
 | Spiel | Art | Kurz |
 |---|---|---|
 | Ampel-Reflex | Action | Tippen, sobald es grün wird; Fehlstart kostet Strafzeit |
 | Farben-Chaos | Action | Das Wort sagt eine Farbe, die Schrift hat eine andere: richtig wählen |
 | Zahlen-Jagd | Action | 1, 2, 3 … der Reihe nach antippen |
+| Farbkampf | Action | Alle klecksen auf dieselbe Wand, die größte Fläche gewinnt, allein oder im Team |
 | Ballon-Pump | Action | Aufpumpen, aber nicht platzen lassen |
 | Tipp-Tempo | Action | So schnell tippen wie möglich, mit Power-Ups |
 | Bomben-Weitergabe | Action | Mini-Aufgabe lösen und die Bombe weitergeben, bevor sie platzt |
 | Wackel-Turm | Action | Schwingende Blöcke genau stapeln, wer am höchsten baut, gewinnt |
-| Schleimspur | Arena | Schleimschlange lenken, Tropfen sammeln, andere in die eigene Spur lenken |
+| Schleimspur | Arena | Wurm mit Joystick frei lenken, Boost nutzen, andere in den eigenen Körper lenken |
 | Königsteich | Arena | Andere von der schrumpfenden Eisscholle schubsen |
 | Münzen-Fang | Arena | Münzen sammeln, Magnet nutzen, andere anrempeln |
 | Eis-Hockey | Arena | Rutschiges Mini-Hockey im Team, bis 6 gegen 6 |
 | Auto-Fußball | Arena | Kleine Autos schieben einen Riesenball ins Tor, mit Golden Goal |
-| Kanonen-Duell | Arena | Winkel und Kraft einstellen, Wind beachten, Türme treffen |
+| Kanonen-Duell | Arena | Ziehen, zielen, loslassen, Wind beachten, Türme treffen |
 | Team-Tauziehen | Arena | Im Takt tippen, Power-Momente |
 | Kart-Sprint | Rennen | 3 Runden, Drift-Boosts, Turbo, Bananen und Schilde |
 | Lauf-Dschungel | Rennen | Springen und rutschen, so weit wie möglich |
-| Labyrinth-Rennen | Rennen | Als Erster durch das Neon-Labyrinth |
+| Labyrinth-Rennen | Rennen | Als Erster durch das Labyrinth |
 | Quiz-Rakete | Wissen | Quizfragen, Punkte nach Tempo (189 Fragen) |
 | Schätz-Duell | Wissen | Zahlen schätzen, wer am nächsten liegt (98 Fragen) |
 | Wortblitz | Wissen | Wörter aus denselben Buchstaben bilden (6279 Wörter) |

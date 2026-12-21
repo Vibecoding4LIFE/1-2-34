@@ -13,8 +13,8 @@ export interface Maze { cols: number; rows: number; open: Uint8Array; start: num
 
 /** Maze size by difficulty and player count (taller than wide, the client rotates it to fit the screen). */
 export function mazeDims(difficulty: 1 | 2 | 3, players: number): { cols: number; rows: number } {
-  const base = [0, 9, 11, 13][difficulty] + (players > 6 ? 2 : 0);
-  return { cols: base, rows: base + 5 };
+  const base = [0, 7, 9, 11][difficulty] + (players > 6 ? 2 : 0);
+  return { cols: base, rows: Math.round(base * 2.3) };
 }
 /** Nominal run speed in cells per second; the host accepts at most MAX_CPS_FACTOR times this (plus a burst allowance). */
 export const cellsPerSec = (speed: 1 | 2 | 3): number => [0, 5.5, 6.5, 7.5][speed];

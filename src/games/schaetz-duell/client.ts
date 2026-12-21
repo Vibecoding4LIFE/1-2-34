@@ -9,7 +9,7 @@ import { figureEl } from '../../core/figure-dom';
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const STYLE_ID = 'sd-style';
 const CSS = `
-.sd-root{position:absolute;inset:0;display:grid;grid-template-rows:auto auto auto 1fr;grid-template-columns:1fr;gap:8px;padding:6px 10px calc(30px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+.sd-root{position:absolute;inset:0;display:grid;grid-template-rows:auto auto auto 1fr;grid-template-columns:1fr;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
 .sd-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-weight:800;font-size:16px;padding-right:4px}
 .sd-chip{background:#ffffff24;border-radius:999px;padding:3px 10px}
 .sd-dots{display:flex;gap:3px;flex-wrap:wrap}
@@ -45,10 +45,10 @@ const CSS = `
 .sd-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd-row .pt{color:#7FCF97}
 @media (min-aspect-ratio:6/5){
- .sd-root{grid-template-columns:40% 1fr;grid-template-rows:auto auto auto 1fr;column-gap:14px}
+ .sd-root{grid-template-columns:40% 1fr;grid-template-rows:auto 1fr auto auto;column-gap:14px}
  .sd-head,.sd-q,.sd-timer{grid-column:1}
  .sd-stage{grid-column:2;grid-row:1/5}
- .sd-q{padding-right:0}
+ .sd-q{padding-right:0;font-size:clamp(24px,8.6vmin,60px);background:rgba(255,249,238,.6);border-radius:16px;padding:10px 16px}
  .sd-head{padding-right:0}
  .sd-disp{margin-right:4px;min-height:52px;padding:4px 14px}
  .sd-view{overflow:hidden}

@@ -118,7 +118,7 @@ const zahlenJagd: GameModule = {
     minPlayers: 1,
     maxPlayers: 12,
     durationSec: 60,
-    netMode: 'parallel',
+    fullscreen: true, netMode: 'parallel',
     controls: { kind: ['tap'], hint: 'Tippe 1, 2, 3 … der Reihe nach' },
     theme: { bg: '#0d2a3a', accent: '#FFB46E' },
     music: { bpm: 140, mood: 'hype' },

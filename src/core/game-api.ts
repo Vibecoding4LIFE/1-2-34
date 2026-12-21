@@ -33,6 +33,8 @@ export interface GameMeta {
   minPlayers: number;
   maxPlayers: number;
   durationSec: number;               // default length at duration 'normal'
+  /** World reaches behind the HUD strip (canvas covers the whole screen); keep texts inside `edges` (ui/device.ts). */
+  fullscreen?: boolean;
   netMode: 'parallel' | 'shared';
   controls: ControlLayout;
   theme: { bg: string; accent: string };   // per-game look

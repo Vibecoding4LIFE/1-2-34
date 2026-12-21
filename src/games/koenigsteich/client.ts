@@ -1,4 +1,5 @@
 // Königsteich client: interpolated bodies, light prediction of the own body, zoom camera that follows the shrinking floe.
+import { edges } from '../../ui/device';
 import type { ControlLayout } from '../../core/game-api';
 import { ArenaClient } from '../_arena/client-base';
 import { dq, POS_Q, VEL_Q } from '../_arena/codec';
@@ -101,10 +102,10 @@ export class KoenigClient extends ArenaClient {
     this.cdLocal = Math.max(0, this.cdLocal - dt);
     this.R += (this.Rt - this.R) * Math.min(1, dt * 4);
     // camera: zoom to the floe, keep a margin for ghosts
-    const wantR = Math.max(this.R + 6.5, 11);
+    const wantR = Math.max(this.R + 2.8, 8);
     this.viewR += (wantR - this.viewR) * Math.min(1, dt * 2.5);
-    const s = Math.min(22, Math.min(W, H) / (2 * this.viewR));
-    this.setView(0, 0, s, 0, W / 2, H * 0.47);
+    const s = Math.min(26, Math.min(W, H - edges.t) / (2 * this.viewR));
+    this.setView(0, 0, s, 0, W / 2, edges.t + (H - edges.t) / 2);
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt);
 
     // water
@@ -172,7 +173,7 @@ export class KoenigClient extends ArenaClient {
     const me = this.myIdx;
     if (me >= 0) {
       const st = this.prevSt[me] & 3;
-      if (st === GHOST) outlinedText(g, 'Eisgeist: 💨 pustet Gegner weg', (W - OVERLAY.right) / 2, 24, 16, '#e7dcff', '#0b0320', W - OVERLAY.right - 24);
+      if (st === GHOST) outlinedText(g, 'Eisgeist: 💨 pustet Gegner weg', (W - OVERLAY.right) / 2, edges.t + 18, 16, '#e7dcff', '#0b0320', W - OVERLAY.right - 24);
       else if (st === FALLING) outlinedText(g, 'Platsch!', W / 2, H * 0.3, 40, '#FFD95E');
     }
     g.font = `16px ${FONT}`;

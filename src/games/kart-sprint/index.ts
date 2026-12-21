@@ -48,7 +48,7 @@ const kartSprint: GameModule = {
     minPlayers: 2,
     maxPlayers: 12,
     durationSec: 80,
-    netMode: 'shared',
+    fullscreen: true, netMode: 'shared',
     controls: {
       kind: ['joystick', 'buttons', 'keys'],
       buttons: [{ id: 'drift', label: 'Drift' }, { id: 'item', label: 'Item' }],

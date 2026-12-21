@@ -22,7 +22,7 @@ const CSS = `
 .sd-chip.me{border-color:#FFD95E;background:#FFD95E33}
 .sd-bar{height:7px;margin:0 ${OVERLAY.right + 8}px 0 10px;border-radius:4px;background:#ffffff99;overflow:hidden}
 .sd-bar i{display:block;height:100%;background:linear-gradient(90deg,#F285A8,#FFD95E)}
-.sd-main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px calc(34px + env(safe-area-inset-bottom,0px))}
+.sd-main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .sd-big{font-weight:900;text-align:center;line-height:1.05}
 .sd-nums{display:flex;gap:clamp(8px,3vmin,24px);align-items:baseline;justify-content:center;font-weight:900}
 .sd-nums span{font-size:clamp(34px,10vmin,80px);color:#241E1Afff40;transition:all .3s}

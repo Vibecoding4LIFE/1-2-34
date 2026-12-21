@@ -17,7 +17,7 @@ const CSS = `
 .qr-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
 .qr-sky{position:relative;flex:0 0 34%;min-height:0}
 .qr-sky canvas{display:block;width:100%;height:100%}
-.qr-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 10px calc(30px + env(safe-area-inset-bottom,0px));gap:8px}
+.qr-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));gap:8px}
 .qr-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;opacity:.95}
 .qr-cat{background:#ffffff22;border-radius:999px;padding:3px 10px}
 .qr-q{font-weight:900;font-size:clamp(20px,5.2vmin,34px);line-height:1.15;min-height:2.4em;display:flex;align-items:center;text-wrap:balance}
@@ -226,9 +226,6 @@ export class QuizClient implements ClientGame {
     const g = this.cv.ctx, w = this.cv.width(), hgt = this.cv.height();
     if (w < 10 || hgt < 10) return;
     g.clearRect(0, 0, w, hgt);
-    const grad = g.createLinearGradient(0, 0, 0, hgt);
-    grad.addColorStop(0, '#050b2a'); grad.addColorStop(0.6, '#1a2a78'); grad.addColorStop(1, '#FFB46E');
-    g.fillStyle = grad; g.fillRect(0, 0, w, hgt);
     g.fillStyle = '#fff';
     for (const s of this.stars) {
       const tw = this.reduced ? 1 : 0.6 + 0.4 * Math.sin(this.time * 2 + s.s);

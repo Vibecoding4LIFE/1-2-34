@@ -5,7 +5,7 @@ let cur = 0;
 /** Eigener Hintergrund je Spiel (11–19); alle übrigen Spiele nehmen eine helle Standard-Szene. */
 const GAME_SCENE: Record<string, number> = {
   'ballon-pump': 11, 'eis-hockey': 12, 'koenigsteich': 12, 'auto-fussball': 13, 'team-tauziehen': 13,
-  'kart-sprint': 14, 'quiz-rakete': 15, 'mal-raten': 15, 'wortblitz': 15, 'lauf-dschungel': 16, 'muenzen-fang': 16,
+  'kart-sprint': 14, 'quiz-rakete': 15, 'mal-raten': 15, 'farbkampf': 18, 'wortblitz': 15, 'lauf-dschungel': 16, 'muenzen-fang': 16,
   'rhythmus-party': 17, 'showdown': 17, 'memory-blitz': 18, 'schaetz-duell': 18, 'luegen-detektiv': 18,
   'bomben-weitergabe': 18, 'wackel-turm': 19,
 };

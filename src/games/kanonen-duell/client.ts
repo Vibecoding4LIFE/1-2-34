@@ -2,6 +2,7 @@
 // apart for 12 players). The camera shows ~700 units around your own tower (so towers stay thumb-sized on a phone), a mini
 // ring strip on top shows every tower + shell, and the camera follows your own shell in flight. Controls: slingshot drag on
 // the canvas OR two big sliders + FEUER button (keyboard: arrows + space).
+import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { drawFigure } from '../../core/figure-canvas';
@@ -114,7 +115,7 @@ export class DuelClient implements ClientGame {
     this.ctx.send({ r: this.snap.r, a: this.a, p: this.p, f: 1 });
     this.ctx.audio.sfx('click'); this.ctx.haptics(15);
   }
-  private scale(): number { return Math.min(this.W() / VIEW_W, (this.H() * GROUND - 40) / this.zoom); }
+  private scale(): number { return Math.min(this.W() / VIEW_W, (this.H() * GROUND - 46 - edges.t) / this.zoom); }
 
   applySnapshot(s: unknown): void {
     const sn = s as DuelSnapshot;
@@ -254,8 +255,8 @@ export class DuelClient implements ClientGame {
       g.globalAlpha = 1 - p.t / 1.1; g.font = `900 ${this.low ? 18 : 22}px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#0b0320'; g.strokeText(p.text, sx(p.x), sy(p.y) - p.t * 40); g.fillStyle = '#fff'; g.fillText(p.text, sx(p.x), sy(p.y) - p.t * 40);
     }
     g.globalAlpha = 1;
-    this.drawMini(g, W, s, sn, time);
-    this.drawWind(g, sn, W, gy, time);
+    { g.save(); g.translate(edges.l, edges.t); this.drawMini(g, W - edges.l - edges.r, s, sn, time); g.restore(); }
+    { g.save(); g.translate(edges.l, edges.t); this.drawWind(g, sn, W - edges.l - edges.r, gy, time); g.restore(); }
     if (this.flash > 0 && !this.rm) { g.fillStyle = `rgba(255,60,40,${this.flash * 0.3})`; g.fillRect(0, 0, W, H); this.flash = Math.max(0, this.flash - dt * 3); }
     g.restore();
   }

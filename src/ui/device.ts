@@ -50,6 +50,7 @@ export function createGameCanvas(el: HTMLElement, disposers: (() => void)[]): Ga
   let w = 1, hh = 1;
   const ctx = paperContext(raw, () => [canvas.width, canvas.height]);
   const resize = () => {
+    readEdges();
     // clientWidth/Height = layout size, unaffected by CSS transforms (the stage animates in with a scale/translate,
     // which made getBoundingClientRect() report ~2 % too small and no ResizeObserver fired afterwards).
     w = Math.max(1, el.clientWidth); hh = Math.max(1, el.clientHeight);
@@ -65,4 +66,12 @@ export function createGameCanvas(el: HTMLElement, disposers: (() => void)[]): Ga
   window.addEventListener('orientationchange', onOrient);
   disposers.push(() => { ro.disconnect(); window.removeEventListener('orientationchange', onOrient); canvas.remove(); });
   return { canvas, ctx, resize, width: () => w, height: () => hh };
+}
+
+/** Free edges of the screen in px: t = below the HUD strip, l/r/b = notch and home bar. Full-screen games paint
+ *  their world up to every edge and keep texts and buttons inside these. Refreshed whenever a canvas is measured. */
+export const edges = { t: 46, l: 0, r: 0, b: 0 };
+export function readEdges(): void {
+  const cs = getComputedStyle(document.documentElement), v = (n: string) => parseFloat(cs.getPropertyValue(n)) || 0;
+  edges.l = v('--sal'); edges.r = v('--sar'); edges.b = v('--sab'); edges.t = v('--sat') + (document.documentElement.classList.contains('tv') ? 72 : 46);
 }

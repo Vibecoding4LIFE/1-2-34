@@ -41,7 +41,7 @@ const kanonenDuell: GameModule = {
     minPlayers: 2,
     maxPlayers: 12,
     durationSec: 75,
-    netMode: 'shared',
+    fullscreen: true, netMode: 'shared',
     controls: { kind: ['draw', 'buttons'], hint: 'Ziehe zurück wie bei einer Schleuder oder nimm die Regler, dann FEUER', keyboardHint: 'Pfeile = Winkel/Kraft, Leertaste = Feuer' },
     theme: { bg: '#2a1442', accent: '#FFB46E' },
     music: { bpm: 126, mood: 'hype' },

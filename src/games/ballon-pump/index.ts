@@ -57,7 +57,7 @@ const ballonPump: GameModule = {
     minPlayers: 2,
     maxPlayers: 12,
     durationSec: 45,
-    netMode: 'parallel',
+    fullscreen: true, netMode: 'parallel',
     controls: {
       kind: ['tap', 'buttons', 'keys'],
       buttons: [{ id: 'pump', label: 'Pumpen' }, { id: 'bank', label: 'Sichern' }],

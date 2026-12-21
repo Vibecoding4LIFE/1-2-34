@@ -1,6 +1,7 @@
 // Ballon-Pump client: canvas drawing + input. The client never knows a burst limit; it only shows what the host
 // reports (pump count, creak hint, bank, burst). Own pumps are batched into <= ~12 messages / s.
 
+import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { mountControls, type Controls } from '../../input';
@@ -79,7 +80,7 @@ export class BalloonClient implements ClientGame {
     ctx.onEvent = (e) => this.onEvent(e);
 
     this.btnBar = document.createElement('div');
-    this.btnBar.style.cssText = 'position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:6;';
+    this.btnBar.style.cssText = 'position:absolute;left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:6;';
     const mk = (label: string, bg: string, flex: number) => {
       const b = document.createElement('button');
       b.textContent = label; b.className = bg === '#FFD95E' ? 'pbtn yy' : 'pbtn mm';
@@ -240,9 +241,11 @@ export class BalloonClient implements ClientGame {
     const minis: ({ x: number; y: number } | undefined)[] = [];
     const rowW = Math.min(perRow, others.length) * cellW;
     const x0 = Math.max(6, (W - 100 - rowW) / 2 + 6);
-    others.forEach((pi, k) => { minis[pi] = { x: x0 + (k % perRow) * cellW + cellW / 2, y: 8 + Math.floor(k / perRow) * cellH + 22 }; });
-    const minisBottom = 8 + rows * cellH;
-    const top = minisBottom + 26, bot = btnTop - 8;
+    others.forEach((pi, k) => { minis[pi] = { x: x0 + (k % perRow) * cellW + cellW / 2, y: edges.t + 8 + Math.floor(k / perRow) * cellH + 22 }; });
+    const minisBottom = edges.t + 8 + rows * cellH, land = W > H * 1.3;
+    // landscape: the others stand left and right of the big balloon, which gets the whole height
+    if (land) others.forEach((pi, k) => { const left = k % 2 === 0, row = Math.floor(k / 2), n = Math.ceil(others.length / 2), two = n > 3, col = two ? row % 2 : 0, r2 = two ? Math.floor(row / 2) : row, m = two ? Math.ceil(n / 2) : n, dx = W * (two ? 0.08 + col * 0.12 : 0.15); minis[pi] = { x: left ? dx : W - dx, y: edges.t + (btnTop - edges.t - 20) * (r2 + 0.5) / m }; });
+    const top = land ? edges.t + 4 : minisBottom + 26, bot = btnTop - (land ? 24 : 8);
     const cy = (top + bot) / 2;
     const r = Math.max(24, Math.min(W * 0.36, (bot - top) * 0.46));
     return { cx: W / 2, cy: cy - r * 0.08, r, minis, minisBottom, btnTop, focus };

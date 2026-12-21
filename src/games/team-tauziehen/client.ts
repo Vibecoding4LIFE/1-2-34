@@ -1,6 +1,7 @@
 // Team-Tauziehen client (canvas). Top: team strength bars; middle: the rope with both crowds (they follow the knot);
 // bottom: the tap zone with an approach ring that closes exactly on the beat. Power-Moments swap the tap zone for four
 // symbol buttons (shape + colour + number, so they work without colour vision).
+import { edges } from '../../ui/device';
 import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
@@ -219,7 +220,7 @@ export class TugClient implements ClientGame {
   private drawBars(g: CanvasRenderingContext2D, Wu: number): void {
     const sums = [0, 0];
     if (this.snap) this.snap.c.forEach((c, i) => { sums[this.team[i]] += c; });
-    const tot = Math.max(1, sums[0] + sums[1]), y = 62, w = Wu - 24;
+    const tot = Math.max(1, sums[0] + sums[1]), y = edges.t + 20, w = Wu - 24;
     g.fillStyle = '#FBE2BEdd'; g.beginPath(); g.roundRect(10, y - 14, w + 4, 30, 12); g.fill();
     const f0 = this.snap ? sums[0] / tot : 0.5;
     g.fillStyle = TEAM_COLORS[0]; g.beginPath(); g.roundRect(12, y - 12, Math.max(6, w * f0), 26, 10); g.fill();

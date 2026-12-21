@@ -42,7 +42,7 @@ const laufDschungel: GameModule = {
     minPlayers: 1,
     maxPlayers: 12,
     durationSec: 60,
-    netMode: 'parallel',
+    fullscreen: true, netMode: 'parallel',
     controls: { kind: ['tap', 'swipe', 'keys'], hint: 'Tippen = springen (nochmal = Doppelsprung), nach unten wischen = rutschen', keyboardHint: 'Leertaste springen, Pfeil runter rutschen' },
     theme: { bg: '#0c3b24', accent: '#FFD95E' },
     music: { bpm: 132, mood: 'epic' },

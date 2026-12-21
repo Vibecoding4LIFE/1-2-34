@@ -228,7 +228,10 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 
 /* ===== Spielbühne: Papier-Rahmen, Papier-HUD ===== */
 .stage { background:transparent !important; }
-.stage-game { left:8px !important; right:8px !important; bottom:8px !important; top:calc(var(--sat) + 3.3rem) !important; border-radius:0; clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px); border-bottom:.4rem solid var(--slab); background:rgba(255,241,220,.55); }
+.stage-game { left:var(--sal) !important; right:var(--sar) !important; bottom:0 !important; top:calc(var(--sat) + 46px) !important; background:none; }
+.stage-game.full { left:0 !important; right:0 !important; top:0 !important; }
+html.tv .stage-game:not(.full) { top:calc(var(--sat) + 72px) !important; }
+.stage::before { content:''; position:absolute; inset:0; background:rgba(255,241,220,.42); }
 .hud-top { padding-right:3.4rem; }
 .pts-chip, .time-pill, .mode-pill { padding:.15rem .8rem .15rem .3rem; --c:8px; }
 .pts-chip { display:flex; align-items:center; gap:.4rem; } .pts-chip .avatar { width:1.9rem !important; height:1.9rem !important; margin:0 !important; }
@@ -302,7 +305,7 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 #oscene .os19{background-image:url('../assets/origami/bg_19_werkstatt_hell.webp')}
 
 /* ===== DOM-Spiele: Pappkarten statt dunkler Umrandung ===== */
-.stage-game { background:rgba(255,241,220,.4) !important; }
+
 .stage-game button, .stage-game [class*="card"], .stage-game input, .stage-game [class*="-b"]:not(.btn) { border-color:var(--slab) !important; box-shadow:none !important; }
 .stage-game button:not(.ctl-btn) { border-width:0 0 .22rem 0 !important; border-style:solid !important; }
 .stage-game { color:var(--ink); }
@@ -477,3 +480,44 @@ html:not(.tv) .live-rank .lr-pos { display:none; }
   .results .standings li { padding:.35rem .7rem; font-size:1rem; }
   .results .hl { font-size:.8rem; } .results .hl small { font-size:.72rem; }
 }
+
+/* ===== Querformat: Start, Lobby und Ergebnis nutzen den ganzen Bildschirm ===== */
+@media (orientation:landscape) and (max-height:520px) {
+  .start { align-items:stretch; gap:1.4rem; }
+  .start-hero { justify-content:center; gap:1rem; }
+  .start-hero .daily-start { width:min(23rem,100%); padding:.6rem 1rem; }
+  .start-menu { max-width:none; padding-top:3.2rem; }
+  .tile-grid { flex:1; min-height:0; grid-template-rows:minmax(0,1.25fr) minmax(0,1fr); grid-auto-rows:minmax(0,.55fr); gap:.6rem; }
+  .t-tile { min-height:0; font-size:.78rem; } .t-tile .tile-e { width:2.3rem; height:2.3rem; }
+  .t-tile.big { min-height:0; font-size:1.15rem; } .t-tile.big .tile-e { width:2.9rem; height:2.9rem; }
+  .t-tile.tv { min-height:0; } .t-tile.tv .tile-e { width:1.6rem; height:1.6rem; }
+  html.offline .tile-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  html.offline .t-tile.create { grid-column:span 3; font-size:1.4rem; }
+
+  .lobby-cols { grid-template-columns:minmax(0,15rem) minmax(0,1fr) !important; }
+  .set-card .chips { display:flex; }
+  .lobby-left > .set-card { flex:1 0 auto; justify-content:center; }
+  .lobby-left .btn { min-height:2.6rem; }
+  .players { flex:1; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(3.6rem,1fr); }
+  .players:not(:has(> :nth-child(7))) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .players:not(:has(> :nth-child(7))) .pc-av .avatar { width:3.6rem !important; height:3.6rem !important; }
+  .players:not(:has(> :nth-child(7))) .pc-name { font-size:1.15rem; }
+  .players .add-bot { width:100%; height:100%; max-width:none; }
+  .react-b { width:2.8rem; height:2.8rem; }
+
+  .results .res-left { justify-content:space-between !important; }
+  .results .podium { flex:1 1 0 !important; min-height:0; }
+  .results .pod { max-width:none; flex:1; }
+  .results .pod.p1 .pod-block { height:25vh !important; } .results .pod.p2 .pod-block { height:18vh !important; } .results .pod.p3 .pod-block { height:12vh !important; }
+  .results .standings { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .results .standings li { flex:1 1 0; min-height:1.9rem; max-height:4.6rem; font-size:1.15rem; }
+  .results .standings:not(:has(li:nth-child(6))) .avatar { width:2.7rem !important; height:2.7rem !important; }
+}
+.credits-link { right:auto !important; left:calc(var(--sal) + 12px) !important; }
+.btn.cyan { filter:saturate(.7) brightness(1.18); }
+@media (orientation:landscape) and (max-height:520px) and (max-width:760px) {
+  .t-tile:not(.big):not(.tv) { font-size:.6rem; } .t-tile.big { font-size:.95rem; } .start { gap:1rem; }
+  .res-head h1 { font-size:1.05rem; }
+}
+@media (orientation:landscape) and (max-height:520px) { .results .pod.p2 .pod-block { height:19vh !important; } .results .pod.p3 .pod-block { height:14vh !important; } }
+.stage-game.full .ctl-layer { left:var(--sal); right:var(--sar); bottom:calc(var(--sab) * .5); }

@@ -1,6 +1,7 @@
 // Lauf-Dschungel client: fixed 60 Hz local simulation (same code as the host), tap = jump / double jump, swipe down or the button = slide.
 // Actions are flushed ~150 ms late so a swipe that starts with a tap can still retract the accidental jump. Other players are ghosts.
 
+import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { FONT, Floats, avatar, outlinedText, shadow } from '../_arena/draw';
@@ -69,7 +70,7 @@ export class RunClient implements ClientGame {
         e.preventDefault();
         const r = c.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
         const b = this.slideBtn;
-        if (Math.hypot(px - b.x, py - b.y) < b.r * 1.15) { this.want(ACT_SLIDE); ctx.haptics(6); return; }
+        if (Math.hypot(px - edges.l - b.x, py - edges.t - b.y) < b.r * 1.15) { this.want(ACT_SLIDE); ctx.haptics(6); return; }
         if (pid >= 0) return;
         pid = e.pointerId; sx = e.clientX; sy = e.clientY; slid = false;
         this.want(ACT_JUMP);
@@ -209,7 +210,7 @@ export class RunClient implements ClientGame {
     g.globalAlpha = 1;
     g.restore();
     this.floats.draw(g, dt, Math.max(18, Math.min(30, W / 16)));
-    this.drawHud(g, W, H, gy, scale);
+    g.save(); g.translate(edges.l, edges.t); this.drawHud(g, W - edges.l - edges.r, H - edges.t, gy - edges.t, scale); g.restore();
   }
 
   private drawBackdrop(g: CanvasRenderingContext2D, W: number, H: number, gy: number, scale: number, camX: number): void {
@@ -343,8 +344,8 @@ export class RunClient implements ClientGame {
     }
     if (this.time < 3.2 && !this.ctx.isSpectator) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      outlinedText(g, 'Springen – in der Luft nochmal!', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2, Math.min(28, W / 13), '#fff', '#0b0320', W - 110);
-      outlinedText(g, 'Säule = Doppelsprung, Ast = Rutschen', (W - OVERLAY.right * 0.4) / 2 + 20, gy - scale * 4.2 + 34, Math.min(22, W / 17), '#fff', '#0b0320', W - 110);
+      outlinedText(g, 'Springen – in der Luft nochmal!', (W - OVERLAY.right * 0.4) / 2 + 20, 22, Math.min(28, W / 13), '#fff', '#0b0320', W - 110);
+      outlinedText(g, 'Säule = Doppelsprung, Ast = Rutschen', (W - OVERLAY.right * 0.4) / 2 + 20, 56, Math.min(22, W / 17), '#fff', '#0b0320', W - 110);
     }
     void this.msgT;
   }

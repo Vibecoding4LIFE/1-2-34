@@ -1,4 +1,5 @@
 // Canvas view of Ampel-Reflex (client side only).
+import { edges } from '../../ui/device';
 import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { FALSE_START_MS, MISS_MS, judgeTap } from './logic';
@@ -89,8 +90,9 @@ export class AmpelView {
 
   render(dt: number): void {
     const { g } = this;
-    const w = this.cv.width(), h = this.cv.height();
+    const w = this.cv.width(), h = this.cv.height() - edges.t;
     if (w < 80 || h < 80) return;
+    g.save(); g.translate(0, edges.t);
     const now = this.ctx.now();
     this.flash = Math.max(0, this.flash - dt); this.shake = Math.max(0, this.shake - dt);
     const done = this.snap?.ph === 3 && this.snap.r === this.r;
@@ -99,10 +101,10 @@ export class AmpelView {
     const fake = !live && !this.tapped && this.r >= 0 && !revealing ? this.fakeNow(now) : null;
 
     // background glow follows the light
-    g.clearRect(0, 0, w, h);
+    g.clearRect(0, -edges.t, w, h + edges.t);
     const glow = live ? COL.green : this.mine?.fs ? COL.red : null;
-    if (glow) { g.globalAlpha = live ? 0.22 : 0.18; g.fillStyle = glow; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
-    if (this.flash > 0) { g.globalAlpha = this.flash; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+    if (glow) { g.globalAlpha = live ? 0.22 : 0.18; g.fillStyle = glow; g.fillRect(0, -edges.t, w, h + edges.t); g.globalAlpha = 1; }
+    if (this.flash > 0) { g.globalAlpha = this.flash; g.fillStyle = '#fff'; g.fillRect(0, -edges.t, w, h + edges.t); g.globalAlpha = 1; }
 
     // lamp states
     let red = COL.off, yellow = COL.off, green = COL.off;
@@ -118,14 +120,14 @@ export class AmpelView {
     if (revealing && !live) { red = COL.off; green = this.mine && !this.mine.fs ? COL.green : COL.off; if (this.mine?.fs) red = COL.red; }
 
     const wide = w > h * 1.15;
-    const padR = w < 700 || h < 420 ? 84 : 0;
+    const padR = 0;
     const shakeX = this.shake > 0 ? Math.sin(this.shake * 90) * 8 : 0;
     g.save(); g.translate(shakeX, 0);
     let d: number, hx: number, hy: number, hw: number, hh: number;
     // short landscape: lamps on the left, status text and results on the right
     const side = wide && h < 520;
-    const wl = side ? Math.round((w - padR) * 0.5) : w - padR;
-    if (side) { d = Math.min(h * 0.3, (wl - 24) / 3.9, 120); hw = d * 3.7; hh = d * 1.3; hx = (wl - hw) / 2; hy = (h - hh) / 2 - 10; }
+    const wl = side ? Math.round(w * 0.58) : w - padR;
+    if (side) { d = Math.min(h * 0.6, (wl - 24) / 3.9, 190); hw = d * 3.7; hh = d * 1.3; hx = (wl - hw) / 2; hy = (h - hh) / 2 - 4; }
     else if (wide) { d = Math.min(h * 0.36, (w - padR - 40) / 3.9, 150); hw = d * 3.7; hh = d * 1.3; hx = (w - padR - hw) / 2; hy = 10; }
     else { d = Math.min((w - padR) * 0.42, h * 0.16); hw = d * 1.3; hh = d * 3.6; hx = (w - padR - hw) / 2; hy = 10; }
     // housing
@@ -145,7 +147,7 @@ export class AmpelView {
     g.restore();
 
     // status text
-    const tx = side ? wl + (w - padR - wl) / 2 : (w - padR) / 2, ty = side ? 74 : wide ? hy + hh + 46 : hy + hh + 44;
+    const tx = side ? wl + (w - padR - wl) / 2 : (w - padR) / 2, ty = side ? (revealing ? 60 : h * 0.42) : wide ? hy + hh + 46 : hy + hh + 44;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     let main = '', sub = '', mc = '#2B211C';
     if (this.r < 0) { main = 'Gleich geht’s los'; sub = 'Tippe erst bei Grün!'; }
@@ -170,6 +172,7 @@ export class AmpelView {
       this.drawReveal(g, side ? w - padR - wl : w - padR, h, ty + fs * 0.75 + 28, wide && !side);
       g.restore();
     }
+    g.restore();
   }
 
   private symbol(g: CanvasRenderingContext2D, i: number, c: string, cx: number, cy: number, rad: number, redSym: boolean): void {

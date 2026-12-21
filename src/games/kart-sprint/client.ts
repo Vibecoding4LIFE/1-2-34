@@ -1,6 +1,7 @@
 // Kart-Sprint client: draws the track with kerbs, follows the own kart with a camera and a mini-map, interpolates the other karts from the
 // host snapshots (_arena InterpBuffer) and predicts the own kart locally with the same physics step (light correction towards the host).
 
+import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createRng } from '../../core/rng';
 import { OVERLAY } from '../../core/ranking';
@@ -205,7 +206,7 @@ export class KartClient implements ClientGame {
     const k = Math.min(1, dt * 6);
     this.camX += (tx - this.camX) * k; this.camY += (ty - this.camY) * k;
     const z = Math.max(0.42, Math.min(1.5, Math.min(W, H) / 290)) * (1 - 0.14 * Math.min(1, fv / (MAX_SPEED * 1.4)));
-    const ox = W / 2, oy = H * 0.46;
+    const ox = W / 2, oy = H * 0.52;
     const d = this.cv.width / W;
     g.setTransform(d, 0, 0, d, 0, 0);
     g.fillStyle = TRACKS[tr.idx].ground; g.fillRect(0, 0, W, H);
@@ -228,7 +229,7 @@ export class KartClient implements ClientGame {
     this.updateParts(g, dt);
     g.restore();
     g.setTransform(d, 0, 0, d, 0, 0);
-    this.drawHud(g, W, H, me);
+    g.save(); g.translate(edges.l, edges.t); this.drawHud(g, W - edges.l - edges.r, H - edges.t, me); g.restore();
   }
 
   private driftLv(b: Body): number { return b.driftT >= 2 ? 3 : b.driftT >= 1.2 ? 2 : b.driftT >= 0.6 ? 1 : 0; }
@@ -386,7 +387,7 @@ export class KartClient implements ClientGame {
     // drift charge (bars, not only colour)
     if (me && me.driftOn) {
       const lv = this.driftLv(me);
-      for (let k = 0; k < 3; k++) { g.fillStyle = k < lv ? SPARK[lv] : 'rgba(255,255,255,.25)'; g.fillRect(W / 2 - 40 + k * 28, H * 0.46 + 52, 24, 8); }
+      for (let k = 0; k < 3; k++) { g.fillStyle = k < lv ? SPARK[lv] : 'rgba(255,255,255,.25)'; g.fillRect(W / 2 - 40 + k * 28, H * 0.52 + 52, 24, 8); }
     }
     // countdown / go / finish / wrong way
     if (this.cd > 0) this.text(g, String(this.cdShown), (W - OVERLAY.right * 0.4) / 2, H * 0.3, 96, '#FFD95E');

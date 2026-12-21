@@ -10,7 +10,7 @@ const STYLE_ID = 'mb-style';
 const COLORS = ['#FFB46E', '#7DBDF0', '#7FCF97', '#FFD95E', '#F285A8', '#B79BEA'];
 const SHAPES = ['▲', '●', '■', '◆', '★', '⬢'];
 const CSS = `
-.mb-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 10px calc(30px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.mb-root{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));font-family:${FONT};color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 .mb-top{display:flex;flex-direction:column;gap:6px;padding-right:4px}
 .mb-msg{font-weight:900;font-size:clamp(18px,4.6vmin,30px);min-height:1.3em}
 @media (max-width:520px){.mb-msg{min-height:2.6em;line-height:1.25}}

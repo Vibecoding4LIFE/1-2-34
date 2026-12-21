@@ -36,7 +36,7 @@ const schleimspur: GameModule = {
     minPlayers: 2,
     maxPlayers: 12,
     durationSec: 60,
-    netMode: 'shared',
+    fullscreen: true, netMode: 'shared',
     controls: layout,
     theme: { bg: '#0f3b2e', accent: '#A8E6BC' },
     music: { bpm: 140, mood: 'funky' },

@@ -58,7 +58,7 @@ const wackelTurm: GameModule = {
     minPlayers: 1,
     maxPlayers: 12,
     durationSec: 60,
-    netMode: 'parallel',
+    fullscreen: true, netMode: 'parallel',
     controls: { kind: ['tap', 'keys'], hint: 'Tippe, wenn der Block genau über dem Turm schwebt', keyboardHint: 'Leertaste oder Klick' },
     theme: { bg: '#1c1f4a', accent: '#FFB46E' },
     music: { bpm: 104, mood: 'tense' },

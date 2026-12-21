@@ -29,7 +29,7 @@ export function createGameStage(session: Session): Screen {
   const disposers: (() => void)[] = [];
 
   // --- DOM -----------------------------------------------------------------------------
-  const gameEl = h('div', { class: 'stage-game' });
+  const gameEl = h('div', { class: 'stage-game' + (mod?.meta.fullscreen ? ' full' : '') });
   const timeNum = h('b', { class: 'time-num' }, '0:00');
   const timeBar = h('i');
   const timePill = h('div', { class: 'time-pill' }, timeNum, h('div', { class: 'time-bar' }, timeBar));
