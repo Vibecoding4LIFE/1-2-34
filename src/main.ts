@@ -22,7 +22,7 @@ setLang(getSettings().lang);
 
 const root = document.getElementById('app')!;
 const screens = h('div', { id: 'screens' });
-const wipe = h('div', { id: 'wipe', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'));
+const wipe = h('div', { id: 'wipe', 'aria-hidden': 'true' }, ['l', 'r', 't', 'b'].map((k) => h('i', { class: k }, h('b'))));
 const overlay = h('div', { id: 'overlay' });
 const modal = h('div', { id: 'modal-root' });
 root.append(screens, wipe, overlay, modal);

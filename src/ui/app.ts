@@ -22,13 +22,12 @@ import { createTvLobbyScreen } from './screens/tv-lobby';
 import { maybeShowTutorial } from './tutorial';
 import { onMatchFinal } from './post-match';
 import { gameInfo, pickableGames } from './catalog';
-import { createIntroScreen } from './screens/intro';
+import { createPreviewScreen } from './screens/preview';
 import { createJoinScreen } from './screens/join';
 import { createLobbyScreen } from './screens/lobby';
 import { createProfileScreen } from './screens/profile';
 import { createResultsScreen } from './screens/results';
 import { createStartScreen } from './screens/start';
-import { createTransitionScreen } from './screens/transition';
 import { openSettings } from './settings-modal';
 import { setBanner, toast } from './toast';
 import { inviteUrl } from './qr';
@@ -282,7 +281,7 @@ export class App {
       case 'lobby': return 'lobby';
       case 'countdown': return `cd:${s.matchId}`;
       case 'intro': return `intro:${s.matchId}:${s.round}`;
-      case 'practice': case 'playing': return `game:${s.matchId}:${s.round}:${s.phase}`;
+      case 'playing': return `game:${s.matchId}:${s.round}:${s.phase}`;
       case 'results': return `res:${s.matchId}:${s.round}`;
       case 'transition': return `tr:${s.matchId}:${s.round}`;
       case 'final': return `final:${s.matchId}`;
@@ -295,10 +294,9 @@ export class App {
     switch (s.phase) {
       case 'lobby': return sess.meAsPlayer()?.display ? createTvLobbyScreen(sess, { leave: () => void this.leave() }) : createLobbyScreen(sess, { leave: () => void this.leave() });
       case 'countdown': return createCountdownScreen(sess);
-      case 'intro': return createIntroScreen(sess);
-      case 'practice': case 'playing': this.stageGameId = s.playlist[s.round]; return createGameStage(sess);
+      case 'intro': case 'transition': return createPreviewScreen(sess);
+      case 'playing': this.stageGameId = s.playlist[s.round]; return createGameStage(sess);
       case 'results': return createResultsScreen(sess);
-      case 'transition': return createTransitionScreen(sess);
       case 'final': return createFinalScreen(sess, { leave: () => void this.leave() });
     }
   }

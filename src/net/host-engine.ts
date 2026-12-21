@@ -1,6 +1,6 @@
 // The authoritative room logic. Runs only on the host's device (RoomSession owns the instance and
 // wires it to the transport). It validates every ToHost message, owns the RoomState, drives the
-// match state machine (lobby -> countdown -> [intro -> practice -> playing -> results ->
+// match state machine (lobby -> countdown -> [preview ('intro') -> playing -> results ->
 // transition]* -> final) with timers on the host clock, and hosts the current game.
 //
 // Output goes through EngineDeps, so the engine can be reasoned about without any transport:
@@ -22,7 +22,7 @@ import { FACE_COUNT, FACE_EMOJIS, SHAPE_COUNT, figureOf, freeLook, lookKey, take
 import type { LinkBudget } from './transport';
 import { RATES } from './transport';
 
-export const PHASE_MS = { countdown: 3000, intro: 6000, practice: 10_000, results: 8000, transition: 4000 } as const;
+export const PHASE_MS = { countdown: 3000, intro: 5000, results: 8000, transition: 4000 } as const;
 const PUBLISH_MIN_MS = 200;          // state broadcasts: max 5/s
 const REACT_MIN_MS = 1500;           // 1 reaction per player per 1.5 s
 const LOBBY_GHOST_MS = 20_000;       // a disconnected player disappears from the lobby after this
@@ -77,7 +77,6 @@ export class HostEngine {
   private readonly lastRate = new Map<PlayerId, number>();
   private readonly inSeq = new Map<PlayerId, number>();
   private readonly inBucket = new Map<PlayerId, { tokens: number; at: number }>();
-  private readonly skips = new Set<PlayerId>();
   private participants = new Set<PlayerId>();
   private liveAt = 0;
   private runner: GameRunner | null = null;
@@ -91,7 +90,6 @@ export class HostEngine {
   private pwHash: Promise<string> = Promise.resolve('');
   private pwHashNow = '';                 // resolved value of pwHash ('' = no password)
   private pwSeq = 0;                      // guards against out-of-order async hashing
-  private skipPracticeOnce = false;
   private resumeRound = false;
   private readonly heard = new Map<PlayerId, number>();
 
@@ -120,9 +118,8 @@ export class HostEngine {
     this.sharePassword();
     const me = this.find(this.d.me);
     if (me) me.connected = true;
-    if (s.phase === 'playing' || s.phase === 'practice') {
+    if (s.phase === 'playing') {
       // Abort the round without scoring and restart it after a short filler.
-      this.skipPracticeOnce = s.phase === 'playing';
       this.resumeRound = true;
       this.setPhase('transition', PHASE_MS.transition);
     } else if (s.phaseEndsAt > 0) {
@@ -161,7 +158,6 @@ export class HostEngine {
       }
     }
     this.refreshLinks();
-    this.checkAllSkipped();
   }
 
   /** Link types / budgets may have changed: update `Player.link` and tell relay peers their input rate. */
@@ -209,12 +205,6 @@ export class HostEngine {
         break;
       case 'inb':
         if (Array.isArray(msg.ds)) this.onInput(p, msg.s, msg.ds.slice(0, 64));
-        break;
-      case 'skip':
-        if (this.s.phase === 'intro') {
-          this.skips.add(from);
-          this.checkAllSkipped();
-        }
         break;
       case 'ping':
         this.d.send(from, { t: 'pong', c: msg.c, h: this.d.now() });
@@ -290,7 +280,7 @@ export class HostEngine {
 
   private onInput(p: Player, seq: number, inputs: unknown[]): void {
     const phase = this.s.phase;
-    if ((phase !== 'playing' && phase !== 'practice') || !this.runner || !this.participants.has(p.id) || p.isBot) return;
+    if (phase !== 'playing' || !this.runner || !this.participants.has(p.id) || p.isBot) return;
     const last = this.inSeq.get(p.id);
     if (typeof seq === 'number') {
       if (last !== undefined && seq <= last) return; // duplicate or reordered
@@ -407,21 +397,12 @@ export class HostEngine {
       s.totals[p.id] ??= 0;
     });
     s.seed = (this.matchSeed ^ Math.imul(s.round + 1, 0x9e3779b1)) >>> 0;
-    this.skips.clear();
     if (skipIntro || s.settings.skipIntros) this.enterGame();
     else this.setPhase('intro', PHASE_MS.intro);
     this.dirty();
   }
 
   private enterGame(): void {
-    const s = this.s;
-    const firstTime = s.playlist.indexOf(s.playlist[s.round]) === s.round;
-    const practice = s.settings.practice && firstTime && !this.skipPracticeOnce;
-    this.skipPracticeOnce = false;
-    this.startRunner(practice ? 'practice' : 'playing');
-  }
-
-  private startRunner(phase: 'practice' | 'playing'): void {
     const s = this.s;
     const mod = this.games.find((g) => g.meta.id === s.playlist[s.round]);
     if (!mod) return this.nextAfterResults(); // unknown game id: skip it
@@ -454,14 +435,13 @@ export class HostEngine {
       onOver: () => this.onGameOver(),
     });
     // phaseEndsAt is the game's nominal end; the timer is only a safety net behind isOver().
-    this.setPhase(phase, phase === 'practice' ? PHASE_MS.practice : durationSec * 1000, phase === 'playing' ? PLAY_GRACE_MS : 0);
+    this.setPhase('playing', durationSec * 1000, PLAY_GRACE_MS);
     this.runner.start();
     this.dirty();
   }
 
   private onGameOver(): void {
-    if (this.s.phase === 'practice') this.startRunner('playing');
-    else if (this.s.phase === 'playing') this.finishGame();
+    if (this.s.phase === 'playing') this.finishGame();
   }
 
   private finishGame(): void {
@@ -485,7 +465,7 @@ export class HostEngine {
       this.setPhase('final', 0);
     } else {
       s.round++;
-      this.setPhase('transition', PHASE_MS.transition);
+      this.beginRound(false);
     }
     this.dirty();
   }
@@ -501,8 +481,6 @@ export class HostEngine {
       }
       case 'intro':
         return this.enterGame();
-      case 'practice':
-        return this.onGameOver(); // practice is cut after 10 s
       case 'playing': {
         // Games may run over (e.g. golden goal): extend once per request, capped at 30 s in total.
         const extra = this.runner?.extraTimeSec() ?? 0;
@@ -526,7 +504,7 @@ export class HostEngine {
     const s = this.s;
     if (this.phaseTimer) clearTimeout(this.phaseTimer);
     this.phaseTimer = null;
-    if (phase !== 'practice' && phase !== 'playing' && this.runner) {
+    if (phase !== 'playing' && this.runner) {
       this.runner.stop();
       this.runner = null;
     }
@@ -536,12 +514,6 @@ export class HostEngine {
     this.extendedMs = 0;
     s.phaseEndsAt = ms > 0 ? this.d.now() + ms : 0;
     if (ms > 0) this.phaseTimer = setTimeout(() => this.onPhaseEnd(), ms + graceMs);
-  }
-
-  private checkAllSkipped(): void {
-    if (this.s.phase !== 'intro') return;
-    const waiting = this.activePlayers().filter((p) => !p.isBot && p.connected);
-    if (waiting.length > 0 && waiting.every((p) => this.skips.has(p.id))) this.enterGame();
   }
 
   private toLobby(): void {
@@ -576,7 +548,6 @@ export class HostEngine {
     s.totals = Object.fromEntries(s.players.filter((p) => !p.display).map((p) => [p.id, 0]));
     s.matchId = `debug-${this.d.now().toString(36)}`;
     this.matchSeed = randomSeed();
-    this.skipPracticeOnce = true;
     this.beginRound(true);
   }
 

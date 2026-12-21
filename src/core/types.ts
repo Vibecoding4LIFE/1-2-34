@@ -53,7 +53,6 @@ export interface RoomSettings {
   win: WinCondition;
   comebackBonus: boolean;            // last place gets bonus points
   skipIntros: boolean;
-  practice: boolean;                 // 10 s practice before first round of each game
   lobbyName: string;
   password: string;                  // '' = none; only the hash travels (see room.ts)
   maxPlayers: number;                // 2..12
@@ -68,11 +67,10 @@ export interface RoomSettings {
 export type Phase =
   | 'lobby'
   | 'countdown'      // 3-2-1 before the match
-  | 'intro'          // intro card for the next game
-  | 'practice'
+  | 'intro'          // preview of the next game
   | 'playing'
   | 'results'        // results of one game
-  | 'transition'     // fun filler between games
+  | 'transition'     // short wait after a host change, then the round restarts
   | 'final';         // ceremony
 
 export interface Placement {

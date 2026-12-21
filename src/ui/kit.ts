@@ -103,11 +103,13 @@ export function openSheet(title: string, body: HTMLElement, o: { onClose?: () =>
   const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
   (document.getElementById('modal-root') ?? document.body).appendChild(back);
+  audio.sfx('paper');
   let closed = false;
   function close() {
     if (closed) return; closed = true;
     document.removeEventListener('keydown', key);
     back.classList.add('out');
+    audio.sfx('paper', { pitch: 0.8, volume: 0.7 });
     setTimeout(() => back.remove(), 200);
     prevFocus?.focus?.();
     o.onClose?.();

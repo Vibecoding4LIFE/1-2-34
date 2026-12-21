@@ -85,7 +85,7 @@ export function createResultsScreen(session: Session): Screen {
       else { const t0 = performance.now(); const step = (now: number) => { const k = Math.min(1, (now - t0) / 900); r.pts.textContent = String(Math.round(from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
       if (gained[p.id]) r.li.classList.add('gain');
     });
-    audio.sfx('whoosh');
+    audio.sfx('paper');
   };
 
   return {

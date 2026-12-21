@@ -43,8 +43,9 @@ audio). If you need something shared, write it inside your game folder and menti
 9. **Highlights.** `result()` returns 1–3 fun highlights (`{ title, playerId, detail }`, German), e.g.
    "Schnellster Finger – 212 ms", "Knappster Sieg".
 10. **Spectators** (`ctx.isSpectator`) see the game but cannot send input.
-11. **Practice.** The same game is created for the 10 s practice round and again for the real round; nothing
-    may leak between instances. `end()` removes every listener, timer and DOM node.
+11. **Preview.** There is no practice round. Before each round everybody sees `src/ui/screens/preview.ts` for 5 s: example
+    pictures from other rounds (`src/assets/preview/<game-id>-<n>.webp`, 520 px wide), never the round that follows.
+    A game can be created several times per match; `end()` removes every listener, timer and DOM node.
 12. **Accessibility.** Never rely on colour alone (add symbols/shapes/patterns). Read the player's settings from
     classes on `<html>`: `cb` colour-blind, `rm` reduced motion (no shake/flash), `big` big text, `hc` high
     contrast, `q-low` low graphics quality. Touch targets ≥ 44 px. Text ≥ 16 px.
@@ -90,7 +91,6 @@ const placements = rankByScore(scores);           // ties share a place: 1, 1, 3
 // keep important things OVERLAY.right px away from the right edge (live ranking overlay)
 ```
 
-Practice rounds last 10 s (`ctx.durationSec` is 10): scale sub-rounds down so practice still shows the idea.
 
 ## Testing your game
 

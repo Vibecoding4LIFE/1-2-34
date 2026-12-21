@@ -45,7 +45,7 @@ try {
   const games = (process.argv[2] || 'debug-tap,debug-tap').split(',');
   const bots = Number(process.argv[3] || 0);
   for (let b = 0; b < bots; b++) await host.evaluate(() => window.__s.host({ a: 'addBot' }));
-  await host.evaluate((g) => window.__s.updateSettings({ gameIds: g, rounds: g.length, order: 'fixed', skipIntros: g.length > 2, practice: g.length <= 2, duration: g.length > 2 ? 'short' : 'normal' }), games);
+  await host.evaluate((g) => window.__s.updateSettings({ gameIds: g, rounds: g.length, order: 'fixed', skipIntros: g.length > 2, duration: g.length > 2 ? 'short' : 'normal' }), games);
   await sleep(800);
   await host.getByRole('button', { name: /Los geht/ }).click();
   const deadline = Date.now() + 60000 + games.length * 90000;

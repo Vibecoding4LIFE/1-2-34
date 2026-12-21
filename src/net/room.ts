@@ -50,7 +50,7 @@ export class RoomNotFoundError extends Error {
   }
 }
 
-const TO_HOST_TYPES = new Set(['hello', 'ready', 'profile', 'react', 'in', 'inb', 'skip', 'ping', 'bye', 'start', 'host']);
+const TO_HOST_TYPES = new Set(['hello', 'ready', 'profile', 'react', 'in', 'inb', 'ping', 'bye', 'start', 'host']);
 
 type Listeners = { [K in keyof SessionEvents]: Set<SessionEvents[K]> };
 
@@ -128,10 +128,6 @@ class RoomSession implements Session {
 
   react(emoji: string): void {
     this.sendToHost({ t: 'react', emoji });
-  }
-
-  skipIntro(): void {
-    this.sendToHost({ t: 'skip' });
   }
 
   requestStart(): void {

@@ -47,7 +47,6 @@ export function createSettingsPanel(session: Pick<Session, 'updateSettings'>): S
   const speed = reg(seg<1 | 2 | 3>(t('hs.speed'), [{ value: 1, label: t('hs.slow') }, { value: 2, label: t('hs.normal') }, { value: 3, label: t('hs.fast') }], cur.speed, (v) => patch({ speed: v })), (s) => s.speed);
   const team = reg(toggle(t('hs.team'), cur.teamMode, (v) => patch({ teamMode: v }), t('hs.teamHint')), (s) => s.teamMode);
   const skipIntros = reg(toggle(t('hs.skipIntros'), cur.skipIntros, (v) => patch({ skipIntros: v })), (s) => s.skipIntros);
-  const practice = reg(toggle(t('hs.practice'), cur.practice, (v) => patch({ practice: v })), (s) => s.practice);
 
   // --- Spiele
   const order = reg(seg<RoomSettings['order']>(t('hs.order'), [{ value: 'random', label: t('hs.random') }, { value: 'fixed', label: t('hs.fixed') }, { value: 'custom', label: t('hs.pickOwn') }], cur.order, (v) => patch({ order: v })), (s) => s.order);
@@ -107,7 +106,7 @@ export function createSettingsPanel(session: Pick<Session, 'updateSettings'>): S
   const fs = h('fieldset', { class: 'hs' },
     acc(t('hs.secMatch'), true, rounds, durWrap, presetSeg.el, ...pts.map((p) => p.el), finalDouble, comeback, winSeg.el, winPts.el),
     acc(t('hs.secGames'), true, order, preview ? h('p', { class: 'hint' }, t('hs.preview')) : null, gameGrid, gameBtnsRow, h('span', { class: 'row-label' }, t('hs.categories')), cats),
-    acc(t('hs.secRules'), false, diff, speed, team, skipIntros, practice),
+    acc(t('hs.secRules'), false, diff, speed, team, skipIntros),
     acc(t('hs.secRoom'), false, lobbyName, password, maxPl, bots, hideCode, hostOnly, spectators),
     acc(t('hs.secContent'), false, words, questions),
     reset);

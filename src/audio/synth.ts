@@ -57,4 +57,41 @@ export function noise(ac: BaseAudioContext, dest: AudioNode, o: NoiseOpts): void
   src.stop(o.t + o.d + 0.03);
 }
 
+const crinkleCache = new WeakMap<BaseAudioContext, AudioBuffer>();
+/** Paper is not steady noise: it is a crowd of tiny, irregular crackles over a faint hiss. */
+function crinkleBuffer(ac: BaseAudioContext): AudioBuffer {
+  let b = crinkleCache.get(ac);
+  if (!b) {
+    const sr = ac.sampleRate;
+    b = ac.createBuffer(1, sr * 2, sr);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.1;
+    for (let i = 0; i < d.length; i += Math.floor(sr * (0.0006 + Math.random() * Math.random() * 0.018))) {
+      const amp = 0.2 + 0.8 * Math.pow(Math.random(), 2.5), len = Math.floor(sr * (0.0005 + Math.random() * 0.0035));
+      for (let k = 0; k < len && i + k < d.length; k++) d[i + k] += (Math.random() * 2 - 1) * amp * Math.exp((-4 * k) / len);
+    }
+    crinkleCache.set(ac, b);
+  }
+  return b;
+}
+
+/** Paper rustle. f → f2 is the brightness (band centre), `peak` says where in 0..1 the movement is loudest. */
+export function paper(ac: BaseAudioContext, dest: AudioNode, o: { t: number; d: number; v: number; f: number; f2?: number; q?: number; peak?: number; rate?: number }): void {
+  const src = ac.createBufferSource();
+  src.buffer = crinkleBuffer(ac);
+  src.loop = true;
+  src.playbackRate.value = o.rate ?? 1;
+  const f = ac.createBiquadFilter();
+  f.type = 'bandpass'; f.Q.value = o.q ?? 0.7;
+  f.frequency.setValueAtTime(o.f, o.t);
+  if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, o.t + o.d);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, o.t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, o.v), o.t + Math.max(0.002, o.d * (o.peak ?? 0.1)));
+  g.gain.exponentialRampToValueAtTime(0.0001, o.t + o.d);
+  src.connect(f).connect(g).connect(dest);
+  src.start(o.t, Math.random() * 1.9);
+  src.stop(o.t + o.d + 0.03);
+}
+
 export const midiToHz = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);

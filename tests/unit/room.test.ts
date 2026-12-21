@@ -3,7 +3,7 @@ import { addToTotals } from '../../src/core/scoring';
 import { JoinDeniedError } from '../../src/net/room';
 import { Lab, drive, phaseOf, realTick, run, useLabTimers } from './lab';
 
-const FAST = { gameIds: ['debug-tap'], rounds: 2, skipIntros: true, practice: false };
+const FAST = { gameIds: ['debug-tap'], rounds: 2, skipIntros: true };
 
 beforeEach(useLabTimers);
 afterEach(() => vi.useRealTimers());
@@ -81,7 +81,7 @@ describe('room basics', () => {
     await run(3000 + 11_000); // countdown + game 1
     expect(phaseOf(p2)).toBe('results');
     expect(host.state?.history).toHaveLength(1);
-    await run(8000 + 4000 + 11_500); // results, transition, game 2
+    await run(8000 + 11_500); // results, game 2
     expect(phaseOf(p2)).toBe('results');
     await run(8000 + 500);
     clearInterval(tapper);
@@ -116,24 +116,22 @@ describe('room basics', () => {
     expect(p2.state?.players.find((p) => p.id === p2.me)?.ready).toBe(false);
   });
 
-  it('runs intro (skippable), practice only the first time, and debugStartGame', async () => {
+  it('shows ONE short preview of the game that is really next, then plays it (no practice round)', async () => {
     const lab = new Lab();
     const host = await lab.host('host', { gameIds: ['debug-tap'], rounds: 2 });
     const p1 = await lab.join(host.code, 'p1');
     p1.setReady(true);
     await run(300);
+    const seen: string[] = [];
+    p1.on('state', (s) => { const k = `${s.phase}:${s.round}`; if (seen[seen.length - 1] !== k) seen.push(k); });
     host.host({ a: 'start' });
     await run(3100);
     expect(phaseOf(p1)).toBe('intro');
-    host.skipIntro();
-    await run(300);
-    expect(phaseOf(p1)).toBe('intro'); // p1 has not skipped yet
-    p1.skipIntro();
-    await run(300);
-    expect(phaseOf(p1)).toBe('practice');
-    await run(10_500);
+    await run(5100);
     expect(phaseOf(p1)).toBe('playing');
-    expect(host.state?.history).toHaveLength(0); // practice is not scored
+    await run(11_500 + 8000 + 5200);
+    // the preview of round 1 already carries the round that follows it
+    expect(seen).toEqual(['countdown:0', 'intro:0', 'playing:0', 'results:0', 'intro:1', 'playing:1']);
 
     host.host({ a: 'toLobby' });
     await run(200);
@@ -192,7 +190,7 @@ describe('admission rules', () => {
     await run(3500);
     const late = await lab.join(host.code, 'late');
     expect(late.state?.players.find((p) => p.id === late.me)?.spectator).toBe(true);
-    await run(10_000 + 8000 + 4000 + 200); // game 1, results, transition -> game 2 begins
+    await run(10_000 + 8000 + 200); // game 1, results -> game 2 begins
     expect(phaseOf(late)).toBe('playing');
     expect(late.state?.players.find((p) => p.id === late.me)?.spectator).toBe(false);
 

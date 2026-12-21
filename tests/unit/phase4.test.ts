@@ -187,7 +187,7 @@ describe('big screen (display) devices never count as players', () => {
   afterEach(() => vi.useRealTimers());
   it('joins as spectator, is ignored by start conditions, scoring and totals, even with maxPlayers 2', async () => {
     const lab = new Lab();
-    const host = await lab.host('host', { gameIds: ['debug-tap'], rounds: 2, skipIntros: true, practice: false, maxPlayers: 2 });
+    const host = await lab.host('host', { gameIds: ['debug-tap'], rounds: 2, skipIntros: true, maxPlayers: 2 });
     const p1 = await lab.join(host.code, 'p1');
     const tv = await drive(lab.factory('tv').join(host.code, { ...profile('tv'), display: true, deviceId: D3 }));
     await run(300);

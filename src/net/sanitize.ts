@@ -50,7 +50,7 @@ export function cleanSettingsPatch(patch: Partial<RoomSettings>, current: RoomSe
   if ('rounds' in p) out.rounds = clamp(p.rounds, 1, 25, current.rounds);
   if ('duration' in p) out.duration = p.duration === 'short' || p.duration === 'long' || p.duration === 'normal' ? p.duration : clamp(p.duration, 5, 600, 60);
   if (Array.isArray(p.pointsPerPlace)) out.pointsPerPlace = p.pointsPerPlace.slice(0, 12).map((n) => clamp(n, 0, 100, 0));
-  for (const k of ['finalDouble', 'teamMode', 'comebackBonus', 'skipIntros', 'practice', 'hideCode', 'hostOnlyStart', 'allowSpectators'] as const) {
+  for (const k of ['finalDouble', 'teamMode', 'comebackBonus', 'skipIntros', 'hideCode', 'hostOnlyStart', 'allowSpectators'] as const) {
     if (typeof p[k] === 'boolean') out[k] = p[k] as boolean;
   }
   if (p.order === 'random' || p.order === 'fixed' || p.order === 'custom') out.order = p.order;

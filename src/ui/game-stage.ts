@@ -1,5 +1,5 @@
 // Full-screen game stage: builds the ClientCtx from the Session, mounts the game's ClientGame,
-// runs the rAF loop and draws the HUD (time, own points, live ranking, practice banner).
+// runs the rAF loop and draws the HUD (time, own points, live ranking).
 import { figureEl } from '../core/figure-dom';
 import { resolveDuration } from '../core/defaults';
 import type { ClientCtx, ClientGame } from '../core/game-api';
@@ -23,7 +23,6 @@ export function createGameStage(session: Session): Screen {
   const gameId = state.playlist[state.round];
   const mod = getGame(gameId);
   const meta = gameInfo(gameId);
-  const practice = state.phase === 'practice';
   const me = session.meAsPlayer();
   const spectator = !!me?.spectator;
   const disposers: (() => void)[] = [];
@@ -37,10 +36,9 @@ export function createGameStage(session: Session): Screen {
   const ptsChip = h('div', { class: 'pts-chip' }, me ? avatar(me, 30) : null, pts, h('small', null, t('hud.points')));
   const hudText = h('div', { class: 'hud-text' });
   const rank = h('ol', { class: 'live-rank', 'aria-label': t('hud.ranking') });
-  // Practice / spectator hint lives INSIDE the HUD strip (it replaces the points chip, which is meaningless
+  // Spectator hint lives INSIDE the HUD strip (it replaces the points chip, which is meaningless
   // there), so it never covers the game area below the strip.
-  const mode = practice ? h('div', { class: 'mode-pill', title: t('hud.practice'), 'aria-label': t('hud.practice') }, h('b', null, t('hud.practiceShort')), h('small', null, t('hud.practiceSub')))
-    : spectator ? h('div', { class: 'mode-pill spec', title: t('hud.spectating'), 'aria-label': t('hud.spectating') }, h('b', null, t('hud.specShort')), h('small', null, t('hud.specSub'))) : null;
+  const mode = spectator ? h('div', { class: 'mode-pill spec', title: t('hud.spectating'), 'aria-label': t('hud.spectating') }, h('b', null, t('hud.specShort')), h('small', null, t('hud.specSub'))) : null;
   const hud = h('div', { class: 'hud' }, h('div', { class: 'hud-top' }, mode ?? ptsChip, timePill, h('div', { class: 'hud-gap' })), hudText, rank);
   const el = h('div', { class: 'stage', 'data-scene': gameId, style: `--bg:${meta.theme.bg};--ac:${meta.theme.accent}` }, gameEl, hud);
 
@@ -49,7 +47,7 @@ export function createGameStage(session: Session): Screen {
   let client: ClientGame | null = null;
   const ctx: ClientCtx = {
     players, settings: state.settings, seed: state.seed, rng: createRng(state.seed),
-    durationSec: practice ? 10 : resolveDuration(state.settings.duration, meta.durationSec),
+    durationSec: resolveDuration(state.settings.duration, meta.durationSec),
     difficulty: state.settings.difficulty, speed: state.settings.speed, now: () => session.now(),
     me: session.me, isSpectator: spectator,
     send: (i) => { if (!spectator) session.sendGameInput(i); },
@@ -89,7 +87,7 @@ export function createGameStage(session: Session): Screen {
       timePill.classList.toggle('low', left < 6000);
       const sec = Math.ceil(left / 1000);
       if (sec !== lastSec) { lastSec = sec; if (sec > 0 && sec <= 5) audio.sfx('tick', { pitch: 1 + (5 - sec) * 0.05 }); }
-      if (!practice) audio.setIntensity(clamp(1 - left / Math.max(1, total * 0.55), 0, 1));
+      audio.setIntensity(clamp(1 - left / Math.max(1, total * 0.55), 0, 1));
     } else { timeNum.textContent = '∞'; timeBar.style.width = '100%'; }
     pts.textContent = String(score(session.me));
     hudText.textContent = (() => { try { return client?.hud?.() ?? ''; } catch { return ''; } })();

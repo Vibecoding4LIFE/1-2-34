@@ -98,7 +98,6 @@ class MockSession implements Session {
   updateProfile(p: Profile) { Object.assign(this.meAsPlayer() ?? {}, p); this.emit(); }
   react(emoji: string) { void emoji; }
   requestStart() { if (!this.state.settings.hostOnlyStart || this.isHost()) this.startMatch(); }
-  skipIntro() { if (this.state.phase === 'intro' && !this.hold) this.setPhase('intro', 800, () => this.afterIntro()); }
   sendGameInput(d: unknown) { try { this.hostGame?.input(this.me, d); } catch (e) { console.warn('[mock] host input', e); } }
   updateSettings(patch: Partial<RoomSettings>) { if (!this.isHost()) return; this.state.settings = { ...this.state.settings, ...patch }; this.emit(); }
   now() { return Date.now(); }
@@ -157,15 +156,15 @@ class MockSession implements Session {
   private enterIntro() {
     this.state.seed = Math.floor(Math.random() * 2 ** 31);
     if (this.state.settings.skipIntros) return this.afterIntro();
-    this.setPhase('intro', 7000, () => this.afterIntro());
+    this.setPhase('intro', 5000, () => this.afterIntro());
   }
-  private afterIntro() { if (this.state.settings.practice) this.enterGame('practice'); else this.enterGame('playing'); }
+  private afterIntro() { this.enterGame(); }
   private gameMeta() { const id = this.state.playlist[this.state.round]; return getGame(id)?.meta ?? CATALOG.find((c) => c.id === id) ?? CATALOG[0]; }
-  private enterGame(phase: 'practice' | 'playing') {
+  private enterGame() {
     const meta = this.gameMeta();
-    const dur = phase === 'practice' ? 10 : Math.min(resolveDuration(this.state.settings.duration, meta.durationSec), q.get('full') === '1' ? 999 : 25);
+    const dur = Math.min(resolveDuration(this.state.settings.duration, meta.durationSec), q.get('full') === '1' ? 999 : 25);
     this.startHost(dur);
-    this.setPhase(phase, dur * 1000, () => (phase === 'practice' ? this.enterGame('playing') : this.finishGame()));
+    this.setPhase('playing', dur * 1000, () => this.finishGame());
   }
   private startHost(dur: number) {
     this.stopHost();
@@ -215,7 +214,7 @@ class MockSession implements Session {
     this.stopHost();
     this.applyRanking(r && r.placements.length ? r : this.fakeRanking());
     const last = this.state.round >= this.state.playlist.length - 1;
-    this.setPhase('results', 11000, () => (last ? this.setPhase('final', 0) : this.setPhase('transition', 5500, () => { this.state.round++; this.enterIntro(); })));
+    this.setPhase('results', 11000, () => (last ? this.setPhase('final', 0) : (this.state.round++, this.enterIntro())));
   }
 
   /** Debug: jump into a phase with plausible history. */
@@ -237,11 +236,10 @@ class MockSession implements Session {
     const meta = this.gameMeta();
     const dur = (ms: number) => ms;
     if (phase === 'countdown') this.setPhase('countdown', 3700, () => this.enterIntro());
-    else if (phase === 'intro') this.setPhase('intro', dur(7000), () => this.afterIntro());
-    else if (phase === 'practice') this.enterGame('practice');
-    else if (phase === 'playing') this.enterGame('playing');
-    else if (phase === 'results') this.setPhase('results', 11000, () => this.setPhase('transition', 5500));
-    else if (phase === 'transition') this.setPhase('transition', 5500, () => { s.round++; this.enterIntro(); });
+    else if (phase === 'intro') this.setPhase('intro', dur(5000), () => this.afterIntro());
+    else if (phase === 'playing') this.enterGame();
+    else if (phase === 'results') this.setPhase('results', 11000, () => { s.round++; this.enterIntro(); });
+    else if (phase === 'transition') this.setPhase('transition', 4000, () => this.enterGame());
     else this.setPhase('final', 0);
     void meta;
   }

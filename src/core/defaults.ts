@@ -23,7 +23,6 @@ export const DEFAULT_SETTINGS: RoomSettings = {
   win: { kind: 'rounds' },
   comebackBonus: true,
   skipIntros: false,
-  practice: true,
   lobbyName: '',
   password: '',
   maxPlayers: 12,
