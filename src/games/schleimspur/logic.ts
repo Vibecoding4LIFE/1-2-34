@@ -1,427 +1,322 @@
-// Schleimspur: pure, deterministic rules (no DOM) for a grid snake / tron arena with up to 12 snakes.
+// Schleimspur: pure, deterministic rules (no DOM) for a free-steering worm arena with up to 12 worms.
 //
-// RULES (documented choice: everybody keeps playing)
-//  * Square grid, side = 44 + 4 * players cells: much larger than the screen, the camera follows your own snake.
-//    All snakes move one cell per global step (slight ramp-up); a turbo snake moves an extra cell on every half step.
-//  * Power-ups (POWER): turbo (2x speed), magnet (pulls in pickups), ghost (pass through everything), feast (3 pickups).
-//  * A snake is a slime trail of `len` cells behind its head; pickups ("Schleimtropfen") make it 3 cells longer.
-//  * Hitting the wall, any snake body (also your own) or a head-on collision kills you. The trail's owner gets +5 (kill credit).
-//  * Dead snakes drop a few pickups, respawn after 3 s with 2 s invulnerability (ghost: no collisions, no trail occupancy),
-//    start length 4 and a penalty of -5 points (the total never drops below 0).
-//  * SCORE = whole seconds survived + 5 * pickups + 5 * kill credits - 5 * deaths (>= 0).
+// RULES
+//  * Square meadow, side = 44 + 4 * players units (1 unit = width of a worm): several screens large, the camera follows.
+//  * Joystick: the head turns towards the stick with a limited turn rate; without input it keeps going straight.
+//  * Boost (hold): BOOST times faster while the energy lasts; energy refills by itself and with every gem.
+//  * Gems make the worm longer. Power-ups (POWER): turbo (free boost), magnet, ghost (pass through everything), feast.
+//  * Your own body is harmless. The wall, another worm's body or a head-on crash is deadly. The body's owner gets +5.
+//  * Crashed worms drop gems and return after 3 s with 2 s of ghost mode. Penalty -5 (the total never drops below 0).
+//  * SCORE = whole seconds survived + 5 * gems + 5 * kills - 5 * deaths (>= 0).
 //
-// NETWORK MODEL (see snapshot()): trails are polylines of "turn vertices" (cell indices). Snapshots carry head cell,
-// direction, length, a per-life vertex counter and only the vertices added in the last ~1.2 s (redundancy against dropped
-// unreliable packets) plus a full keyframe every 2.5 s. The client rebuilds the body from the vertices and trims it to `len`.
+// NETWORK MODEL: the head leaves a path node every NODE units, numbered from birth. Snapshots carry the head and the
+// nodes of the last REDUNDANCY_S (survives lost packets), every KEYFRAME_S all nodes of the body. See `decode`.
 
 import { createRng } from '../../core/rng';
 import type { Rng } from '../../core/game-api';
 import type { Highlight, PlayerId, Ranking } from '../../core/types';
-
-export const DIRS: readonly [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 0 up, 1 right, 2 down, 3 left
-export const START_LEN = 4;
-export const GROW = 3;
-export const RESPAWN_S = 3;
-export const INVULN_S = 2;
-export const REDUNDANCY_S = 1.2;
-export const KEYFRAME_S = 2.5;
-export const POINTS = { pickup: 5, kill: 5, death: 5 };
-export const MAX_PICKUPS = 60;
-/** Drops kept on the map (bodies of crashed snakes come on top). */
-export const pickupCount = (players: number): number => 12 + 2 * players;
-export const itemCount = (players: number): number => 4 + Math.ceil(players / 2);
-export const POWER = { turbo: 0, magnet: 1, ghost: 2, feast: 3 } as const;
-export const POWER_S = [3.5, 7, 4, 0];
-export const MAGNET_R = 5;
-export const MAX_QUEUE = 2;
-
-export const arenaSize = (players: number): number => 44 + 4 * Math.max(1, players);
-/** Cells per second; `progress` 0..1 of the round (the game gets a bit faster). */
-export const cellsPerSec = (speed: 1 | 2 | 3, progress: number): number => [5.8, 7, 8.4][speed - 1] * (1 + 0.25 * Math.min(1, Math.max(0, progress)));
-
 import { rankByScore } from '../../core/ranking';
 export { rankByScore }; // shared helper (ties share a place)
 
-export interface Snake {
+export const NODE = 1;
+export const START_LEN = 5;
+export const GROW = 1.5;
+export const MAX_LEN = 60;
+export const RESPAWN_S = 3;
+export const INVULN_S = 2;
+export const REDUNDANCY_S = 0.5;
+export const KEYFRAME_S = 2.5;
+export const POINTS = { pickup: 5, kill: 5, death: 5 };
+export const MAX_PICKUPS = 50;
+export const TURN_RATE = 5.2;        // rad/s
+export const BOOST = 1.75;
+export const BOOST_USE = 0.45;       // energy per second (full tank = 1)
+export const BOOST_FILL = 0.14;
+export const BOOST_GEM = 0.12;
+export const BOOST_MIN = 0.15;       // needed to start boosting again after running dry
+export const HEAD_R = 0.45;          // forgiving: a little smaller than the drawn head
+export const BODY_R = 0.45;
+export const EAT_R = 1.25;
+export const MAGNET_R = 5;
+export const POWER = { turbo: 0, magnet: 1, ghost: 2, feast: 3 } as const;
+export const POWER_S = [3.5, 7, 4, 0];
+const Q = 4;                         // wire resolution of nodes: 1/4 unit
+export const HQ = 20;                // wire resolution of heads: 1/20 unit
+
+/** Gems kept on the map (what crashed worms drop comes on top). */
+export const pickupCount = (players: number): number => 14 + 2 * players;
+export const itemCount = (players: number): number => 4 + Math.ceil(players / 2);
+export const arenaSize = (players: number): number => 44 + 4 * Math.max(1, players);
+/** Units per second; `progress` 0..1 of the round (the game gets a bit faster). */
+export const baseSpeed = (speed: 1 | 2 | 3, progress: number): number => [5.8, 7, 8.2][speed - 1] * (1 + 0.2 * Math.min(1, Math.max(0, progress)));
+export const wrap = (a: number): number => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
+/** Turn `a` towards the stick direction; same rule on host and client. */
+export function steer(a: number, sx: number, sy: number, dt: number): number {
+  if (Math.hypot(sx, sy) < 0.25) return a;
+  const d = wrap(Math.atan2(sy, sx) - a), m = TURN_RATE * dt;
+  return wrap(a + Math.max(-m, Math.min(m, d)));
+}
+
+export interface Worm {
   id: PlayerId;
   alive: boolean;
-  dir: number;
-  queue: number[];           // pending turns (absolute directions), each a 90 degree turn from the previous entry
-  cells: number[];           // body cells, tail first, head last (ring would be faster, <= ~80 cells so fine)
-  len: number;               // target length
-  grow: number;              // cells still to grow
-  verts: number[];           // turn vertices (cell indices), oldest first; last vertex <= head
-  vTimes: number[];          // elapsed seconds when each vertex was added
-  vc: number;                // number of vertices ever added in this life (absolute index of next vertex)
-  gen: number;               // life counter
-  invuln: number;            // seconds left
-  turbo: number; magnet: number; // power-up seconds left
-  respawnAt: number;
-  bornAt: number;
-  // stats
+  x: number; y: number; a: number;   // head
+  sx: number; sy: number; hold: boolean; // input
+  boosting: boolean; dry: boolean; energy: number;
+  len: number;
+  dist: number;                      // way travelled in this life (starts at START_LEN)
+  nodes: number[];                   // x, y pairs, oldest first
+  nTimes: number[];
+  n0: number;                        // number of the first node kept; node k lies at distance k * NODE
+  gen: number;
+  invuln: number; turbo: number; magnet: number;
+  respawnAt: number; bornAt: number;
   pickups: number; kills: number; deaths: number; surv: number; maxLen: number; bestLife: number;
 }
+export interface Input { x: number; y: number; b?: number }
+interface BotMind { next: number; out: Input }
 
 export class SchleimGame {
   readonly size: number;
-  readonly ids: PlayerId[];
-  readonly snakes: Snake[];
-  readonly byId = new Map<PlayerId, Snake>();
-  /** Cell owner (snake index) or -1. Ghost snakes occupy nothing. */
-  readonly occ: Int8Array;
+  readonly worms: Worm[];
+  readonly byId = new Map<PlayerId, Worm>();
+  /** Cell index of every gem. */
   pickups: number[] = [];
-  /** Power-ups on the map: cell + kind (POWER). */
   items: { c: number; k: number }[] = [];
-  private half = false;      // turbo half step of the current global step already done
   elapsed = 0;
-  stepCount = 0;
-  private acc = 0;
   private rng: Rng;
   private botRng: Rng;
   private lastKey = -99;
-  private botStep: number[];
-  private lastDirs: number[] = [];
+  private minds: BotMind[];
 
-  constructor(ids: PlayerId[], readonly durationSec: number, readonly speed: 1 | 2 | 3, seed: number) {
-    this.ids = [...ids];
+  constructor(readonly ids: PlayerId[], readonly durationSec: number, readonly speed: 1 | 2 | 3, seed: number) {
     this.size = arenaSize(ids.length);
-    this.occ = new Int8Array(this.size * this.size).fill(-1);
     this.rng = createRng(seed >>> 0);
     this.botRng = createRng((seed ^ 0x51ed270b) >>> 0);
-    this.botStep = ids.map(() => -1);
-    this.snakes = ids.map((id) => this.blank(id));
-    this.snakes.forEach((s, i) => this.byId.set(s.id, s));
-    // spawn on a ring, facing the centre
+    this.minds = ids.map(() => ({ next: 0, out: { x: 0, y: 0 } }));
+    this.worms = ids.map((id) => ({
+      id, alive: false, x: 0, y: 0, a: 0, sx: 0, sy: 0, hold: false, boosting: false, dry: false, energy: 1, len: START_LEN, dist: 0, nodes: [], nTimes: [], n0: 0, gen: 0,
+      invuln: 0, turbo: 0, magnet: 0, respawnAt: 0, bornAt: 0, pickups: 0, kills: 0, deaths: 0, surv: 0, maxLen: START_LEN, bestLife: 0,
+    }));
     const c = (this.size - 1) / 2, rad = this.size * 0.34;
-    this.snakes.forEach((s, i) => {
+    this.worms.forEach((w, i) => {
+      this.byId.set(w.id, w);
       const a = (i / ids.length) * Math.PI * 2 - Math.PI / 2;
-      const x = Math.round(c + Math.cos(a) * rad), y = Math.round(c + Math.sin(a) * rad);
-      const dx = c - x, dy = c - y;
-      const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
-      this.place(s, i, x, y, dir, 1.5);
+      this.place(w, c + Math.cos(a) * rad, c + Math.sin(a) * rad, wrap(a + Math.PI), 1.5);
     });
     for (let i = 0; i < pickupCount(ids.length); i++) this.spawnPickup();
     for (let i = 0; i < itemCount(ids.length); i++) this.spawnItem();
   }
 
-  private blank(id: PlayerId): Snake {
-    return { id, alive: false, dir: 0, queue: [], cells: [], len: START_LEN, grow: 0, verts: [], vTimes: [], vc: 0, gen: 0, invuln: 0, turbo: 0, magnet: 0, respawnAt: 0, bornAt: 0, pickups: 0, kills: 0, deaths: 0, surv: 0, maxLen: START_LEN, bestLife: 0 };
-  }
-
   get over(): boolean { return this.elapsed >= this.durationSec; }
-  private cell(x: number, y: number): number { return y * this.size + x; }
-  private inside(x: number, y: number): boolean { return x >= 0 && y >= 0 && x < this.size && y < this.size; }
 
-  /** Put a snake into the arena (tail of START_LEN cells behind the head, bounded by the wall). */
-  private place(s: Snake, idx: number, x: number, y: number, dir: number, invuln: number): void {
-    s.alive = true; s.dir = dir; s.queue = []; s.cells = []; s.grow = 0; s.len = START_LEN; s.invuln = invuln; s.turbo = s.magnet = 0;
-    s.gen++; s.vc = 0; s.verts = []; s.vTimes = []; s.bornAt = this.elapsed;
-    this.lastDirs[idx] = dir;
-    const [dx, dy] = DIRS[dir];
-    for (let k = START_LEN - 1; k >= 0; k--) {
-      const cx = Math.min(this.size - 1, Math.max(0, x - dx * k)), cy = Math.min(this.size - 1, Math.max(0, y - dy * k));
-      const ci = this.cell(cx, cy);
-      if (s.cells[s.cells.length - 1] !== ci) s.cells.push(ci);
-    }
-    this.pushVertex(s, s.cells[0]);
-    if (s.invuln <= 0) this.solidify(s, idx);
+  /** Put a worm on the map: head at x/y, body straight behind it. */
+  place(w: Worm, x: number, y: number, a: number, invuln: number, len = START_LEN): void {
+    Object.assign(w, { alive: true, x, y, a, len, invuln, turbo: 0, magnet: 0, energy: 1, boosting: false, dry: false, dist: Math.ceil(len) * NODE, n0: 0, nodes: [], nTimes: [], bornAt: this.elapsed });
+    w.gen++;
+    for (let k = Math.ceil(len); k >= 0; k--) { w.nodes.push(this.clamp(x - Math.cos(a) * k), this.clamp(y - Math.sin(a) * k)); w.nTimes.push(this.elapsed); }
   }
+  private clamp(v: number): number { return Math.max(0, Math.min(this.size - 1, v)); }
 
-  private pushVertex(s: Snake, c: number): void { s.verts.push(c); s.vTimes.push(this.elapsed); s.vc++; }
-
-  /** Ghost becomes solid: claim free body cells. */
-  private solidify(s: Snake, idx: number): void { for (const c of s.cells) if (this.occ[c] < 0) this.occ[c] = idx; }
-
-  head(s: Snake): number { return s.cells[s.cells.length - 1]; }
-
-  /** Queue a turn. Only a 90 degree turn relative to the last queued (or current) direction is accepted. */
-  turn(id: PlayerId, d: unknown): boolean {
-    const s = this.byId.get(id);
-    if (!s || !s.alive || this.over || typeof d !== 'number' || !Number.isInteger(d) || d < 0 || d > 3) return false;
-    const last = s.queue.length ? s.queue[s.queue.length - 1] : s.dir;
-    if (d === last || ((d + 2) & 3) === last) return false;
-    if (s.queue.length >= MAX_QUEUE) return false;
-    s.queue.push(d);
+  /** Input `{ x, y: -16..16, b: 0|1 }`. Returns false (and changes nothing) for junk. */
+  input(id: PlayerId, raw: unknown): boolean {
+    const w = this.byId.get(id);
+    if (!w || this.over || typeof raw !== 'object' || raw === null) return false;
+    const m = raw as { x?: unknown; y?: unknown; b?: unknown };
+    if (!Number.isInteger(m.x) || !Number.isInteger(m.y)) return false;
+    const x = Math.max(-16, Math.min(16, m.x as number)) / 16, y = Math.max(-16, Math.min(16, m.y as number)) / 16;
+    w.sx = x; w.sy = y; w.hold = m.b === 1;
     return true;
   }
 
   update(dt: number): void {
     if (this.over) return;
     this.elapsed += dt;
-    for (const s of this.snakes) {
-      if (s.alive) { s.surv += dt; s.turbo = Math.max(0, s.turbo - dt); s.magnet = Math.max(0, s.magnet - dt); if (s.invuln > 0) { s.invuln -= dt; if (s.invuln <= 0) { s.invuln = 0; this.solidify(s, this.snakes.indexOf(s)); } } }
-      else if (this.elapsed >= s.respawnAt) this.respawn(s);
-    }
-    this.acc += dt * cellsPerSec(this.speed, this.elapsed / this.durationSec);
-    let guard = 0;
-    while (guard++ < 8) {
-      if (!this.half && this.acc >= 0.5) { this.half = true; if (this.snakes.some((s) => s.alive && s.turbo > 0)) this.step(true); }
-      if (this.acc < 1) break;
-      this.acc -= 1; this.half = false; this.step(false);
-    }
-  }
-
-  private respawn(s: Snake): void {
-    const idx = this.snakes.indexOf(s);
-    const c = (this.size - 1) / 2;
-    let bx = Math.round(c), by = Math.round(c), best = -1;
-    for (let tries = 0; tries < 24; tries++) {
-      const x = this.rng.int(4, this.size - 5), y = this.rng.int(4, this.size - 5);
-      let free = 0;
-      for (let yy = -3; yy <= 3; yy++) for (let xx = -3; xx <= 3; xx++) if (this.inside(x + xx, y + yy) && this.occ[this.cell(x + xx, y + yy)] < 0) free++;
-      let near = 99;
-      for (const o of this.snakes) if (o !== s && o.alive) { const h = this.head(o); near = Math.min(near, Math.abs((h % this.size) - x) + Math.abs(Math.floor(h / this.size) - y)); }
-      const score = free + Math.min(near, 12);
-      if (score > best) { best = score; bx = x; by = y; }
-      if (free === 49 && near > 8) break;
-    }
-    const dx = c - bx, dy = c - by;
-    const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
-    this.place(s, idx, bx, by, dir, INVULN_S);
-  }
-
-  /** One grid step; `turboOnly` = the extra half step in which only turbo snakes move. */
-  private step(turboOnly: boolean): void {
-    if (!turboOnly) this.stepCount++;
-    const moves = (s: Snake) => s.alive && (!turboOnly || s.turbo > 0);
-    const n = this.snakes.length;
-    // 1. directions + tails
-    const target = new Array<number>(n).fill(-1);
-    for (let i = 0; i < n; i++) {
-      const s = this.snakes[i];
-      if (!moves(s)) continue;
-      if (s.queue.length) s.dir = s.queue.shift()!;
-      const h = this.head(s), hx = h % this.size, hy = (h / this.size) | 0;
-      let [dx, dy] = DIRS[s.dir];
-      if (s.invuln > 0 && !this.inside(hx + dx, hy + dy)) { // ghosts never die on walls: they turn away
-        for (const nd of [(s.dir + 1) & 3, (s.dir + 3) & 3]) { const [ax, ay] = DIRS[nd]; if (this.inside(hx + ax, hy + ay)) { s.dir = nd; dx = ax; dy = ay; break; } }
+    const base = baseSpeed(this.speed, this.elapsed / this.durationSec);
+    for (const w of this.worms) {
+      if (!w.alive) { if (this.elapsed >= w.respawnAt) this.respawn(w); continue; }
+      w.surv += dt;
+      w.turbo = Math.max(0, w.turbo - dt); w.magnet = Math.max(0, w.magnet - dt); w.invuln = Math.max(0, w.invuln - dt);
+      if (w.dry && (!w.hold || w.energy >= BOOST_MIN * 2)) w.dry = false;
+      const paid = w.hold && !w.dry && w.turbo <= 0 && w.energy > (w.boosting ? 0 : BOOST_MIN);
+      w.boosting = paid || w.turbo > 0;
+      w.energy = Math.max(0, Math.min(1, w.energy + (paid ? -BOOST_USE : BOOST_FILL) * dt));
+      if (paid && w.energy <= 0) w.dry = true;
+      w.a = steer(w.a, w.sx, w.sy, dt);
+      const step = base * (w.boosting ? BOOST : 1) * dt;
+      w.x += Math.cos(w.a) * step; w.y += Math.sin(w.a) * step; w.dist += step;
+      if (w.invuln > 0) { w.x = this.clamp(w.x); w.y = this.clamp(w.y); }
+      while ((w.n0 + w.nTimes.length) * NODE <= w.dist) {
+        const back = w.dist - (w.n0 + w.nTimes.length) * NODE;
+        w.nodes.push(w.x - Math.cos(w.a) * back, w.y - Math.sin(w.a) * back); w.nTimes.push(this.elapsed);
       }
-      if (s.grow > 0) s.grow--;
-      else if (s.cells.length >= s.len) { const t = s.cells.shift()!; if (this.occ[t] === i) this.occ[t] = -1; }
-      const nx = hx + dx, ny = hy + dy;
-      target[i] = this.inside(nx, ny) ? this.cell(nx, ny) : -2;
-      // vertex when the direction changed since the last step
-      if (s.dir !== this.lastDir(s)) this.pushVertex(s, h);
+      while (w.nTimes.length > 2 && (w.n0 + 1) * NODE < w.dist - w.len) { w.nodes.splice(0, 2); w.nTimes.shift(); w.n0++; }
     }
-    // 2. deaths
-    const dead: { i: number; killer: number }[] = [];
-    const claim = new Map<number, number>();
-    for (let i = 0; i < n; i++) if (target[i] >= 0 && this.snakes[i].invuln <= 0) claim.set(target[i], (claim.get(target[i]) ?? 0) + 1);
-    for (let i = 0; i < n; i++) {
-      const s = this.snakes[i];
-      if (!moves(s) || s.invuln > 0) continue;
-      const t = target[i];
-      if (t === -2) dead.push({ i, killer: -1 });
-      else if (this.occ[t] >= 0) dead.push({ i, killer: this.occ[t] === i ? -1 : this.occ[t] });
-      else if ((claim.get(t) ?? 0) > 1) dead.push({ i, killer: -1 }); // head-on: both die
-    }
-    // 3. move survivors
-    const deadSet = new Set(dead.map((d) => d.i));
-    for (let i = 0; i < n; i++) {
-      const s = this.snakes[i];
-      if (!moves(s) || deadSet.has(i)) continue;
-      const t = target[i];
-      s.cells.push(t);
-      if (s.invuln <= 0 && this.occ[t] < 0) this.occ[t] = i;
-      const pi = this.pickups.indexOf(t);
-      if (pi >= 0) this.eat(s, pi);
-      const ii = this.items.findIndex((it) => it.c === t);
-      if (ii >= 0) { const k = this.items[ii].k; this.items.splice(ii, 1); this.power(s, i, k); this.spawnItem(); }
-      if (s.magnet > 0) for (let q = this.pickups.length - 1; q >= 0; q--) { const p = this.pickups[q]; if (Math.hypot((p % this.size) - (t % this.size), ((p / this.size) | 0) - ((t / this.size) | 0)) <= MAGNET_R) this.eat(s, q); }
-      if (s.len > s.maxLen) s.maxLen = s.len;
-      this.trimVerts(s);
-    }
-    // 4. apply deaths (after movement so kill credit goes to live snakes' trails)
-    for (const d of dead) {
-      if (d.killer >= 0 && d.killer !== d.i) this.snakes[d.killer].kills++;
-      this.kill(d.i);
-    }
-    this.lastDirs = this.snakes.map((s) => s.dir);
+    this.crashes();
+    for (const w of this.worms) if (w.alive) this.collect(w);
   }
 
-  private eat(s: Snake, at: number): void {
-    this.pickups.splice(at, 1); s.grow += GROW; s.len += GROW; s.pickups++;
-    if (this.pickups.length < pickupCount(this.snakes.length)) this.spawnPickup();
+  /** Distance from a point to a worm's body; the part right behind the head counts as body too. */
+  bodyDist(o: Worm, x: number, y: number, skip = 0): number {
+    let best = 1e9, px = o.x, py = o.y, left = o.len;
+    for (let k = o.nTimes.length - 1; k >= 0 && left > 0; k--) {
+      let qx = o.nodes[k * 2], qy = o.nodes[k * 2 + 1];
+      const l = Math.hypot(qx - px, qy - py);
+      if (l < 1e-6) continue;
+      if (l > left) { qx = px + (qx - px) * left / l; qy = py + (qy - py) * left / l; }
+      if (o.len - left >= skip) {
+        const dx = qx - px, dy = qy - py, t = Math.max(0, Math.min(1, ((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy)));
+        const d = Math.hypot(x - px - dx * t, y - py - dy * t); if (d < best) best = d;
+      }
+      left -= l; px = qx; py = qy;
+    }
+    return best;
   }
 
-  private power(s: Snake, i: number, k: number): void {
-    if (k === POWER.turbo) s.turbo = POWER_S[k];
-    else if (k === POWER.magnet) s.magnet = POWER_S[k];
-    else if (k === POWER.ghost) { s.invuln = Math.max(s.invuln, POWER_S[k]); for (const c of s.cells) if (this.occ[c] === i) this.occ[c] = -1; }
-    else { s.pickups += 3; s.grow += GROW; s.len += GROW; }
+  private crashes(): void {
+    const dead: { w: Worm; by: Worm | null }[] = [], edge = this.size - 0.5 - HEAD_R, ws = this.worms;
+    for (const w of ws) {
+      if (!w.alive || w.invuln > 0) continue;
+      if (w.x < HEAD_R - 0.5 || w.y < HEAD_R - 0.5 || w.x > edge || w.y > edge) { dead.push({ w, by: null }); continue; }
+      for (const o of ws) {
+        if (o === w || !o.alive || o.invuln > 0) continue;
+        const dx = o.x - w.x, dy = o.y - w.y, d = Math.hypot(dx, dy);
+        if (d > o.len + 2) continue;
+        // heads touching: whoever points at the other one crashes, both when they meet head-on
+        if (d < HEAD_R * 2) { if (Math.cos(w.a) * dx + Math.sin(w.a) * dy > 0.35 * d) { dead.push({ w, by: Math.cos(o.a) * -dx + Math.sin(o.a) * -dy > 0.35 * d ? null : o }); break; } continue; }
+        if (this.bodyDist(o, w.x, w.y) < HEAD_R + BODY_R - 0.1) { dead.push({ w, by: o }); break; }
+      }
+    }
+    for (const d of dead) { if (d.by) d.by.kills++; this.kill(d.w); }
   }
 
-  private spawnItem(): void {
-    for (let tries = 0; tries < 30; tries++) {
-      const c = this.cell(this.rng.int(3, this.size - 4), this.rng.int(3, this.size - 4));
-      if (this.occ[c] < 0 && !this.pickups.includes(c) && !this.items.some((it) => it.c === c)) { this.items.push({ c, k: this.rng.int(0, 3) }); return; }
+  private collect(w: Worm): void {
+    for (let q = this.pickups.length - 1; q >= 0; q--) {
+      const p = this.pickups[q], d = Math.hypot((p % this.size) - w.x, Math.floor(p / this.size) - w.y);
+      if (d > (w.magnet > 0 ? MAGNET_R : EAT_R)) continue;
+      this.pickups.splice(q, 1); w.pickups++; w.energy = Math.min(1, w.energy + BOOST_GEM); this.grow(w, GROW);
+      if (this.pickups.length < pickupCount(this.worms.length)) this.spawnPickup();
+    }
+    for (let q = this.items.length - 1; q >= 0; q--) {
+      const { c, k } = this.items[q];
+      if (Math.hypot((c % this.size) - w.x, Math.floor(c / this.size) - w.y) > EAT_R + 0.3) continue;
+      this.items.splice(q, 1); this.spawnItem();
+      if (k === POWER.turbo) { w.turbo = POWER_S[k]; w.energy = 1; }
+      else if (k === POWER.magnet) w.magnet = POWER_S[k];
+      else if (k === POWER.ghost) w.invuln = Math.max(w.invuln, POWER_S[k]);
+      else { w.pickups += 3; this.grow(w, GROW * 2); }
     }
   }
+  private grow(w: Worm, by: number): void { w.len = Math.min(MAX_LEN, w.len + by); w.maxLen = Math.max(w.maxLen, w.len); }
 
-  private lastDir(s: Snake): number { const i = this.snakes.indexOf(s); return this.lastDirs[i] ?? s.dir; }
-
-  /** Drop vertices that are completely behind the tail. */
-  private trimVerts(s: Snake): void {
-    const sz = this.size;
-    let acc = 0;
-    let px = this.head(s) % sz, py = (this.head(s) / sz) | 0;
-    let keepFrom = 0;
-    for (let k = s.verts.length - 1; k >= 0; k--) {
-      const vx = s.verts[k] % sz, vy = (s.verts[k] / sz) | 0;
-      acc += Math.abs(vx - px) + Math.abs(vy - py);
-      px = vx; py = vy;
-      if (acc >= s.len) { keepFrom = k; break; }
+  private kill(w: Worm): void {
+    w.alive = false; w.deaths++; w.respawnAt = this.elapsed + RESPAWN_S; w.boosting = false; w.invuln = w.turbo = w.magnet = 0;
+    w.bestLife = Math.max(w.bestLife, this.elapsed - w.bornAt);
+    const n = w.nTimes.length;
+    for (let k = n - 2; k >= 0 && k > n - w.len && this.pickups.length < MAX_PICKUPS; k -= 3) {
+      const c = Math.round(this.clamp(w.nodes[k * 2 + 1])) * this.size + Math.round(this.clamp(w.nodes[k * 2]));
+      if (!this.pickups.includes(c)) this.pickups.push(c);
     }
-    if (keepFrom > 0) { s.verts.splice(0, keepFrom); s.vTimes.splice(0, keepFrom); }
+    w.nodes = []; w.nTimes = [];
   }
 
-  private kill(i: number): void {
-    const s = this.snakes[i];
-    if (!s.alive) return;
-    s.alive = false; s.deaths++; s.respawnAt = this.elapsed + RESPAWN_S;
-    s.bestLife = Math.max(s.bestLife, this.elapsed - s.bornAt);
-    // drop pickups along the body
-    for (let k = 1; k < s.cells.length && this.pickups.length < MAX_PICKUPS; k += 3) { const c = s.cells[k]; if (this.occ[c] === i && !this.pickups.includes(c)) this.pickups.push(c); }
-    for (const c of s.cells) if (this.occ[c] === i) this.occ[c] = -1;
-    s.cells = []; s.verts = []; s.vTimes = []; s.queue = []; s.invuln = 0;
+  /** Free distance around a point (walls and living worms). */
+  private room(x: number, y: number, not?: Worm): number {
+    let d = Math.min(x, y, this.size - 1 - x, this.size - 1 - y);
+    for (const o of this.worms) if (o !== not && o.alive) d = Math.min(d, this.bodyDist(o, x, y));
+    return d;
+  }
+  private respawn(w: Worm): void {
+    let bx = this.size / 2, by = bx, best = -1;
+    for (let t = 0; t < 16 && best < 9; t++) { const x = this.rng.int(6, this.size - 7), y = this.rng.int(6, this.size - 7), r = this.room(x, y, w); if (r > best) { best = r; bx = x; by = y; } }
+    this.place(w, bx, by, Math.atan2(this.size / 2 - by, this.size / 2 - bx), INVULN_S);
   }
 
-  private spawnPickup(): void {
-    if (this.pickups.length >= MAX_PICKUPS) return;
-    for (let tries = 0; tries < 30; tries++) {
-      const c = this.cell(this.rng.int(1, this.size - 2), this.rng.int(1, this.size - 2));
-      if (this.occ[c] < 0 && !this.pickups.includes(c)) { this.pickups.push(c); return; }
+  private freeCell(margin: number): number {
+    for (let t = 0; t < 30; t++) {
+      const x = this.rng.int(margin, this.size - 1 - margin), y = this.rng.int(margin, this.size - 1 - margin), c = y * this.size + x;
+      if (!this.pickups.includes(c) && !this.items.some((i) => i.c === c) && this.room(x, y) > 1) return c;
     }
+    return -1;
   }
+  private spawnPickup(): void { const c = this.freeCell(2); if (c >= 0) this.pickups.push(c); }
+  private spawnItem(): void { const c = this.freeCell(4); if (c >= 0) this.items.push({ c, k: this.rng.int(0, 3) }); }
 
-  score(s: Snake): number { return Math.max(0, Math.floor(s.surv) + POINTS.pickup * s.pickups + POINTS.kill * s.kills - POINTS.death * s.deaths); }
-
-  scores(): Record<PlayerId, number> { return Object.fromEntries(this.snakes.map((s) => [s.id, this.score(s)])); }
+  score(w: Worm): number { return Math.max(0, Math.floor(w.surv) + POINTS.pickup * w.pickups + POINTS.kill * w.kills - POINTS.death * w.deaths); }
+  scores(): Record<PlayerId, number> { return Object.fromEntries(this.worms.map((w) => [w.id, this.score(w)])); }
 
   result(): Ranking {
-    for (const s of this.snakes) if (s.alive) s.bestLife = Math.max(s.bestLife, this.elapsed - s.bornAt);
-    const placements = rankByScore(this.scores());
-    const highlights: Highlight[] = [];
-    let longest: Snake | null = null;
-    for (const s of this.snakes) if (s.maxLen > (longest?.maxLen ?? START_LEN)) longest = s;
-    if (longest) highlights.push({ title: 'Längste Spur', playerId: longest.id, detail: `${longest.maxLen} Felder lang` });
-    let survivor: Snake | null = null;
-    for (const s of this.snakes) if (s.bestLife > (survivor?.bestLife ?? 0)) survivor = s;
-    if (survivor) highlights.push({ title: 'Überlebenskünstler', playerId: survivor.id, detail: `${Math.round(survivor.bestLife)} s ohne Crash` });
+    for (const w of this.worms) if (w.alive) w.bestLife = Math.max(w.bestLife, this.elapsed - w.bornAt);
+    const placements = rankByScore(this.scores()), highlights: Highlight[] = [];
+    const top = (f: (w: Worm) => number, min: number) => this.worms.reduce((b, w) => (f(w) > (b ? f(b) : min) ? w : b), null as Worm | null);
+    const long = top((w) => w.maxLen, START_LEN), hunter = top((w) => w.kills, 0), sur = top((w) => w.bestLife, 0);
+    if (long) highlights.push({ title: 'Längster Wurm', playerId: long.id, detail: `${Math.round(long.maxLen)} Felder lang` });
+    if (hunter) highlights.push({ title: 'Fallensteller', playerId: hunter.id, detail: `${hunter.kills} Gegner erwischt` });
+    if (sur) highlights.push({ title: 'Überlebenskünstler', playerId: sur.id, detail: `${Math.round(sur.bestLife)} s ohne Crash` });
     return { placements, highlights };
   }
 
   // ---------------------------------------------------------------- snapshots
   /**
-   * Per snake: [state, gen, hx, hy, len, vc, score, ...verts]
-   *   state = dir | alive << 2 | invuln << 3 | turbo << 4 | magnet << 5 ; dead snakes only carry [state, gen, 0, 0, 0, 0, score, respawnIn(s)]
-   * Top level: t = seconds left, a = step phase 0..9, k = 1 on keyframes, u = pickup cells, i = power-ups as [cell, kind, cell, kind, ...].
-   * Delta: only vertices added within REDUNDANCY_S. Keyframe: all vertices still needed for the body.
+   * Alive worm: [state, gen, x*HQ, y*HQ, angle 0..255, len*2, score, energy 0..9, way since the last node *10, number of the last node, last node, ...deltas backwards]
+   *   state = 1 alive | 2 ghost | 4 boosting | 8 magnet | 16 turbo. Dead worm: [0, gen, score, respawnIn].
+   *   A node is one integer (quarter units), a delta is (dx + 7) * 15 + dy + 7 in quarter units.
    */
-  snapshot(): { t: number; a: number; k: number; u: number[]; i: number[]; s: number[][] } {
+  snapshot(): { t: number; k: number; u: number[]; i: number[]; s: number[][] } {
     const key = this.elapsed - this.lastKey >= KEYFRAME_S;
     if (key) this.lastKey = this.elapsed;
-    const s = this.snakes.map((sn) => {
-      const state = sn.dir | (sn.alive ? 4 : 0) | (sn.invuln > 0 ? 8 : 0) | (sn.alive && sn.turbo > 0 ? 16 : 0) | (sn.alive && sn.magnet > 0 ? 32 : 0);
-      if (!sn.alive) return [state, sn.gen, 0, 0, 0, 0, this.score(sn), Math.max(0, Math.ceil(sn.respawnAt - this.elapsed))];
-      const h = this.head(sn);
-      const out = [state, sn.gen, h % this.size, (h / this.size) | 0, sn.cells.length, sn.vc, this.score(sn)];
-      let from = 0;
-      if (!key) { from = sn.verts.length; while (from > 0 && this.elapsed - sn.vTimes[from - 1] <= REDUNDANCY_S) from--; }
-      for (let k = from; k < sn.verts.length; k++) out.push(sn.verts[k]);
+    const s = this.worms.map((w) => {
+      if (!w.alive) return [0, w.gen, this.score(w), Math.max(0, Math.ceil(w.respawnAt - this.elapsed))];
+      const n = w.nTimes.length, last = w.n0 + n - 1;
+      const st = 1 | (w.invuln > 0 ? 2 : 0) | (w.boosting ? 4 : 0) | (w.magnet > 0 ? 8 : 0) | (w.turbo > 0 ? 16 : 0);
+      const qx = (k: number) => Math.round((w.nodes[k * 2] + 1) * Q), qy = (k: number) => Math.round((w.nodes[k * 2 + 1] + 1) * Q);
+      const out = [st, w.gen, Math.round(w.x * HQ), Math.round(w.y * HQ), Math.round(w.a / (Math.PI * 2) * 256) & 255, Math.round(w.len * 2), this.score(w), Math.round(w.energy * 9), Math.floor((w.dist - last * NODE) * 10), last, qy(n - 1) * 1000 + qx(n - 1)];
+      for (let k = n - 2; k >= 0 && (key || this.elapsed - w.nTimes[k] <= REDUNDANCY_S); k--) out.push((qx(k) - qx(k + 1) + 7) * 15 + qy(k) - qy(k + 1) + 7);
       return out;
     });
-    return { t: Math.max(0, Math.round((this.durationSec - this.elapsed) * 10) / 10), a: Math.min(9, Math.floor(this.acc * 10)), k: key ? 1 : 0, u: this.pickups.slice(), i: this.items.flatMap((it) => [it.c, it.k]), s };
+    return { t: Math.max(0, Math.round((this.durationSec - this.elapsed) * 10) / 10), k: key ? 1 : 0, u: this.pickups.slice(), i: this.items.flatMap((it) => [it.c, it.k]), s };
   }
 
   // ---------------------------------------------------------------- bots
-  /** Returns a `{ d }` message (same as a real client) or null. Decides once per sim step. */
-  bot(id: PlayerId, difficulty: 1 | 2 | 3): { d: number } | null {
-    const i = this.snakes.findIndex((s) => s.id === id);
-    const s = this.snakes[i];
-    if (!s || !s.alive || this.over || this.botStep[i] === this.stepCount * 2 + (this.half ? 1 : 0)) return null;
-    this.botStep[i] = this.stepCount * 2 + (this.half ? 1 : 0);
+  /** Returns the same message a real client sends, or null while the bot has not looked again. */
+  bot(id: PlayerId, difficulty: 1 | 2 | 3): Input | null {
+    const i = this.ids.indexOf(id), w = this.worms[i], m = this.minds[i];
+    if (!w || !w.alive || this.over || this.elapsed < m.next) return null;
     const r = this.botRng;
-    const look = [2, 4, 7][difficulty - 1];
-    const cur = s.queue.length ? s.queue[s.queue.length - 1] : s.dir;
-    const h = this.head(s), hx = h % this.size, hy = (h / this.size) | 0;
-    const free = (d: number, depth: number): number => {
-      const [dx, dy] = DIRS[d];
-      for (let k = 1; k <= depth; k++) {
-        const x = hx + dx * k, y = hy + dy * k;
-        if (!this.inside(x, y)) return k - 1;
-        const c = this.cell(x, y);
-        if (this.occ[c] >= 0 && !(k === 1 && this.occ[c] === i && this.snakes[i].cells[0] === c)) return k - 1;
-        if (k <= 2 && difficulty >= 2 && this.nearOtherHead(c, i)) return k - 1;
+    m.next = this.elapsed + [0.42, 0.2, 0.1][difficulty - 1] * (0.8 + r.next() * 0.4);
+    // goal: best gem or power-up nearby
+    let goal = w.a, best = 0;
+    const see = [10, 16, 24][difficulty - 1];
+    const look = (c: number, val: number) => { const dx = (c % this.size) - w.x, dy = Math.floor(c / this.size) - w.y, d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx); if (d > see) return; const v = val / (d + 3 + Math.abs(wrap(ang - w.a)) * 2); if (v > best) { best = v; goal = ang; } };
+    for (const p of this.pickups) look(p, 1);
+    for (const it of this.items) look(it.c, 1.6);
+    if (best === 0) { const c = this.size / 2; goal = Math.atan2(c - w.y, c - w.x); }
+    goal += (r.next() - 0.5) * [1.1, 0.3, 0.08][difficulty - 1];
+    // danger: free way along several directions
+    const far = [3.5, 6, 9][difficulty - 1], near = this.worms.filter((o) => o !== w && o.alive && o.invuln <= 0 && Math.hypot(o.x - w.x, o.y - w.y) < o.len + far + 2);
+    const free = (a: number): number => {
+      const cx = Math.cos(a), cy = Math.sin(a), hi = this.size - 1.4;
+      for (let d = 1; d <= far; d += 1) {
+        const x = w.x + cx * d, y = w.y + cy * d;
+        if (x < 0.4 || y < 0.4 || x > hi || y > hi) return d - 1;
+        for (const o of near) { if (this.bodyDist(o, x, y) < 1.35) return d - 1; const ox = o.x + Math.cos(o.a) * d * 0.9, oy = o.y + Math.sin(o.a) * d * 0.9; if (difficulty > 1 && d < 5 && Math.hypot(ox - x, oy - y) < 1.4) return d - 1; }
       }
-      return depth;
+      return far;
     };
-    const ahead = free(cur, look);
-    const miss = difficulty === 1 ? 0.35 : difficulty === 2 ? 0.06 : 0.01; // humans do not see everything
-    if (ahead < look && r.next() > miss) {
-      const l = (cur + 3) & 3, rr = (cur + 1) & 3;
-      const fl = free(l, look * 2), fr = free(rr, look * 2);
-      const pick = fl === fr ? (r.next() < 0.5 ? l : rr) : fl > fr ? l : rr;
-      if (Math.max(fl, fr) > ahead) return { d: pick };
-      return null;
-    }
-    // hunt pickups (smarter bots more often) and wander a bit
-    const want = [0.02, 0.1, 0.25][difficulty - 1];
-    if (r.next() < want && this.pickups.length) {
-      let best = -1, bd = 1e9;
-      const look2 = (p: number, bonus: number) => { const d = Math.abs((p % this.size) - hx) + Math.abs(((p / this.size) | 0) - hy) - bonus; if (d < bd) { bd = d; best = p; } };
-      for (const p of this.pickups) look2(p, 0);
-      for (const it of this.items) look2(it.c, 5);
-      const px = best % this.size, py = (best / this.size) | 0;
-      const opts: number[] = [];
-      if (px > hx) opts.push(1); else if (px < hx) opts.push(3);
-      if (py > hy) opts.push(2); else if (py < hy) opts.push(0);
-      for (const d of opts) if (d !== cur && ((d + 2) & 3) !== cur && free(d, 3) >= 3) return { d };
-    } else if (difficulty === 1 && r.next() < 0.03) {
-      const d = r.next() < 0.5 ? (cur + 1) & 3 : (cur + 3) & 3;
-      if (free(d, 3) >= 3) return { d };
-    }
-    return null;
-  }
-
-  private nearOtherHead(c: number, me: number): boolean {
-    const x = c % this.size, y = (c / this.size) | 0;
-    for (let j = 0; j < this.snakes.length; j++) {
-      if (j === me || !this.snakes[j].alive) continue;
-      const h = this.head(this.snakes[j]);
-      if (Math.abs((h % this.size) - x) + Math.abs(((h / this.size) | 0) - y) <= 1) return true;
-    }
-    return false;
+    let pick = goal, ps = -1e9;
+    if (w.invuln < 0.5) for (const off of [0, 0.35, -0.35, 0.8, -0.8, 1.4, -1.4, 2.2, -2.2]) { const a = goal + off, sc = free(a) * 1.2 - Math.abs(off) * 1.3 - Math.abs(wrap(a - w.a)) * 0.6; if (sc > ps) { ps = sc; pick = a; } }
+    const boost = difficulty > 1 && w.energy > 0.55 && best > 0.12 && free(w.a) >= far && r.next() < (difficulty === 3 ? 0.5 : 0.25);
+    m.out = { x: Math.round(Math.cos(pick) * 16), y: Math.round(Math.sin(pick) * 16), b: boost ? 1 : 0 };
+    return m.out;
   }
 }
 
-// ---------------------------------------------------------------- client-side trail reconstruction (pure, shared with tests)
-export interface TrailState { gen: number; verts: number[]; vBase: number; gap: boolean }
-export const newTrail = (): TrailState => ({ gen: 0, verts: [], vBase: 0, gap: false });
-
-/** Merge one alive-snake snapshot array `[state, gen, hx, hy, len, vc, score, ...verts]` into the trail. Idempotent, order tolerant. */
-export function applyTrail(t: TrailState, a: number[], keyframe: boolean): void {
-  if (a[1] !== t.gen) { t.gen = a[1]; t.verts = []; t.vBase = 0; t.gap = false; }
-  const vc = a[5], m = a.length - 7, start = vc - m;
-  if (keyframe) { t.verts = a.slice(7); t.vBase = start; t.gap = false; return; }
-  const end = t.vBase + t.verts.length;
-  if (vc <= end) return; // old or duplicate snapshot
-  if (start <= end) { for (let j = end - start; j < m; j++) t.verts.push(a[7 + j]); }
-  else { t.verts = a.slice(7); t.vBase = start; t.gap = true; } // lost packets: the older part returns with the next keyframe
-  if (t.verts.length > 80) { t.verts.splice(0, t.verts.length - 60); t.vBase = vc - t.verts.length; }
-}
-
-/** Integer body cells (tail first, head last) from vertices + head, as the host would hold them. */
-export function reconstructBody(t: TrailState, hx: number, hy: number, len: number, size: number): number[] {
-  const pts: [number, number][] = t.verts.map((v) => [v % size, (v / size) | 0]);
-  pts.push([hx, hy]);
-  const out: number[] = [hy * size + hx];
-  let remain = len - 1;
-  for (let k = pts.length - 1; k > 0 && remain > 0; k--) {
-    const [x1, y1] = pts[k], [x0, y0] = pts[k - 1];
-    const dx = Math.sign(x0 - x1), dy = Math.sign(y0 - y1);
-    const seg = Math.abs(x0 - x1) + Math.abs(y0 - y1);
-    for (let j = 1; j <= seg && remain > 0; j++, remain--) out.push((y1 + dy * j) * size + (x1 + dx * j));
-  }
-  return out.reverse();
+// ---------------------------------------------------------------- client side (pure, shared with tests)
+export interface WormView { gen: number; ghost: boolean; boosting: boolean; magnet: boolean; turbo: boolean; x: number; y: number; a: number; len: number; score: number; energy: number; dist: number; last: number; nodes: [number, number][] }
+/** Decode one alive worm. `nodes[j]` is node number `last - j`. */
+export function decode(a: number[]): WormView {
+  const st = a[0]; let x = a[10] % 1000, y = Math.floor(a[10] / 1000);
+  const nodes: [number, number][] = [[x / Q - 1, y / Q - 1]];
+  for (let j = 11; j < a.length; j++) { x += Math.floor(a[j] / 15) - 7; y += (a[j] % 15) - 7; nodes.push([x / Q - 1, y / Q - 1]); }
+  return { gen: a[1], ghost: !!(st & 2), boosting: !!(st & 4), magnet: !!(st & 8), turbo: !!(st & 16), x: a[2] / HQ, y: a[3] / HQ, a: wrap(a[4] / 256 * Math.PI * 2), len: a[5] / 2, score: a[6], energy: a[7] / 9, dist: a[9] * NODE + a[8] / 10, last: a[9], nodes };
 }

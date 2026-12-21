@@ -1,21 +1,21 @@
-// Schleimspur client: rebuilds every trail from compact delta snapshots (turn vertices), extrapolates the heads
-// between snapshots and draws a follow camera. Controls: ◀ ▶ buttons (relative), swipe (absolute), arrows / WASD, gamepad.
+// Schleimspur client: heads are predicted between snapshots (the own one with the joystick, same rule as the host) and
+// every body follows the numbered path nodes: predicted ones first, then eased onto the host's exact nodes.
 
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
 import { mountControls, type Controls } from '../../input';
-import { isTouch } from '../../ui/dom';
-import { applyTrail, arenaSize, cellsPerSec, DIRS, newTrail, type TrailState } from './logic';
+import { layout } from './controls';
+import { arenaSize, baseSpeed, BOOST, decode, NODE, START_LEN, steer, wrap, type WormView } from './logic';
 import { drawFigure } from '../../core/figure-canvas';
 import { preload, put } from '../../ui/floors';
 import { DISPLAY } from '../_arena/draw';
 
 interface CS {
-  alive: boolean; ghost: boolean; turbo: boolean; magnet: boolean; dir: number; gen: number;
-  hx: number; hy: number; len: number; score: number; respawn: number;
-  trail: TrailState; phase: number; snapT: number;
-  ex: number; ey: number;      // error offset that decays after a snapshot (smooth correction)
-  px: number; py: number;      // last drawn head position (cells)
+  alive: boolean; ghost: boolean; turbo: boolean; magnet: boolean; boosting: boolean; gen: number;
+  len: number; score: number; respawn: number; energy: number;
+  host: WormView | null; snapT: number;
+  px: number; py: number; a: number; dist: number;            // drawn head
+  nodes: Map<number, { x: number; y: number; tx: number; ty: number }>; // by node number
 }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number }
 interface Float { x: number; y: number; text: string; life: number; c: string }
@@ -42,7 +42,6 @@ export class SchleimClient implements ClientGame {
   private cw!: () => number;
   private ch!: () => number;
   private controls: Controls | null = null;
-  private offs: (() => void)[] = [];
   private alive = true;
   private resizeCanvas: () => void = () => {};
   private resizeTimers: number[] = [];
@@ -56,17 +55,16 @@ export class SchleimClient implements ClientGame {
   private time = 0;
   private got = false;
   private myIdx = -1;
-  private want = 0;
-  private lastSend = 0;
+  private sx = 0; private sy = 0; private hold = false;       // joystick (-1..1), boost button
+  private sent = ''; private lastSend = 0; private sendTimer = 0;
   private parts: Part[] = [];
   private floats: Float[] = [];
   private camX = 0;
   private camY = 0;
   private shake = 0;
   private reduced = false;
-  private btns: HTMLElement[] = [];
   /** Test/debug counters. */
-  stats = { snaps: 0, keyframes: 0, gaps: 0 };
+  stats = { snaps: 0, keyframes: 0 };
 
   init(ctx: ClientCtx, el: HTMLElement): void {
     this.ctx = ctx;
@@ -80,47 +78,18 @@ export class SchleimClient implements ClientGame {
     el.appendChild(this.root);
     const cv = ctx.createCanvas(this.root);
     this.g = cv.ctx; this.cw = cv.width; this.ch = cv.height; this.resizeCanvas = cv.resize;
-    this.sn = ctx.players.map(() => ({ alive: false, ghost: false, turbo: false, magnet: false, dir: 0, gen: 0, hx: 0, hy: 0, len: 4, score: 0, respawn: 0, trail: newTrail(), phase: 0, snapT: 0, ex: 0, ey: 0, px: 0, py: 0 }));
+    this.sn = ctx.players.map(() => ({ alive: false, ghost: false, turbo: false, magnet: false, boosting: false, gen: 0, len: START_LEN, score: 0, respawn: 0, energy: 1, host: null, snapT: 0, px: 0, py: 0, a: 0, dist: 0, nodes: new Map() }));
     this.myIdx = ctx.players.findIndex((p) => p.id === ctx.me);
 
     if (!ctx.isSpectator) {
-      const mk = (label: string, side: 'left' | 'right', turn: 1 | 3) => {
-        const b = document.createElement('button');
-        b.textContent = label;
-        b.setAttribute('aria-label', side === 'left' ? 'Links' : 'Rechts');
-        b.style.cssText = `position:absolute;${side}:calc(10px + env(safe-area-inset-${side},0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:0;background:#FFF9EE;color:#2B211C;font:900 40px ${FONT};box-shadow:0 5px 0 #D9B27C;touch-action:none;user-select:none;-webkit-user-select:none;z-index:6;cursor:pointer;`;
-        const down = (e: Event) => { e.preventDefault(); e.stopPropagation(); this.turnRel(turn); };
-        b.addEventListener('pointerdown', down);
-        this.offs.push(() => b.removeEventListener('pointerdown', down));
-        this.root.appendChild(b); this.btns.push(b);
-      };
-      mk('◀', 'left', 3); mk('▶', 'right', 1);
-      if (!isTouch() && window.innerWidth > 900) this.btns.forEach((b) => { b.style.opacity = '0.35'; b.style.width = b.style.height = '64px'; b.style.fontSize = '26px'; });
-
-      // swipe anywhere on the arena: fires as soon as the finger moved far enough, then re-anchors (continuous steering)
-      let id = -1, sx = 0, sy = 0;
-      const down = (e: PointerEvent) => { if (id < 0) { id = e.pointerId; sx = e.clientX; sy = e.clientY; } };
-      const move = (e: PointerEvent) => {
-        if (e.pointerId !== id) return;
-        const dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.hypot(dx, dy) < 22) return;
-        this.turnAbs(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
-        sx = e.clientX; sy = e.clientY;
-      };
-      const up = (e: PointerEvent) => { if (e.pointerId === id) id = -1; };
-      const cvs = cv.canvas;
-      cvs.addEventListener('pointerdown', down); cvs.addEventListener('pointermove', move); cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', up);
-      this.offs.push(() => { cvs.removeEventListener('pointerdown', down); cvs.removeEventListener('pointermove', move); cvs.removeEventListener('pointerup', up); cvs.removeEventListener('pointercancel', up); });
-
-      let stickDir = -1;
-      this.controls = mountControls(el, ctx, { kind: ['keys'], hint: '' }, {
-        onSwipe: (d) => this.turnAbs(d === 'up' ? 0 : d === 'right' ? 1 : d === 'down' ? 2 : 3),
-        onStick: (x, y) => {
-          if (Math.hypot(x, y) < 0.6) { stickDir = -1; return; }
-          const d = Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : (y > 0 ? 2 : 0);
-          if (d !== stickDir) { stickDir = d; this.turnAbs(d); }
+      this.controls = mountControls(el, ctx, layout, {
+        onStick: (x, y) => { this.sx = x; this.sy = y; this.send(false); },
+        onButton: (id, down) => {
+          if (id !== 'a') return;
+          this.hold = down; this.send(true);
+          if (down && (this.sn[this.myIdx]?.energy ?? 0) > 0.15) { ctx.audio.sfx('whoosh', { volume: 0.4, pitch: 1.2 }); ctx.haptics(12); }
         },
-      }, { touchUi: false });
+      });
     }
   }
 
@@ -131,24 +100,19 @@ export class SchleimClient implements ClientGame {
   hud(): string { return ''; }
 
   // ---------------------------------------------------------------- input
-  private turnRel(delta: 1 | 3): void { this.turnAbs((this.want + delta) & 3); }
-
-  private turnAbs(d: number): void {
-    const me = this.sn[this.myIdx];
-    if (!me || !me.alive || !this.alive) return;
-    if (d === this.want || ((d + 2) & 3) === this.want) return; // same / reverse: the host would drop it anyway
-    const now = performance.now();
-    if (now - this.lastSend < 30) return;
-    this.lastSend = now;
-    this.want = d;
-    this.ctx.send({ d });
-    this.ctx.audio.sfx('tap', { volume: 0.25, pitch: 1.3 });
-    this.ctx.haptics(5);
+  /** Only changes are sent, at most every 50 ms (the last state always arrives). */
+  private send(now: boolean): void {
+    if (!this.alive) return;
+    const m = { x: Math.round(this.sx * 16), y: Math.round(this.sy * 16), b: this.hold ? 1 : 0 }, k = `${m.x},${m.y},${m.b}`, t = performance.now();
+    if (k === this.sent) return;
+    if (!now && t - this.lastSend < 50) { if (!this.sendTimer) this.sendTimer = window.setTimeout(() => { this.sendTimer = 0; this.send(true); }, 50 - (t - this.lastSend)); return; }
+    this.sent = k; this.lastSend = t;
+    this.ctx.send(m);
   }
 
   // ---------------------------------------------------------------- snapshots
   applySnapshot(snapshot: unknown): void {
-    const s = snapshot as { t: number; a: number; k: number; u: number[]; i?: number[]; s: number[][] };
+    const s = snapshot as { t: number; k: number; u: number[]; i?: number[]; s: number[][] };
     if (!s || !Array.isArray(s.s)) return;
     this.got = true;
     this.stats.snaps++;
@@ -159,32 +123,35 @@ export class SchleimClient implements ClientGame {
     s.s.forEach((a, i) => {
       const c = this.sn[i];
       if (!c) return;
-      const st = a[0];
-      const alive = !!(st & 4);
-      if (a[1] !== c.gen) { c.gen = a[1]; }
-      c.score = a[6];
-      if (!alive) {
+      if (!(a[0] & 1)) {
+        c.score = a[2]; c.respawn = a[3] ?? 0;
         if (c.alive) this.onDeath(i, c);
-        c.alive = false; c.ghost = false; c.respawn = a[7] ?? 0; c.trail = newTrail(); c.trail.gen = a[1];
+        c.alive = c.ghost = c.boosting = false; c.host = null; c.gen = a[1];
         return;
       }
-      if (!c.alive && i === this.myIdx) { this.want = st & 3; this.ctx.audio.sfx('go', { volume: 0.5 }); }
-      const had = [c.turbo, c.magnet, c.ghost], fresh = !c.alive;
-      c.alive = true; c.ghost = !!(st & 8); c.turbo = !!(st & 16); c.magnet = !!(st & 32);
+      const v = decode(a), fresh = !c.alive || v.gen !== c.gen, had = [c.turbo, c.magnet, c.ghost];
+      if (fresh) { if (c.alive && v.gen !== c.gen) this.onDeath(i, c); c.nodes.clear(); c.px = v.x; c.py = v.y; c.a = v.a; c.dist = v.dist; if (i === this.myIdx) this.ctx.audio.sfx('go', { volume: 0.5 }); }
+      Object.assign(c, { alive: true, gen: v.gen, ghost: v.ghost, turbo: v.turbo, magnet: v.magnet, boosting: v.boosting, len: v.len, score: v.score, energy: v.energy, host: v, snapT: now });
       if (i === this.myIdx && !fresh) [c.turbo, c.magnet, c.ghost].forEach((on, q) => { if (on && !had[q]) this.gotPower(q); });
-      c.dir = st & 3; c.hx = a[2]; c.hy = a[3]; c.len = a[4];
-      const wasGap = c.trail.gap;
-      applyTrail(c.trail, a, !!s.k);
-      if (c.trail.gap && !wasGap) this.stats.gaps++;
-      // smooth head correction: remember where it was drawn, decay the difference
-      const ph = c.turbo ? ((s.a % 5) / 5) : s.a / 10;
-      const nx = c.hx + DIRS[c.dir][0] * ph, ny = c.hy + DIRS[c.dir][1] * ph;
-      if (c.snapT > 0 && Math.hypot(c.px - nx, c.py - ny) < 2) { c.ex = c.px - nx; c.ey = c.py - ny; } else { c.ex = 0; c.ey = 0; }
-      c.phase = ph; c.snapT = now;
+      v.nodes.forEach(([x, y], j) => { const n = c.nodes.get(v.last - j); if (n) { n.tx = x; n.ty = y; } else c.nodes.set(v.last - j, { x, y, tx: x, ty: y }); });
     });
-    // own steering resync when the host disagrees for a while
-    const me = this.sn[this.myIdx];
-    if (me?.alive && performance.now() - this.lastSend > 400 && me.dir !== this.want) this.want = me.dir;
+  }
+
+  /** Move a drawn head for one frame and leave path nodes behind it. */
+  private advance(c: CS, i: number, dt: number, now: number): void {
+    const h = c.host; if (!h) return;
+    const v = this.speedNow() * (c.boosting ? BOOST : 1), age = Math.min(0.35, (now - c.snapT) / 1000), mine = i === this.myIdx;
+    if (mine) c.a = steer(c.a, this.sx, this.sy, dt);
+    c.a = wrap(c.a + wrap(h.a - c.a) * Math.min(1, dt * (mine ? 1.5 : 10)));
+    c.px += Math.cos(c.a) * v * dt; c.py += Math.sin(c.a) * v * dt; c.dist += v * dt;
+    // pull towards where the host's head must be by now
+    const tx = h.x + Math.cos(c.a) * v * age, ty = h.y + Math.sin(c.a) * v * age, off = Math.hypot(tx - c.px, ty - c.py), k = off > 4 ? 1 : Math.min(1, dt * (mine ? 5 : 9));
+    c.px += (tx - c.px) * k; c.py += (ty - c.py) * k; c.dist += (h.dist + v * age - c.dist) * k;
+    const lim = this.size - 0.5; c.px = Math.max(-0.5, Math.min(lim, c.px)); c.py = Math.max(-0.5, Math.min(lim, c.py));
+    const top = Math.floor(c.dist / NODE), low = Math.floor((c.dist - c.len) / NODE) - 2;
+    if (!c.nodes.has(top)) c.nodes.set(top, { x: c.px, y: c.py, tx: c.px, ty: c.py });
+    const e = Math.min(1, dt * 9);
+    for (const [q, n] of c.nodes) { if (q < low) c.nodes.delete(q); else { n.x += (n.tx - n.x) * e; n.y += (n.ty - n.y) * e; } }
   }
 
   private gotPower(k: number): void {
@@ -202,7 +169,7 @@ export class SchleimClient implements ClientGame {
     else if (this.visible(c.px, c.py)) this.ctx.audio.sfx('pop', { volume: 0.2, pitch: 0.8 });
   }
 
-  private cps(): number { return cellsPerSec(this.ctx.speed, 1 - this.left / Math.max(1, this.duration)); }
+  private speedNow(): number { return baseSpeed(this.ctx.speed, 1 - this.left / Math.max(1, this.duration)); }
 
   private splat(x: number, y: number, c: string, n: number): void {
     for (let k = 0; k < n && this.parts.length < 200; k++) { const a = Math.random() * 6.28, sp = 2 + Math.random() * 8; this.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6 + Math.random() * 0.6, c: k % 3 ? c : '#ffffff', r: 0.15 + Math.random() * 0.25 }); }
@@ -223,17 +190,8 @@ export class SchleimClient implements ClientGame {
     g.lineJoin = 'round';
     const cp = this.cellPx();
     const now = performance.now();
-    const cps = this.cps();
-    const decay = Math.exp(-dt * 12);
 
-    // head positions (extrapolated)
-    this.sn.forEach((c) => {
-      if (!c.alive) return;
-      const off = Math.min(c.phase + ((now - c.snapT) / 1000) * cps * (c.turbo ? 2 : 1), c.phase + 1.5);
-      c.ex *= decay; c.ey *= decay;
-      c.px = Math.min(size, Math.max(-0.5, c.hx + DIRS[c.dir][0] * off + c.ex));
-      c.py = Math.min(size, Math.max(-0.5, c.hy + DIRS[c.dir][1] * off + c.ey));
-    });
+    this.sn.forEach((c, i) => { if (c.alive) this.advance(c, i, Math.min(dt, 0.1), now); });
     // score feedback
     const me = this.sn[this.myIdx];
     if (me) {
@@ -307,27 +265,30 @@ export class SchleimClient implements ClientGame {
     this.drawOverlay(W, H, me);
   }
 
-  /** Body = polyline through the known turn vertices ending in the (extrapolated) head, cut to `len` cells from the head. */
+  /** Body = smooth curve from the head through the path nodes, cut to `len`. */
   private drawBody(i: number, cp: number): void {
-    const c = this.sn[i], g = this.g, size = this.size;
+    const c = this.sn[i], g = this.g;
     const pts: number[] = [c.px + 0.5, c.py + 0.5];
-    let remain = c.len - 1;
-    let lx = c.px, ly = c.py;
-    for (let k = c.trail.verts.length - 1; k >= 0 && remain > 0; k--) {
-      const vx = c.trail.verts[k] % size, vy = (c.trail.verts[k] / size) | 0;
-      const seg = Math.abs(vx - lx) + Math.abs(vy - ly);
-      if (seg <= 0.0001) continue;
-      if (seg >= remain) { const f = remain / seg; pts.push(lx + (vx - lx) * f + 0.5, ly + (vy - ly) * f + 0.5); remain = 0; break; }
-      pts.push(vx + 0.5, vy + 0.5); remain -= seg; lx = vx; ly = vy;
+    let remain = c.len, lx = c.px, ly = c.py;
+    for (let k = Math.floor((c.dist - 0.35) / NODE); remain > 0 && k >= 0; k--) {
+      const n = c.nodes.get(k); if (!n) continue;           // lost packet: bridge the hole
+      const seg = Math.hypot(n.x - lx, n.y - ly); if (seg < 0.05) continue;
+      if (seg >= remain) { const f = remain / seg; pts.push(lx + (n.x - lx) * f + 0.5, ly + (n.y - ly) * f + 0.5); break; }
+      pts.push(n.x + 0.5, n.y + 0.5); remain -= seg; lx = n.x; ly = n.y;
     }
     if (pts.length < 4) return;
     const col = this.ctx.players[i]?.color ?? '#A8E6BC';
     const w = cp;
     g.lineCap = 'round'; g.lineJoin = 'round';
     g.globalAlpha = c.ghost ? 0.4 + 0.2 * Math.sin(this.time * 20) : 1;
-    const path = () => { g.beginPath(); g.moveTo(pts[0] * cp, pts[1] * cp); for (let k = 2; k < pts.length; k += 2) g.lineTo(pts[k] * cp, pts[k + 1] * cp); };
+    const m = pts.length;
+    const path = () => {
+      g.beginPath(); g.moveTo(pts[0] * cp, pts[1] * cp);
+      for (let k = 2; k < m - 2; k += 2) g.quadraticCurveTo(pts[k] * cp, pts[k + 1] * cp, (pts[k] + pts[k + 2]) / 2 * cp, (pts[k + 1] + pts[k + 3]) / 2 * cp);
+      g.lineTo(pts[m - 2] * cp, pts[m - 1] * cp);
+    };
     const dark = shade(col);
-    if (c.turbo && !this.reduced) { path(); g.strokeStyle = 'rgba(255,180,110,.45)'; g.lineWidth = w * (1.35 + 0.12 * Math.sin(this.time * 24)); g.stroke(); }
+    if (c.boosting && !this.reduced) { path(); g.strokeStyle = 'rgba(255,180,110,.45)'; g.lineWidth = w * (1.35 + 0.12 * Math.sin(this.time * 24)); g.stroke(); }
     g.save(); g.translate(0, w * 0.13); path(); g.strokeStyle = 'rgba(117,89,95,.22)'; g.lineWidth = w * 0.98; g.stroke(); g.restore();
     path(); g.strokeStyle = dark; g.lineWidth = w * 0.98; g.stroke();
     path(); g.strokeStyle = col; g.lineWidth = w * 0.8; g.stroke();
@@ -353,7 +314,7 @@ export class SchleimClient implements ClientGame {
     if (i === this.myIdx) { g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, cp * 0.14); g.globalAlpha = 0.5 + 0.4 * Math.sin(this.time * 8); g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); g.globalAlpha = c.ghost ? 0.5 : 1; }
     const figure = cp >= 11 && !!p;
     if (!figure) { g.fillStyle = p?.color ?? '#A8E6BC'; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, cp * 0.14); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }
-    const [dx, dy] = DIRS[c.dir];
+    const dx = Math.cos(c.a), dy = Math.sin(c.a);
     if (figure && p) { drawFigure(g, p, x, y, r * 0.95); }
     else { // eyes
       g.fillStyle = '#fff';
@@ -401,8 +362,16 @@ export class SchleimClient implements ClientGame {
     // own stats (top-left of the game area)
     if (me && !this.ctx.isSpectator) {
       g.fillStyle = '#fff';
-      const t = `⭐ ${me.score}   📏 ${me.alive ? me.len : '–'}`;
+      const t = `⭐ ${me.score}   📏 ${me.alive ? Math.round(me.len) : '–'}`;
       fitText(g, t, 12, 26, Math.max(80, W - 110), 17, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 12 });
+    }
+    // boost energy: a paper bar under the stats
+    if (me?.alive && !this.ctx.isSpectator) {
+      const bw = 120, x = 14, y = 38, full = me.turbo ? 1 : me.energy;
+      g.fillStyle = '#D9B27C'; g.beginPath(); g.roundRect(x - 3, y - 3, bw + 6, 20, 9); g.fill();
+      g.fillStyle = '#FFF9EE'; g.beginPath(); g.roundRect(x - 3, y - 3, bw + 6, 17, 8); g.fill();
+      if (full > 0.03) { g.fillStyle = full < 0.2 ? '#F58E84' : '#FFB46E'; g.beginPath(); g.roundRect(x, y, bw * full, 11, 5); g.fill(); g.fillStyle = 'rgba(255,249,238,.45)'; g.fillRect(x + 4, y + 2, Math.max(0, bw * full - 8), 3); }
+      g.font = `14px ${FONT}`; g.fillStyle = '#2B211C'; g.fillText('⚡', x + bw + 10, y + 12);
     }
     g.textAlign = 'center';
     if (!this.got) { g.fillStyle = '#fff'; fitText(g, 'Gleich geht\'s los …', W / 2, H / 2, W - 24, 22, { family: FONT }); return; }
@@ -421,8 +390,8 @@ export class SchleimClient implements ClientGame {
   end(): void {
     this.alive = false;
     this.resizeTimers.forEach(clearTimeout);
+    clearTimeout(this.sendTimer);
     this.controls?.destroy();
-    this.offs.forEach((f) => f());
     this.root.remove();
   }
 }

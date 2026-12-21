@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import schleimspur, { SchleimHost } from '../../src/games/schleimspur';
-import { SchleimGame, applyTrail, arenaSize, cellsPerSec, newTrail, reconstructBody, rankByScore, START_LEN, RESPAWN_S, INVULN_S, GROW, type Snake } from '../../src/games/schleimspur/logic';
+import { SchleimGame, arenaSize, baseSpeed, decode, rankByScore, START_LEN, RESPAWN_S, INVULN_S, GROW, BOOST } from '../../src/games/schleimspur/logic';
 import { createRng } from '../../src/core/rng';
 import type { HostCtx } from '../../src/core/game-api';
 import type { Player } from '../../src/core/types';
@@ -12,266 +12,94 @@ const mkCtx = (n: number, dur = 20, speed: 1 | 2 | 3 = 2): HostCtx => ({
 });
 const STEP = 1 / 30;
 
-/** Run `n` host steps (one full grid step takes ~ 1/cps s; advance until stepCount grows). */
-function advanceSteps(g: SchleimGame, steps: number) {
-  const target = g.stepCount + steps;
-  let guard = 0;
-  while (g.stepCount < target && guard++ < 10000) g.update(STEP);
-}
-/** Wipe the world and put one controlled snake somewhere simple. */
-function setup(n = 2, dur = 60) {
-  const g = new SchleimGame(ids(n), dur, 2, 1);
-  g.update(0);
-  return g;
-}
-function put(g: SchleimGame, idx: number, x: number, y: number, dir: number, len = 4, invuln = 0) {
-  const s = g.snakes[idx];
-  for (const c of s.cells) if (g.occ[c] === idx) g.occ[c] = -1;
-  const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir];
-  s.cells = []; s.len = len; s.grow = 0; s.dir = dir; s.queue = []; s.alive = true; s.invuln = invuln;
-  for (let k = len - 1; k >= 0; k--) { const c = (y - dy * k) * g.size + (x - dx * k); s.cells.push(c); if (!invuln) g.occ[c] = idx; }
-  s.verts = [s.cells[0]]; s.vTimes = [g.elapsed]; s.vc = 1; s.gen++;
-  (g as unknown as { lastDirs: number[] }).lastDirs[idx] = dir;
-}
-const headXY = (g: SchleimGame, s: Snake) => { const h = g.head(s); return [h % g.size, (h / g.size) | 0]; };
+const run = (g: SchleimGame, sec: number) => { for (let k = Math.round(sec * 30); k > 0; k--) g.update(STEP); };
+/** Empty meadow; `at` puts one worm somewhere, solid at once. */
+function setup(n = 2): SchleimGame { const g = new SchleimGame(ids(n), 60, 2, 1); g.pickups = []; g.items = []; g.worms.forEach((w, i) => g.place(w, 50, 4 + i * 6, 0, 99)); return g; }
+const at = (g: SchleimGame, i: number, x: number, y: number, a: number, len = START_LEN, inv = 0) => { g.place(g.worms[i], x, y, a, inv, len); return g.worms[i]; };
+const playBots = (g: SchleimGame, d: 1 | 2 | 3) => { for (const id of g.ids) { const m = g.bot(id, d); if (m) g.input(id, m); } g.update(STEP); };
 
 describe('schleimspur rules', () => {
-  it('arena scales with player count', () => {
-    expect(arenaSize(2)).toBeLessThan(arenaSize(6));
-    expect(arenaSize(6)).toBeLessThan(arenaSize(12));
-    expect(cellsPerSec(1, 0)).toBeLessThan(cellsPerSec(3, 0));
-    expect(cellsPerSec(2, 1)).toBeGreaterThan(cellsPerSec(2, 0));
+  it('arena and speed scale', () => {
+    expect(arenaSize(2)).toBeLessThan(arenaSize(12));
+    expect(baseSpeed(1, 0)).toBeLessThan(baseSpeed(3, 0)); expect(baseSpeed(2, 1)).toBeGreaterThan(baseSpeed(2, 0));
   });
-
-  it('spawns every snake alive, invulnerable, inside the arena and not overlapping', () => {
+  it('spawns everybody alive, protected and inside', () => {
     const g = new SchleimGame(ids(12), 60, 2, 3);
-    const seen = new Set<number>();
-    for (const s of g.snakes) { expect(s.alive).toBe(true); expect(s.invuln).toBeGreaterThan(0); for (const c of s.cells) { expect(c).toBeGreaterThanOrEqual(0); expect(c).toBeLessThan(g.size * g.size); expect(seen.has(c)).toBe(false); seen.add(c); } }
+    for (const w of g.worms) { expect(w.alive).toBe(true); expect(w.invuln).toBeGreaterThan(0); for (const v of w.nodes) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThan(g.size); } }
   });
-
-  it('moves one cell per step and can turn 90 degrees but not reverse', () => {
-    const g = setup();
-    put(g, 0, 10, 10, 1);
-    expect(g.turn('p0', 3)).toBe(false); // reverse
-    expect(g.turn('p0', 1)).toBe(false); // same direction
-    expect(g.turn('p0', 2)).toBe(true);
-    expect(g.turn('p0', 3)).toBe(true);  // second queued turn is relative to the first
-    expect(g.turn('p0', 0)).toBe(false); // queue full
-    advanceSteps(g, 1);
-    expect(headXY(g, g.snakes[0])).toEqual([10, 11]);
-    advanceSteps(g, 1);
-    expect(headXY(g, g.snakes[0])).toEqual([9, 11]);
+  it('steers freely towards the stick and keeps its direction without input', () => {
+    const g = setup(), w = at(g, 0, 20, 20, 0);
+    run(g, 0.5); expect(w.y).toBeCloseTo(20); expect(w.x).toBeGreaterThan(23);
+    g.input('p0', { x: 11, y: 11 }); run(g, 0.6); expect(w.a).toBeCloseTo(Math.PI / 4, 1);
+    g.input('p0', { x: 0, y: 0 }); run(g, 0.3); expect(w.a).toBeCloseTo(Math.PI / 4, 1);
   });
-
-  it('rejects cheating / malformed input', () => {
-    const g = setup();
-    put(g, 0, 10, 10, 1);
-    for (const d of [-1, 4, 1.5, '1', null, undefined, NaN, {}, [1], 99]) expect(g.turn('p0', d)).toBe(false);
-    expect(g.turn('ghost', 0)).toBe(false);
-    const host = new SchleimHost(); host.init(mkCtx(3)); host.start();
-    for (const inp of [null, 5, 'x', {}, { d: 'up' }, { d: 7 }]) host.input('p0', inp);
-    expect(host.game.snakes[0].queue.length).toBe(0);
-    host.input('p0', { d: (host.game.snakes[0].dir + 1) & 3 });
-    expect(host.game.snakes[0].queue.length).toBe(1);
+  it('boost is faster, uses energy, stops when empty and refills', () => {
+    const g = setup(), w = at(g, 0, 5, 30, 0);
+    g.input('p0', { x: 0, y: 0, b: 1 }); run(g, 0.5);
+    expect(w.x - 5).toBeGreaterThan(baseSpeed(2, 0) * 0.5 * BOOST * 0.95); expect(w.energy).toBeLessThan(0.85);
+    w.energy = 0.01; g.update(STEP); g.update(STEP); expect(w.boosting).toBe(false);
+    g.input('p0', { x: 0, y: 0, b: 0 }); const e = w.energy; run(g, 1); expect(w.energy).toBeGreaterThan(e);
   });
-
-  it('wall kills, penalty applies, respawn after 3 s with invulnerability', () => {
-    const g = setup();
-    put(g, 0, g.size - 2, 10, 1);
-    put(g, 1, 5, 5, 2);
-    g.snakes[0].surv = 20; // 20 s survived so far
-    advanceSteps(g, 1);
-    expect(g.snakes[0].alive).toBe(true); // last cell in the arena
-    advanceSteps(g, 1);
-    const s = g.snakes[0];
-    expect(s.alive).toBe(false);
-    expect(s.deaths).toBe(1);
-    expect(g.score(s)).toBe(20 - 5);
-    expect(s.cells.length).toBe(0);
-    expect([...g.occ].filter((o) => o === 0).length).toBe(0);
-    let t = 0;
-    while (!s.alive && t < 6) { g.update(STEP); t += STEP; }
-    expect(t).toBeGreaterThanOrEqual(RESPAWN_S - 0.1);
-    expect(t).toBeLessThan(RESPAWN_S + 0.5);
-    expect(s.invuln).toBeGreaterThan(INVULN_S - 0.3);
-    expect(s.cells.length).toBe(START_LEN);
+  it('drops junk input', () => {
+    const g = setup(), w = g.worms[0];
+    for (const m of [null, 5, 'x', {}, { x: 'a', y: 1 }, { x: 1.5, y: 0 }, { x: NaN, y: 0 }]) expect(g.input('p0', m)).toBe(false);
+    expect(g.input('nobody', { x: 1, y: 1 })).toBe(false);
+    g.input('p0', { x: 999, y: -999, b: 7 }); expect(w.sx).toBe(1); expect(w.sy).toBe(-1); expect(w.hold).toBe(false);
   });
-
-  it('hitting another trail kills you and credits the owner', () => {
-    const g = setup(3);
-    put(g, 0, 10, 10, 1, 6);     // runs right across row 10
-    put(g, 1, 14, 14, 0, 4);     // heads up into p0's trail further right
-    put(g, 2, 3, 3, 2);
-    // p1 moves up along x=14: rows 13, 12, 11, 10 -> p0 needs to be at x=14 by then; place a long wall instead
-    put(g, 0, 20, 10, 1, 12);    // body covers x 9..20 on row 10
-    advanceSteps(g, 3);          // p1 at y=11
-    expect(g.snakes[1].alive).toBe(true);
-    advanceSteps(g, 1);          // p1 enters row 10
-    // p0 has moved on 4 cells (x 24); its tail (len 12) still covers x>=13 so (14,10) is occupied
-    expect(g.snakes[1].alive).toBe(false);
-    expect(g.snakes[0].kills).toBe(1);
-    expect(g.snakes[0].alive).toBe(true);
-    expect(g.score(g.snakes[0])).toBeGreaterThanOrEqual(5);
+  it('wall kills, costs points, worm returns after 3 s as a ghost', () => {
+    const g = setup(), w = at(g, 0, g.size - 2, 20, 0); w.surv = 20;
+    run(g, 0.5); expect(w.alive).toBe(false); expect(g.score(w)).toBe(15); expect(g.pickups.length).toBeGreaterThan(0);
+    let t = 0; while (!w.alive && t < 6) { g.update(STEP); t += STEP; }
+    expect(Math.abs(t - RESPAWN_S)).toBeLessThan(0.6); expect(w.invuln).toBeGreaterThan(INVULN_S - 0.2); expect(w.len).toBe(START_LEN);
   });
-
-  it('self collision kills without kill credit', () => {
-    const g = setup();
-    put(g, 0, 10, 10, 1, 10);
-    put(g, 1, 40, 40, 1, 4);
-    g.turn('p0', 2); advanceSteps(g, 1);
-    g.turn('p0', 3); advanceSteps(g, 1);
-    g.turn('p0', 0); advanceSteps(g, 1); // goes up into the own body (len 10 is long enough)
-    advanceSteps(g, 1);
-    expect(g.snakes[0].alive).toBe(false);
-    expect(g.snakes[0].kills).toBe(0);
+  it('another body kills and pays its owner; passing at a visible distance is fine', () => {
+    const g = setup(); const a = at(g, 0, 30, 20, 0, 20), b = at(g, 1, 24, 26, -Math.PI / 2);
+    run(g, 1); expect(b.alive).toBe(false); expect(a.kills).toBe(1); expect(a.alive).toBe(true);
+    const h = setup(); at(h, 0, 30, 20, 0, 20); const c = at(h, 1, 20, 21.2, 0); run(h, 1); expect(c.alive).toBe(true);
   });
-
-  it('head-on collision kills both, no kill credit', () => {
-    const g = setup();
-    put(g, 0, 10, 20, 1, 4);
-    put(g, 1, 12, 20, 3, 4);
-    advanceSteps(g, 1); // both move into (11,20)
-    expect(g.snakes[0].alive).toBe(false);
-    expect(g.snakes[1].alive).toBe(false);
-    expect(g.snakes[0].kills + g.snakes[1].kills).toBe(0);
+  it('own body is harmless, head-on kills both without credit, ghosts pass through', () => {
+    const g = setup(), w = at(g, 0, 30, 30, 0, 30);
+    for (let k = 0; k < 90; k++) { const t = w.a + 1.5; g.input('p0', { x: Math.round(Math.cos(t) * 16), y: Math.round(Math.sin(t) * 16) }); g.update(STEP); }
+    expect(w.alive).toBe(true);
+    const h = setup(), a = at(h, 0, 20, 20, 0), b = at(h, 1, 24, 20, Math.PI); run(h, 0.5);
+    expect(a.alive || b.alive).toBe(false); expect(a.kills + b.kills).toBe(0);
+    const i = setup(); at(i, 0, 30, 20, 0, 20); const gh = at(i, 1, 24, 24, -Math.PI / 2, 5, 3); run(i, 1); expect(gh.alive).toBe(true);
   });
-
-  it('moving into the cell your own tail just left is legal; growing closes the gap', () => {
-    const g = setup();
-    put(g, 0, 10, 10, 1, 4);
-    put(g, 1, 40, 40, 1, 4);
-    g.turn('p0', 2); advanceSteps(g, 1);
-    g.turn('p0', 3); advanceSteps(g, 1);
-    g.turn('p0', 0); advanceSteps(g, 1); // tail leaves (10,10) as the head arrives there
-    expect(g.snakes[0].alive).toBe(true);
+  it('gems and power-ups', () => {
+    const g = setup(), w = at(g, 0, 10, 20, 0), c = (x: number, y: number) => y * g.size + x;
+    g.pickups = [c(12, 20)]; run(g, 0.4); expect(w.pickups).toBe(1); expect(w.len).toBe(START_LEN + GROW);
+    const eat = (k: number) => { at(g, 0, 10, 20, 0); g.pickups = []; g.items = [{ c: c(12, 20), k }]; run(g, 0.2); };
+    eat(0); expect(w.turbo).toBeGreaterThan(3); expect(w.boosting).toBe(true);
+    eat(1); g.pickups = [c(13, 23)]; const p = w.pickups; g.update(STEP); expect(w.pickups).toBe(p + 1);
+    eat(2); expect(w.invuln).toBeGreaterThan(3);
+    const q = w.pickups; eat(3); expect(w.pickups).toBe(q + 3); expect(g.items.length).toBe(1);
   });
-
-  it('pickups grow the snake and score; dead snakes drop pickups; ghosts pass through', () => {
-    const g = setup();
-    put(g, 0, 10, 10, 1, 4);
-    put(g, 1, 40, 40, 2, 4);
-    g.pickups = [11 + 10 * g.size];
-    advanceSteps(g, 1);
-    const s = g.snakes[0];
-    expect(s.pickups).toBe(1);
-    expect(s.len).toBe(START_LEN + GROW);
-    advanceSteps(g, GROW + 1);
-    expect(s.cells.length).toBe(START_LEN + GROW);
-    // ghost: put p1 in front of p0's body - no collision, and it leaves no occupancy
-    put(g, 1, 14, 9, 2, 4, 5);
-    const before = g.occ.filter((o) => o === 1).length;
-    expect(before).toBe(0);
-    advanceSteps(g, 2);
-    expect(g.snakes[1].alive).toBe(true);
-    // death drops pickups
-    put(g, 0, g.size - 1, 20, 1, 12);
-    const n = g.pickups.length;
-    advanceSteps(g, 1);
-    expect(g.snakes[0].alive).toBe(false);
-    expect(g.pickups.length).toBeGreaterThan(n);
-  });
-
-  it('power-ups: turbo doubles the speed, magnet pulls drops in, ghost passes through bodies, feast scores', () => {
-    const g = setup();
-    const at = (x: number, y: number) => y * g.size + x;
-    put(g, 1, 40, 40, 2, 4);
-    const run = (k: number) => { put(g, 0, 10, 10, 1, 4); g.pickups = []; g.items = [{ c: at(11, 10), k }]; advanceSteps(g, 1); };
-    run(0); expect(headXY(g, g.snakes[0])).toEqual([11, 10]); advanceSteps(g, 3); expect(headXY(g, g.snakes[0])).toEqual([17, 10]);
-    g.snakes[0].turbo = 0;
-    run(1); const before = g.snakes[0].pickups; g.pickups = [at(13, 13)]; advanceSteps(g, 1); expect(g.snakes[0].pickups).toBe(before + 1);
-    run(2); put(g, 1, 14, 12, 0, 6); advanceSteps(g, 4); expect(g.snakes[0].alive).toBe(true);
-    const p = g.snakes[0].pickups; run(3); expect(g.snakes[0].pickups).toBe(p + 3);
-    expect(g.items.length).toBeGreaterThan(0); // a new one appears
-  });
-
-  it('is deterministic for a seed with bots, and score never negative', () => {
-    const run = () => {
-      const g = new SchleimGame(ids(6), 30, 2, 99);
-      while (!g.over) { for (const id of g.ids) { const i = g.bot(id, 2); if (i) g.turn(id, i.d); } g.update(STEP); }
-      return JSON.stringify(g.scores()) + JSON.stringify(g.snapshot());
-    };
-    expect(run()).toBe(run());
-    const g = new SchleimGame(ids(4), 5, 2, 1);
-    g.snakes[0].deaths = 50;
-    expect(g.score(g.snakes[0])).toBe(0);
-  });
-
-  it('occupancy stays consistent with bodies for 12 bots over a whole round', () => {
-    const g = new SchleimGame(ids(12), 60, 3, 4);
-    while (!g.over) {
-      for (const id of g.ids) { const i = g.bot(id, 3); if (i) g.turn(id, i.d); }
-      g.update(STEP);
-      if (g.stepCount % 50 === 0) {
-        const owned = new Map<number, number>();
-        g.occ.forEach((o) => { if (o >= 0) owned.set(o, (owned.get(o) ?? 0) + 1); });
-        g.snakes.forEach((s, i) => { expect(owned.get(i) ?? 0).toBeLessThanOrEqual(s.cells.length); if (!s.alive) expect(owned.get(i) ?? 0).toBe(0); });
-      }
-    }
+  it('is deterministic and never negative', () => {
+    const play = () => { const g = new SchleimGame(ids(6), 30, 2, 99); while (!g.over) playBots(g, 2); return JSON.stringify([g.scores(), g.snapshot()]); };
+    expect(play()).toBe(play());
+    const g = setup(); g.worms[0].deaths = 50; expect(g.score(g.worms[0])).toBe(0);
   });
 });
 
 describe('schleimspur snapshots', () => {
-  function simulate(n: number, hz: number, dropEvery: number, secs = 40) {
-    const g = new SchleimGame(ids(n), secs, 2, 11);
-    const trails = ids(n).map(() => newTrail());
-    const seen: { max: number; sum: number; keyMax: number; count: number } = { max: 0, sum: 0, keyMax: 0, count: 0 };
-    let tickN = 0, mismatch = 0, checks = 0;
-    const every = Math.round(30 / hz);
-    for (let tick = 0; !g.over; tick++) {
-      for (const id of g.ids) { const i = g.bot(id, 3); if (i) g.turn(id, i.d); }
-      g.update(STEP);
-      if (tick % every) continue;
-      const snap = g.snapshot();
-      const bytes = JSON.stringify(snap).length;
-      seen.max = Math.max(seen.max, bytes); seen.sum += bytes; seen.count++;
-      if (snap.k) seen.keyMax = Math.max(seen.keyMax, bytes);
-      if (dropEvery && ++tickN % dropEvery === 0 && !snap.k) continue; // unreliable channel: lose some packets
-      snap.s.forEach((a, i) => { if (a[0] & 4) applyTrail(trails[i], a, !!snap.k); });
-      // a keyframe fully repairs everything
-      if (snap.k || !dropEvery) {
-        snap.s.forEach((a, i) => {
-          if (!(a[0] & 4)) return;
-          const mine = reconstructBody(trails[i], a[2], a[3], a[4], g.size);
-          const host = g.snakes[i].cells;
-          checks++;
-          if (mine.join() !== host.join()) mismatch++;
-        });
-      }
+  it('nodes survive the wire (quarter unit), also with every 2nd packet lost, and stay small for 12 players', () => {
+    const g = new SchleimGame(ids(12), 60, 3, 11), seen = ids(12).map(() => new Map<number, [number, number]>()), gen = ids(12).map(() => 0);
+    let max = 0, sum = 0, n = 0, holes = 0, checks = 0;
+    for (let t = 0; !g.over; t++) {
+      playBots(g, 3);
+      if (t % 3) continue;
+      const snap = g.snapshot(), bytes = JSON.stringify(snap).length; max = Math.max(max, bytes); sum += bytes; n++;
+      if (n % 2 && !snap.k) continue;
+      snap.s.forEach((a, i) => {
+        if (!(a[0] & 1)) return;
+        const v = decode(a), w = g.worms[i]; if (v.gen !== gen[i]) { gen[i] = v.gen; seen[i].clear(); }
+        v.nodes.forEach((p, j) => seen[i].set(v.last - j, p));
+        expect(Math.hypot(v.x - w.x, v.y - w.y)).toBeLessThan(0.06); expect(v.last).toBe(w.n0 + w.nTimes.length - 1); expect(Math.abs(v.dist - w.dist)).toBeLessThan(0.11);
+        if (snap.k) w.nTimes.forEach((_, k) => { checks++; const p = seen[i].get(w.n0 + k); if (!p) holes++; else expect(Math.hypot(p[0] - w.nodes[k * 2], p[1] - w.nodes[k * 2 + 1])).toBeLessThan(0.2); });
+      });
     }
-    return { ...seen, mismatch, checks, avg: seen.sum / seen.count };
-  }
-
-  it('lossless: delta snapshots rebuild every body exactly, keyframes too', () => {
-    const r = simulate(12, 10, 0);
-    expect(r.checks).toBeGreaterThan(100);
-    expect(r.mismatch).toBe(0);
-  });
-
-  it('lossy: with every 3rd packet dropped, bodies are exact again on every keyframe', () => {
-    const r = simulate(12, 10, 3);
-    expect(r.mismatch).toBe(0);
-  });
-
-  it('lossy at 5 Hz still recovers (redundancy window covers dropped packets)', () => {
-    expect(simulate(8, 5, 2).mismatch).toBe(0);
-  });
-
-  it('snapshot size for 12 players is small', () => {
-    const r = simulate(12, 10, 0, 60);
-    console.log(`[schleimspur] 12 players: avg ${Math.round(r.avg)} B, max ${r.max} B, largest keyframe ${r.keyMax} B`);
-    expect(r.avg).toBeLessThan(1000);
-    expect(r.max).toBeLessThan(2400);
-  });
-
-  it('duplicate / old snapshots are harmless', () => {
-    const g = new SchleimGame(ids(2), 30, 2, 1);
-    const t = newTrail();
-    const gather = () => { for (let i = 0; i < 40; i++) { g.update(STEP); } return g.snapshot(); };
-    const a = gather().s[0]; const a2 = gather().s[0];
-    applyTrail(t, a, true); applyTrail(t, a2, false);
-    const snapshotOfVerts = [...t.verts];
-    applyTrail(t, a, false); applyTrail(t, a2, false);
-    expect(t.verts).toEqual(snapshotOfVerts);
+    console.log(`[schleimspur] 12 players: avg ${Math.round(sum / n)} B, max ${max} B`);
+    expect(checks).toBeGreaterThan(500); expect(holes).toBe(0); expect(sum / n).toBeLessThan(1100); expect(max).toBeLessThan(2600);
   });
 });
 
@@ -288,13 +116,13 @@ describe('schleimspur host + bots + result', () => {
       let deaths = 0, runs = 0;
       for (let seed = 1; seed <= 5; seed++) {
         const g = new SchleimGame(ids(6), 40, 2, seed * 13);
-        while (!g.over) { for (const id of g.ids) { const i = g.bot(id, d); if (i) g.turn(id, i.d); } g.update(STEP); }
-        deaths += g.snakes.reduce((a, s) => a + s.deaths, 0); runs++;
+        while (!g.over) playBots(g, d);
+        deaths += g.worms.reduce((a, s) => a + s.deaths, 0); runs++;
         expect(Object.values(g.scores()).every((v) => v >= 0)).toBe(true);
       }
       avgDeaths.push(deaths / runs);
     }
-    console.log('[schleimspur] avg deaths per 6-snake 40 s round by difficulty', avgDeaths.map((x) => x.toFixed(1)).join(' / '));
+    console.log('[schleimspur] avg deaths per 6-worm 40 s round by difficulty', avgDeaths.map((x) => x.toFixed(1)).join(' / '));
     expect(avgDeaths[0]).toBeGreaterThan(avgDeaths[2]);
   });
 
@@ -310,13 +138,13 @@ describe('schleimspur host + bots + result', () => {
     expect(r.placements[0].place).toBe(1);
     expect(r.highlights.length).toBeGreaterThan(0);
     expect(r.highlights.every((h) => typeof h.title === 'string' && h.playerId.startsWith('p'))).toBe(true);
-    expect(r.highlights.map((h) => h.title)).toEqual(expect.arrayContaining(['Längste Spur', 'Überlebenskünstler']));
+    expect(r.highlights.map((h) => h.title)).toEqual(expect.arrayContaining(['Längster Wurm', 'Überlebenskünstler']));
     expect(rankByScore({ a: 3, b: 3, c: 1 }).map((x) => x.place)).toEqual([1, 1, 3]);
   });
 
   it('ignores input after the end', () => {
     const g = new SchleimGame(ids(2), 1, 2, 1);
     g.update(1.1);
-    expect(g.turn('p0', (g.snakes[0].dir + 1) & 3)).toBe(false);
+    expect(g.input('p0', { x: 1, y: 0 })).toBe(false);
   });
 });
