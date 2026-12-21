@@ -3,11 +3,14 @@ import type { Rng } from '../../core/game-api';
 import { cleanCustomWords, generateLetters } from './logic';
 import { WORDS } from './words';
 
-export { MIN_LEN, baseScore, canForm, normalizeWord, wordScore } from './logic';
+export { minLen, baseScore, canForm, normalizeWord, wordScore } from './logic';
 
-export function setupWordsLocal(ctx: { rng: Rng; settings: { customWords?: string[] } }) {
+/** Easy letter sets allow at least this many words. */
+const EASY_POSSIBLE = 45;
+
+export function setupWordsLocal(ctx: { rng: Rng; settings: { customWords?: string[] }; difficulty: 1 | 2 | 3 }) {
   const custom = cleanCustomWords(ctx.settings?.customWords);
   const dict = custom.length ? new Set([...WORDS, ...custom]) : WORDS;
-  const set = generateLetters(ctx.rng, dict, undefined, custom);
+  const set = generateLetters(ctx.rng, dict, undefined, custom, ctx.difficulty === 1 ? EASY_POSSIBLE : undefined);
   return { dict, set, custom };
 }

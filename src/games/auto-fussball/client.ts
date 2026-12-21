@@ -34,7 +34,7 @@ export class FussballClient extends TeamArenaClient {
   protected makePredictor(): Predictor | null {
     if (this.myIdx < 0) return null;
     this.myH = this.myTeam === 0 ? 0 : Math.PI;
-    return new Predictor(buildWorld(this.ctx.players.length).w.segs, R_CAR, 4, CAR_DAMP, 0.4, G_PLAYER, G_PLAYER | G_BALL);
+    return new Predictor(buildWorld(this.ctx.players.length, this.ctx.difficulty).w.segs, R_CAR, 4, CAR_DAMP, 0.4, G_PLAYER, G_PLAYER | G_BALL);
   }
   protected drive(w: World, dt: number): void {
     if (this.inPause()) return;

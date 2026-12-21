@@ -6,7 +6,7 @@
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
 import type { PlayerId, Ranking } from '../../core/types';
 import { WortblitzGame } from './logic';
-import { setupWordsLocal } from './local';
+import { minLen, setupWordsLocal } from './local';
 import { WortblitzClient } from './client';
 
 /** Reveal time at the end of the game (seconds); shorter in practice rounds. */
@@ -24,7 +24,7 @@ export class WortblitzHost implements HostGame {
     this.ctx = ctx;
     const { dict, set } = setupWordsLocal(ctx);
     const play = ctx.durationSec - revealSec(ctx.durationSec);
-    this.game = new WortblitzGame(ctx.players.map((p) => p.id), set.letters, dict, play, ctx.seed);
+    this.game = new WortblitzGame(ctx.players.map((p) => p.id), set.letters, dict, play, ctx.seed, minLen(ctx.difficulty));
     this.human = new Set(ctx.players.filter((p) => !p.isBot).map((p) => p.id));
   }
 

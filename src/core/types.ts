@@ -46,6 +46,7 @@ export interface RoomSettings {
   order: GameOrder;
   teamMode: boolean;                 // 2 teams vs. everyone for themselves
   difficulty: 1 | 2 | 3;             // easy / normal / hard (also bots)
+  gameDifficulty: Record<string, 1 | 2 | 3>; // games with their own difficulty; all others use `difficulty`
   speed: 1 | 2 | 3;
   categories: Record<Category, boolean>;
   gameIds: string[];                 // explicit selection (order=custom/fixed), empty = all allowed

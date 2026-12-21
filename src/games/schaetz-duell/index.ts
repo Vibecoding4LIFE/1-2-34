@@ -18,7 +18,7 @@ export class DuelHost implements HostGame {
   constructor(private readonly fixedSecret?: number) {}
   init(ctx: HostCtx): void {
     this.ctx = ctx;
-    this.game = new DuelGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, ctx.rng, ctx.seed, this.fixedSecret ?? secretSeed());
+    this.game = new DuelGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, ctx.rng, ctx.seed, this.fixedSecret ?? secretSeed(), ctx.difficulty);
   }
   start(): void { this.game.start(this.ctx.now()); }
   input(playerId: PlayerId, input: unknown): void { this.game.guessIn(playerId, input, this.ctx.now()); }

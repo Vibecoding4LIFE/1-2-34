@@ -22,12 +22,13 @@ export function assignTeams(players: { team?: 0 | 1 }[], teamMode: boolean): num
 export interface RinkSpec { L: number; H: number; goalW: number; pocket: number; chamfer: number }
 
 /** Rink size: half length L (x), half width H (y). Team 0 defends x = -L, team 1 defends x = +L. */
-export function rinkFor(n: number, kind: 'hockey' | 'football'): RinkSpec {
+export const GOAL_SIZE = [1.25, 1, 0.78];          // goal width by difficulty
+export function rinkFor(n: number, kind: 'hockey' | 'football', diff: 1 | 2 | 3 = 2): RinkSpec {
   const per = Math.max(1, Math.ceil(n / 2));          // players per team
   const k = Math.min(1, (per - 1) / 5);               // 0 (1v1) .. 1 (6v6)
   const L = (kind === 'hockey' ? 24 : 20) + k * 18;
   const H = 13 + k * 9;
-  return { L, H, goalW: (kind === 'hockey' ? 8.5 : 10) + k * 3, pocket: 4, chamfer: 4.5 + k * 1.5 };
+  return { L, H, goalW: ((kind === 'hockey' ? 8.5 : 10) + k * 3) * GOAL_SIZE[diff - 1], pocket: 4, chamfer: 4.5 + k * 1.5 };
 }
 
 /** Adds boundary + goal pocket segments. The goal mouth is blocked for players only (group G_PLAYER). */

@@ -14,6 +14,8 @@ export const DOUBLE_MS = 3000;
 export const FROST_MS = 2000;
 /** How long a power-up icon stays on screen when nobody grabs it. */
 export const PU_LIFE_MS = 3500;
+/** By difficulty: how long an icon stays and how long frost lasts. */
+export const LEVEL = { 1: { life: 4500, frost: 1200 }, 2: { life: PU_LIFE_MS, frost: FROST_MS }, 3: { life: 2200, frost: 3200 } } as const;
 /** Nobody reacts faster than this to a freshly spawned icon. */
 export const MIN_REACT_MS = 120;
 /** After the first claim the host waits this long for earlier-stamped claims from other devices. */
@@ -81,7 +83,7 @@ export class TipGame {
   /** wall-clock-free memory of the last time update() ran */
   private lastNow = 0;
 
-  constructor(ids: PlayerId[], _bots: PlayerId[], readonly durationSec: number, sharedRng: Rng, seed: number) {
+  constructor(ids: PlayerId[], _bots: PlayerId[], readonly durationSec: number, sharedRng: Rng, seed: number, readonly diff: 1 | 2 | 3 = 2) {
     this.ids = ids;
     this.schedule = makeSchedule(sharedRng, durationSec);
     this.hostRng = forkRng(seed, 'tipp-host');
@@ -153,7 +155,7 @@ export class TipGame {
     while (this.nextSpawn < this.schedule.length && now >= this.startAt + this.schedule[this.nextSpawn].atMs) {
       const sp = this.schedule[this.nextSpawn++];
       const at = this.startAt + sp.atMs;
-      const o: Open = { spawn: sp, ex: at + PU_LIFE_MS, claims: [], done: false };
+      const o: Open = { spawn: sp, ex: at + LEVEL[this.diff].life, claims: [], done: false };
       this.open.set(sp.id, o);
       this.events.push({ k: 'pu', id: sp.id, ty: sp.ty, x: Math.round(sp.x * 1000) / 1000, y: Math.round(sp.y * 1000) / 1000, at, ex: o.ex });
     }
@@ -179,8 +181,8 @@ export class TipGame {
       others.sort((a, b) => this.st[b].score - this.st[a].score || order(a) - order(b));
       const pool = others.slice(0, Math.max(1, Math.min(3, others.length)));
       const victim = pool.length ? this.hostRng.pick(pool) : undefined;
-      if (victim) { this.st[victim].frozenUntil = now + FROST_MS; this.st[victim].frostsHit++; }
-      this.events.push({ k: 'got', id: o.spawn.id, by: win.by, ty: 'f', to: victim, until: now + FROST_MS });
+      if (victim) { this.st[victim].frozenUntil = now + LEVEL[this.diff].frost; this.st[victim].frostsHit++; }
+      this.events.push({ k: 'got', id: o.spawn.id, by: win.by, ty: 'f', to: victim, until: now + LEVEL[this.diff].frost });
     }
   }
 

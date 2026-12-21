@@ -48,7 +48,7 @@ export const pickupCount = (players: number): number => 14 + 2 * players;
 export const itemCount = (players: number): number => 4 + Math.ceil(players / 2);
 export const arenaSize = (players: number): number => 44 + 4 * Math.max(1, players);
 /** Units per second; `progress` 0..1 of the round (the game gets a bit faster). */
-export const baseSpeed = (speed: 1 | 2 | 3, progress: number): number => [5.8, 7, 8.2][speed - 1] * (1 + 0.2 * Math.min(1, Math.max(0, progress)));
+export const baseSpeed = (speed: 1 | 2 | 3, progress: number, diff: 1 | 2 | 3 = 2): number => [5.8, 7, 8.2][speed - 1] * [0.86, 1, 1.16][diff - 1] * (1 + 0.2 * Math.min(1, Math.max(0, progress)));
 export const wrap = (a: number): number => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
 /** Turn `a` towards the stick direction; same rule on host and client. */
 export function steer(a: number, sx: number, sy: number, dt: number): number {
@@ -89,7 +89,7 @@ export class SchleimGame {
   private lastKey = -99;
   private minds: BotMind[];
 
-  constructor(readonly ids: PlayerId[], readonly durationSec: number, readonly speed: 1 | 2 | 3, seed: number) {
+  constructor(readonly ids: PlayerId[], readonly durationSec: number, readonly speed: 1 | 2 | 3, seed: number, readonly diff: 1 | 2 | 3 = 2) {
     this.size = arenaSize(ids.length);
     this.rng = createRng(seed >>> 0);
     this.botRng = createRng((seed ^ 0x51ed270b) >>> 0);
@@ -132,7 +132,7 @@ export class SchleimGame {
   update(dt: number): void {
     if (this.over) return;
     this.elapsed += dt;
-    const base = baseSpeed(this.speed, this.elapsed / this.durationSec);
+    const base = baseSpeed(this.speed, this.elapsed / this.durationSec, this.diff);
     for (const w of this.worms) {
       if (!w.alive) { if (this.elapsed >= w.respawnAt) this.respawn(w); continue; }
       w.surv += dt;
@@ -140,7 +140,7 @@ export class SchleimGame {
       if (w.dry && (!w.hold || w.energy >= BOOST_MIN * 2)) w.dry = false;
       const paid = w.hold && !w.dry && w.turbo <= 0 && w.energy > (w.boosting ? 0 : BOOST_MIN);
       w.boosting = paid || w.turbo > 0;
-      w.energy = Math.max(0, Math.min(1, w.energy + (paid ? -BOOST_USE : BOOST_FILL) * dt));
+      w.energy = Math.max(0, Math.min(1, w.energy + (paid ? -BOOST_USE : BOOST_FILL * [1.6, 1, 0.6][this.diff - 1]) * dt));
       if (paid && w.energy <= 0) w.dry = true;
       w.a = steer(w.a, w.sx, w.sy, dt);
       const step = base * (w.boosting ? BOOST : 1) * dt;

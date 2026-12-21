@@ -26,10 +26,15 @@ export const MAX_REACTION_CHANGES = 8;
 
 export interface Timing { read: number; vote: number; reveal: number }
 
-export function timingFor(durationSec: number, speed: 1 | 2 | 3): Timing {
-  if (durationSec < 30) return { read: 1.5, vote: 5, reveal: 2.5 };
+/** A wrong vote costs this much on hard. */
+export const WRONG_COST = 50;
+
+/** Easy: more time to think inside the same round length. Hard: a short vote. */
+export function timingFor(durationSec: number, speed: 1 | 2 | 3, diff: 1 | 2 | 3 = 2): Timing {
+  if (durationSec < 30) return { read: 1.5, vote: diff === 3 ? 3.5 : 5, reveal: 2.5 };
   const k = [1, 0.8, 0.65][speed - 1];
-  return { read: Math.round(3 * k * 10) / 10, vote: Math.round(14 * k * 10) / 10, reveal: Math.round(5 * k * 10) / 10 };
+  const [read, vote, reveal] = diff === 1 ? [2, 16, 4] : diff === 3 ? [3, 8, 5] : [3, 14, 5];
+  return { read: Math.round(read * k * 10) / 10, vote: Math.round(vote * k * 10) / 10, reveal: Math.round(reveal * k * 10) / 10 };
 }
 export const roundLen = (t: Timing) => t.read + t.vote + t.reveal;
 
@@ -83,10 +88,10 @@ export class LuegenGame {
    * @param order    seeded rng for narrator order and statement picks (host only)
    * @param secret   unpredictable rng for truth values
    */
-  constructor(ids: PlayerId[], readonly durationSec: number, speed: 1 | 2 | 3, order: Rng, secret: Rng, seed: number, statements: readonly Statement[] = STATEMENTS) {
+  constructor(ids: PlayerId[], readonly durationSec: number, speed: 1 | 2 | 3, order: Rng, secret: Rng, seed: number, statements: readonly Statement[] = STATEMENTS, readonly diff: 1 | 2 | 3 = 2) {
     this.ids = ids.slice();
     for (const id of ids) { this.scores[id] = 0; this.correctVotes[id] = 0; }
-    this.timing = timingFor(durationSec, speed);
+    this.timing = timingFor(durationSec, speed, diff);
     this.rounds = roundsFor(ids.length, durationSec, speed);
     this.narrators = order.shuffle(ids.slice()).slice(0, this.rounds);
     const idx = order.shuffle(statements.map((_, i) => i));
@@ -142,7 +147,10 @@ export class LuegenGame {
         const g = VOTER_BASE + Math.round(VOTER_SPEED_BONUS * Math.max(0, 1 - v.at / this.timing.vote));
         this.scores[id] += g; gain[id] = g; this.correctVotes[id]++;
         if (!fastest || v.at < fastest.ms / 1000) fastest = { id, ms: Math.round(v.at * 1000) };
-      } else { no.push(id); fooled++; }
+      } else {
+        no.push(id); fooled++;
+        if (this.diff === 3) { const c = Math.min(WRONG_COST, this.scores[id]); this.scores[id] -= c; if (c) gain[id] = -c; }
+      }
     }
     const nar = this.narrator;
     const ng = fooled * NARRATOR_PER_FOOLED;

@@ -21,7 +21,7 @@ export class QuizHost implements HostGame {
 
   init(ctx: HostCtx): void {
     this.ctx = ctx;
-    this.game = new QuizGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, ctx.rng, ctx.seed, this.fixedSecret ?? secretSeed(), sanitizeCustom(ctx.settings?.customQuestions));
+    this.game = new QuizGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, ctx.rng, ctx.seed, this.fixedSecret ?? secretSeed(), sanitizeCustom(ctx.settings?.customQuestions), ctx.difficulty);
   }
   start(): void { this.game.start(this.ctx.now()); }
   input(playerId: PlayerId, input: unknown): void { this.game.answer(playerId, input, this.ctx.now()); }

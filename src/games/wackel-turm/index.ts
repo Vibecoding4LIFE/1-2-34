@@ -17,7 +17,7 @@ export class TowerHost implements HostGame {
 
   init(ctx: HostCtx): void {
     this.ctx = ctx;
-    this.game = new StackerGame(ctx.players.map((p) => p.id), ctx.durationSec * 1000, makeLevels(ctx.rng, ctx.speed));
+    this.game = new StackerGame(ctx.players.map((p) => p.id), ctx.durationSec * 1000, makeLevels(ctx.rng, ctx.speed, undefined, ctx.difficulty));
     this.botRng = forkRng(ctx.seed, 'bots');
   }
   start(): void { this.started = true; this.startAt = this.ctx.now(); }

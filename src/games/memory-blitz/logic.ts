@@ -28,8 +28,8 @@ export const PITCHES_4 = [523, 659, 784, 1047].map((f) => f / 660);
 export const pitchesFor = (pads: 4 | 6): number[] => (pads === 6 ? PITCHES_6 : PITCHES_4);
 
 export interface LevelPlan { stepMs: number; showMs: number; inputMs: number }
-export function levelPlan(L: number, speed: 1 | 2 | 3): LevelPlan {
-  const k = 1 + (speed - 1) * 0.25;
+export function levelPlan(L: number, speed: 1 | 2 | 3, difficulty: 1 | 2 | 3 = 2): LevelPlan {
+  const k = (1 + (speed - 1) * 0.25) * (difficulty === 1 ? 0.75 : 1);   // easy: the sequence is shown more slowly
   const stepMs = Math.round(Math.max(300, 540 - 10 * (L - 1)) / k);
   return { stepMs, showMs: 500 + L * stepMs, inputMs: Math.round((2200 + L * 800) / (1 + (speed - 1) * 0.12)) };
 }
@@ -74,13 +74,14 @@ export class MemoryGame {
   level = 0;
   private lvIa = 0; private lvIe = 0; private gapEnd = 0;
   private plan: LevelPlan = { stepMs: 0, showMs: 0, inputMs: 0 };
+  private readonly difficulty: 1 | 2 | 3;
   private doomed = false;
   private botRng: Rng;
   events: MemEvent[] = [];
 
   constructor(ids: PlayerId[], readonly durationSec: number, readonly speed: 1 | 2 | 3, difficulty: 1 | 2 | 3, sharedRng: Rng, seed: number, secret: number) {
     this.ids = ids;
-    this.pads = padCount(difficulty);
+    this.pads = padCount(difficulty); this.difficulty = difficulty;
     // sequence stream: shared rng mixed with the host-only secret, so clients cannot read ahead
     this.seq = makeSequence(createRng((sharedRng.int(0, 0x7fffffff) ^ secret) >>> 0), this.pads);
     this.botRng = forkRng(seed, 'memory-bots');
@@ -128,14 +129,14 @@ export class MemoryGame {
     if (this.phase === 'gap' && now >= this.gapEnd) {
       const next = this.level + 1;
       if (this.doomed || next > MAX_LEVEL) { this.phase = 'over'; return; }
-      const p = levelPlan(next, this.speed);
+      const p = levelPlan(next, this.speed, this.difficulty);
       if (now + p.showMs + 2500 > this.startAt + this.durationSec * 1000 + SLACK_MS) { this.phase = 'over'; return; }
       this.begin(next, now);
     }
   }
 
   private begin(L: number, now: number): void {
-    this.level = L; this.plan = levelPlan(L, this.speed);
+    this.level = L; this.plan = levelPlan(L, this.speed, this.difficulty);
     this.lvIa = now + this.plan.showMs; this.lvIe = this.lvIa + this.plan.inputMs;
     this.phase = 'show';
     for (const id of this.ids) { const s = this.st[id]; s.status = 0; s.prog = 0; s.doneMs = 0; }

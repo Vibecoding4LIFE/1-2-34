@@ -14,6 +14,7 @@ export const MAX_GUESS = 999_999_999_999;
 export const MAX_DIGITS = 12;
 /** Guess this many times off (either direction) = no accuracy points. */
 export const ZERO_AT_FACTOR = 3;
+export const ZERO_AT = [4, ZERO_AT_FACTOR, 2];     // the same by difficulty
 export const CLOSEST_BONUS = 250;
 
 export interface Estimate { q: string; a: number; u: string }
@@ -23,8 +24,8 @@ export function buildDeck(order: Rng, count: number, bank: readonly (readonly [s
   return idx.slice(0, Math.min(count, bank.length)).map((i) => ({ q: bank[i][0], a: bank[i][1], u: bank[i][2] }));
 }
 
-export function planRound(durationSec: number, speed: 1 | 2 | 3): { n: number; cycleMs: number; revealMs: number; windowMs: number } {
-  const target = BASE_CYCLE_S / (1 + (speed - 1) * 0.2);
+export function planRound(durationSec: number, speed: 1 | 2 | 3, diff: 1 | 2 | 3 = 2): { n: number; cycleMs: number; revealMs: number; windowMs: number } {
+  const target = (BASE_CYCLE_S / (1 + (speed - 1) * 0.2)) * (diff === 3 ? 0.85 : 1);
   const avail = Math.max(5, durationSec - LEAD_MS / 1000);
   const n = Math.max(1, Math.round(avail / target));
   const cycleMs = Math.floor((avail * 1000) / n);
@@ -33,10 +34,10 @@ export function planRound(durationSec: number, speed: 1 | 2 | 3): { n: number; c
 }
 
 /** Accuracy points 0..1000 from the log ratio between guess and truth. */
-export function accuracy(guess: number, truth: number): number {
+export function accuracy(guess: number, truth: number, diff: 1 | 2 | 3 = 2): number {
   if (!(guess > 0) || !(truth > 0)) return 0;
   const err = Math.abs(Math.log(guess / truth));
-  return Math.round(1000 * Math.max(0, 1 - err / Math.log(ZERO_AT_FACTOR)));
+  return Math.round(1000 * Math.max(0, 1 - err / Math.log(ZERO_AT[diff - 1])));
 }
 
 export interface GuessMsg { q: number; g: number }
@@ -67,9 +68,9 @@ export class DuelGame {
   private botRng: Rng;
   events: DuelEvent[] = [];
 
-  constructor(ids: PlayerId[], durationSec: number, speed: 1 | 2 | 3, sharedRng: Rng, seed: number, secret: number) {
+  constructor(ids: PlayerId[], durationSec: number, speed: 1 | 2 | 3, sharedRng: Rng, seed: number, secret: number, readonly diff: 1 | 2 | 3 = 2) {
     this.ids = ids;
-    const p = planRound(durationSec, speed);
+    const p = planRound(durationSec, speed, diff);
     this.n = p.n; this.cycleMs = p.cycleMs; this.windowMs = p.windowMs; this.revealMs = p.revealMs;
     // order from the shared rng mixed with a host-only secret: clients cannot look the next answer up
     this.deck = buildDeck(createRng((sharedRng.int(0, 0x7fffffff) ^ secret) >>> 0), p.n);
@@ -119,7 +120,7 @@ export class DuelGame {
     for (const id of this.ids) {
       const v = this.guess[i][id];
       if (v === undefined) { g.push(-1); acc.push(-1); continue; }
-      g.push(v); acc.push(accuracy(v, truth));
+      g.push(v); acc.push(accuracy(v, truth, this.diff));
     }
     // closest = smallest log error; every player sharing the best distance gets the bonus (ties share)
     const dist = g.map((v) => (v < 0 ? Infinity : v === 0 ? 1e9 : Math.abs(Math.log(v / truth))));

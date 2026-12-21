@@ -1,12 +1,13 @@
 // Host settings panel. Everyone sees the values live; only the host can edit (fieldset[disabled] for others).
 import type { Category, RoomSettings, RoomState } from '../core/types';
-import { ALL_CATEGORIES, DEFAULT_SETTINGS } from '../core/defaults';
+import { ALL_CATEGORIES, DEFAULT_SETTINGS, difficultyFor } from '../core/defaults';
 import type { Session } from '../net/session-api';
 import { t } from '../i18n';
 import { audio } from '../audio';
 import { h } from './dom';
 import { btn, openSheet, seg, stepper, textField, toggle, type Field } from './kit';
 import { pickableGames } from './catalog';
+import { levelNote } from './levels';
 
 export const CAT_EMOJI: Record<Category, string> = { action: '⚡', race: '🏁', arena: '🥊', brain: '🧠', memory: '🎵', creative: '🎨' };
 export const CAT_SYM: Record<Category, string> = { action: '▲', race: '●', arena: '■', brain: '◆', memory: '★', creative: '✚' };
@@ -43,7 +44,7 @@ export function createSettingsPanel(session: Pick<Session, 'updateSettings'>): S
   const winSeg = seg<'rounds' | 'firstTo'>(t('hs.win'), [{ value: 'rounds', label: t('hs.winRounds') }, { value: 'firstTo', label: t('hs.winFirst') }], cur.win.kind, (v) => patch({ win: v === 'rounds' ? { kind: 'rounds' } : { kind: 'firstTo', points: 50 } }));
   const winPts = stepper(t('hs.winPoints'), cur.win.kind === 'firstTo' ? cur.win.points : 50, 10, 300, (v) => patch({ win: { kind: 'firstTo', points: v } }), String, 10);
   ups.push((s) => { winSeg.set(s.win.kind); winPts.el.hidden = s.win.kind !== 'firstTo'; if (s.win.kind === 'firstTo') winPts.set(s.win.points); });
-  const diff = reg(seg<1 | 2 | 3>(t('hs.difficulty'), [{ value: 1, label: t('hs.easy') }, { value: 2, label: t('hs.normal') }, { value: 3, label: t('hs.hard') }], cur.difficulty, (v) => patch({ difficulty: v })), (s) => s.difficulty);
+  const diff = reg(seg<1 | 2 | 3>(t('hs.difficulty'), [{ value: 1, label: t('hs.easy') }, { value: 2, label: t('hs.normal') }, { value: 3, label: t('hs.hard') }], cur.difficulty, (v) => patch({ difficulty: v, gameDifficulty: {} })), (s) => s.difficulty);
   const speed = reg(seg<1 | 2 | 3>(t('hs.speed'), [{ value: 1, label: t('hs.slow') }, { value: 2, label: t('hs.normal') }, { value: 3, label: t('hs.fast') }], cur.speed, (v) => patch({ speed: v })), (s) => s.speed);
   const team = reg(toggle(t('hs.team'), cur.teamMode, (v) => patch({ teamMode: v }), t('hs.teamHint')), (s) => s.teamMode);
   const skipIntros = reg(toggle(t('hs.skipIntros'), cur.skipIntros, (v) => patch({ skipIntros: v })), (s) => s.skipIntros);
@@ -73,7 +74,21 @@ export function createSettingsPanel(session: Pick<Session, 'updateSettings'>): S
       }
     });
     gameBtns.set(m.id, b);
-    return b;
+    // own difficulty of this game: every tap goes one step on; the step of all other games means "no own setting"
+    const d = h('button', { type: 'button', class: 'gp-d' }, h('i', { 'aria-hidden': 'true' }, h('u'), h('u'), h('u')), h('span'));
+    d.addEventListener('click', () => {
+      const next = (difficultyFor(cur, m.id) % 3 + 1) as 1 | 2 | 3, own = { ...cur.gameDifficulty };
+      audio.sfx('tap', { pitch: 0.8 + next * 0.15 });
+      if (next === cur.difficulty) delete own[m.id]; else own[m.id] = next;
+      patch({ gameDifficulty: own });
+    });
+    ups.push((s) => {
+      const v = difficultyFor(s, m.id), name = t(`hs.d${v}`), note = levelNote(m.id, v);
+      d.dataset.d = String(v); d.classList.toggle('own', v !== s.difficulty);
+      d.querySelector('span')!.textContent = name;
+      d.setAttribute('aria-label', `${m.name}: ${t('hs.difficulty')} ${name}${note ? `, ${note}` : ''}`); d.title = note;
+    });
+    return h('div', { class: 'gp-w' }, b, d);
   }));
   ups.push((s) => {
     const seq = s.order !== 'random';
@@ -105,8 +120,8 @@ export function createSettingsPanel(session: Pick<Session, 'updateSettings'>): S
   const reset = btn(t('hs.reset'), { kind: 'danger', onClick: () => { patch({ ...DEFAULT_SETTINGS, lobbyName: cur.lobbyName }); } });
   const fs = h('fieldset', { class: 'hs' },
     acc(t('hs.secMatch'), true, rounds, durWrap, presetSeg.el, ...pts.map((p) => p.el), finalDouble, comeback, winSeg.el, winPts.el),
-    acc(t('hs.secGames'), true, order, preview ? h('p', { class: 'hint' }, t('hs.preview')) : null, gameGrid, gameBtnsRow, h('span', { class: 'row-label' }, t('hs.categories')), cats),
-    acc(t('hs.secRules'), false, diff, speed, team, skipIntros),
+    acc(t('hs.secGames'), true, order, preview ? h('p', { class: 'hint' }, t('hs.preview')) : null, diff, h('p', { class: 'hint gp-h' }, t('hs.diffHint')), gameGrid, gameBtnsRow, h('span', { class: 'row-label' }, t('hs.categories')), cats),
+    acc(t('hs.secRules'), false, speed, team, skipIntros),
     acc(t('hs.secRoom'), false, lobbyName, password, maxPl, bots, hideCode, hostOnly, spectators),
     acc(t('hs.secContent'), false, words, questions),
     reset);

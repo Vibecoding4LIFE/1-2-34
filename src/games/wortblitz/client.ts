@@ -1,6 +1,6 @@
 // Wortblitz client: DOM only. Tiles, current word, found list, keyboard support, reveal table.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
-import { MIN_LEN, baseScore, canForm, normalizeWord, setupWordsLocal, wordScore } from './local';
+import { minLen, baseScore, canForm, normalizeWord, setupWordsLocal, wordScore } from './local';
 
 interface Snap { c: number[]; l: number; p: 0 | 1; w?: string[][] }
 
@@ -198,7 +198,7 @@ export class WortblitzClient implements ClientGame {
   private submit(): void {
     if (this.phaseReveal || this.ctx.isSpectator) return;
     const w = this.cur.map((i) => this.letters[i]).join('');
-    if (w.length < MIN_LEN) { this.say('Mindestens 3 Buchstaben', true); this.ctx.audio.sfx('error'); return; }
+    if (w.length < minLen(this.ctx.difficulty)) { this.say(`Mindestens ${minLen(this.ctx.difficulty)} Buchstaben`, true); this.ctx.audio.sfx('error'); return; }
     if (this.mine.includes(w)) { this.say('Schon gefunden!', true); this.ctx.audio.sfx('miss'); this.clear(); return; }
     if (!canForm(w, this.letters) || !this.dict.has(w)) { this.say('Kein Wort', true); this.ctx.audio.sfx('error'); this.ctx.haptics(30); this.clear(); return; }
     this.mine.push(w); this.score += baseScore(w.length);

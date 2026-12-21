@@ -4,7 +4,7 @@
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
 import { forkRng } from '../../core/rng';
 import type { PlayerId, Ranking } from '../../core/types';
-import { KartRace, parseInput, speedFactor } from './logic';
+import { KartRace, parseInput, speedFactor, spinTime } from './logic';
 import { TRACKS } from './tracks';
 import { KartClient } from './client';
 
@@ -17,7 +17,7 @@ export class KartHost implements HostGame {
     const trackIdx = ctx.rng.int(0, TRACKS.length - 1);
     const laps = ctx.durationSec >= 50 ? 3 : 2;
     const cd = ctx.durationSec <= 12 ? 1.5 : 2.6;
-    this.race = new KartRace(ctx.players.map((p) => p.id), ctx.players.map((p) => p.isBot), trackIdx, laps, ctx.durationSec, ctx.rng, forkRng(ctx.seed, 'items'), forkRng(ctx.seed, 'bots'), cd, speedFactor(ctx.speed));
+    this.race = new KartRace(ctx.players.map((p) => p.id), ctx.players.map((p) => p.isBot), trackIdx, laps, ctx.durationSec, ctx.rng, forkRng(ctx.seed, 'items'), forkRng(ctx.seed, 'bots'), cd, speedFactor(ctx.speed, ctx.difficulty), spinTime(ctx.difficulty));
   }
   start(): void { this.running = true; }
 

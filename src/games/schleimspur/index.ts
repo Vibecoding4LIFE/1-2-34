@@ -12,7 +12,7 @@ export class SchleimHost implements HostGame {
   private running = false;
 
   init(ctx: HostCtx): void {
-    this.game = new SchleimGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, ctx.seed);
+    this.game = new SchleimGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, ctx.seed, ctx.difficulty);
   }
   start(): void { this.running = true; }
 

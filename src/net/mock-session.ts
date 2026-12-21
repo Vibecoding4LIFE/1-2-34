@@ -3,7 +3,7 @@
 //   &phase=results|final|...     -> jump straight into a phase (with fake history); add &hold=1 to freeze there
 //   &deny=password|full|...      -> join() fails with that reason;  &spectator=1 -> you are a spectator
 // The playing phase mounts any registered game (client) and runs its HostGame locally; with an empty registry the UI shows a placeholder.
-import { DEFAULT_SETTINGS, resolveDuration } from '../core/defaults';
+import { DEFAULT_SETTINGS, difficultyFor, resolveDuration } from '../core/defaults';
 import type { HostCtx, HostGame } from '../core/game-api';
 import { GAMES, getGame } from '../core/registry';
 import type { Phase, Player, PlayerId, Profile, Ranking, RoomSettings, RoomState, RoundRecord } from '../core/types';
@@ -174,13 +174,13 @@ class MockSession implements Session {
       const s = this.state;
       const rng = createRng(s.seed);
       const ctx: HostCtx = {
-        players: this.participants(), settings: s.settings, seed: s.seed, rng, durationSec: dur, difficulty: s.settings.difficulty, speed: s.settings.speed, now: () => Date.now(), snapshotHz: 20,
+        players: this.participants(), settings: s.settings, seed: s.seed, rng, durationSec: dur, difficulty: difficultyFor(s.settings, mod.meta.id), speed: s.settings.speed, now: () => Date.now(), snapshotHz: 20,
         broadcast: (e) => this.ls.gameEvent.forEach((f) => f(e)), sendTo: (id, e) => { if (id === this.me) this.ls.gameEvent.forEach((f) => f(e)); },
       };
       const g = mod.createHost(); g.init(ctx); g.start(); this.hostGame = g;
       let acc = 0, tick = 0;
       this.hostLoop = window.setInterval(() => {
-        for (const p of ctx.players) if (p.id !== this.me) { const i = g.botInput(p.id, s.settings.difficulty); if (i != null) g.input(p.id, i); }
+        for (const p of ctx.players) if (p.id !== this.me) { const i = g.botInput(p.id, ctx.difficulty); if (i != null) g.input(p.id, i); }
         g.update(1 / 30); acc += 1 / 30;
         if (acc >= 1 / ctx.snapshotHz) { acc = 0; const snap = g.snapshot(); this.ls.snapshot.forEach((f) => f(snap, tick++)); }
         if (g.isOver() && this.state.phase === 'playing' && !this.hold) this.finishGame();

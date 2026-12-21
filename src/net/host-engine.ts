@@ -7,7 +7,7 @@
 //   send(to, m)  one player (to === me delivers locally)      sendAll(m)  everybody else ('*')
 //   publish(s)   a sanitised full RoomState (debounced to <= 5/s by the engine)
 
-import { AVATAR_COLORS, DEFAULT_SETTINGS, resolveDuration } from '../core/defaults';
+import { AVATAR_COLORS, DEFAULT_SETTINGS, difficultyFor, resolveDuration } from '../core/defaults';
 import type { GameModule, HostCtx } from '../core/game-api';
 import { buildPlaylist } from '../core/playlist';
 import { createRng, randomSeed } from '../core/rng';
@@ -418,7 +418,7 @@ export class HostEngine {
       seed: s.seed,
       rng: createRng(s.seed),
       durationSec,
-      difficulty: s.settings.difficulty,
+      difficulty: difficultyFor(s.settings, mod.meta.id),
       speed: s.settings.speed,
       now: this.d.now,
       snapshotHz: this.snapshotHz(),

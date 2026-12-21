@@ -10,7 +10,7 @@ export class HockeyHost implements HostGame {
   private running = false;
   init(ctx: HostCtx): void {
     const teams = assignTeams(ctx.players, !!ctx.settings?.teamMode);
-    this.game = new HockeyGame(ctx.players.map((p) => p.id), teams, ctx.durationSec, ctx.speed, ctx.seed);
+    this.game = new HockeyGame(ctx.players.map((p) => p.id), teams, ctx.durationSec, ctx.speed, ctx.seed, ctx.difficulty);
   }
   start(): void { this.running = true; }
   /** Input `{x,y,a?}`: joystick ints -16..16 + cumulative shot counter; junk is dropped, inputs pause during goal celebrations. */

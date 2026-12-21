@@ -51,8 +51,8 @@ function shuffleAnswers(rng: Rng, answers: string[], correctIdx: number): { a: s
   return { a: idx.map((i) => answers[i]), correct: idx.indexOf(correctIdx) };
 }
 
-/** Categories alternate so every round feels varied; custom questions come first (preferred). */
-export function buildDeck(order: Rng, shuffle: Rng, count: number, custom: Question[] = []): Question[] {
+/** Easy questions come with three answers instead of four. Categories alternate so every round feels varied; custom questions come first (preferred). */
+export function buildDeck(order: Rng, shuffle: Rng, count: number, custom: Question[] = [], diff: 1 | 2 | 3 = 2): Question[] {
   const deck: Question[] = [];
   const cu = [...custom]; order.shuffle(cu);
   for (const c of cu) { if (deck.length >= count) break; const s = shuffleAnswers(shuffle, c.a, c.correct); deck.push({ ...c, ...s }); }
@@ -71,15 +71,15 @@ export function buildDeck(order: Rng, shuffle: Rng, count: number, custom: Quest
     const idx = pool.pop();
     if (idx === undefined) { if ([...pools.values()].every((p) => !p.length)) break; continue; }
     const b = BANK[idx];
-    const s = shuffleAnswers(shuffle, [b[2], b[3], b[4], b[5]], 0);
+    const s = shuffleAnswers(shuffle, diff === 1 ? [b[2], b[3], b[4]] : [b[2], b[3], b[4], b[5]], 0);
     deck.push({ cat, q: b[1], a: s.a, correct: s.correct });
   }
   return deck;
 }
 
 /** Number of questions for the round and the length of one cycle (question + reveal) in ms. */
-export function planRound(durationSec: number, speed: 1 | 2 | 3): { n: number; cycleMs: number; windowMs: number } {
-  const target = BASE_CYCLE_S / (1 + (speed - 1) * 0.2);
+export function planRound(durationSec: number, speed: 1 | 2 | 3, diff: 1 | 2 | 3 = 2): { n: number; cycleMs: number; windowMs: number } {
+  const target = (BASE_CYCLE_S / (1 + (speed - 1) * 0.2)) * (diff === 3 ? 0.82 : 1);     // hard: less time per question
   const avail = Math.max(5, durationSec - LEAD_MS / 1000);
   const n = Math.max(1, Math.round(avail / target));
   const cycleMs = Math.floor((avail * 1000) / n);
@@ -121,14 +121,14 @@ export class QuizGame {
   private botRng: Rng;
   events: QuizEvent[] = [];
 
-  constructor(ids: PlayerId[], durationSec: number, speed: 1 | 2 | 3, sharedRng: Rng, seed: number, secret: number, custom: Question[] = []) {
+  constructor(ids: PlayerId[], durationSec: number, speed: 1 | 2 | 3, sharedRng: Rng, seed: number, secret: number, custom: Question[] = [], diff: 1 | 2 | 3 = 2) {
     this.ids = ids;
-    const plan = planRound(durationSec, speed);
+    const plan = planRound(durationSec, speed, diff);
     this.n = plan.n; this.cycleMs = plan.cycleMs; this.windowMs = plan.windowMs;
     // order stream: base from the shared rng, mixed with the host-only secret (see header comment)
     const order = createRng(((sharedRng.int(0, 0x7fffffff) ^ secret) >>> 0));
     const shuf = forkRng((seed ^ secret) >>> 0, 'quiz-answers');
-    this.deck = buildDeck(order, shuf, this.n, custom);
+    this.deck = buildDeck(order, shuf, this.n, custom, diff);
     this.botRng = forkRng(seed, 'quiz-bots');
     for (const id of ids) this.st[id] = { score: 0, right: 0, wrong: 0, fastest: Infinity, streak: 0, best: 0 };
     this.answers = this.deck.map(() => ({}));

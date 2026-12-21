@@ -63,7 +63,7 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
     const dur = typeof s.duration === 'number' ? `${s.duration} s` : t(`hs.${s.duration}`);
     setKids(sumChips,
       chip(s.rounds >= 25 ? t('hs.all25') : t('lobby.sumRounds', { n: s.rounds }), 'c1'), chip(dur, 'c2'), chip(t(`hs.${s.order === 'random' ? 'random' : s.order === 'fixed' ? 'fixed' : 'pickOwn'}`), 'c3'),
-      s.teamMode ? chip(t('hs.team'), 'c4') : null, chip(t(`hs.d${s.difficulty}`), 'c5'), s.win.kind === 'firstTo' ? chip(t('lobby.sumFirst', { n: s.win.points }), 'c1') : null);
+      s.teamMode ? chip(t('hs.team'), 'c4') : null, chip(t(Object.keys(s.gameDifficulty ?? {}).length ? 'hs.dMixed' : `hs.d${s.difficulty}`), 'c5'), s.win.kind === 'firstTo' ? chip(t('lobby.sumFirst', { n: s.win.points }), 'c1') : null);
     setBtn.querySelector('.btn-label')!.textContent = session.isHost() ? t('lobby.editSettings') : t('lobby.viewSettings');
   };
 

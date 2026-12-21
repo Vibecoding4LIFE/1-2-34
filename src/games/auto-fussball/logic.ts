@@ -48,8 +48,8 @@ export function driveCar(w: World, i: number, h: number, sx: number, sy: number,
   w.vx[i] = fx * nf - fy * ns; w.vy[i] = fy * nf + fx * ns;
 }
 
-export function buildWorld(n: number): { w: World; rink: RinkSpec } {
-  const rink = rinkFor(n, 'football');
+export function buildWorld(n: number, diff: 1 | 2 | 3 = 2): { w: World; rink: RinkSpec } {
+  const rink = rinkFor(n, 'football', diff);
   const w = new World(n + 1);
   buildRink(w, rink, 0.8);
   w.wallFriction = 0.3;
@@ -75,9 +75,9 @@ export class FussballGame {
   private brng: Rng;
   private still = 0; private ax = 0; private ay = 0;
 
-  constructor(readonly ids: string[], teams: number[], durationSec: number, _speed: number, seed: number) {
+  constructor(readonly ids: string[], teams: number[], durationSec: number, _speed: number, seed: number, diff: 1 | 2 | 3 = 2) {
     this.n = ids.length; this.team = teams;
-    const b = buildWorld(this.n); this.w = b.w; this.rink = b.rink;
+    const b = buildWorld(this.n, diff); this.w = b.w; this.rink = b.rink;
     this.match = new TeamMatch(ids, teams, durationSec, 5);
     for (let i = 0; i < this.n; i++) this.w.add(0, 0, R_CAR, 4, CAR_DAMP, 0.4, G_PLAYER, G_PLAYER | G_BALL);
     this.ball = this.w.add(0, 0, R_BALL, 2, BALL_DAMP, 0.85, G_BALL, G_PLAYER);

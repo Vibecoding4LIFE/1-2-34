@@ -17,6 +17,8 @@ export const R_BODY = 1.9;
 export const ACCEL = 36;
 export const MAX_V = 14;
 export const DAMP = 1.05;
+export const ICE = [1.8, DAMP, 0.65];               // damping by difficulty: easy grips, hard is slippery
+export const FLOE = [1.15, 1, 0.88];                 // size of the floe by difficulty
 export const DASH_V = 17;
 export const DASH_T = 0.3;
 export const DASH_CD = 2.4;
@@ -69,12 +71,12 @@ export class KoenigGame {
 
   private readonly sp: number;
 
-  constructor(readonly ids: string[], durationSec: number, speed: number, seed: number) {
+  constructor(readonly ids: string[], durationSec: number, speed: number, seed: number, diff: 1 | 2 | 3 = 2) {
     this.sp = speed >= 3 ? 1.2 : speed <= 1 ? 0.9 : 1;
     this.n = ids.length;
     this.dur = durationSec;
     this.w = new World(this.n);
-    this.R0 = floeRadius0(this.n);
+    this.R0 = floeRadius0(this.n) * FLOE[diff - 1];
     const rng = forkRng(seed, 'koenigsteich');
     const a0 = rng.next() * 6.283;
     this.state = new Uint8Array(this.n); this.dashT = new Float64Array(this.n); this.cd = new Float64Array(this.n); this.fallT = new Float64Array(this.n);
@@ -83,7 +85,7 @@ export class KoenigGame {
     this.slots = ids.map(() => newSlot());
     for (let i = 0; i < this.n; i++) {
       const a = a0 + (i / this.n) * 6.2832;
-      this.w.add(Math.cos(a) * this.R0 * 0.62, Math.sin(a) * this.R0 * 0.62, R_BODY, 1, DAMP, 0.85, 1, 1);
+      this.w.add(Math.cos(a) * this.R0 * 0.62, Math.sin(a) * this.R0 * 0.62, R_BODY, 1, ICE[diff - 1], 0.85, 1, 1);
       this.cd[i] = 0.6;
     }
     this.w.onContact = (a, b, sp) => this.contact(a, b, sp);

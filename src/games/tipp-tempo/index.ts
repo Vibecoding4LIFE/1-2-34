@@ -15,7 +15,7 @@ export class TipHost implements HostGame {
   init(ctx: HostCtx): void {
     this.ctx = ctx;
     this.bots = new Set(ctx.players.filter((p) => p.isBot).map((p) => p.id));
-    this.game = new TipGame(ctx.players.map((p) => p.id), [...this.bots], ctx.durationSec, ctx.rng, ctx.seed);
+    this.game = new TipGame(ctx.players.map((p) => p.id), [...this.bots], ctx.durationSec, ctx.rng, ctx.seed, ctx.difficulty);
   }
   start(): void { this.game.start(this.ctx.now()); }
 

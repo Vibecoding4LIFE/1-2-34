@@ -20,7 +20,9 @@ export const BOX_RESPAWN = 5;
 export const SPIN_T = 1.1;
 export const SHIELD_T = 4;
 export const TURBO_T = 1.7;
-export const speedFactor = (speed: 1 | 2 | 3): number => [0, 0.93, 1, 1.07][speed];
+export const speedFactor = (speed: 1 | 2 | 3, diff: 1 | 2 | 3 = 2): number => [0, 0.93, 1, 1.07][speed] * [0, 0.9, 1, 1.1][diff];
+/** How long a banana spins a kart, by difficulty. */
+export const spinTime = (diff: 1 | 2 | 3): number => [0, 0.7, SPIN_T, 1.5][diff];
 export const AFTER_FINISH = 15;     // seconds the others still get after the first kart finished
 export type Item = 0 | 1 | 2 | 3;   // none, Turbo, Banane, Schild
 export const ITEM_NAMES = ['', 'Turbo', 'Banane', 'Schild'];
@@ -125,7 +127,7 @@ export class KartRace {
   private order: number[] = [];
   private loc: Loc = { i: 0, t: 0, s: 0, lat: 0, dist: 0 };
 
-  constructor(readonly ids: PlayerId[], bots: boolean[], readonly trackIdx: number, readonly laps: number, readonly durationSec: number, boxRng: Rng, private itemRng: Rng, private botRng: Rng, countdown: number, private speedMul = 1) {
+  constructor(readonly ids: PlayerId[], bots: boolean[], readonly trackIdx: number, readonly laps: number, readonly durationSec: number, boxRng: Rng, private itemRng: Rng, private botRng: Rng, countdown: number, private speedMul = 1, private spinT = SPIN_T) {
     this.tr = buildTrack(trackIdx);
     this.boxes = makeBoxes(this.tr, boxRng); this.boxT = this.boxes.map(() => 0);
     this.cd = countdown;
@@ -222,7 +224,7 @@ export class KartRace {
         if (Math.hypot(k.x - ba.x, k.y - ba.y) < BANANA_R + KART_R * 0.5) {
           this.bananas.splice(i, 1);
           if (k.shield > 0) { k.shield = 0; k.inv = 0.5; }
-          else { k.spin = SPIN_T; k.inv = SPIN_T + 0.9; k.hitsTaken++; k.driftOn = false; if (ba.owner !== k.idx && this.karts[ba.owner]) this.karts[ba.owner].bananaHits++; }
+          else { k.spin = this.spinT; k.inv = this.spinT + 0.9; k.hitsTaken++; k.driftOn = false; if (ba.owner !== k.idx && this.karts[ba.owner]) this.karts[ba.owner].bananaHits++; }
           break;
         }
       }

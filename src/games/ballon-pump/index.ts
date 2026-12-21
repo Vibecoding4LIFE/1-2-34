@@ -23,7 +23,7 @@ export class BalloonPumpHost implements HostGame {
 
   init(ctx: HostCtx): void {
     this.ctx = ctx;
-    this.game = new BalloonGame(ctx.players.map((p) => p.id), ctx.durationSec, this.fixedSecret ?? secretSeed());
+    this.game = new BalloonGame(ctx.players.map((p) => p.id), ctx.durationSec, this.fixedSecret ?? secretSeed(), ctx.difficulty);
     this.human = new Set(ctx.players.filter((p) => !p.isBot).map((p) => p.id));
   }
 

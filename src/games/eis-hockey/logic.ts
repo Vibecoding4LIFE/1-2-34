@@ -25,8 +25,8 @@ export const STRIDE = 6;        // x y vx vy flags cd
 
 export function drive(w: World, i: number, sx: number, sy: number, dt: number): void { driveStick(w, i, sx, sy, dt, ACCEL, MAX_V); }
 
-export function buildWorld(n: number): { w: World; rink: RinkSpec } {
-  const rink = rinkFor(n, 'hockey');
+export function buildWorld(n: number, diff: 1 | 2 | 3 = 2): { w: World; rink: RinkSpec } {
+  const rink = rinkFor(n, 'hockey', diff);
   const w = new World(n + 1);
   buildRink(w, rink, 0.9);
   return { w, rink };
@@ -50,9 +50,9 @@ export class HockeyGame {
   private brng: Rng;
   private still = 0;
 
-  constructor(readonly ids: string[], teams: number[], durationSec: number, _speed: number, seed: number) {
+  constructor(readonly ids: string[], teams: number[], durationSec: number, _speed: number, seed: number, diff: 1 | 2 | 3 = 2) {
     this.n = ids.length; this.team = teams;
-    const b = buildWorld(this.n); this.w = b.w; this.rink = b.rink;
+    const b = buildWorld(this.n, diff); this.w = b.w; this.rink = b.rink;
     this.match = new TeamMatch(ids, teams, durationSec, 7);
     for (let i = 0; i < this.n; i++) this.w.add(0, 0, R_PLAYER, 3, DAMP, 0.6, G_PLAYER, G_PLAYER | G_BALL);
     this.puck = this.w.add(0, 0, R_PUCK, 0.6, PUCK_DAMP, 0.92, G_BALL, G_PLAYER);

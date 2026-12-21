@@ -1,6 +1,6 @@
 // Tipp-Tempo client: DOM only. One huge tap pad, a chip per rival, power-up icons that pop up at host-given spots.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
-import { PU_LIFE_MS, type TipEvent } from './logic';
+import { LEVEL, type TipEvent } from './logic';
 import { figureEl } from '../../core/figure-dom';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -174,7 +174,7 @@ export class TipClient implements ClientGame {
     this.sub.textContent = this.ctx.isSpectator ? 'Du schaust zu' : frozen ? 'Warte kurz …' : 'TIPPEN!';
     if (this.toastUntil && performance.now() > this.toastUntil) { this.toast.style.opacity = '0'; this.toastUntil = 0; }
     for (const ic of this.icons.values()) {
-      const left = Math.max(0, ic.ex - now), f = left / PU_LIFE_MS;
+      const left = Math.max(0, ic.ex - now), f = left / LEVEL[this.ctx.difficulty].life;
       if (now < ic.at - 50) { ic.el.style.display = 'none'; continue; }
       ic.el.style.display = 'flex';
       ic.el.style.transform = `scale(${this.reduced ? 1 : 0.75 + 0.25 * Math.min(1, f * 3)})`;

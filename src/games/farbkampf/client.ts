@@ -4,7 +4,7 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { drawFigure } from '../../core/figure-canvas';
 import { DISPLAY, outlinedText, Scraps, teamBadge } from '../_arena/draw';
 import { assignTeams, TEAM_COLORS } from '../_arena/team-match';
-import { BUCKET, H, outline, paintSplat, ROLLER, RUSH_S, TANK, W } from './logic';
+import { BUCKET, H, outline, paintSplat, refill, ROLLER, RUSH_S, TANK, W } from './logic';
 
 const PX = 12;                                   // off-screen pixels per cell
 const COLORS = ['#F285A8', '#A6DAF7', '#FFD95E', '#A8E6BC', '#B79BEA', '#FFB46E', '#F58E84', '#7DBDF0', '#7FCF97', '#D9B27C', '#F5C242', '#FBE2BE'];
@@ -120,7 +120,7 @@ export class FarbClient implements ClientGame {
     if (!this.alive) return;
     this.time += dt;
     const g = this.g, cw = this.cw(), ch = this.ch(), v = this.view(), ww = W * v.s, hh = H * v.s;
-    this.ink = Math.min(TANK, this.ink + dt * 1.25 * [0.85, 1, 1.2][this.ctx.speed - 1] * (this.rush ? 2 : 1));
+    this.ink = Math.min(TANK, this.ink + dt * refill(this.ctx.speed, this.ctx.difficulty) * (this.rush ? 2 : 1));
     g.clearRect(0, 0, cw, ch);
     this.drawBar(g, dt, cw);
     g.save();

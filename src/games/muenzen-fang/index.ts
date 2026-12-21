@@ -8,7 +8,7 @@ import { meta } from './meta';
 export class MuenzenHost implements HostGame {
   game!: MuenzenGame;
   private running = false;
-  init(ctx: HostCtx): void { this.game = new MuenzenGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, ctx.seed); }
+  init(ctx: HostCtx): void { this.game = new MuenzenGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, ctx.seed, ctx.difficulty); }
   start(): void { this.running = true; }
   /** Input `{x,y,a?}`: joystick ints -16..16 + cumulative dash counter. Everything else is dropped. */
   input(playerId: PlayerId, input: unknown): void { if (this.running) this.game.input(playerId, input); }

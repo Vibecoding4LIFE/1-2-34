@@ -22,7 +22,7 @@ export abstract class TeamArenaClient extends ArenaClient {
 
   protected setupTeams(team: number[], kind: 'hockey' | 'football'): void {
     this.team = team; this.kind = kind;
-    this.rink = rinkFor(this.ctx.players.length, kind);
+    this.rink = rinkFor(this.ctx.players.length, kind, this.ctx.difficulty);
     this.myTeam = this.myIdx >= 0 ? team[this.myIdx] : 0;
   }
 

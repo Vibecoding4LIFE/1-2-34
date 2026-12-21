@@ -196,14 +196,14 @@ export class LuegenClient implements ClientGame {
     pn.append(v);
     const row = this.el('div', 'lgd-res');
     for (const i of s.ok ?? []) row.append(this.chip(i, true, s.g?.[i] ?? 0));
-    for (const i of s.no ?? []) row.append(this.chip(i, false, 0));
+    for (const i of s.no ?? []) row.append(this.chip(i, false, s.g?.[i] ?? 0));
     pn.append(row);
     const fooled = s.no?.length ?? 0;
     pn.append(this.el('div', 'lgd-note', iAmNar ? `Du hast ${fooled} getäuscht (+${s.g?.[this.myIdx] ?? 0})` : (s.ok ?? []).includes(this.myIdx) ? `Richtig erkannt! +${s.g?.[this.myIdx] ?? 0}` : this.myVote.has(s.r) ? 'Reingefallen!' : 'Nicht abgestimmt'));
   }
 
   private chip(i: number, ok: boolean, gain: number): HTMLElement {
-    const c = this.el('span', 'lgd-chip ' + (ok ? 'ok' : 'no') + (i === this.myIdx ? ' me' : ''), `${ok ? '✔' : '✘'} ${this.name(i)}${ok ? ` +${gain}` : ''}`);
+    const c = this.el('span', 'lgd-chip ' + (ok ? 'ok' : 'no') + (i === this.myIdx ? ' me' : ''), `${ok ? '✔' : '✘'} ${this.name(i)}${ok ? ` +${gain}` : gain < 0 ? ` −${-gain}` : ''}`);
     return c;
   }
 

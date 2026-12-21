@@ -8,7 +8,7 @@ import { FarbClient } from './client';
 export class FarbHost implements HostGame {
   game!: FarbGame;
   private running = false;
-  init(ctx: HostCtx): void { this.game = new FarbGame(ctx.players.map((p) => p.id), ctx.settings?.teamMode ? assignTeams(ctx.players, true) : null, ctx.durationSec, ctx.speed, ctx.seed); }
+  init(ctx: HostCtx): void { this.game = new FarbGame(ctx.players.map((p) => p.id), ctx.settings?.teamMode ? assignTeams(ctx.players, true) : null, ctx.durationSec, ctx.speed, ctx.seed, ctx.difficulty); }
   start(): void { this.running = true; }
   input(playerId: PlayerId, input: unknown): void { if (this.running) this.game.input(playerId, input); }
   update(dt: number): void { if (this.running) this.game.update(dt); }

@@ -55,6 +55,10 @@ export function cleanSettingsPatch(patch: Partial<RoomSettings>, current: RoomSe
   }
   if (p.order === 'random' || p.order === 'fixed' || p.order === 'custom') out.order = p.order;
   if ('difficulty' in p) out.difficulty = clamp(p.difficulty, 1, 3, current.difficulty) as 1 | 2 | 3;
+  if (p.gameDifficulty && typeof p.gameDifficulty === 'object' && !Array.isArray(p.gameDifficulty)) {
+    out.gameDifficulty = Object.fromEntries(Object.entries(p.gameDifficulty as Record<string, unknown>)
+      .filter(([id, d]) => /^[a-z0-9-]{1,40}$/.test(id) && (d === 1 || d === 2 || d === 3)).slice(0, 60)) as Record<string, 1 | 2 | 3>;
+  }
   if ('speed' in p) out.speed = clamp(p.speed, 1, 3, current.speed) as 1 | 2 | 3;
   if (p.categories && typeof p.categories === 'object') {
     const cats = { ...current.categories };

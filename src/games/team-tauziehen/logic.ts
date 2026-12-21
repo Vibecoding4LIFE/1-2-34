@@ -42,7 +42,7 @@ export function pmPlan(seed: number, durationSec: number, difficulty: 1 | 2 | 3)
   const count = durationSec <= 15 ? 1 : Math.max(1, Math.floor(durationSec / 22));
   const rng = forkRng(seed, 'tug-pm');
   const out: PmPlan[] = [];
-  const len = difficulty >= 3 ? 4 : 3;
+  const len = difficulty + 1;
   for (let i = 0; i < count; i++) {
     const slot = total / (count + 1);
     const at = Math.round(slot * (i + 1) - 2000 + rng.int(-800, 800));

@@ -107,3 +107,10 @@ const placements = rankByScore(scores);           // ties share a place: 1, 1, 3
 
 Files, how the host validates input, snapshot size estimate, bot behaviour, highlights, screenshots path,
 anything you could not do.
+
+## Difficulty
+
+`ctx.difficulty` is the difficulty of **this game** (own setting of the game, otherwise the one for all games, see
+`difficultyFor` in `src/core/defaults.ts`). It must change the rules, not only the bots. Host and client have to use the
+same value for everything they both calculate. Normal (2) is the reference. Every game needs a line in
+`src/ui/levels.ts` that says what easy and hard change; `tests/unit/difficulty.test.ts` checks this.

@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: RoomSettings = {
   order: 'random',
   teamMode: false,
   difficulty: 2,
+  gameDifficulty: {},
   speed: 2,
   categories: { action: true, race: true, arena: true, brain: true, memory: true, creative: true },
   gameIds: [],
@@ -38,4 +39,10 @@ export const DEFAULT_SETTINGS: RoomSettings = {
 export function resolveDuration(d: RoomSettings['duration'], base: number): number {
   if (typeof d === 'number') return d;
   return Math.round(base * (d === 'short' ? 0.66 : d === 'long' ? 1.5 : 1));
+}
+
+/** Difficulty of one game: its own setting, otherwise the one for all games. Host and clients must both use this. */
+export function difficultyFor(s: Partial<Pick<RoomSettings, 'difficulty' | 'gameDifficulty'>>, gameId: string): 1 | 2 | 3 {
+  const own = s.gameDifficulty;
+  return (own && Object.hasOwn(own, gameId) ? own[gameId] : s.difficulty) ?? 2;
 }

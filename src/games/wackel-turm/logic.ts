@@ -18,20 +18,21 @@ export const FUTURE_TOL_MS = 1500;  // a drop may be stamped this far ahead of t
 export const LEVELS = 420;
 
 export type BlockType = 0 | 1 | 2;  // normal, fast, slow
-export interface Level { type: BlockType; speed: number; phase: number }
+export interface Level { type: BlockType; speed: number; phase: number; tol: number }
 
+const PACE = [0, 0.8, 1, 1.22], TOL = [0, 7, PERFECT_TOL, 2.5];   // by difficulty: swing speed, reach of a perfect drop
 const SPEED_MUL = [0, 0.88, 1, 1.14];
 
 /** Same levels on every device: block types, speeds and start phases come from the shared seeded rng. */
-export function makeLevels(rng: Rng, speed: 1 | 2 | 3, count = LEVELS): Level[] {
+export function makeLevels(rng: Rng, speed: 1 | 2 | 3, count = LEVELS, diff: 1 | 2 | 3 = 2): Level[] {
   const out: Level[] = [];
   for (let i = 0; i < count; i++) {
     const r = rng.next();
     const phase = rng.next() * 2;
     let type: BlockType = 0;
     if (i >= 3) type = r < 0.2 ? 1 : r < 0.36 ? 2 : 0;
-    const base = Math.min(340, 150 + 9 * i) * SPEED_MUL[speed];
-    out.push({ type, speed: base * (type === 1 ? 1.35 : type === 2 ? 0.72 : 1), phase });
+    const base = Math.min(340, 150 + 9 * i) * SPEED_MUL[speed] * PACE[diff];
+    out.push({ type, speed: base * (type === 1 ? 1.35 : type === 2 ? 0.72 : 1), phase, tol: TOL[diff] });
   }
   return out;
 }
@@ -60,7 +61,7 @@ export function dropBlock(tw: Tower, levels: Level[], d: number): DropResult {
   tw.lastD = d;
   if (ov < MIN_OVERLAP) { tw.over = true; return { kind: 'miss', x, oldCx, oldW, newCx: oldCx, newW: oldW }; }
   let kind: DropResult['kind'];
-  if (Math.abs(x - oldCx) <= PERFECT_TOL) {
+  if (Math.abs(x - oldCx) <= lv.tol) {
     kind = 'perfect';
     tw.w = Math.min(W0, oldW + 3 + Math.min(3, tw.streak));
     tw.streak++; tw.perfects++; tw.bestStreak = Math.max(tw.bestStreak, tw.streak);

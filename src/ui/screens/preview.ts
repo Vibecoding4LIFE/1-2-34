@@ -7,6 +7,8 @@ import { t } from '../../i18n';
 import { h, isTouch } from '../dom';
 import { chip } from '../kit';
 import { gameInfo } from '../catalog';
+import { levelNote } from '../levels';
+import { difficultyFor } from '../../core/defaults';
 import type { Screen } from '../router';
 
 const FILES = import.meta.glob<string>('../../assets/preview/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -23,13 +25,15 @@ export function createPreviewScreen(session: Session): Screen {
     .map(({ u }, i) => h('img', { src: u, alt: '', draggable: false, class: i === 0 ? 'on' : '' }));
   const bar = h('i');
   const last = st.round === st.playlist.length - 1;
+  const lv = difficultyFor(st.settings, id), note = levelNote(id, lv);
   const el = h('div', { class: 'preview', 'data-scene': id },
     h('div', { class: 'pv-pic' }, pics.length ? pics : h('div', { class: 'pv-e' }, g.emoji), h('span', { class: 'pv-tag' }, t('pv.example'))),
     h('div', { class: 'pv-info' },
-      h('div', { class: 'pv-chips' }, chip(t('pv.round', { n: st.round + 1, of: st.playlist.length }), 'c2'), last && st.settings.finalDouble ? chip(t('pv.double'), 'c1') : null),
+      h('div', { class: 'pv-chips' }, chip(t('pv.round', { n: st.round + 1, of: st.playlist.length }), 'c2'), last && st.settings.finalDouble ? chip(t('pv.double'), 'c1') : null, h('span', { class: `chip pv-d d${lv}` }, t(`hs.d${lv}`))),
       h('small', { class: 'pv-next' }, t('pv.next')),
       h('h1', null, g.name),
       h('p', null, !isTouch() && g.controls.keyboardHint ? g.controls.keyboardHint : g.controls.hint),
+      note ? h('p', { class: 'pv-lv' }, note) : null,
       session.meAsPlayer()?.spectator ? h('p', { class: 'pv-spec' }, t('pv.spectator')) : null),
     h('div', { class: 'pv-bar', 'aria-hidden': 'true' }, bar));
   let raf = 0, alive = true, timer = 0, cur = 0;

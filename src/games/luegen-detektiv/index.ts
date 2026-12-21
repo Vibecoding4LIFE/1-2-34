@@ -28,7 +28,7 @@ export class LuegenHost implements HostGame {
   init(ctx: HostCtx): void {
     this.ctx = ctx;
     this.human = new Set(ctx.players.filter((p) => !p.isBot).map((p) => p.id));
-    this.game = new LuegenGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, forkRng(ctx.seed, 'luegen-order'), createRng(this.fixedSecret ?? secretSeed()), ctx.seed);
+    this.game = new LuegenGame(ctx.players.map((p) => p.id), ctx.durationSec, ctx.speed, forkRng(ctx.seed, 'luegen-order'), createRng(this.fixedSecret ?? secretSeed()), ctx.seed, undefined, ctx.difficulty);
   }
 
   start(): void { this.running = true; this.tellNarrator(); }

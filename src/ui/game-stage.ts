@@ -1,7 +1,7 @@
 // Full-screen game stage: builds the ClientCtx from the Session, mounts the game's ClientGame,
 // runs the rAF loop and draws the HUD (time, own points, live ranking).
 import { figureEl } from '../core/figure-dom';
-import { resolveDuration } from '../core/defaults';
+import { resolveDuration, difficultyFor } from '../core/defaults';
 import type { ClientCtx, ClientGame } from '../core/game-api';
 import { getGame } from '../core/registry';
 import type { RoomState } from '../core/types';
@@ -48,7 +48,7 @@ export function createGameStage(session: Session): Screen {
   const ctx: ClientCtx = {
     players, settings: state.settings, seed: state.seed, rng: createRng(state.seed),
     durationSec: resolveDuration(state.settings.duration, meta.durationSec),
-    difficulty: state.settings.difficulty, speed: state.settings.speed, now: () => session.now(),
+    difficulty: difficultyFor(state.settings, gameId), speed: state.settings.speed, now: () => session.now(),
     me: session.me, isSpectator: spectator,
     send: (i) => { if (!spectator) session.sendGameInput(i); },
     audio, haptics: vibrate,

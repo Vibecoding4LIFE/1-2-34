@@ -24,6 +24,8 @@ export const IMMUNE_T = 1.5;
 export const MAGNET_T = 6;
 export const MAGNET_R = 9;
 export const STEAL = 3;
+/** By difficulty: coins lost per hit, how long coins lie around, how many lie at once. */
+export const LEVEL = { 1: { steal: 2, life: 1.3, many: 1.3 }, 2: { steal: STEAL, life: 1, many: 1 }, 3: { steal: 5, life: 0.6, many: 0.7 } } as const;
 export const STRIDE = 7;        // x y vx vy coins flags cd
 export const F_MAGNET = 1, F_IMMUNE = 2, F_DASH = 4, F_CROWN = 8;
 export const COIN_SMALL = 0, COIN_BIG = 1, COIN_MAGNET = 2, COIN_CROWN = 3;
@@ -69,7 +71,7 @@ export class MuenzenGame {
   private readonly maxCoins: number;
   private readonly rate: number;
 
-  constructor(readonly ids: string[], durationSec: number, speed: number, seed: number) {
+  constructor(readonly ids: string[], durationSec: number, speed: number, seed: number, readonly diff: 1 | 2 | 3 = 2) {
     this.n = ids.length; this.dur = durationSec;
     const { hx, hy } = arenaHalf(this.n); this.hx = hx; this.hy = hy;
     this.w = new World(this.n); buildWalls(this.w, hx, hy);
@@ -80,7 +82,7 @@ export class MuenzenGame {
     this.cid = new Int32Array(CAP); this.cx = new Float64Array(CAP); this.cy = new Float64Array(CAP);
     this.ctype = new Uint8Array(CAP); this.calive = new Uint8Array(CAP); this.cpick = new Float64Array(CAP); this.cexp = new Float64Array(CAP);
     this.rate = speed >= 3 ? 0.75 : speed <= 1 ? 1.2 : 1;
-    this.maxCoins = Math.round(8 + 1.2 * this.n);
+    this.maxCoins = Math.round((8 + 1.2 * this.n) * LEVEL[diff].many);
     this.bigAt = 7 * this.rate; this.magAt = 12 * this.rate; this.rainAt = 11 * this.rate;
     const a0 = this.crng.next() * 6.283;
     for (let i = 0; i < this.n; i++) {
@@ -117,7 +119,7 @@ export class MuenzenGame {
       if (tries === 0 || d < best) { best = d; bx = x; by = y; }
       if (tgt < 0) break;
     }
-    this.put(type, bx, by, 0, type === COIN_SMALL ? 14 : type === COIN_BIG ? 9 : 11);
+    this.put(type, bx, by, 0, (type === COIN_SMALL ? 14 : type === COIN_BIG ? 9 : 11) * LEVEL[this.diff].life);
   }
 
   update(dt: number): void {
@@ -156,7 +158,7 @@ export class MuenzenGame {
         this.dashT[i] = 0;
         this.immune[j] = IMMUNE_T;
         if (this.crown === j) { this.crown = i; this.crownT = 0; this.immune[i] = Math.max(this.immune[i], 1); }
-        const lose = Math.min(STEAL, this.coins[j]);
+        const lose = Math.min(LEVEL[this.diff].steal, this.coins[j]);
         this.coins[j] -= lose; this.steals[i] += lose;
         const a0 = this.crng.next() * 6.283;
         for (let k = 0; k < lose; k++) {

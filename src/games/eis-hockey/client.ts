@@ -31,7 +31,7 @@ export class HockeyClient extends TeamArenaClient {
   }
   protected makePredictor(): Predictor | null {
     if (this.myIdx < 0) return null;
-    return new Predictor(buildWorld(this.ctx.players.length).w.segs, R_PLAYER, 3, DAMP, 0.6, G_PLAYER, G_PLAYER | G_BALL);
+    return new Predictor(buildWorld(this.ctx.players.length, this.ctx.difficulty).w.segs, R_PLAYER, 3, DAMP, 0.6, G_PLAYER, G_PLAYER | G_BALL);
   }
   protected drive(w: World, dt: number): void { if (!this.inPause()) drive(w, 0, this.stickX, this.stickY, dt); }
   protected predActive(): boolean { return !this.inPause(); }

@@ -49,7 +49,7 @@ export class TowerClient implements ClientGame {
     this.ctx = ctx;
     const cl = document.documentElement.classList;
     this.reduced = cl.contains('rm'); this.lowQ = cl.contains('q-low');
-    this.levels = makeLevels(ctx.rng, ctx.speed);
+    this.levels = makeLevels(ctx.rng, ctx.speed, undefined, ctx.difficulty);
     this.myIdx = ctx.players.findIndex((p) => p.id === ctx.me);
     this.hs = ctx.players.map(() => 0); this.hd = ctx.players.map(() => 0);
     this.root = document.createElement('div');

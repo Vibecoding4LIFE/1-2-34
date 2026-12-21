@@ -8,7 +8,7 @@ import { OVERLAY } from '../../core/ranking';
 import { InterpBuffer } from '../_arena/interp';
 import { Predictor, World } from '../_arena/physics';
 import { meta } from './meta';
-import { ALIVE, DASH_CD, DASH_V, DASHING, FALLING, GHOST, R_BODY, STRIDE, DAMP, dashDir, driveBody, GHOST_RANGE } from './logic';
+import { ALIVE, DASH_CD, DASH_V, DASHING, FALLING, GHOST, R_BODY, STRIDE, ICE, dashDir, driveBody, GHOST_RANGE } from './logic';
 
 interface Fx { x: number; y: number; t: number; kind: 0 | 1 | 2 }   // 0 splash ring, 1 dash puff, 2 gust
 
@@ -27,7 +27,7 @@ export class KoenigClient extends ArenaClient {
     return new InterpBuffer(this.ctx.players.length, STRIDE);
   }
   protected makePredictor(): Predictor | null {
-    return this.myIdx < 0 ? null : new Predictor([], R_BODY, 1, DAMP, 0.85, 1, 1);
+    return this.myIdx < 0 ? null : new Predictor([], R_BODY, 1, ICE[this.ctx.difficulty - 1], 0.85, 1, 1);
   }
   protected drive(w: World, dt: number): void {
     const st = this.prevSt[this.myIdx];

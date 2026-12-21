@@ -31,7 +31,7 @@ export const de: Record<string, string> = {
   'hs.points': 'Punkte pro Platz', 'hs.pStd': 'Standard', 'hs.pLin': 'Gleichmäßig', 'hs.pWin': 'Nur Sieger', 'hs.place': 'Punkte für Platz {n}',
   'hs.finalDouble': 'Finalrunde zählt doppelt', 'hs.comeback': 'Comeback-Bonus', 'hs.comebackHint': 'Der Letzte jeder Runde bekommt Extrapunkte.',
   'hs.win': 'Gewinnbedingung', 'hs.winRounds': 'Nach allen Runden', 'hs.winFirst': 'Wer zuerst Y Punkte hat', 'hs.winPoints': 'Siegpunkte',
-  'hs.difficulty': 'Schwierigkeit', 'hs.easy': 'Leicht', 'hs.hard': 'Schwer', 'hs.d1': 'Leicht', 'hs.d2': 'Normal', 'hs.d3': 'Schwer', 'hs.speed': 'Tempo', 'hs.slow': 'Langsam', 'hs.fast': 'Schnell',
+  'hs.difficulty': 'Schwierigkeit', 'hs.diffHint': 'Gilt für alle Spiele. Unter jedem Spiel kannst du sie einzeln ändern.', 'hs.dMixed': 'Schwierigkeit gemischt', 'hs.easy': 'Leicht', 'hs.hard': 'Schwer', 'hs.d1': 'Leicht', 'hs.d2': 'Normal', 'hs.d3': 'Schwer', 'hs.speed': 'Tempo', 'hs.slow': 'Langsam', 'hs.fast': 'Schnell',
   'hs.team': 'Teammodus', 'hs.teamHint': 'Zwei Teams treten gegeneinander an.', 'hs.skipIntros': 'Vorschau überspringen',
   'hs.order': 'Reihenfolge', 'hs.random': 'Zufällig', 'hs.fixed': 'Fest', 'hs.pickOwn': 'Eigene Auswahl', 'hs.categories': 'Kategorien',
   'hs.preview': 'Vorschau: Diese Spiele erscheinen, sobald sie fertig sind.', 'hs.allGames': 'Alle Spiele', 'hs.noGames': 'Keins',

@@ -8,7 +8,7 @@ import { OVERLAY } from '../../core/ranking';
 import { mountControls, type Controls } from '../../input';
 import { FONT, outlinedText, shadow } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
-import { MAX_SPEED, SPIN_T, ITEM_NAMES, makeBoxes, newBody, speedFactor, stepBody, type Body } from './logic';
+import { MAX_SPEED, spinTime, ITEM_NAMES, makeBoxes, newBody, speedFactor, stepBody, type Body } from './logic';
 import { GRASS, TRACKS, buildTrack, pointAt, type Track } from './tracks';
 import { drawFace } from '../../core/figure-canvas';
 import { colorIndex } from '../../core/animal-assets';
@@ -146,9 +146,9 @@ export class KartClient implements ClientGame {
     const lead = 0.06;                                   // assumed one-way latency: the host state is already a bit old
     const sx = c[0] + Math.cos(a) * v * lead, sy = c[1] + Math.sin(a) * v * lead;
     this.myFinished = !!(f & 16);
-    if (!this.me) { this.me = newBody(sx, sy, a, 0); this.me.cap = speedFactor(this.ctx.speed); this.me.vx = Math.cos(a) * v; this.me.vy = Math.sin(a) * v; this.camX = sx; this.camY = sy; return; }
+    if (!this.me) { this.me = newBody(sx, sy, a, 0); this.me.cap = speedFactor(this.ctx.speed, this.ctx.difficulty); this.me.vx = Math.cos(a) * v; this.me.vy = Math.sin(a) * v; this.camX = sx; this.camY = sy; return; }
     const me = this.me;
-    if (f & 8 && me.spin <= 0) { me.spin = SPIN_T * 0.9; me.driftOn = false; }
+    if (f & 8 && me.spin <= 0) { me.spin = spinTime(this.ctx.difficulty) * 0.9; me.driftOn = false; }
     if (f & 2 && me.boostT < 0.25) me.boostT = 0.3;
     const err = Math.hypot(sx - me.x, sy - me.y);
     if (err > 110 || (f & 8) || this.myFinished) { me.x = sx; me.y = sy; me.a = a; me.vx = Math.cos(a) * v; me.vy = Math.sin(a) * v; }

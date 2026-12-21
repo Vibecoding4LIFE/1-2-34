@@ -25,7 +25,7 @@ export const MAX_SKIP = 7;
 /** Chance of a "pick the WORD" task: only on hard. */
 export const WORD_MODE_P: Record<1 | 2 | 3, number> = { 1: 0, 2: 0, 3: 0.25 };
 /** Chance that word and ink are the same colour (easy rounds). */
-export const CONGRUENT_P: Record<1 | 2 | 3, number> = { 1: 0.2, 2: 0.1, 3: 0.08 };
+export const CONGRUENT_P: Record<1 | 2 | 3, number> = { 1: 0.45, 2: 0.1, 3: 0.08 };
 
 export function generateSequence(rng: Rng, difficulty: 1 | 2 | 3, length = SEQUENCE_LENGTH): Item[] {
   const out: Item[] = [];

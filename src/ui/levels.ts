@@ -1,0 +1,32 @@
+// What "easy" and "hard" change in each game: [easy, hard]. Shown on the preview screen and in the settings.
+// Keep this in step with the rules in src/games/<id>/logic.ts.
+export const LEVEL_NOTE: Record<string, readonly [string, string]> = {
+  'ampel-reflex': ['Wenig Täuschungen', 'Viele Täuschungen'],
+  'auto-fussball': ['Größere Tore', 'Kleinere Tore'],
+  'ballon-pump': ['Ballons halten mehr aus und knarzen fast immer', 'Ballons platzen früher und warnen selten'],
+  'bomben-weitergabe': ['Einfache Aufgaben', 'Auch verdrehte Aufgaben'],
+  'eis-hockey': ['Größere Tore', 'Kleinere Tore'],
+  'farben-chaos': ['Wort und Farbe passen oft zusammen', 'Mal zählt die Farbe, mal das Wort'],
+  'farbkampf': ['Farbe füllt sich schnell nach', 'Wenig Farbe, Extras bleiben nur kurz'],
+  'kanonen-duell': ['Kaum Wind, mehr Zeit zum Zielen', 'Starker Wind, weniger Zeit'],
+  'kart-sprint': ['Langsamere Karts, kurzes Schleudern', 'Schnellere Karts, langes Schleudern'],
+  'koenigsteich': ['Große Scholle, griffiges Eis', 'Kleine Scholle, sehr glattes Eis'],
+  'labyrinth-rennen': ['Kleines Labyrinth', 'Großes Labyrinth'],
+  'lauf-dschungel': ['Weniger Hindernisse', 'Mehr und höhere Hindernisse'],
+  'luegen-detektiv': ['Mehr Zeit zum Überlegen', 'Kurze Zeit, falsch kostet Punkte'],
+  'mal-raten': ['Leichte Wörter', 'Schwere Wörter'],
+  'memory-blitz': ['Die Folge läuft langsamer', '6 Felder statt 4'],
+  'muenzen-fang': ['Viele Münzen, wenig Verlust', 'Wenige Münzen, viel Verlust'],
+  'papierflieger': ['Wenig Gewitter', 'Viele Gewitter'],
+  'quiz-rakete': ['3 Antworten statt 4', 'Weniger Zeit pro Frage'],
+  'rhythmus-party': ['3 Spuren, langsame Noten', 'Viele und schnelle Noten'],
+  'schaetz-duell': ['Auch grobe Schätzungen zählen', 'Nur genaue Schätzungen zählen'],
+  'schleimspur': ['Langsamer, Boost lädt schnell', 'Schneller, Boost lädt langsam'],
+  'showdown': ['Größere Ziele, kurze Folgen', 'Kleinere Ziele, lange Folgen'],
+  'team-tauziehen': ['Kurze Zeichenfolgen', 'Lange Zeichenfolgen'],
+  'tipp-tempo': ['Extras bleiben länger, kurzer Frost', 'Extras verschwinden schnell, langer Frost'],
+  'wackel-turm': ['Block schwingt langsam', 'Block schwingt schnell, genauer treffen'],
+  'wortblitz': ['Buchstaben mit vielen Wörtern', 'Wörter ab 4 Buchstaben'],
+  'zahlen-jagd': ['20 Zahlen', '40 Zahlen'],
+};
+export const levelNote = (id: string, d: 1 | 2 | 3): string => (d === 2 ? '' : LEVEL_NOTE[id]?.[d === 1 ? 0 : 1] ?? '');

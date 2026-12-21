@@ -170,7 +170,7 @@ export class SchleimClient implements ClientGame {
     else if (this.visible(c.px, c.py)) this.ctx.audio.sfx('pop', { volume: 0.2, pitch: 0.8 });
   }
 
-  private speedNow(): number { return baseSpeed(this.ctx.speed, 1 - this.left / Math.max(1, this.duration)); }
+  private speedNow(): number { return baseSpeed(this.ctx.speed, 1 - this.left / Math.max(1, this.duration), this.ctx.difficulty); }
 
   private splat(x: number, y: number, c: string, n: number): void {
     for (let k = 0; k < n && this.parts.length < 200; k++) { const a = Math.random() * 6.28, sp = 2 + Math.random() * 8; this.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6 + Math.random() * 0.6, c: k % 3 ? c : '#ffffff', r: 0.15 + Math.random() * 0.25 }); }

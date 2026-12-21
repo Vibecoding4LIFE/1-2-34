@@ -12,6 +12,8 @@ import { rankTeamPlayers } from '../_arena/team-match';
 
 export const W = 100, H = 34;            // cells
 export const TANK = 5, REFILL = 1.25, RUSH_S = 10;
+/** Paint per second by speed and difficulty (hard: little paint, so every splat has to sit). */
+export const refill = (speed: 1 | 2 | 3, diff: 1 | 2 | 3): number => REFILL * [0.85, 1, 1.2][speed - 1] * [1.4, 1, 0.7][diff - 1];
 export const R_SPLAT = 4.2, R_BUCKET = 10, ROLLER_H = 7;
 export const CORNERS = 11;
 export const REPEAT_S = 1.2;
@@ -60,7 +62,7 @@ export class FarbGame {
   private rng: Rng; private brng: Rng;
   private botNext: number[]; private botN: number[];
 
-  constructor(readonly ids: string[], readonly team: number[] | null, readonly dur: number, readonly speed: 1 | 2 | 3, seed: number) {
+  constructor(readonly ids: string[], readonly team: number[] | null, readonly dur: number, readonly speed: 1 | 2 | 3, seed: number, readonly diff: 1 | 2 | 3 = 2) {
     this.n = ids.length; this.owners = team ? 2 : this.n;
     const z = (k: number, v = 0) => new Array<number>(k).fill(v);
     this.area = z(this.owners); this.made = z(this.n); this.stolen = z(this.n); this.bonuses = z(this.n); this.throws = z(this.n);
@@ -94,12 +96,12 @@ export class FarbGame {
   update(dt: number): void {
     if (this.over) return;
     this.time += dt;
-    const fill = REFILL * [0.85, 1, 1.2][this.speed - 1] * (this.dur - this.time < RUSH_S ? 2 : 1) * dt;
+    const fill = refill(this.speed, this.diff) * (this.dur - this.time < RUSH_S ? 2 : 1) * dt;
     for (let i = 0; i < this.n; i++) this.ink[i] = Math.min(TANK, this.ink[i] + fill);
     this.bonus = this.bonus.filter((b) => b.until > this.time);
     if (this.time >= this.bonusAt) {
       this.bonusAt = this.time + 4.5 + this.rng.next() * 3;
-      if (this.bonus.length < 3) this.bonus.push({ id: this.nextId++, k: this.rng.next() < 0.6 ? BUCKET : ROLLER, x: this.rng.int(12, W - 12), y: this.rng.int(8, H - 8), until: this.time + 6 });
+      if (this.bonus.length < 3) this.bonus.push({ id: this.nextId++, k: this.rng.next() < 0.6 ? BUCKET : ROLLER, x: this.rng.int(12, W - 12), y: this.rng.int(8, H - 8), until: this.time + [8, 6, 4][this.diff - 1] });
     }
   }
   percent(o: number): number { return Math.round(this.area[o] / (W * H) * 1000) / 10; }

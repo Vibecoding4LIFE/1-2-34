@@ -8,6 +8,8 @@ import { LEMMA_LIST, WORDS } from './words';
 export { rankByScore };
 
 export const MIN_LEN = 3;
+/** Shortest word and how many words the letters must allow, by difficulty. */
+export const minLen = (diff: 1 | 2 | 3): number => (diff === 3 ? 4 : MIN_LEN);
 export const MAX_WORDS_PER_PLAYER = 150;
 export const MIN_POSSIBLE = 15;
 const VOWELS = 'AEIOUÄÖÜ';
@@ -61,7 +63,7 @@ export interface LetterSet { letters: string[]; seedWord: string; possible: numb
  * Same rng => same set on every device. Picks a 7-9 letter seed word, tops up to 9-10 letters, keeps 3-5 vowels and
  * guarantees >= MIN_POSSIBLE playable words (retries; the seed word itself always counts).
  */
-export function generateLetters(rng: Rng, dict: ReadonlySet<string> = WORDS, seeds: readonly string[] = LEMMA_LIST, custom: readonly string[] = []): LetterSet {
+export function generateLetters(rng: Rng, dict: ReadonlySet<string> = WORDS, seeds: readonly string[] = LEMMA_LIST, custom: readonly string[] = [], wanted = MIN_POSSIBLE): LetterSet {
   const pool = seeds.filter((s) => s.length >= 7 && s.length <= 9);
   const customSeeds = custom.filter((s) => s.length >= 7 && s.length <= 9);
   let best: LetterSet | null = null;
@@ -77,7 +79,7 @@ export function generateLetters(rng: Rng, dict: ReadonlySet<string> = WORDS, see
     const possible = possibleWords(letters, dict).length;
     const cand = { letters, seedWord, possible };
     if (!best || possible > best.possible) best = cand;
-    if (possible >= MIN_POSSIBLE) return cand;
+    if (possible >= wanted) return cand;
   }
   if (best) return best;
   const w = pool[0];
@@ -107,10 +109,10 @@ export class WortblitzGame {
   elapsed = 0;
   closed = false;
 
-  constructor(ids: PlayerId[], readonly letters: string[], readonly dict: ReadonlySet<string>, readonly playSec: number, seed: number) {
+  constructor(ids: PlayerId[], readonly letters: string[], readonly dict: ReadonlySet<string>, readonly playSec: number, seed: number, readonly min = MIN_LEN) {
     this.ids = ids.slice();
     for (const id of ids) { this.words.set(id, []); this.found.set(id, new Set()); }
-    this.possible = possibleWords(letters, dict);
+    this.possible = possibleWords(letters, dict).filter((w) => w.length >= min);
     this.botRng = forkRng(seed, 'wortblitz-bots');
   }
 
@@ -119,7 +121,7 @@ export class WortblitzGame {
     if (!list) return 'player';
     if (this.closed) return 'closed';
     const w = normalizeWord(typeof raw === 'string' ? raw : (raw as { w?: unknown } | null)?.w);
-    if (w.length < MIN_LEN) return 'short';
+    if (w.length < this.min) return 'short';
     if (!canForm(w, this.letters)) return 'letters';
     if (!this.dict.has(w)) return 'unknown';
     const set = this.found.get(id)!;

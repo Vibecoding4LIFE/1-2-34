@@ -20,13 +20,17 @@ export const LOCK_AFTER_BURST = 1.0;
 export const balloonValue = (n: number): number => Math.round(n * (1 + n / 16));
 
 /** Secret limit: the pump number that makes the balloon burst. Triangular distribution 5..30 (mean ~17). */
-export function drawLimit(rng: Rng): number {
-  return MIN_LIMIT + Math.floor(((rng.next() + rng.next()) / 2) * (MAX_LIMIT - MIN_LIMIT + 1));
+/** Limits and how often a balloon that is about to burst creaks, by difficulty. */
+export const LEVEL = { 1: { min: 9, max: 34, creak: 0.92 }, 2: { min: MIN_LIMIT, max: MAX_LIMIT, creak: 0.65 }, 3: { min: 3, max: 23, creak: 0.35 } } as const;
+
+export function drawLimit(rng: Rng, diff: 1 | 2 | 3 = 2): number {
+  const { min, max } = LEVEL[diff];
+  return min + Math.floor(((rng.next() + rng.next()) / 2) * (max - min + 1));
 }
 
 /** Creak hint: 0 none, 1 "it creaks". Fuzzy on purpose (not every close call creaks, rare false alarms). */
-export function strainFor(remaining: number, rng: Rng): 0 | 1 {
-  if (remaining <= 2) return rng.next() < 0.65 ? 1 : 0;
+export function strainFor(remaining: number, rng: Rng, diff: 1 | 2 | 3 = 2): 0 | 1 {
+  if (remaining <= 2) return rng.next() < LEVEL[diff].creak ? 1 : 0;
   if (remaining <= 5) return rng.next() < 0.12 ? 1 : 0;
   return 0;
 }
@@ -63,11 +67,11 @@ export class BalloonGame {
   private botRng: Rng;
   private bots: Record<PlayerId, BotMem> = {};
 
-  constructor(ids: PlayerId[], readonly durationSec: number, secretSeed: number) {
+  constructor(ids: PlayerId[], readonly durationSec: number, secretSeed: number, readonly diff: 1 | 2 | 3 = 2) {
     this.ids = [...ids];
     this.secret = createRng(secretSeed >>> 0);
     this.botRng = createRng((secretSeed ^ 0x9e3779b9) >>> 0);
-    for (const id of ids) this.st[id] = { banked: 0, n: 0, bid: 1, limit: drawLimit(this.secret), strain: 0, bursts: 0, banks: 0, bestBank: 0, lockUntil: 0, tokens: BUCKET };
+    for (const id of ids) this.st[id] = { banked: 0, n: 0, bid: 1, limit: drawLimit(this.secret, diff), strain: 0, bursts: 0, banks: 0, bestBank: 0, lockUntil: 0, tokens: BUCKET };
   }
 
   get over(): boolean { return this.elapsed >= this.durationSec; }
@@ -79,7 +83,7 @@ export class BalloonGame {
   }
 
   private newBalloon(s: BalloonState, lock: number): void {
-    s.n = 0; s.bid++; s.limit = drawLimit(this.secret); s.strain = 0; s.lockUntil = this.elapsed + lock;
+    s.n = 0; s.bid++; s.limit = drawLimit(this.secret, this.diff); s.strain = 0; s.lockUntil = this.elapsed + lock;
   }
 
   /** Validate and apply one client message `{ id: balloonId, p?: pumps(1..6), b?: 1 }`. */
@@ -106,7 +110,7 @@ export class BalloonGame {
         this.newBalloon(s, LOCK_AFTER_BURST);
         return { kind: 'burst', n };
       }
-      s.strain = strainFor(s.limit - s.n, this.secret);
+      s.strain = strainFor(s.limit - s.n, this.secret, this.diff);
     }
     if (bank && s.n >= 1) {
       const n = s.n;

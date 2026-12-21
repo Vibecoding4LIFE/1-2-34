@@ -16,6 +16,7 @@ export const SHELL_R = 3;
 export const STEP = 1 / 60;
 export const MAX_FLIGHT = 9;      // seconds
 export const WIND_MAX = 35;       // units / s²
+export const WIND_BY = [10, WIND_MAX, 52];   // strongest wind by difficulty
 export const A_MIN = 5, A_MAX = 175, P_MIN = 10, P_MAX = 100;
 export const LEAD_MS = 1200;
 export const COOL_MS = 1500;
@@ -25,7 +26,7 @@ export const AIM_GRACE_MS = 350;
 export const ringLength = (n: number): number => Math.max(480, n * 100);
 export const towerX = (i: number, n: number): number => (i * ringLength(n)) / n;
 export const wrap = (d: number, C: number): number => { const m = ((d % C) + C) % C; return m > C / 2 ? m - C : m; };
-export const windFor = (seed: number, round: number): number => Math.round((forkRng(seed, `wind${round}`).next() * 2 - 1) * WIND_MAX);
+export const windFor = (seed: number, round: number, diff: 1 | 2 | 3 = 2): number => Math.round((forkRng(seed, `wind${round}`).next() * 2 - 1) * WIND_BY[diff - 1]);
 export const aimMsFor = (speed: 1 | 2 | 3, durationSec: number): number => (durationSec <= 15 ? 4200 : Math.round(7000 - (speed - 1) * 800));
 
 export interface ShotParams { a: number; p: number }
@@ -128,7 +129,7 @@ export class DuelGame {
     this.hp = ids.map(() => ROWS);
     this.st = ids.map(() => ({ dmg: 0, kills: 0, survived: 0, aim: null, locked: false, hits: 0, best: 0, botPlan: null }));
     this.botRng = forkRng(seed, 'duel-bots');
-    this.aimMs = aimMsFor(speed, durationSec);
+    this.aimMs = Math.round(aimMsFor(speed, durationSec) * [1.2, 1, 0.8][difficulty - 1]);
   }
 
   start(now: number): void {
@@ -172,7 +173,7 @@ export class DuelGame {
     const need = this.aimMs + this.minFlightMs + COOL_MS;
     if (this.aliveCount() <= 1 || (this.round > 0 && now + need > this.endNominal + SLACK_MS)) { this.phase = 'over'; this.coolEnd = now + 200; return; }
     this.round++; this.stats.rounds++;
-    this.wind = windFor(this.seed, this.round);
+    this.wind = windFor(this.seed, this.round, this.difficulty);
     this.phase = 'aim'; this.phaseAt = now; this.aimEnd = now + this.aimMs;
     for (const s of this.st) { s.aim = null; s.locked = false; }
   }
