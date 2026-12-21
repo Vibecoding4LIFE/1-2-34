@@ -2,7 +2,10 @@ import type { Category, RoomSettings } from './types';
 
 export const ALL_CATEGORIES: Category[] = ['action', 'race', 'arena', 'brain', 'memory', 'creative'];
 
-export const AVATAR_COLORS = ['#f4a9bd', '#f5b77e', '#8ed3b0', '#b7a5e3', '#b5d4ee', '#fce07a']; // = the six origami skins of every animal
+export const AVATAR_COLORS = ['#f285a8', '#ffb46e', '#a8e6bc', '#b79bea', '#a6daf7', '#ffd95e']; // = the six origami skins of every animal
+const OLD_COLORS = ['#f4a9bd', '#f5b77e', '#8ed3b0', '#b7a5e3', '#b5d4ee', '#fce07a']; // palette before the redesign, still found in saved profiles
+/** The colour in today's palette (old saved colours map onto the matching new one). */
+export function currentColor(c: string): string { const l = c.toLowerCase(), i = OLD_COLORS.indexOf(l); return i < 0 ? l : AVATAR_COLORS[i]; }
 export const AVATAR_EMOJIS = ['😎', '🤖', '🐸', '🦊', '🐼', '🐙', '🦄', '👽', '🐯', '🐧', '🍕', '🌶️', '🦖', '👻', '🐵', '🐝', '🦁', '🐨', '🍩', '⚡'];
 
 export const DEFAULT_SETTINGS: RoomSettings = {

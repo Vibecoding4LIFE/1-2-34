@@ -1,6 +1,8 @@
 /* 1-2-34 · Papier-Origami (Stil-Bibel). Gefaltetes Papier, Pastell, Pappkante nur unten, gefaste Ecken.
    Landscape-first: alles rechnet in vh, nichts muss gescrollt werden, um eine Taste zu finden. */
+@font-face { font-family:'Titan One'; src:url('../assets/fonts/TitanOne.woff2') format('woff2'); font-display:block; }
 :root {
+  --display:'Titan One', Roboto, system-ui, sans-serif;
   --ink:#2B211C; --text:#2B211C; --muted:#75595F; --shadow:#6B5A6E;
   --bg:#FFF1DC; --bg2:#FBE2BE; --card:#FFF1DC; --card2:#FBE2BE; --well:#F1D6A8; --line:#EBC993; --slab:#BF9355; --okbg:#CBF1D5;
   --blue:#9CCBF0; --blue-l:#C9E3F8; --blue-d:#74A9DC; --blue-e:#46799F;
@@ -302,7 +304,7 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 /* ===== DOM-Spiele: Pappkarten statt dunkler Umrandung ===== */
 .stage-game { background:rgba(255,241,220,.4) !important; }
 .stage-game button, .stage-game [class*="card"], .stage-game input, .stage-game [class*="-b"]:not(.btn) { border-color:var(--slab) !important; box-shadow:none !important; }
-.stage-game button { border-width:0 0 .22rem 0 !important; border-style:solid !important; }
+.stage-game button:not(.ctl-btn) { border-width:0 0 .22rem 0 !important; border-style:solid !important; }
 .stage-game { color:var(--ink); }
 .stage-game [class*="-card"], .stage-game [class*="panel"], .stage-game [class*="display"] { background-color:rgba(255,246,230,.85) !important; color:var(--ink) !important; }
 .stage-game [class*="opt"], .stage-game [class*="ans"], .stage-game [class*="tile"] { color:var(--ink) !important; }
@@ -452,3 +454,10 @@ button, .btn, [role=button], canvas { touch-action: pan-x pan-y; }
 .lobby-left > *, .lobby-right > * { flex-shrink:0; }
 .lobby-cols { grid-template-rows:minmax(0,1fr) !important; }
 .lobby-cols { align-items:stretch !important; align-content:stretch; } .lobby-left, .lobby-right { height:100%; max-height:100%; }
+
+/* ===== HUD: ein Streifen oben, nichts liegt auf dem Spielfeld ===== */
+h1, h2, .time-num, .pts-num, .hud-text, .ctl-btn { font-family:var(--display); font-weight:400 !important; letter-spacing:.01em; }
+.hud-text { left:calc(50% + 4.4rem); right:auto; bottom:auto; top:calc(var(--sat) + 7px); max-width:calc(50% - 9.5rem); padding:.35rem .9rem .45rem; font-size:1.15rem; line-height:1.15; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:var(--card); border-bottom:.25rem solid var(--slab); clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px); }
+.hud-text:empty { display:none; }
+.ctl-btn { font-size:1.35rem; } .ctl-stick.ghost { opacity:.75 !important; }
+.time-pill { position:absolute; } .ctl-btn { border:0 !important; } .ctl-btn .ico, .ctl-btn img { width:2.6rem; height:2.6rem; object-fit:contain; }

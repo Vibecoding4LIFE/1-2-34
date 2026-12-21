@@ -1,8 +1,8 @@
 // Auto-Fußball client: team-oriented pitch, interpolated cars (with heading) and ball, light prediction of the own car.
 import type { ControlLayout } from '../../core/game-api';
-import { floor } from '../../ui/floors';
+import { floor, preload, put } from '../../ui/floors';
 import { dq, dqAngle, POS_Q, VEL_Q } from '../_arena/codec';
-import { cooldownRing, FONT, outlinedText, rim, teamBadge } from '../_arena/draw';
+import { cooldownRing, shadow, teamBadge } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
 import { Predictor, World } from '../_arena/physics';
 import { assignTeams, G_BALL, G_PLAYER, TEAM_COLORS } from '../_arena/team-match';
@@ -18,12 +18,15 @@ export class FussballClient extends TeamArenaClient {
   private myH = 0;
   private hSnap = 0;
   private boosting: number[] = [];
+  private roll = 0;
+  private trail = 0;
 
   protected layout(): ControlLayout { return meta.controls; }
   protected makeBuffer(): InterpBuffer {
     const n = this.ctx.players.length;
     this.setupTeams(assignTeams(this.ctx.players, !!this.ctx.settings?.teamMode), 'football');
     this.boosting = new Array(n).fill(0);
+    preload('auto_4', 'auto_rot', 'ball', 'tor_blau', 'tor_rot', 'eckfahne', 'flamme_s');
     const b = new InterpBuffer(n + 1, STRIDE);
     b.angle = [4];
     return b;
@@ -86,56 +89,46 @@ export class FussballClient extends TeamArenaClient {
     if (fl) g.drawImage(fl, -L - P, -Hh, 2 * (L + P), 2 * Hh);
     else { g.fillStyle = '#35ab4e'; for (let x = -L, i = 0; x < L; x += L / 5, i++) if (i & 1) g.fillRect(x, -Hh, L / 5, Hh * 2); }
     g.restore();
-    g.lineWidth = 0.9; g.strokeStyle = '#e8ffe8'; g.lineJoin = 'round'; g.stroke();
-    g.lineWidth = 0.35; g.strokeStyle = 'rgba(255,255,255,.7)';
+    g.lineWidth = 1.3; g.strokeStyle = '#D9B27C'; g.lineJoin = 'round'; g.stroke(); g.lineWidth = 0.75; g.strokeStyle = '#FFF9EE'; g.stroke(); // card edge with a light fold
+    g.lineWidth = 0.32; g.strokeStyle = 'rgba(255,249,238,.85)';
     g.beginPath(); g.moveTo(0, -Hh); g.lineTo(0, Hh); g.stroke(); g.beginPath(); g.arc(0, 0, Hh * 0.3, 0, 6.2832); g.stroke();
-    for (let t = 0; t < 2; t++) {
-      const sx = t === 0 ? -1 : 1;
-      g.fillStyle = TEAM_COLORS[t]; g.globalAlpha = 0.85; g.fillRect(Math.min(sx * L, sx * (L + P)), -gw, P, gw * 2); g.globalAlpha = 1;
-      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 0.35; g.strokeRect(sx > 0 ? L - gw * 0.9 : -L, -gw * 1.3, gw * 0.9, gw * 2.6);
-    }
+    for (const sx of [-1, 1]) g.strokeRect(sx > 0 ? L - gw * 0.8 : -L, -gw * 1.3, gw * 0.8, gw * 2.6);
+    this.drawGoals();
     this.endWorld();
-    for (let t = 0; t < 2; t++) { const sx = t === 0 ? -1 : 1; teamBadge(g, this.px(sx * (L + P * 0.5), 0), this.py(sx * (L + P * 0.5), 0), Math.max(5, s * 1.2), t, '#fff'); }
+    this.drawGoalSigns();
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const x = sx * (L - c * 0.42), y = sy * (Hh - c * 0.42); put(g, 'eckfahne', this.px(x, y), this.py(x, y) - s * 1.1, s * 2.2); }
 
+    // ball (under the cars' heads, above the floor)
+    const bo = n * STRIDE, bx = this.px(f[bo], f[bo + 1]), by = this.py(f[bo], f[bo + 1]), br = R_BALL * s;
+    this.roll += (this.svx(f[bo + 2], f[bo + 3]) / br) * dt * 0.8;
+    shadow(g, bx + br * 0.1, by + br * 0.28, br, br * 0.95);
+    put(g, 'ball', bx, by, br * 2.04, br * 2.04, this.roll);
     // cars (me on top)
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < n; i++) {
         if ((i === this.myIdx ? 1 : 0) !== pass) continue;
-        const o = i * STRIDE, p = this.ctx.players[i], t = this.team[i];
+        const o = i * STRIDE, me = i === this.myIdx;
         const x = this.px(f[o], f[o + 1]), y = this.py(f[o], f[o + 1]);
-        const ang = this.sang(i === this.myIdx ? this.myH : f[o + 4]);
-        this.drawCar(x, y, R_CAR * s, ang, t, p, i === this.myIdx, this.boosting[i] > 0 || (i === this.myIdx && this.boostLocal > 0));
-        if (i === this.myIdx) cooldownRing(g, x, y, R_CAR * s * 1.8, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / BOOST_CD);
+        this.drawCar(x, y, R_CAR * s, this.sang(me ? this.myH : f[o + 4]), this.team[i], this.ctx.players[i], me, this.boosting[i] > 0 || (me && this.boostLocal > 0), dt);
       }
     }
-    // ball
-    const bo = n * STRIDE, bx = this.px(f[bo], f[bo + 1]), by = this.py(f[bo], f[bo + 1]), br = R_BALL * s;
-    g.fillStyle = '#fff'; g.strokeStyle = '#1c1c28'; g.lineWidth = Math.max(2, br * 0.12);
-    g.beginPath(); g.arc(bx, by, br, 0, 6.2832); g.fill(); g.stroke();
-    g.fillStyle = '#1c1c28';
-    const rot = (f[bo] + f[bo + 1]) * 0.2;
-    g.beginPath(); for (let k = 0; k < 5; k++) { const a = rot + k * 1.2566; g.lineTo(bx + Math.cos(a) * br * 0.38, by + Math.sin(a) * br * 0.38); } g.closePath(); g.fill();
-    for (let k = 0; k < 5; k++) { const a = rot + 0.6283 + k * 1.2566; g.beginPath(); g.arc(bx + Math.cos(a) * br * 0.8, by + Math.sin(a) * br * 0.8, br * 0.14, 0, 6.2832); g.fill(); }
-
-    this.drawScoreboard(dt);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (this.left <= 5 && this.left > 0 && !this.inPause()) outlinedText(g, String(this.left), W / 2, H * 0.5, 64, 'rgba(255,255,255,.35)');
-    g.font = `16px ${FONT}`;
+    this.drawBanner(dt);
   }
 
-  private drawCar(x: number, y: number, r: number, ang: number, team: number, who: FigureLike, me: boolean, boost: boolean): void {
+  /** The car fills its collision circle (half length 1.2 r, half width .95 r); the player's head looks out of the roof. */
+  private drawCar(x: number, y: number, r: number, ang: number, team: number, who: FigureLike, me: boolean, boost: boolean, dt: number): void {
     const g = this.g;
+    if (me) cooldownRing(g, x, y, r * 1.45, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / BOOST_CD);
+    shadow(g, x + r * 0.08, y + r * 0.22, r * 1.12, r);
     g.save(); g.translate(x, y); g.rotate(ang);
-    if (boost) { g.fillStyle = 'rgba(255,170,40,.85)'; g.beginPath(); g.moveTo(-r * 1.1, -r * 0.5); g.lineTo(-r * (2.2 + 0.4 * Math.sin(this.time * 40)), 0); g.lineTo(-r * 1.1, r * 0.5); g.closePath(); g.fill(); }
-    if (me) { g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, r * 0.16); g.globalAlpha = 0.55 + 0.35 * Math.sin(this.time * 8); g.beginPath(); g.arc(0, 0, r * 1.5, 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
-    g.fillStyle = TEAM_COLORS[team]; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, r * 0.15);
-    g.beginPath(); g.roundRect(-r * 1.1, -r * 0.8, r * 2.2, r * 1.6, r * 0.45); g.fill(); g.stroke();
-    // stripes (team 0) / dots (team 1) so the team never relies on colour alone
-    g.fillStyle = 'rgba(255,255,255,.85)';
-    if (team === 0) { g.fillRect(-r * 0.15, -r * 0.8, r * 0.3, r * 1.6); } else { for (let k = -1; k <= 1; k += 2) { g.beginPath(); g.arc(k * r * 0.45, 0, r * 0.17, 0, 6.2832); g.fill(); } }
-    g.fillStyle = 'rgba(20,30,60,.8)'; g.fillRect(r * 0.55, -r * 0.6, r * 0.28, r * 1.2);   // windscreen = front
+    if (boost) {
+      put(g, 'flamme_s', -r * (1.75 + 0.12 * Math.sin(this.time * 40)), 0, r * 0.9, r * (1.2 + 0.25 * Math.sin(this.time * 33)), Math.PI / 2);
+      this.trail += dt; if (this.trail > 0.05 && !this.reduced) { this.trail = 0; this.scraps.burst(x - Math.cos(ang) * r * 1.6, y - Math.sin(ang) * r * 1.6, 1, ['#FFF9EE', '#FBE2BE'], 40, 0); }
+      g.scale(1.07, 0.95);
+    }
+    put(g, team === 0 ? 'auto_4' : 'auto_rot', 0, 0, r * 2.4, r * 1.95);
     g.restore();
-    if (r >= 8) drawFace(g, who, x, y, r * 1.05);
-    rim(g, x, y, 0, 0);
+    drawFace(g, who, x, y - r * 0.12, r * 1.15);
+    teamBadge(g, x + r * 0.85, y - r * 0.95, Math.max(4, r * 0.26), team, TEAM_COLORS[team]);
   }
 }

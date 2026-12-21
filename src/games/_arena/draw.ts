@@ -3,9 +3,11 @@ import { fitFont } from '../../core/text-fit';
 import { drawFigure } from '../../core/figure-canvas';
 import type { FigureLike } from '../../core/figure';
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+/** Display font for big words and numbers; missing signs fall back to the system font. */
+export const DISPLAY = `"Titan One", ${FONT}`;
 
 export function outlinedText(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, fill = '#fff', stroke = '#0b0320', maxWidth = 0): void {
-  if (maxWidth > 0) size = fitFont(g, text, maxWidth, size, 900, FONT); else g.font = `900 ${size}px ${FONT}`; g.lineJoin = 'round'; g.lineWidth = Math.max(3, size * 0.22);
+  if (maxWidth > 0) size = fitFont(g, text, maxWidth, size, 400, DISPLAY); else g.font = `400 ${size}px ${DISPLAY}`; g.lineJoin = 'round'; g.lineWidth = Math.max(3, size * 0.22);
   g.strokeStyle = stroke; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
 }
 
@@ -40,9 +42,9 @@ export function teamBadge(g: CanvasRenderingContext2D, x: number, y: number, s: 
 
 /** Cooldown ring around an avatar: green full circle when ready, yellow arc filling while recharging. */
 export function cooldownRing(g: CanvasRenderingContext2D, x: number, y: number, r: number, frac: number): void {
-  g.lineWidth = Math.max(3, r * 0.22); g.lineCap = 'round';
-  g.strokeStyle = 'rgba(11,3,32,.5)'; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.stroke();
-  g.strokeStyle = frac >= 1 ? '#7dff9a' : '#ffd23f';
+  g.lineWidth = Math.max(3, r * 0.13); g.lineCap = 'round';
+  g.strokeStyle = 'rgba(255,249,238,.75)'; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.stroke();
+  g.strokeStyle = frac >= 1 ? '#7FCF97' : '#F5C242';
   g.beginPath(); g.arc(x, y, r, -1.5708, -1.5708 + 6.2832 * Math.max(0.001, Math.min(1, frac))); g.stroke();
 }
 
@@ -66,4 +68,33 @@ export class Floats {
     }
     g.globalAlpha = 1;
   }
+}
+
+/** Little folded paper scraps (goals, hits, landings). Fixed pool, no allocation while playing. */
+export class Scraps {
+  private d = new Float32Array(120 * 7); private c: string[] = new Array(120).fill('#fff'); private k = 0;
+  burst(x: number, y: number, n: number, colors: readonly string[], speed = 160, up = 60): void {
+    for (let i = 0; i < n; i++) {
+      const o = this.k * 7, a = Math.random() * 6.2832, v = speed * (0.35 + Math.random() * 0.65);
+      this.d[o] = x; this.d[o + 1] = y; this.d[o + 2] = Math.cos(a) * v; this.d[o + 3] = Math.sin(a) * v - up; this.d[o + 4] = 0.6 + Math.random() * 0.6; this.d[o + 5] = Math.random() * 6; this.d[o + 6] = 3 + Math.random() * 4;
+      this.c[this.k] = colors[i % colors.length]; this.k = (this.k + 1) % 120;
+    }
+  }
+  /** Positions are in screen space; gravity in px/s². */
+  draw(g: CanvasRenderingContext2D, dt: number, gravity = 220): void {
+    const d = this.d;
+    for (let i = 0, o = 0; i < 120; i++, o += 7) {
+      if (d[o + 4] <= 0) continue;
+      d[o + 4] -= dt; d[o + 3] += gravity * dt; d[o] += d[o + 2] * dt; d[o + 1] += d[o + 3] * dt; d[o + 5] += dt * 7;
+      const s = d[o + 6], w = Math.cos(d[o + 5]) * s, h = s * 0.7; // turning paper: the width swings
+      g.globalAlpha = Math.max(0, Math.min(1, d[o + 4] * 3)); g.fillStyle = this.c[i];
+      g.beginPath(); g.moveTo(d[o] - w, d[o + 1] - h); g.lineTo(d[o] + w, d[o + 1] - h * 0.4); g.lineTo(d[o] + w * 0.6, d[o + 1] + h); g.lineTo(d[o] - w * 0.8, d[o + 1] + h * 0.5); g.closePath(); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+}
+export const PARTY = ['#F285A8', '#FFB46E', '#A8E6BC', '#B79BEA', '#A6DAF7', '#FFD95E'];
+/** Soft flat shadow under a thing standing on the floor. */
+export function shadow(g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {
+  g.fillStyle = 'rgba(80,50,30,.18)'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill();
 }

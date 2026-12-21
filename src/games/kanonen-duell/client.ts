@@ -5,7 +5,7 @@
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { drawFigure } from '../../core/figure-canvas';
-import { sprite } from '../../ui/floors';
+import { sprite, put, stand } from '../../ui/floors';
 import {
   A_MAX, A_MIN, HW, P_MAX, P_MIN, RH, ROWS, VMAX, groundTime, shellAt, towerX, windFor, wrap, ringLength, type DuelSnapshot,
 } from './logic';
@@ -273,7 +273,7 @@ export class DuelClient implements ClientGame {
         for (let k = 1; k <= 4; k++) { const tp = shellAt(mz, { a: sh[1], p: sh[2] }, sn.w, Math.max(0, t - k * 0.045)); g.globalAlpha = 0.5 - k * 0.1; g.fillStyle = '#fff'; g.beginPath(); g.arc(sx(tp.x), sy(tp.y), Math.max(1.5, 4 * s - k * 0.4), 0, 6.2832); g.fill(); }
         g.globalAlpha = 1;
         const p = shellAt(mz, { a: sh[1], p: sh[2] }, sn.w, t);
-        g.fillStyle = '#1a0b00'; g.strokeStyle = pl?.color ?? '#fff'; g.lineWidth = sh[0] === this.me ? 3 : 2;
+        g.fillStyle = '#75595F'; g.strokeStyle = pl?.color ?? '#fff'; g.lineWidth = sh[0] === this.me ? 3 : 2;
         g.beginPath(); g.arc(sx(p.x), sy(p.y), Math.max(4, 6 * s), 0, 6.2832); g.fill(); g.stroke();
         if (sh[0] === this.me) { g.fillStyle = '#fff'; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.fillText('▼', sx(p.x), sy(p.y) - 12); }
       });
@@ -302,6 +302,7 @@ export class DuelClient implements ClientGame {
     const mine = i === this.me;
     for (let r = 0; r < hp; r++) {
       const y = gy - (r + 1) * bh;
+      if (!this.hc && put(g, 'block_2', x, y + bh / 2, w * 1.06, bh * 1.04, 0, pl.color)) continue;
       g.fillStyle = pl.color; g.fillRect(x - w / 2, y, w, bh);
       g.fillStyle = r % 2 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.18)'; g.fillRect(x - w / 2, y, w, bh);
       this.pattern(g, i % 4, x - w / 2, y, w, bh);
@@ -313,16 +314,15 @@ export class DuelClient implements ClientGame {
       let ang = 70 + 8 * Math.sin(time * 1.3 + i);
       if (mine) ang = this.a; else if ((sn.ph === 2 || sn.ph === 3) && sn.sh) { const sh = sn.sh.find((q) => q[0] === i); if (sh) ang = sh[1]; }
       const rad = (ang * Math.PI) / 180, bl = Math.max(11, 24 * s);
-      g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(5, 9 * s); g.lineCap = 'round';
-      g.beginPath(); g.moveTo(x, top - 4 * s); g.lineTo(x + Math.cos(rad) * bl, top - 4 * s - Math.sin(rad) * bl); g.stroke(); g.lineCap = 'butt';
-      g.fillStyle = '#333'; g.beginPath(); g.arc(x, top - 2 * s, Math.max(6, 11 * s), Math.PI, 0); g.fill(); g.stroke();
+      put(g, 'rohr', x + Math.cos(rad) * bl * 0.4, top - 4 * s - Math.sin(rad) * bl * 0.4, bl * 1.6, 0, -rad + 0.09, pl.color);
+      g.fillStyle = '#75595F'; g.beginPath(); g.arc(x, top + 1, Math.max(6, 10 * s), Math.PI, 0); g.fill();
       // avatar + marks
       const ar = Math.max(11, 15 * s * 1.1), ay = top - bl - ar - 6;
       drawFigure(g, pl, x, ay, ar * 0.95);
       if (mine) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.fillText('DU', x, ay - ar - 6); g.fillText('▼', x, ay - ar + 2 + 0); }
       if (sn.ph === 1 && sn.k[i]) { g.fillStyle = '#2ee6a6'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.font = `900 16px ${FONT}`; g.strokeText('✔', x + ar + 6, ay - ar * 0.5); g.fillText('✔', x + ar + 6, ay - ar * 0.5); }
     } else {
-      g.fillStyle = '#0b0320aa'; g.font = `${Math.round(22 * Math.max(0.8, s * 1.4))}px ${FONT}`; g.textAlign = 'center'; g.fillText('💀', x, gy - 4);
+      stand(g, 'turm_k', x, gy + 3, Math.max(44, w * 1.8));
     }
   }
 

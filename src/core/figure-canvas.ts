@@ -1,6 +1,5 @@
-// Canvas drawing of the head-sticker figures. Face, shape and accessory sprites are small data-URI images, preloaded once.
-import { FACE_COUNT, figureOf, type FigureLike } from './figure';
-import { FACE_URLS } from './face-assets';
+// Canvas drawing of the head-sticker figures. The heads are small images, preloaded once.
+import { figureOf, type FigureLike } from './figure';
 import { AVATAR_COLORS } from './defaults';
 import { animalUrl } from './animal-assets';
 
@@ -11,28 +10,24 @@ function img(url: string): HTMLImageElement | null {
   if (!im) { im = new Image(); im.src = url; cache.set(url, im); }
   return im.complete && im.naturalWidth > 0 ? im : null;
 }
-const faceImg = (i: number) => img(FACE_URLS[i]);
 /** Start loading every sprite (so the first frame already has them). */
 export function preloadFaces(): void {
-  for (let a = 0; a < 6; a++) for (let c = 0; c < 6; c++) img(animalUrl(a, AVATAR_COLORS[c]));
-  for (let a = 0; a < 6; a++) for (let c = 0; c < 6; c++) img(animalUrl(a, AVATAR_COLORS[c]));
-  for (let i = 0; i < FACE_COUNT; i++) faceImg(i);
+  for (let a = 0; a < 6; a++) for (const c of AVATAR_COLORS) { img(animalUrl(a, c)); img(animalUrl(a, c, true)); }
 }
 preloadFaces();
 
-/** Only the face (for games that draw their own coloured disc). `w` = width in px, centred on x/y. */
-export function drawFace(g: CanvasRenderingContext2D, p: FigureLike, x: number, y: number, w: number): void {
-  const im = faceImg(figureOf(p).face);
+/** Only the head, without shadow (sits on vehicles, balloons, windows). `w` = width in px, centred on x/y. */
+export function drawFace(g: CanvasRenderingContext2D, p: FigureLike, x: number, y: number, w: number, side = false): void {
+  const im = img(animalUrl(figureOf(p).shape, p.color, side));
   if (!im || w < 6) return;
-  const h = w * (im.naturalHeight / im.naturalWidth);
-  g.drawImage(im, x - w / 2, y - h / 2, w, h);
+  const b = w * 1.3;
+  g.drawImage(im, x - b / 2, y - b / 2, b, b);
 }
 
 /** Origami animal of the player; the skin follows the player colour. */
 export function drawFigure(g: CanvasRenderingContext2D, p: FigureLike, x: number, y: number, r: number, color: string = p.color): void {
-  const fig = figureOf(p);
-  const im = img(animalUrl(fig.shape, color)); const box = r * 2.5;
+  const im = img(animalUrl(figureOf(p).shape, color)); const box = r * 2.5;
   if (!im) return;
-  g.save(); g.shadowColor = 'rgba(80,50,30,.35)'; g.shadowBlur = r * 0.15; g.shadowOffsetY = r * 0.08;
-  g.drawImage(im, x - box / 2, y - box / 2, box, box * (im.naturalHeight / im.naturalWidth)); g.restore();
+  g.fillStyle = 'rgba(80,50,30,.16)'; g.beginPath(); g.ellipse(x, y + r * 1.02, r * 0.85, r * 0.24, 0, 0, 6.2832); g.fill(); // soft contact shadow (much cheaper than shadowBlur)
+  g.drawImage(im, x - box / 2, y - box / 2, box, box);
 }

@@ -1,6 +1,6 @@
 // Local player profile (name/emoji/colour) – saved per device.
 import type { Profile } from './types';
-import { AVATAR_COLORS, AVATAR_EMOJIS } from './defaults';
+import { AVATAR_COLORS, AVATAR_EMOJIS, currentColor } from './defaults';
 import { loadJson, saveJson } from './storage';
 import { FACE_COUNT, FACE_EMOJIS, SHAPE_COUNT, figureOf, accOf } from './figure';
 
@@ -23,7 +23,7 @@ export function loadProfile(): Profile | null {
   if (!p || typeof p.name !== 'string' || !p.name) return null;
   const emoji = p.emoji || AVATAR_EMOJIS[0];
   const fig = figureOf({ emoji, color: p.color || AVATAR_COLORS[0], shape: p.shape, face: p.face }); // old saved profiles (emoji only) get a stable shape/face
-  const out: Profile = { name: cleanName(p.name), emoji: FACE_EMOJIS[fig.face], color: p.color || AVATAR_COLORS[0], shape: fig.shape, face: fig.face };
+  const out: Profile = { name: cleanName(p.name), emoji: FACE_EMOJIS[fig.face], color: p.color ? currentColor(p.color) : AVATAR_COLORS[0], shape: fig.shape, face: fig.face };
   if (accOf(p) >= 0) out.acc = accOf(p);
   if (p.hat) out.hat = p.hat; if (p.frame) out.frame = p.frame; if (p.fx) out.fx = p.fx;
   return out;

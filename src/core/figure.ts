@@ -4,8 +4,6 @@ import type { Profile } from './types';
 import { AVATAR_COLORS, AVATAR_EMOJIS } from './defaults';
 
 export const SHAPES = ['hase', 'fuchs', 'baer', 'katze', 'frosch', 'panda'] as const; // origami animals; the colour picks one of 6 skins
-/** Shapes 0..3 are drawn in CSS/canvas, the rest are artwork (see shape-assets.ts). */
-export const IMG_SHAPE_FROM = 99;
 export const SHAPE_COUNT = SHAPES.length;
 export const FACE_COUNT = 1;
 /** Optional accessories (ears, glasses, hats ...). They do not count for the unique shape+colour look. */

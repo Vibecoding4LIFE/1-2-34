@@ -2,6 +2,8 @@
  *  Full-canvas dark fills are skipped, so the origami scene behind the canvas shows through. */
 const INK = '#2B211C';
 const CREAM = '#FFF6E6';
+/** The official palette is used as it is, everything else is mapped onto pastel tones. */
+const OWN = new Set(['#f285a8', '#ffb46e', '#a8e6bc', '#b79bea', '#a6daf7', '#ffd95e', '#fff9ee', '#fbe2be', '#ebc993', '#d9b27c', '#7dbdf0', '#f58e84', '#7fcf97', '#f5c242', '#2b211c', '#75595f']);
 const cache = new Map<string, string>();
 
 function parse(c: string): [number, number, number, number] | null {
@@ -43,7 +45,7 @@ export function paper(c: string, role: 'fill' | 'stroke' | 'text' = 'fill'): str
   const key = role + c;
   const hit = cache.get(key); if (hit) return hit;
   let out = c;
-  const p = parse(c);
+  const p = OWN.has(c.toLowerCase()) ? null : parse(c);
   if (p) {
     const [r, g, b, a] = p;
     const [h, s, l] = hsl(r, g, b);
@@ -71,14 +73,16 @@ export function textColor(c: unknown): string | null {
 }
 
 const SKIP_FULL = Symbol('darkGradient');
+const SOLID = Symbol('opaqueGradient');
+const opaque = (c: unknown): boolean => { const p = typeof c === 'string' ? parse(c) : null; return !p || p[3] >= 0.9; };
 
 export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number, number]): CanvasRenderingContext2D {
   let fill: unknown = '#000';
   let stroke: unknown = '#000';
   const grad = (g: CanvasGradient): CanvasGradient => {
     const add = g.addColorStop.bind(g);
-    let sum = 0, n = 0;
-    g.addColorStop = (o: number, col: string) => { const q = parse(col); n++; sum += q ? hsl(q[0], q[1], q[2])[2] : 1; (g as unknown as Record<symbol, boolean>)[SKIP_FULL] = sum / n < 0.5; add(o, paper(col)); };
+    let sum = 0, n = 0, solid = true;
+    g.addColorStop = (o: number, col: string) => { const q = parse(col); n++; sum += q ? hsl(q[0], q[1], q[2])[2] : 1; (g as unknown as Record<symbol, boolean>)[SKIP_FULL] = sum / n < 0.5; solid &&= opaque(col); (g as unknown as Record<symbol, boolean>)[SOLID] = solid; add(o, paper(col)); };
     return g;
   };
   let pathArea = 0, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
@@ -98,6 +102,8 @@ export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number,
           const [cw0, ch0] = size();
           if (!full(w, h) && w * h * det(t)[0] * det(t)[1] > cw0 * ch0 * 0.1 && isDark(fill)) { const old = t.fillStyle; t.fillStyle = 'rgba(255,246,230,.72)'; t.fillRect(x, y, w, h); t.fillStyle = old; return; }
           if (full(w, h) && (isDark(fill) || dg)) { // dark background: let the origami scene through under a soft cream veil
+            // an opaque background starts a new frame: wipe the old one, otherwise moving things leave trails under the thin veil
+            if (dg ? (fill as unknown as Record<symbol, boolean>)[SOLID] : opaque(fill)) { t.save(); t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, cw0, ch0); t.restore(); }
             const old = t.fillStyle; t.fillStyle = 'rgba(255,241,220,.38)'; t.fillRect(x, y, w, h); t.fillStyle = old; return;
           }
           t.fillRect(x, y, w, h);

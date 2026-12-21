@@ -11,8 +11,8 @@ import { applyInput, newSlot, takeA, type InputSlot } from '../_arena/input';
 import { qi, qAngle, dqAngle, POS_Q, VEL_Q } from '../_arena/codec';
 import { assignTeams, buildRink, goalAt, G_BALL, G_PLAYER, PAUSE, rinkFor, TeamMatch, type RinkSpec } from '../_arena/team-match';
 
-export const R_CAR = 1.6;
-export const R_BALL = 2.4;
+export const R_CAR = 2;
+export const R_BALL = 2.2;
 export const TURN = 4.6;          // rad/s
 export const ACCEL = 30;
 export const MAX_V = 16;
@@ -73,7 +73,7 @@ export class FussballGame {
   tick = 0;
   private bots: Bot[] = [];
   private brng: Rng;
-  private still = 0;
+  private still = 0; private ax = 0; private ay = 0;
 
   constructor(readonly ids: string[], teams: number[], durationSec: number, _speed: number, seed: number) {
     this.n = ids.length; this.team = teams;
@@ -133,7 +133,9 @@ export class FussballGame {
     w.advance(dt);
     const g = goalAt(w.x[b], w.y[b], this.rink);
     if (g >= 0) { m.goal(g, this.lastTouch); return; }
-    if (Math.hypot(w.vx[b], w.vy[b]) < 0.6) { this.still += dt; if (this.still > 5) { w.vx[b] = (w.x[b] > 0 ? -1 : 1) * 6; w.vy[b] = (w.y[b] > 0 ? -1 : 1) * 4; this.still = 0; } } else this.still = 0;
+    // ball wedged between cars and the boards (it has hardly moved for a while): it hops back towards the middle
+    if (Math.hypot(w.x[b] - this.ax, w.y[b] - this.ay) > 3) { this.ax = w.x[b]; this.ay = w.y[b]; this.still = 0; }
+    else if ((this.still += dt) > 3) { const l = Math.hypot(w.x[b], w.y[b]); if (l > 6) { w.vx[b] = (-w.x[b] / l) * 24; w.vy[b] = (-w.y[b] / l) * 24; } this.still = 0; }
     m.tick(dt);
   }
 
@@ -184,15 +186,18 @@ export class FussballGame {
     const noise = (this.brng.next() - 0.5) * (diff === 1 ? 0.9 : diff === 2 ? 0.35 : 0.1);
     let tx: number, ty: number;
     if (rank === 0 || (mates > 2 && rank === 1 && diff === 3 && myD < 18)) {
-      const gx = goalX - bx, gy = -by * 0.6, gl = Math.hypot(gx, gy) || 1;
+      // push direction: at the goal, but along the boards when the ball lies against them (nobody fits behind it there)
+      const onSide = Math.abs(by) > r.H - 4.5, onEnd = (goalX - bx) * dir < 5 && Math.abs(by) > r.goalW / 2;
+      const gx = onEnd ? 0 : goalX - bx, gy = onEnd ? -by : onSide ? 0 : -by * 0.8, gl = Math.hypot(gx, gy) || 1;
       const ux = gx / gl, uy = gy / gl;
       const behind = (x - bx) * ux + (y - by) * uy < -1;
-      if (behind || myD < 7) { tx = bx; ty = by; }
+      if (behind || myD < 4.6) { tx = bx; ty = by; }
       else { tx = Math.max(-r.L + 3, Math.min(r.L - 3, bx - ux * 6)); ty = Math.max(-r.H + 3, Math.min(r.H - 3, by - uy * 6)); }
     } else {
       const ownX = -dir * r.L;
-      const depth = rank >= mates ? 0.2 : 0.5;
-      tx = ownX + dir * r.L * depth * 2 + (bx - ownX) * 0.15; ty = by * (rank >= mates ? 0.4 : 0.7);
+      // everybody else keeps a place of their own: the last one guards the goal, the others spread out in lanes behind the ball
+      if (rank >= mates) { tx = ownX + dir * r.L * 0.25; ty = by * 0.4; }
+      else { const lane = mates > 1 ? ((rank - 0.5) / (mates - 1)) * 2 - 1 : 0; tx = ownX + (bx - ownX) * (rank % 2 ? 0.7 : 0.45); ty = lane * r.H * 0.75; }
     }
     const dx = tx - x, dy = ty - y, l = Math.hypot(dx, dy) || 1;
     const c = Math.cos(noise), s = Math.sin(noise);

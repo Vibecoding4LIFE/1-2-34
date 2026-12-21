@@ -1,7 +1,7 @@
-// Origami animals: av<animal 1..6>_<skin 0..5>.png (six animals x six skins).
-import { AVATAR_COLORS } from './defaults';
-const files = import.meta.glob('../assets/origami/av*_*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-export function animalUrl(shape: number, color: string): string {
-  const ci = Math.max(0, AVATAR_COLORS.findIndex((c) => c.toLowerCase() === color.toLowerCase()));
-  return files[`../assets/origami/av${(shape % 6) + 1}_${ci % 6}.png`] ?? '';
+// Origami heads: k<animal 0..5>_<colour 0..5> from the front, s… turned to the right (six animals x six player colours).
+import { AVATAR_COLORS, currentColor } from './defaults';
+const files = import.meta.glob('../assets/origami/kopf/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+export const colorIndex = (color: string): number => Math.max(0, AVATAR_COLORS.indexOf(currentColor(color)));
+export function animalUrl(shape: number, color: string, side = false): string {
+  return files[`../assets/origami/kopf/${side ? 's' : 'k'}${shape % 6}_${colorIndex(color)}.webp`] ?? '';
 }

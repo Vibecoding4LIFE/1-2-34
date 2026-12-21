@@ -3,8 +3,9 @@
 
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
-import { FONT, Floats, avatar, outlinedText } from '../_arena/draw';
-import { sprite } from '../../ui/floors';
+import { FONT, Floats, avatar, outlinedText, shadow } from '../_arena/draw';
+import { preload, put, sprite, stand } from '../../ui/floors';
+import { drawRunner, preloadRunner } from '../../ui/runner';
 import {
   ACT_JUMP, ACT_SLIDE, DT, HZ, INVULN_T, MIN_ACTION_GAP, STUMBLE_T, baseSpeed, cfgFor, cloneSim, makeObstacles, newSim, simSpeed, stepSim,
   type Cfg, type Obstacle, type Sim,
@@ -59,6 +60,7 @@ export class RunClient implements ClientGame {
     el.appendChild(this.root);
     const cv = ctx.createCanvas(this.root);
     this.g = cv.ctx; this.cw = cv.width; this.ch = cv.height; this.resizeCanvas = cv.resize;
+    preloadRunner(); preload('stein', 'stamm', 'haenge', 'krokodil', 'busch_l', 'farn', 'blume');
     if (!ctx.isSpectator) {
       const c = cv.canvas;
       let pid = -1, sx = 0, sy = 0, slid = false;
@@ -137,7 +139,7 @@ export class RunClient implements ClientGame {
     const a = this.ctx.audio;
     a.sfx('hit', { volume: 0.7 }); a.sfx('buzz', { volume: 0.25, pitch: 0.8 }); this.ctx.haptics([40, 30, 70]);
     this.shake = this.reduced ? 0 : 0.35; this.msgT = 1;
-    this.dust(this.sim.x, this.sim.y, this.reduced ? 4 : 14, '#ffd23f');
+    this.dust(this.sim.x, this.sim.y, this.reduced ? 4 : 14, '#F5C242');
   }
 
   private flush(force = false): void {
@@ -165,7 +167,7 @@ export class RunClient implements ClientGame {
   }
 
   // ------------------------------------------------------------------ rendering
-  private dust(x: number, y: number, n: number, c = 'rgba(255,255,255,.7)'): void {
+  private dust(x: number, y: number, n: number, c = 'rgba(255,249,238,.85)'): void {
     for (let k = 0; k < n && this.parts.length < 90; k++) this.parts.push({ x, y, vx: -1.5 + Math.random() * 3, vy: 1 + Math.random() * 2.5, life: 0.4 + Math.random() * 0.3, c, r: 0.08 + Math.random() * 0.1 });
   }
 
@@ -213,39 +215,24 @@ export class RunClient implements ClientGame {
     const grd = g.createLinearGradient(0, 0, 0, gy);
     grd.addColorStop(0, '#0b4d3a'); grd.addColorStop(0.55, '#2f9d5a'); grd.addColorStop(1, '#b4e86a');
     g.fillStyle = grd; g.fillRect(0, 0, W, H);
-    // sun glow
-    g.fillStyle = 'rgba(255,240,150,.25)'; g.beginPath(); g.arc(W * 0.78, gy * 0.35, Math.min(W, gy) * 0.2, 0, 7); g.fill();
-    // far hills
-    g.fillStyle = '#1d6b45';
-    g.beginPath(); g.moveTo(0, gy);
-    for (let x = 0; x <= W + 40; x += 40) g.lineTo(x, gy - scale * (1.8 + 1.4 * Math.abs(((x + camX * scale * 0.08) % 330) / 165 - 1)));
-    g.lineTo(W, gy); g.fill();
-    // tree layers (parallax)
+    // one calm far layer behind a light haze, one low layer right behind the path: whatever you must react to stands out
     for (let layer = 0; layer < (this.lowQ ? 1 : 2); layer++) {
-      const f = layer === 0 ? 0.2 : 0.5, sp = layer === 0 ? 5.5 : 8.5;
+      const f = layer === 0 ? 0.2 : 0.55, sp = layer === 0 ? 4.2 : 6.5;
       const off = camX * f, first = Math.floor((off - px / scale) / sp) - 1;
       for (let i = first; i < first + W / (sp * scale) + 4; i++) {
         const h = ((i * 2654435761) >>> 0) / 4294967296, x = px + (i * sp - off) * scale + h * sp * scale * 0.5;
-        const th = scale * (layer === 0 ? 3.2 : 4.4) * (0.7 + h * 0.6);
-        const tree = sprite(layer === 0 ? (h > 0.5 ? 'dsch_02_baum_gross' : 'dsch_01_baum_klein') : (h > 0.5 ? 'dsch_01_baum_klein' : 'dsch_03_busch'));
-        if (tree) { const tw = th * (tree.naturalWidth / tree.naturalHeight); g.globalAlpha = layer === 0 ? 0.7 : 1; g.drawImage(tree, x - tw / 2, gy - th, tw, th); g.globalAlpha = 1; }
-        else { g.fillStyle = '#7DB07A'; g.beginPath(); g.ellipse(x, gy - th * 0.78, scale * (0.9 + h * 0.5), th * 0.38, 0, 0, 7); g.fill(); }
+        if (layer === 0) { const t = sprite(h > 0.5 ? 'dsch_02_baum_gross' : 'dsch_01_baum_klein'); if (t) { const th = scale * (3 + h * 1.4); g.globalAlpha = 0.5; g.drawImage(t, x - (th * t.naturalWidth) / t.naturalHeight / 2, gy - th, (th * t.naturalWidth) / t.naturalHeight, th); g.globalAlpha = 1; } }
+        else { g.globalAlpha = 0.8; stand(g, h > 0.6 ? 'busch_l' : h > 0.25 ? 'farn' : 'blume', x, gy + 3, scale * (0.8 + h * 0.4)); g.globalAlpha = 1; }
       }
-    }
-    // hanging vines at the top
-    g.strokeStyle = 'rgba(10,60,30,.7)'; g.lineWidth = Math.max(2, scale * 0.07);
-    const v0 = Math.floor((camX * 0.9 - px / scale) / 3.1) - 1;
-    for (let i = v0; i < v0 + W / (3.1 * scale) + 4; i++) {
-      const h = ((i * 40503) >>> 0) % 1000 / 1000, x = px + (i * 3.1 - camX * 0.9) * scale, len = scale * (0.8 + h * 2.2);
-      g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + Math.sin(this.time * 1.5 + i) * 5 * (this.reduced ? 0 : 1), len * 0.5, x, len); g.stroke();
+      if (layer === 0) { const hz = g.createLinearGradient(0, gy - scale * 3, 0, gy); hz.addColorStop(0, 'rgba(255,249,238,0)'); hz.addColorStop(1, 'rgba(255,249,238,.6)'); g.fillStyle = hz; g.fillRect(0, gy - scale * 3, W, scale * 3); }
     }
   }
 
   private drawGround(g: CanvasRenderingContext2D, W: number, H: number, gy: number, scale: number, camX: number, X: (m: number) => number): void {
-    g.fillStyle = '#6b4a24'; g.fillRect(0, gy, W, H - gy);
-    g.fillStyle = '#4fae3a'; g.fillRect(0, gy, W, Math.max(6, scale * 0.28));
-    g.fillStyle = 'rgba(0,0,0,.14)';
-    for (let m = Math.floor(camX / 1.7) * 1.7 - 8; m < camX + W / scale; m += 1.7) { const h = ((Math.floor(m / 1.7) * 2246822519) >>> 0) / 4294967296; g.fillRect(X(m), gy + scale * (0.45 + h * 1.4), scale * 0.5, scale * 0.14); }
+    const edge = Math.max(8, scale * 0.26), fold = scale * 1.7;
+    g.fillStyle = '#D9B27C'; g.fillRect(0, gy, W, H - gy);
+    for (let m = Math.floor(camX / 3.4) * 3.4 - 6.8; m < camX + W / scale; m += 3.4) { const x = X(m); g.fillStyle = 'rgba(255,249,238,.16)'; g.beginPath(); g.moveTo(x, H); g.lineTo(x + fold * 0.7, gy); g.lineTo(x + fold * 1.4, H); g.fill(); }
+    g.fillStyle = '#7FCF97'; g.fillRect(0, gy, W, edge); g.fillStyle = '#A8E6BC'; g.fillRect(0, gy, W, edge * 0.45);
     // pits cut the ground
     for (const o of this.obs) {
       if (o.type !== 2) continue;
@@ -254,12 +241,9 @@ export class RunClient implements ClientGame {
       const water = sprite('dsch_04_wasser');
       if (water) g.drawImage(water, x0, gy, x1 - x0, H - gy);
       else { g.fillStyle = '#9CCBF0'; g.fillRect(x0, gy, x1 - x0, H - gy); }
-      g.fillStyle = 'rgba(255,255,255,.35)';
-      for (let k = 0; k < 3; k++) g.fillRect(x0 + ((this.time * 20 + k * 40) % Math.max(10, x1 - x0)), gy + scale * 0.25, scale * 0.35, 3);
-      g.font = `${Math.round(scale * 0.8)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
-      g.fillText('🐊', (x0 + x1) / 2, gy + scale * 0.62 + Math.sin(this.time * 4 + o.x) * 2);
-      // grass lips
-      g.fillStyle = '#3a8a2c'; g.fillRect(x0 - 3, gy, 6, scale * 0.28); g.fillRect(x1 - 3, gy, 6, scale * 0.28);
+      const cw = Math.min((x1 - x0) * 0.8, scale * 1.5);
+      put(g, 'krokodil', (x0 + x1) / 2, gy + scale * 0.62 + (this.reduced ? 0 : Math.sin(this.time * 3 + o.x) * 3), cw);
+      g.fillStyle = '#7FCF97'; g.fillRect(x0 - 4, gy, 5, scale * 0.4); g.fillRect(x1 - 1, gy, 5, scale * 0.4);
     }
   }
 
@@ -269,22 +253,16 @@ export class RunClient implements ClientGame {
     for (const o of this.obs) {
       const x0 = X(o.x), w = o.w * scale;
       if (x0 + w < -20 || x0 > W + 20) continue;
+      // pictures are drawn exactly over the collision box: STONE_H high, the hanging trunk ends at head height of a slide
       if (o.type === 0) {
-        const h = scale * 1.0;
-        g.fillStyle = '#8c8c9a'; g.strokeStyle = '#1a1030'; g.lineWidth = Math.max(2, scale * 0.07);
-        g.beginPath(); g.moveTo(x0, gy); g.quadraticCurveTo(x0 - 2, gy - h * 0.9, x0 + w * 0.3, gy - h); g.quadraticCurveTo(x0 + w * 0.85, gy - h * 1.05, x0 + w, gy - h * 0.2); g.lineTo(x0 + w, gy); g.closePath(); g.fill(); g.stroke();
-        g.fillStyle = '#5faf4a'; g.beginPath(); g.ellipse(x0 + w * 0.35, gy - h * 0.92, w * 0.3, h * 0.1, -0.2, 0, 7); g.fill();
-        g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(x0 + w * 0.5, gy - h * 0.7); g.lineTo(x0 + w * 0.6, gy - h * 0.35); g.stroke();
+        shadow(g, x0 + w / 2, gy + 4, w * 0.65, 5);
+        const h = scale * 0.98;
+        stand(g, o.w > 1.15 || Math.floor(o.x * 7) % 3 === 0 ? 'stamm' : 'stein', x0 + w / 2, gy + 3, Math.max(w * 1.12, scale * 0.95), h);
       } else if (o.type === 1) {
-        const top = gy - scale * 1.55, bot = gy - scale * 0.9;
-        g.strokeStyle = '#1f6b2c'; g.lineWidth = Math.max(2, scale * 0.07);
-        for (const fx of [0.15, 0.85]) { g.beginPath(); g.moveTo(x0 + w * fx, 0); g.lineTo(x0 + w * fx, top + 4); g.stroke(); }
-        g.fillStyle = '#8a5a2b'; g.strokeStyle = '#1a1030'; g.lineWidth = Math.max(2, scale * 0.07);
-        g.beginPath(); g.roundRect(x0 - scale * 0.1, top, w + scale * 0.2, bot - top, scale * 0.18); g.fill(); g.stroke();
-        g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x0 + (w * k) / 4, top + 3); g.lineTo(x0 + (w * k) / 4, bot - 3); g.stroke(); }
-        g.fillStyle = '#ffd23f'; g.font = `900 ${Math.round(scale * 0.45)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('⬇', x0 + w / 2, (top + bot) / 2 + 1);
-        g.fillStyle = '#3fbf4a'; g.beginPath(); g.ellipse(x0 - 2, top + 2, scale * 0.28, scale * 0.14, 0.5, 0, 7); g.ellipse(x0 + w + 2, top + 2, scale * 0.28, scale * 0.14, -0.5, 0, 7); g.fill();
+        const bw = w + scale * 0.5, bot = gy - scale * 0.9, im = sprite('haenge'), bh = im ? bw * (im.naturalHeight / im.naturalWidth) : scale;
+        g.strokeStyle = '#6FB58B'; g.lineWidth = Math.max(3, bw * 0.05); g.beginPath(); for (const fx of [0.215, 0.79]) { g.moveTo(x0 + w / 2 + bw * (fx - 0.5), 0); g.lineTo(x0 + w / 2 + bw * (fx - 0.5), bot - bh + 3); } g.stroke();
+        stand(g, 'haenge', x0 + w / 2, bot, bw);
+        g.fillStyle = '#FFF9EE'; g.beginPath(); const ax = x0 + w / 2, ay = bot - bh * 0.24, as = scale * 0.13; g.moveTo(ax - as, ay - as * 0.7); g.lineTo(ax + as, ay - as * 0.7); g.lineTo(ax, ay + as); g.fill();
       } else if (hc) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.strokeRect(x0, gy, w, 4); }
     }
   }
@@ -297,11 +275,10 @@ export class RunClient implements ClientGame {
       if (i === this.myIdx || !gh.init) continue;
       const v = baseSpeed(this.cfg, this.time) * (gh.stumble ? 0.6 : 1);
       const d = gh.err * Math.min(1, dt * 5); gh.err -= d; gh.x += v * dt + d;
-      const x = X(gh.x), bob = Math.abs(Math.sin(this.time * 12 + i)) * scale * 0.12 * (this.reduced ? 0 : 1);
+      const x = X(gh.x);
       if (x < -scale || x > W + scale) { (x < 0 ? left : right).push(i); continue; }
-      const r = scale * 0.42;
-      avatar(g, x, gy - r - bob, r, pl[i].color, i % 4, pl[i], false, this.time, 0.4);
-      if (gh.stumble) { g.font = `${Math.round(scale * 0.4)}px ${FONT}`; g.textAlign = 'center'; g.fillText('💫', x, gy - r * 2.4 - bob); }
+      g.globalAlpha = 0.45; drawRunner(g, pl[i], x, gy + 2, scale * 0.85, 'run', gh.x / 2.6); g.globalAlpha = 1;
+      if (gh.stumble) { g.font = `${Math.round(scale * 0.4)}px ${FONT}`; g.textAlign = 'center'; g.fillText('💫', x, gy - scale * 1.6); }
     }
     void sm;
     // off-screen markers: nearest few ahead and behind
@@ -320,23 +297,16 @@ export class RunClient implements ClientGame {
   private drawMe(g: CanvasRenderingContext2D, px: number, gy: number, scale: number): void {
     if (this.myIdx < 0) return;
     const sm = this.sim, me = this.ctx.players[this.myIdx];
-    const r = scale * 0.5, sliding = sm.slide > 0 && sm.y < 0.3;
-    const flick = sm.inv > 0 && !this.reduced && Math.floor(this.time * 14) % 2 === 0;
-    const bob = sm.y <= 0 && !sliding ? Math.abs(Math.sin(this.time * 14)) * scale * 0.1 * (sm.stumble > 0 ? 0.4 : 1) : 0;
-    const cy = gy - r - sm.y * scale - bob;
+    const u = scale * 0.98, sliding = sm.slide > 0 && sm.y < 0.3, y = gy + 2 - sm.y * scale;
+    shadow(g, px, gy + 4, scale * 0.42 * (1 - Math.min(0.5, sm.y * 0.2)), 5);
     g.save();
-    g.globalAlpha = flick ? 0.45 : 1;
-    if (sliding) { g.translate(px, gy - r * 0.62); g.scale(1.45, 0.62); avatar(g, 0, 0, r, me.color, this.myIdx % 4, me, true, this.time); }
-    else {
-      g.translate(px, cy); if (sm.stumble > 0 && !this.reduced) g.rotate(Math.sin(this.time * 18) * 0.25 * (sm.stumble / STUMBLE_T));
-      const stretch = sm.y > 0 ? 1 + Math.min(0.18, Math.abs(sm.vy) * 0.015) : 1;
-      g.scale(1 / Math.sqrt(stretch), stretch);
-      avatar(g, 0, 0, r, me.color, this.myIdx % 4, me, true, this.time);
-    }
+    if (sm.inv > 0 && !this.reduced && Math.floor(this.time * 14) % 2 === 0) g.globalAlpha = 0.45;
+    g.translate(px, y);
+    if (sm.stumble > 0 && !this.reduced) g.rotate(Math.sin(this.time * 18) * 0.2 * (sm.stumble / STUMBLE_T));
+    else if (sm.y > 0 && !this.reduced) { g.rotate(Math.max(-0.16, Math.min(0.16, -sm.vy * 0.018))); const st = 1 + Math.min(0.08, Math.abs(sm.vy) * 0.008); g.scale(1 / st, st); }
+    drawRunner(g, me, 0, 0, u, sliding ? 'slide' : sm.y > 0 ? 'air' : 'run', sm.x / 2.6);
     g.restore();
-    if (sm.stumble > 0 && sm.inv > INVULN_T - 0.6) { g.font = `${Math.round(scale * 0.5)}px ${FONT}`; g.textAlign = 'center'; g.fillText('💫', px, cy - r * 1.6); }
-    // soft shadow
-    g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px, gy + 3, r * (1 - Math.min(0.5, sm.y * 0.2)), 4, 0, 0, 7); g.fill();
+    if (sm.stumble > 0 && sm.inv > INVULN_T - 0.6) { g.font = `${Math.round(scale * 0.5)}px ${FONT}`; g.textAlign = 'center'; g.fillText('💫', px, y - scale * 1.75); }
   }
 
   private drawHud(g: CanvasRenderingContext2D, W: number, H: number, gy: number, scale: number): void {

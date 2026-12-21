@@ -24,12 +24,12 @@ export function widgetsFor(layout: ControlLayout): WidgetDef[] {
   return out;
 }
 
-const BTN_SPOTS: [number, number][] = [[0.86, 0.8], [0.7, 0.84], [0.8, 0.6], [0.64, 0.66], [0.9, 0.52], [0.55, 0.8]];
+const BTN_SPOTS: [number, number][] = [[0.925, 0.79], [0.81, 0.84], [0.925, 0.5], [0.695, 0.85], [0.81, 0.55], [0.58, 0.85]];
 
 /** Default centre of a widget in normalised (0..1) screen coordinates; mirrored when left-handed. */
 export function defaultPosition(layout: ControlLayout, id: string, leftHanded: boolean): { x: number; y: number } {
   const ws = widgetsFor(layout);
-  let p = { x: 0.17, y: 0.76 };
+  let p = { x: 0.088, y: 0.77 };
   if (id !== 'stick') {
     const bi = Math.max(0, ws.filter((w) => w.kind === 'button').findIndex((w) => w.id === id));
     const [x, y] = BTN_SPOTS[bi % BTN_SPOTS.length];

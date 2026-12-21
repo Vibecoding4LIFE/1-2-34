@@ -7,7 +7,7 @@ import { mountControls, type Controls } from '../../input';
 import { balloonValue } from './logic';
 import { drawFace } from '../../core/figure-canvas';
 import type { FigureLike } from '../../core/figure';
-import { sprite } from '../../ui/floors';
+import { sprite, tinted } from '../../ui/floors';
 
 interface Pl { banked: number; n: number; bid: number; strain: number; bursts: number }
 interface Part { x: number; y: number; vx: number; vy: number; r: number; vr: number; life: number; max: number; c: string; w: number; h: number }
@@ -401,24 +401,11 @@ export class BalloonClient implements ClientGame {
     // string
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = big ? 3 : 1.5; g.beginPath(); g.moveTo(0, ry + r * 0.12);
     g.quadraticCurveTo(r * 0.35 * Math.sin(ph * 1.3), ry + r * 0.5, 0, ry + r * (big ? 0.95 : 0.7)); g.stroke();
-    // body
-    const grad = g.createRadialGradient(-rx * 0.35, -ry * 0.4, r * 0.1, 0, 0, ry * 1.1);
-    grad.addColorStop(0, shade(color, strain ? 0.75 : 0.55)); grad.addColorStop(0.55, strain ? shade(color, 0.35) : color); grad.addColorStop(1, shade(color, -0.35));
-    g.fillStyle = grad; g.strokeStyle = '#0b0320'; g.lineWidth = big ? 5 : 2.5;
-    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
-    // pattern
-    g.save(); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.clip();
-    g.fillStyle = 'rgba(255,255,255,.28)';
-    const pat = style % 3;
-    if (pat === 1) for (let k = -3; k <= 3; k += 2) g.fillRect(k * rx * 0.28 - rx * 0.1, -ry, rx * 0.2, ry * 2);
-    else if (pat === 2) for (let a = 0; a < 6; a++) { g.beginPath(); g.arc(Math.cos(a * 1.05) * rx * 0.55, Math.sin(a * 2.1) * ry * 0.55, rx * 0.14, 0, 7); g.fill(); }
-    g.restore();
-    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.stroke();
-    // knot
-    g.fillStyle = shade(color, -0.3); g.beginPath(); g.moveTo(0, ry - 1); g.lineTo(-r * 0.14, ry + r * 0.15); g.lineTo(r * 0.14, ry + r * 0.15); g.closePath(); g.fill(); g.stroke();
-    // shine
-    g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(-rx * 0.4, -ry * 0.45, rx * 0.12, ry * 0.2, -0.5, 0, Math.PI * 2); g.fill();
-    if (who && (big ? r > 30 : r >= 12)) drawFace(g, who, 0, big ? ry * 0.52 : 1, r * (big ? 0.55 : 0.85));
+    const im = tinted('ballon', color); // the picture ends with its knot, the player's head is the second cue besides the colour
+    if (im) g.drawImage(im, -rx * 1.02, -ry, rx * 2.04, ry * 2.16);
+    else { g.fillStyle = color; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill(); }
+    if (strain) { g.strokeStyle = 'rgba(245,142,132,.9)'; g.lineWidth = Math.max(2, r * 0.04); g.beginPath(); g.ellipse(0, 0, rx * 1.05, ry * 1.04, 0, 0, Math.PI * 2); g.stroke(); }
+    if (who && (big ? r > 30 : r >= 12)) drawFace(g, who, 0, big ? 0 : 1, r * (big ? 0.62 : 0.9));
     g.restore();
   }
 

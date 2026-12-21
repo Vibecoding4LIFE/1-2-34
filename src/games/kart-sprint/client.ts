@@ -5,15 +5,16 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createRng } from '../../core/rng';
 import { OVERLAY } from '../../core/ranking';
 import { mountControls, type Controls } from '../../input';
-import { FONT, outlinedText } from '../_arena/draw';
+import { FONT, outlinedText, shadow } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
 import { MAX_SPEED, SPIN_T, ITEM_NAMES, makeBoxes, newBody, speedFactor, stepBody, type Body } from './logic';
 import { GRASS, TRACKS, buildTrack, pointAt, type Track } from './tracks';
 import { drawFace } from '../../core/figure-canvas';
-import { sprite } from '../../ui/floors';
+import { colorIndex } from '../../core/animal-assets';
+import { preload, put, sprite } from '../../ui/floors';
 
 const STRIDE = 7;   // x, y, vx, vy, angle, flags, d
-const ROAD = ['#3c3f50', '#4a4036', '#5f7a96'];
+const ROAD = ['#3c3f50', '#4a4036', '#5f7a96']; // high contrast mode
 const ITEM_EMOJI = ['', '🚀', '🍌', '🛡️'];
 const SPARK = ['', '#66ccff', '#ffaa33', '#cc66ff'];
 const wrapPi = (a: number): number => { a %= 6.283185307179586; return a > Math.PI ? a - 6.283185307179586 : a < -Math.PI ? a + 6.283185307179586 : a; };
@@ -90,6 +91,7 @@ export class KartClient implements ClientGame {
     el.appendChild(this.root);
     const cv = ctx.createCanvas(this.root);
     this.cv = cv.canvas; this.g = cv.ctx; this.cw = cv.width; this.ch = cv.height; this.resizeCanvas = cv.resize;
+    preload('kiste', 'banane', 'flamme_s', ...ctx.players.map((p) => `kart_${colorIndex(p.color)}`));
     if (!ctx.isSpectator) {
       this.controls = mountControls(el, ctx, ctx_meta_controls, {
         onStick: (x) => { this.steer = Math.round(Math.max(-1, Math.min(1, x)) * 4) / 4; },
@@ -111,7 +113,7 @@ export class KartClient implements ClientGame {
       const x = tr.min[0] - 420 + rng.next() * (tr.max[0] - tr.min[0] + 840), y = tr.min[1] - 420 + rng.next() * (tr.max[1] - tr.min[1] + 840);
       let ok = true;
       for (let i = 0; i < tr.n; i += 2) if (Math.hypot(tr.x[i] - x, tr.y[i] - y) < lim) { ok = false; break; }
-      if (ok) out.push({ x, y, e: rng.pick(tr.def.decor), s: 34 + rng.next() * 30 });
+      if (ok) out.push({ x, y, e: rng.pick(tr.def.decor), s: 30 + rng.next() * 26 });
     }
   }
 
@@ -198,7 +200,7 @@ export class KartClient implements ClientGame {
     if (!this.camInit) { this.camX = tx; this.camY = ty; this.camInit = true; }
     const k = Math.min(1, dt * 6);
     this.camX += (tx - this.camX) * k; this.camY += (ty - this.camY) * k;
-    const z = Math.max(0.42, Math.min(1.5, Math.min(W, H) / 450)) * (1 - 0.14 * Math.min(1, fv / (MAX_SPEED * 1.4)));
+    const z = Math.max(0.42, Math.min(1.5, Math.min(W, H) / 330)) * (1 - 0.14 * Math.min(1, fv / (MAX_SPEED * 1.4)));
     const ox = W / 2, oy = H * 0.46;
     const d = this.cv.width / W;
     g.setTransform(d, 0, 0, d, 0, 0);
@@ -257,22 +259,22 @@ export class KartClient implements ClientGame {
     // decor first (below the track)
     for (const d of this.decor) {
       if (d.x < vx0 || d.x > vx1 || d.y < vy0 || d.y > vy1) continue;
-      g.font = `${d.s}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
-      g.fillText(d.e, d.x, d.y);
+      shadow(g, d.x + d.s * 0.12, d.y + d.s * 0.2, d.s * 0.95, d.s * 0.85);
+      put(g, d.e, d.x, d.y, d.s * 2);
     }
     g.setLineDash([]);
-    g.strokeStyle = '#BF9355'; g.lineWidth = 2 * (tr.hw + GRASS + 16); g.stroke(this.path);              // barrier base
-    g.strokeStyle = this.hc ? '#fff' : '#F1D6A8'; g.lineWidth = 2 * (tr.hw + GRASS + 16); g.setLineDash([22, 26]); g.stroke(this.path); g.setLineDash([]);
+    g.strokeStyle = '#D9B27C'; g.lineWidth = 2 * (tr.hw + GRASS + 16); g.stroke(this.path);              // barrier base
+    g.strokeStyle = this.hc ? '#fff' : '#FFF9EE'; g.lineWidth = 2 * (tr.hw + GRASS + 16); g.setLineDash([22, 26]); g.stroke(this.path); g.setLineDash([]);
     g.strokeStyle = def.grass; g.lineWidth = 2 * (tr.hw + GRASS); g.stroke(this.path);                  // slow grass strip
-    g.strokeStyle = '#e23b3b'; g.lineWidth = 2 * (tr.hw + 16); g.stroke(this.path);                     // kerbs
+    g.strokeStyle = '#F58E84'; g.lineWidth = 2 * (tr.hw + 16); g.stroke(this.path);                     // kerbs
     g.strokeStyle = '#ffffff'; g.setLineDash([26, 26]); g.stroke(this.path); g.setLineDash([]);
     g.strokeStyle = this.hc ? ROAD[tr.idx] : '#D8CBB8'; g.lineWidth = 2 * tr.hw; g.stroke(this.path);                        // asphalt
-    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 4; g.setLineDash([30, 44]); g.stroke(this.path); g.setLineDash([]);
+    g.strokeStyle = 'rgba(255,249,238,.6)'; g.lineWidth = 4; g.setLineDash([30, 44]); g.stroke(this.path); g.setLineDash([]);
     // start / finish line
     const p = pointAt(tr, 0);
     g.save(); g.translate(p.x, p.y); g.rotate(p.a);
     const cols = 10, cw = (2 * tr.hw) / cols;
-    for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) { g.fillStyle = (r + c) & 1 ? '#111' : '#fff'; g.fillRect(-14 + r * 14, -tr.hw + c * cw, 14, cw); }
+    for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) { g.fillStyle = (r + c) & 1 ? '#75595F' : '#FFF9EE'; g.fillRect(-14 + r * 14, -tr.hw + c * cw, 14, cw); }
     g.restore();
   }
 
@@ -281,43 +283,24 @@ export class KartClient implements ClientGame {
     this.boxes.forEach((b, i) => {
       if (b.x < vx0 || b.x > vx1 || b.y < vy0 || b.y > vy1) return;
       const active = !!((this.boxMask >> i) & 1);
-      g.save(); g.translate(b.x, b.y); g.rotate(t * (active ? 1.5 : 0.3) + i);
-      g.globalAlpha = active ? 1 : 0.25;
-      g.fillStyle = '#ffd23f'; g.strokeStyle = '#1a1030'; g.lineWidth = 4; g.beginPath(); g.roundRect(-19, -19, 38, 38, 8); g.fill(); g.stroke();
-      g.rotate(-(t * (active ? 1.5 : 0.3) + i)); g.fillStyle = '#1a1030'; g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 0, 2);
-      g.restore();
+      const bob = active ? Math.sin(t * 3 + i) * 2.5 : 0;
+      shadow(g, b.x, b.y + 12, 17, 10); g.globalAlpha = active ? 1 : 0.25; put(g, 'kiste', b.x, b.y - 4 + bob, 42, 0, active ? Math.sin(t * 2 + i) * 0.08 : 0); g.globalAlpha = 1;
     });
-    g.font = `30px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
-    for (let i = 0; i + 1 < this.bananas.length; i += 2) { const x = this.bananas[i], y = this.bananas[i + 1]; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue; g.fillText('🍌', x, y); }
+    for (let i = 0; i + 1 < this.bananas.length; i += 2) { const x = this.bananas[i], y = this.bananas[i + 1]; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue; shadow(g, x, y + 6, 14, 9); put(g, 'banane', x, y, 32); }
   }
 
   private drawKart(g: CanvasRenderingContext2D, x: number, y: number, a: number, i: number, f: number, isMe: boolean): void {
     const p = this.ctx.players[i]; if (!p) return;
     const spin = !!(f & 8), boost = !!(f & 2), shield = !!(f & 4), drift = !!(f & 1), fin = !!(f & 16);
+    if (isMe) { g.fillStyle = 'rgba(255,249,238,.6)'; g.beginPath(); g.arc(x, y, 29 + 1.5 * Math.sin(this.time * 6), 0, 7); g.fill(); }
+    shadow(g, x + 3, y + 5, 23, 19);
     g.save(); g.translate(x, y); g.rotate(a);
-    // boost flame
-    if (boost) { g.fillStyle = Math.floor(this.time * 30) & 1 ? '#ffd23f' : '#ff7a1a'; g.beginPath(); g.moveTo(-22, -7); g.lineTo(-44 - Math.random() * 10, 0); g.lineTo(-22, 7); g.closePath(); g.fill(); }
-    // wheels
-    g.fillStyle = '#15121f';
-    for (const [wx, wy] of [[-14, -15], [-14, 11], [12, -15], [12, 11]]) g.fillRect(wx, wy, 11, 5);
-    // chassis
-    g.fillStyle = p.color; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
-    g.beginPath(); g.roundRect(-22, -12, 44, 24, 8); g.fill(); g.stroke();
-    // colour-blind pattern on the hood
-    g.save(); g.beginPath(); g.roundRect(-22, -12, 44, 24, 8); g.clip(); g.fillStyle = 'rgba(255,255,255,.75)'; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3;
-    const pat = i & 3;
-    if (pat === 1) { g.fillRect(-22, -2, 44, 4); }
-    else if (pat === 2) { for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(-10 + k * 9, k & 1 ? -6 : 6, 2.6, 0, 7); g.fill(); } }
-    else if (pat === 3) { for (let k = 0; k < 5; k++) g.fillRect(-20 + k * 9, (k & 1) ? -12 : 0, 5, 12); }
+    if (boost) put(g, 'flamme_s', -33, 0, 16, 26 + 5 * Math.sin(this.time * 34), Math.PI / 2);
+    // the picture covers the collision circle (radius 17): 46 long, 35 wide
+    if (!put(g, `kart_${colorIndex(p.color)}`, 0, 0, 46, 35.5)) { g.fillStyle = p.color; g.beginPath(); g.roundRect(-22, -12, 44, 24, 8); g.fill(); }
     g.restore();
-    // nose
-    g.fillStyle = '#0b0320'; g.fillRect(16, -5, 6, 10);
-    g.restore();
-    // cockpit with emoji, upright
     g.save(); g.translate(x, y);
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill(); g.strokeStyle = '#0b0320'; g.lineWidth = 2.5; g.stroke();
-    drawFace(g, p, 0, 1, 18);
-    if (isMe) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.globalAlpha = 0.55 + 0.35 * Math.sin(this.time * 8); g.beginPath(); g.arc(0, 0, 28, 0, 7); g.stroke(); g.globalAlpha = 1; }
+    drawFace(g, p, -2 * Math.cos(a), -2 * Math.sin(a) - 2, 25);
     if (shield) { g.strokeStyle = '#7fe0ff'; g.fillStyle = 'rgba(127,224,255,.22)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 30 + Math.sin(this.time * 9) * 2, 0, 7); g.fill(); g.stroke(); g.font = `14px ${FONT}`; g.fillStyle = '#000'; g.fillText('🛡️', 0, -34); }
     if (spin) { g.font = `18px ${FONT}`; g.fillText('💫', 0, -32); }
     if (fin) { g.font = `16px ${FONT}`; g.fillText('🏁', 0, -32); }

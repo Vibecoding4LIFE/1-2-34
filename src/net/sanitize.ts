@@ -1,6 +1,6 @@
 // Input hygiene for anything a remote player sends: profile names, emoji, colours, settings, password.
 
-import { ALL_CATEGORIES, AVATAR_COLORS } from '../core/defaults';
+import { ALL_CATEGORIES, AVATAR_COLORS, currentColor } from '../core/defaults';
 import type { Category, Profile, RoomSettings } from '../core/types';
 import { FACE_EMOJIS, figureOf, accOf } from '../core/figure';
 
@@ -27,7 +27,7 @@ const COSMETIC_RE = /^[a-z0-9-]{1,24}$/;
 const cosmetic = (v: unknown): string | undefined => (typeof v === 'string' && COSMETIC_RE.test(v) ? v : undefined);
 
 export function cleanProfile(p: Partial<Profile> | undefined): Profile {
-  const color = typeof p?.color === 'string' && AVATAR_COLORS.includes(p.color.toLowerCase()) ? p.color.toLowerCase() : AVATAR_COLORS[0]; // one of the six origami skins
+  const color = typeof p?.color === 'string' && AVATAR_COLORS.includes(currentColor(p.color)) ? currentColor(p.color) : AVATAR_COLORS[0]; // one of the six origami skins
   const emoji = typeof p?.emoji === 'string' && p.emoji.length > 0 ? [...p.emoji].slice(0, 4).join('') : '😎';
   // Shape+face are the truth; the legacy emoji always follows the face. Old clients only send an emoji, which maps onto a shape/face.
   const fig = figureOf({ emoji, color, shape: p?.shape, face: p?.face });

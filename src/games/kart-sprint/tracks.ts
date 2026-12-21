@@ -6,22 +6,22 @@ export interface TrackDef {
   hw: number;                              // half width of the asphalt
   pts: [number, number][];                 // clockwise control points (closed Catmull-Rom)
   grass: string; ground: string;           // colours for the infield / strip
-  decor: string[];                         // emoji used as scenery
+  decor: string[];                         // sprites used as scenery (seen from above)
 }
 
 export const GRASS = 70;                   // slow grass strip outside the asphalt before the hard barrier
 
 export const TRACKS: TrackDef[] = [
   {
-    name: 'Sonnen-Ring', hw: 105, grass: '#4fae3a', ground: '#2f7d2a', decor: ['🌴', '🌵', '🪨'],
+    name: 'Sonnen-Ring', hw: 105, grass: '#C3E2AE', ground: '#A9D39B', decor: ['baum_m', 'kaktus', 'stein_o', 'blume_o'],
     pts: [[0, -620], [520, -600], [940, -420], [1080, -60], [900, 300], [520, 420], [200, 260], [-100, 120], [-420, 280], [-800, 420], [-1100, 200], [-1120, -200], [-900, -500], [-500, -640]],
   },
   {
-    name: 'Dschungel-Pfad', hw: 100, grass: '#2f9d4a', ground: '#14602f', decor: ['🌳', '🌴', '🍄'],
+    name: 'Dschungel-Pfad', hw: 100, grass: '#AEDBB0', ground: '#8FC79A', decor: ['baum_m', 'busch_o', 'baum_r', 'stein_o'],
     pts: [[-900, -420], [-400, -520], [150, -460], [650, -300], [1000, -480], [1250, -200], [1100, 150], [700, 230], [350, 60], [0, 150], [-250, 420], [-650, 560], [-1000, 400], [-1180, 0]],
   },
   {
-    name: 'Eis-Hufeisen', hw: 110, grass: '#cfe9f7', ground: '#8dbcd8', decor: ['🌲', '⛄', '🧊'],
+    name: 'Eis-Hufeisen', hw: 110, grass: '#E9F5FB', ground: '#CFE6F2', decor: ['baum_r', 'stein_o', 'busch_o'],
     pts: [[-1100, 300], [-1150, -250], [-800, -560], [0, -620], [800, -560], [1150, -250], [1100, 300], [850, 520], [600, 400], [560, 100], [420, -130], [0, -170], [-420, -130], [-560, 100], [-600, 400], [-850, 520]],
   },
 ];

@@ -2,7 +2,7 @@
 // draws a construction-site scene with a crane, a camera that follows the tower and height lines of the other players.
 
 import type { ClientCtx, ClientGame } from '../../core/game-api';
-import { floor } from '../../ui/floors';
+import { floor, put, stand } from '../../ui/floors';
 import { OVERLAY } from '../../core/ranking';
 import { fitText } from '../../core/text-fit';
 import { FONT, Floats, avatar, outlinedText } from '../_arena/draw';
@@ -187,6 +187,7 @@ export class TowerClient implements ClientGame {
   private drawBlock(g: CanvasRenderingContext2D, cx: number, top: number, w: number, h: number, type: number, alpha = 1): void {
     const x = cx - w / 2;
     g.globalAlpha = alpha;
+    if (put(g, `block_${type + 1}`, cx, top + h / 2, w, h)) { g.globalAlpha = 1; return; }
     g.fillStyle = COL[type]; g.strokeStyle = '#1a1030'; g.lineWidth = Math.max(2, h * 0.09); g.lineJoin = 'round';
     g.beginPath(); g.roundRect(x, top, w, h, Math.min(5, h * 0.2)); g.fill(); g.stroke();
     g.save(); g.beginPath(); g.rect(x + 1, top + 1, w - 2, h - 2); g.clip();
@@ -221,8 +222,8 @@ export class TowerClient implements ClientGame {
   private drawSwinger(g: CanvasRenderingContext2D, W: number, s: number): void {
     const tw = this.tw, t = this.rel();
     // crane rail at the top
-    g.fillStyle = '#2b2350'; g.fillRect(0, 36, W, 6);
-    g.fillStyle = '#ffd23f'; for (let x = 0; x < W; x += 24) g.fillRect(x, 36, 12, 6);
+    g.fillStyle = '#D9B27C'; g.fillRect(0, 8, W, 9);
+    g.fillStyle = '#FBE2BE'; g.fillRect(0, 8, W, 4);
     if (tw.over || t < tw.S || t > this.ctx.durationSec * 1000) return;
     const lv = this.levels[Math.min(tw.h, this.levels.length - 1)];
     const x = blockPos(lv, t - tw.S), sx = this.worldX(x);
@@ -230,9 +231,11 @@ export class TowerClient implements ClientGame {
     const bh = BLOCK_H * s, bw = tw.w * s;
     const top = this.screenY(tw.h * BLOCK_H + BLOCK_H * 2.4) - (1 - appear) * 30;
     // rope + trolley
-    g.strokeStyle = '#d6d0ee'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(sx, 42); g.lineTo(sx - bw * 0.4, top); g.moveTo(sx, 42); g.lineTo(sx + bw * 0.4, top); g.stroke();
-    g.fillStyle = '#ffb02e'; g.fillRect(sx - 14, 30, 28, 16); g.strokeStyle = '#1a1030'; g.lineWidth = 2; g.strokeRect(sx - 14, 30, 28, 16);
+    const hk = Math.min(44, Math.max(16, (top - 17) * 0.55)), ky = top - 12;
+    g.strokeStyle = '#75595F'; g.lineWidth = 2.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(sx, 14); g.lineTo(sx, ky - hk * 0.8); g.moveTo(sx, ky); g.lineTo(sx - bw * 0.4, top + 2); g.moveTo(sx, ky); g.lineTo(sx + bw * 0.4, top + 2); g.stroke();
+    stand(g, 'haken', sx, ky + 4, hk * 0.4, hk);
+    g.fillStyle = '#75595F'; g.beginPath(); g.roundRect(sx - 15, 6, 30, 13, 4); g.fill();
     this.drawBlock(g, sx, top, bw, bh, lv.type, appear);
     // aim guide: faint line down to the tower top
     const ty = this.screenY(tw.h * BLOCK_H);

@@ -5,7 +5,7 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createSwipe } from '../../input';
 import { DIRS, SYMBOLS } from './logic';
 import { drawFigure } from '../../core/figure-canvas';
-import { sprite } from '../../ui/floors';
+import { sprite, put } from '../../ui/floors';
 
 interface Snap { st: 0 | 1 | 2 | 3; h: number; e: number; n: number; tk: number[]; o: number[]; lk: 0 | 1; b: number; tl: number }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number }
@@ -133,7 +133,7 @@ export class BombClient implements ClientGame {
       const p = this.pad[ev.p]; const pl = this.ctx.players[ev.p];
       this.ctx.audio.sfx('explode'); if (!this.reduced) this.shake = 0.5;
       this.flash = this.reduced ? 0 : 0.35; if (p) this.boomFx = { x: p.x, y: p.y, t: 0 };
-      if (p) for (let i = 0; i < (this.reduced ? 10 : 36); i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 260; this.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.8 + Math.random() * 0.5, c: ['#ff4d3d', '#ffb000', '#fff3b0'][i % 3], r: 3 + Math.random() * 5 }); }
+      if (p) for (let i = 0; i < (this.reduced ? 10 : 36); i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 260; this.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.8 + Math.random() * 0.5, c: ['#ff4d3d', '#F5C242', '#fff3b0'][i % 3], r: 3 + Math.random() * 5 }); }
       this.banner = `💥 ${pl?.name ?? ''} ist raus!`; this.bannerT = 1.8;
       if (ev.p === this.myIdx) this.ctx.haptics([300, 60, 200]);
     }
@@ -239,8 +239,8 @@ export class BombClient implements ClientGame {
       const wob = this.reduced ? 0 : Math.sin(this.time * (8 + 24 * k)) * (2 + 6 * k);
       const size = Math.min(56, r * 1.9) * (1 + 0.08 * Math.sin(this.time * (6 + 20 * k)));
       g.font = `${Math.round(size)}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('💣', this.bx + wob, this.by);
-      if (!this.reduced) { g.fillStyle = k > 0.6 ? '#ff3d3d' : '#ffb000'; g.beginPath(); g.arc(this.bx + size * 0.32 + wob, this.by - size * 0.45, 3 + 3 * Math.abs(Math.sin(this.time * 18)), 0, 7); g.fill(); }
+      put(g, k > 0.5 ? 'bombe_a' : 'bombe', this.bx + wob, this.by, size * 1.15);
+      if (!this.reduced) { g.fillStyle = k > 0.6 ? '#F58E84' : '#F5C242'; g.beginPath(); g.arc(this.bx + size * 0.3 + wob, this.by - size * 0.62, 3 + 3 * Math.abs(Math.sin(this.time * 18)), 0, 7); g.fill(); }
       // centre text
       g.fillStyle = '#2B211C'; g.textBaseline = 'middle';
       const mine = s.h === this.myIdx;

@@ -5,7 +5,7 @@ import { World } from './physics';
 
 export const G_PLAYER = 1;   // collision group bits
 export const G_BALL = 2;
-export const TEAM_COLORS = ['#35c8ff', '#ff6b4a'];
+export const TEAM_COLORS = ['#7DBDF0', '#F58E84'];
 export const TEAM_NAMES = ['Blau', 'Rot'];
 
 /** Team per player index. Uses the lobby's team field only when teamMode is on and both teams are populated, otherwise
@@ -25,9 +25,9 @@ export interface RinkSpec { L: number; H: number; goalW: number; pocket: number;
 export function rinkFor(n: number, kind: 'hockey' | 'football'): RinkSpec {
   const per = Math.max(1, Math.ceil(n / 2));          // players per team
   const k = Math.min(1, (per - 1) / 5);               // 0 (1v1) .. 1 (6v6)
-  const L = (kind === 'hockey' ? 26 : 30) + k * 18;
-  const H = (kind === 'hockey' ? 14 : 16) + k * 8;
-  return { L, H, goalW: (kind === 'hockey' ? 9 : 11) + k * 3, pocket: 4, chamfer: 5 + k * 1.5 };
+  const L = (kind === 'hockey' ? 24 : 20) + k * 18;
+  const H = 13 + k * 9;
+  return { L, H, goalW: (kind === 'hockey' ? 8.5 : 10) + k * 3, pocket: 4, chamfer: 4.5 + k * 1.5 };
 }
 
 /** Adds boundary + goal pocket segments. The goal mouth is blocked for players only (group G_PLAYER). */

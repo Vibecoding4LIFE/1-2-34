@@ -1,6 +1,6 @@
 // Münzen-Fang client: interpolated bodies, coins eased towards their snapshot position, arena rotated on portrait phones.
 import type { ControlLayout } from '../../core/game-api';
-import { floor } from '../../ui/floors';
+import { floor, put } from '../../ui/floors';
 import { OVERLAY } from '../../core/ranking';
 import { ArenaClient } from '../_arena/client-base';
 import { dq, POS_Q, VEL_Q } from '../_arena/codec';
@@ -104,7 +104,7 @@ export class MuenzenClient extends ArenaClient {
     const fl = floor('muenzen');
     if (fl) g.drawImage(fl, -hx, -hy, hx * 2, hy * 2);
     else { g.fillStyle = '#3d2870'; for (let x = -hx, i = 0; x < hx; x += 6, i++) for (let y = -hy, j = 0; y < hy; y += 6, j++) if ((i + j) & 1) g.fillRect(x, y, Math.min(6, hx - x), Math.min(6, hy - y)); }
-    g.lineWidth = 1.1; g.strokeStyle = '#ffd23f'; g.strokeRect(-hx, -hy, hx * 2, hy * 2);
+    g.lineWidth = 1.1; g.strokeStyle = '#D9B27C'; g.strokeRect(-hx, -hy, hx * 2, hy * 2);
     g.lineWidth = 0.35; g.strokeStyle = 'rgba(255,255,255,.35)'; g.strokeRect(-hx + 0.8, -hy + 0.8, hx * 2 - 1.6, hy * 2 - 1.6);
     this.endWorld();
 
@@ -151,6 +151,7 @@ export class MuenzenClient extends ArenaClient {
       g.font = `${Math.round(r * 2.2)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('🧲', x, y);
       return;
     }
+    if (put(g, 'obj_03_muenze', x, y, r * 2.15)) { if (type === COIN_BIG) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '5', x, y, Math.max(12, r * 1.15), '#2B211C', '#FFF9EE'); } return; }
     g.fillStyle = type === COIN_BIG ? '#ffb300' : '#ffd23f'; g.strokeStyle = '#7a4b00'; g.lineWidth = Math.max(2, r * 0.22);
     g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = Math.max(1.5, r * 0.14); g.beginPath(); g.arc(x, y, r * 0.62, 0, 6.2832); g.stroke();

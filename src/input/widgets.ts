@@ -22,7 +22,7 @@ export interface StickHandle { el: HTMLElement; vec(): { x: number; y: number };
 
 /** Virtual joystick. Floating: the stick appears where the thumb lands inside its half-screen zone. Tracks one pointer id. */
 export function createStick(parent: HTMLElement, o: StickOpts): StickHandle {
-  const size = 150 * o.prefs.scale;
+  const size = 120 * o.prefs.scale;
   const R = size / 2;
   const floating = o.prefs.floatingStick;
   const knob = h('div', { class: 'ctl-knob' });
@@ -90,7 +90,7 @@ export interface ButtonHandle { el: HTMLElement; down(): boolean; destroy(): voi
 
 /** Round action button (multi-touch safe: tracks its own pointer id). */
 export function createButton(parent: HTMLElement, o: ButtonOpts): ButtonHandle {
-  const size = Math.max(56, 78 * o.prefs.scale);
+  const size = Math.max(56, 82 * o.prefs.scale);
   const el = h('button', {
     class: 'ctl-btn', type: 'button', 'aria-label': o.label || o.id,
     style: `width:${size}px;height:${size}px;left:${o.pos.x * 100}%;top:${o.pos.y * 100}%;opacity:${o.prefs.opacity}`,

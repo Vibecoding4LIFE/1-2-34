@@ -5,6 +5,7 @@ import { OVERLAY } from '../../core/ranking';
 import { MAX_POINTS } from './logic';
 import type { QuizEvent } from './logic';
 import { QUIZ_CATS } from './questions';
+import { put } from '../../ui/floors';
 import { drawFace } from '../../core/figure-canvas';
 import type { FigureLike } from '../../core/figure';
 
@@ -274,20 +275,10 @@ export class QuizClient implements ClientGame {
     g.save(); g.translate(cx, cy); g.scale(s, s);
     // flame
     const fl = (this.reduced ? 0.8 : 0.7 + 0.3 * Math.sin(r.flame)) * (0.5 + Math.min(1, r.y * 2));
-    g.fillStyle = '#ffb02e'; g.beginPath(); g.moveTo(-w * 0.28, hh * 0.5); g.lineTo(0, hh * (0.5 + 0.55 * fl)); g.lineTo(w * 0.28, hh * 0.5); g.fill();
-    g.fillStyle = '#fff3b0'; g.beginPath(); g.moveTo(-w * 0.14, hh * 0.5); g.lineTo(0, hh * (0.5 + 0.3 * fl)); g.lineTo(w * 0.14, hh * 0.5); g.fill();
-    // fins
-    g.fillStyle = color; g.strokeStyle = '#0b0320'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(-w * 0.45, hh * 0.5); g.lineTo(-w * 0.8, hh * 0.62); g.lineTo(-w * 0.45, hh * 0.1); g.closePath(); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(w * 0.45, hh * 0.5); g.lineTo(w * 0.8, hh * 0.62); g.lineTo(w * 0.45, hh * 0.1); g.closePath(); g.fill(); g.stroke();
-    // body
-    g.fillStyle = '#f4f6ff';
-    g.beginPath(); g.moveTo(0, -hh * 0.62); g.quadraticCurveTo(w * 0.62, -hh * 0.2, w * 0.45, hh * 0.5); g.lineTo(-w * 0.45, hh * 0.5); g.quadraticCurveTo(-w * 0.62, -hh * 0.2, 0, -hh * 0.62); g.fill(); g.stroke();
-    // nose
-    g.fillStyle = color; g.beginPath(); g.moveTo(0, -hh * 0.62); g.quadraticCurveTo(w * 0.36, -hh * 0.4, w * 0.4, -hh * 0.2); g.lineTo(-w * 0.4, -hh * 0.2); g.quadraticCurveTo(-w * 0.36, -hh * 0.4, 0, -hh * 0.62); g.fill(); g.stroke();
-    // window with avatar emoji
-    g.fillStyle = '#7fd4ff'; g.beginPath(); g.arc(0, hh * 0.08, w * 0.27, 0, 6.3); g.fill(); g.stroke();
-    drawFace(g, who, 0, hh * 0.09 + 1, w * 0.42);
+    put(g, 'flamme_s', 0, hh * 0.52 + hh * 0.22 * fl, w * 0.62, hh * 0.5 * fl);
+    if (!put(g, 'rakete', 0, 0, w * 1.45, hh * 1.15, 0, color)) { g.fillStyle = color; g.beginPath(); g.ellipse(0, 0, w * 0.45, hh * 0.55, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#FFF9EE'; g.beginPath(); g.arc(0, -hh * 0.07, w * 0.36, 0, 7); g.fill();
+    drawFace(g, who, 0, -hh * 0.07, w * 0.5);
     g.restore();
     if (mine) { g.fillStyle = '#fff'; g.font = `900 11px ${FONT}`; g.fillText('DU', cx, cy - hh * 0.78); }
     if (locked) { g.font = `12px ${FONT}`; g.fillText('✔', cx + w * 0.8, cy - hh * 0.45); }

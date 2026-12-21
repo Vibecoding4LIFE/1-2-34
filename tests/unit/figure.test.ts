@@ -32,12 +32,12 @@ describe('figure helpers', () => {
 
   it('takenLooks ignores the asking player and big-screen displays, and is case-insensitive', () => {
     const ps = [
-      { id: 'a', emoji: '😎', color: '#F4A9BD', shape: 1, face: 0 },
-      { id: 'b', emoji: '😎', color: '#8ed3b0', shape: 2, face: 0 },
-      { id: 'tv', emoji: '📺', color: '#b5d4ee', shape: 0, face: 0, display: true },
+      { id: 'a', emoji: '😎', color: '#F285A8', shape: 1, face: 0 },
+      { id: 'b', emoji: '😎', color: '#a8e6bc', shape: 2, face: 0 },
+      { id: 'tv', emoji: '📺', color: '#a6daf7', shape: 0, face: 0, display: true },
     ];
-    expect(takenLooks(ps)).toEqual(new Set([lookKey(1, '#f4a9bd'), lookKey(2, '#8ed3b0')]));
-    expect(takenLooks(ps, 'a')).toEqual(new Set([lookKey(2, '#8ed3b0')]));
+    expect(takenLooks(ps)).toEqual(new Set([lookKey(1, '#f285a8'), lookKey(2, '#a8e6bc')]));
+    expect(takenLooks(ps, 'a')).toEqual(new Set([lookKey(2, '#a8e6bc')]));
   });
 
   it('freeLook keeps a free look, otherwise keeps the shape and moves to the next free colour', () => {
@@ -49,13 +49,18 @@ describe('figure helpers', () => {
     expect(l.shape).not.toBe(1);
   });
 
+  it('colours saved before the redesign become the matching new colour', () => {
+    expect(cleanProfile({ name: 'x', emoji: '😎', color: '#8ED3B0' }).color).toBe(AVATAR_COLORS[2]);
+    expect(cleanProfile({ name: 'x', emoji: '😎', color: '#123456' }).color).toBe(AVATAR_COLORS[0]);
+  });
+
   it('cleanProfile fills shape/face and ties the legacy emoji to the face', () => {
-    const p = cleanProfile({ name: 'x', emoji: '🦊', color: '#f4a9bd' });
+    const p = cleanProfile({ name: 'x', emoji: '🦊', color: '#f285a8' });
     expect(p.face).toBeDefined(); expect(p.shape).toBeDefined();
     expect(p.emoji).toBe(FACE_EMOJIS[p.face!]);
-    const q = cleanProfile({ name: 'x', emoji: '😎', color: '#f4a9bd', shape: 3, face: 4 });
+    const q = cleanProfile({ name: 'x', emoji: '😎', color: '#f285a8', shape: 3, face: 4 });
     expect(q).toMatchObject({ shape: 3, face: 0, emoji: FACE_EMOJIS[0] });
-    expect(cleanProfile({ name: 'x', emoji: '😎', color: '#f4a9bd', shape: 3.5 as number, face: 'a' as unknown as number }).shape).toBeLessThan(SHAPE_COUNT);
+    expect(cleanProfile({ name: 'x', emoji: '😎', color: '#f285a8', shape: 3.5 as number, face: 'a' as unknown as number }).shape).toBeLessThan(SHAPE_COUNT);
   });
 });
 
@@ -67,7 +72,7 @@ describe('room: shape + colour is unique', () => {
 
   it('gives a joiner a free look when theirs is already taken', async () => {
     const lab = new Lab();
-    const base = { emoji: '😎', color: '#f4a9bd', shape: 1, face: 3 };
+    const base = { emoji: '😎', color: '#f285a8', shape: 1, face: 3 };
     const host = await lab.factory('host').create({ name: 'host', ...base });
     await run(20);
     const p1 = await drive(lab.factory('p1').join(host.code, { name: 'p1', ...base }));
@@ -80,17 +85,17 @@ describe('room: shape + colour is unique', () => {
 
   it('refuses a look change onto a taken look but allows free ones', async () => {
     const lab = new Lab();
-    const host = await lab.factory('host').create({ name: 'host', emoji: '😎', color: '#f4a9bd', shape: 0, face: 0 });
+    const host = await lab.factory('host').create({ name: 'host', emoji: '😎', color: '#f285a8', shape: 0, face: 0 });
     await run(20);
-    const p1 = await drive(lab.factory('p1').join(host.code, { name: 'p1', emoji: '😎', color: '#8ed3b0', shape: 0, face: 1 }));
+    const p1 = await drive(lab.factory('p1').join(host.code, { name: 'p1', emoji: '😎', color: '#a8e6bc', shape: 0, face: 1 }));
     await run(300);
-    p1.updateProfile({ name: 'p1', emoji: '😎', color: '#f4a9bd', shape: 0, face: 1 }); // taken by the host
+    p1.updateProfile({ name: 'p1', emoji: '😎', color: '#f285a8', shape: 0, face: 1 }); // taken by the host
     await run(300);
     const mine = () => p1.state!.players.find((p) => p.id === p1.me)!;
-    expect(lookKey(mine().shape ?? 0, mine().color)).not.toBe(lookKey(0, '#f4a9bd'));
-    p1.updateProfile({ name: 'p1', emoji: '😎', color: '#f4a9bd', shape: 2, face: 5 }); // free: other shape
+    expect(lookKey(mine().shape ?? 0, mine().color)).not.toBe(lookKey(0, '#f285a8'));
+    p1.updateProfile({ name: 'p1', emoji: '😎', color: '#f285a8', shape: 2, face: 5 }); // free: other shape
     await run(300);
-    expect(mine()).toMatchObject({ shape: 2, color: '#f4a9bd' });
+    expect(mine()).toMatchObject({ shape: 2, color: '#f285a8' });
   });
 
   it('twelve identical joiners all end up distinct, bots too', async () => {
