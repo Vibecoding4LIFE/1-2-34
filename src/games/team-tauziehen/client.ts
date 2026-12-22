@@ -225,7 +225,7 @@ export class TugClient implements ClientGame {
     const f0 = this.snap ? sums[0] / tot : 0.5;
     g.fillStyle = TEAM_COLORS[0]; g.beginPath(); g.roundRect(12, y - 12, Math.max(6, w * f0), 26, 10); g.fill();
     g.fillStyle = TEAM_COLORS[1]; g.beginPath(); g.roundRect(12 + Math.max(6, w * f0), y - 12, Math.max(6, w * (1 - f0)) - 2, 26, 10); g.fill();
-    g.fillStyle = '#0b0320'; g.textAlign = 'left'; fitText(g, `▲ ${TEAM_NAMES[0]}`, 20, y + 6, Wu / 2 - 30, 16, { minPx: 11 }); g.textAlign = 'right'; fitText(g, `${TEAM_NAMES[1]} ■`, Wu - 20, y + 6, Wu / 2 - 30, 16, { minPx: 11 });
+    g.fillStyle = '#2B211C'; g.textAlign = 'left'; fitText(g, `▲ ${TEAM_NAMES[0]}`, 20, y + 6, Wu / 2 - 30, 16, { minPx: 11 }); g.textAlign = 'right'; fitText(g, `${TEAM_NAMES[1]} ■`, Wu - 20, y + 6, Wu / 2 - 30, 16, { minPx: 11 });
   }
 
   private drawBeat(g: CanvasRenderingContext2D, Wu: number, H: number, now: number, dt: number): void {

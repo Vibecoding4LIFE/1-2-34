@@ -1,4 +1,5 @@
 // Origami-Spielböden (helle Papier-Texturen) für die Canvas-Spiele. Liefert null, solange ein Bild noch lädt.
+import { drawContoured } from '../core/contour';
 import muenzen from '../assets/origami/ui/floor_01_muenzen.webp';
 import gras from '../assets/origami/ui/floor_03_gras.webp';
 import eis from '../assets/origami/ui/floor_04_eis.webp';
@@ -45,16 +46,19 @@ export function tinted(name: string, color: string): HTMLCanvasElement | null {
   dyed.set(key, c); return c;
 }
 /** Draws a sprite centred on x/y with the given width; the height follows the picture unless given. False while it loads. */
+/** Things that must stand out from the floor (coins, blocks, items) get a thin contour. */
+const CONTOUR = new Set(['obj_03_muenze', 'obj_08_stern', 'block_1', 'block_2', 'block_3', 'kiste', 'banane', 'stamm', 'stein', 'saeule', 'haenge', ...Array.from({ length: 12 }, (_, i) => `kart_${i}`)]);
+const paint = (g: CanvasRenderingContext2D, name: string, im: HTMLImageElement | HTMLCanvasElement, x: number, y: number, w: number, h: number): void => { if (CONTOUR.has(name)) drawContoured(g, im, x, y, w, h); else g.drawImage(im, x, y, w, h); };
 export function put(g: CanvasRenderingContext2D, name: string, x: number, y: number, w: number, h = 0, rot = 0, color = ''): boolean {
   const im = color ? tinted(name, color) : sprite(name); if (!im) return false;
   const hh = h || w * (im.height / im.width);
-  if (rot) { g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(im, -w / 2, -hh / 2, w, hh); g.restore(); } else g.drawImage(im, x - w / 2, y - hh / 2, w, hh);
+  if (rot) { g.save(); g.translate(x, y); g.rotate(rot); paint(g, name, im, -w / 2, -hh / 2, w, hh); g.restore(); } else paint(g, name, im, x - w / 2, y - hh / 2, w, hh);
   return true;
 }
 /** Same, but standing with its bottom edge on y. */
 export function stand(g: CanvasRenderingContext2D, name: string, x: number, y: number, w: number, h = 0, color = ''): boolean {
   const im = color ? tinted(name, color) : sprite(name); if (!im) return false;
-  const hh = h || w * (im.height / im.width); g.drawImage(im, x - w / 2, y - hh, w, hh); return true;
+  const hh = h || w * (im.height / im.width); paint(g, name, im, x - w / 2, y - hh, w, hh); return true;
 }
 /** Load sprites before the first frame needs them. */
 export function preload(...names: string[]): void { for (const n of names) sprite(n); }

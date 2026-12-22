@@ -376,7 +376,7 @@ export class KartClient implements ClientGame {
       if (slot) g.drawImage(slot, ix, iy, isz + 18, isz); else { g.fillStyle = 'rgba(255,246,230,.85)'; g.beginPath(); g.roundRect(ix, iy, isz + 18, isz, 12); g.fill(); }
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (item) { g.font = `30px ${FONT}`; g.fillStyle = '#000'; g.fillText(ITEM_EMOJI[item], ix + (isz + 18) / 2, iy + 22); g.font = `800 13px ${FONT}`; g.fillStyle = '#fff'; g.fillText(ITEM_NAMES[item], ix + (isz + 18) / 2, iy + 46); }
-      else { g.font = `700 12px ${FONT}`; g.fillStyle = 'rgba(43,33,28,.55)'; g.fillText('kein Item', ix + (isz + 18) / 2, iy + isz / 2); }
+      else { g.font = `700 12px ${FONT}`; g.fillStyle = '#2B211C'; g.fillText('kein Item', ix + (isz + 18) / 2, iy + isz / 2); }
     }
     // drift charge (bars, not only colour)
     if (me && me.driftOn) {

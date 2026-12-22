@@ -226,7 +226,7 @@ export class BombClient implements ClientGame {
       drawFigure(g, pl, pos.x, pos.y, r * 0.95);
       if (out) { g.font = `900 ${Math.round(r * 1.2)}px system-ui`; g.fillStyle = '#F58E84'; g.fillText('✖', pos.x, pos.y); }
       g.globalAlpha = out ? 0.5 : 1;
-      g.fillStyle = i === this.myIdx ? '#B5672B' : '#2B211C';
+      g.fillStyle = i === this.myIdx ? '#8A4304' : '#2B211C';
       fitText(g, i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 14, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9 });
       g.globalAlpha = 1;
     }
@@ -246,12 +246,12 @@ export class BombClient implements ClientGame {
       g.fillStyle = '#2B211C'; g.textBaseline = 'middle';
       const mine = s.h === this.myIdx;
       const tw = Math.max(80, this.w - 110);
-      if (this.w < this.h || mine) { fitText(g, mine ? 'DU HAST SIE!' : `${this.ctx.players[s.h]?.name ?? ''}`, cx, cy - 14, tw, 20, { family: 'system-ui,sans-serif', minPx: 12 });
-      g.fillStyle = 'rgba(43,33,28,.8)'; fitText(g, mine ? 'Schnell weitergeben!' : 'hält die Bombe', cx, cy + 10, tw, 14, { weight: 700, family: 'system-ui,sans-serif', minPx: 11 }); } // landscape: the panel beside it says who has it
+      if (this.w < this.h || mine) { fitText(g, mine ? 'DU HAST SIE!' : `${this.ctx.players[s.h]?.name ?? ''}`, cx, cy - 14, tw, 20, { family: 'system-ui,sans-serif', minPx: 12, stroke: '#FFF9EE', lineWidth: 5 });
+      g.fillStyle = '#2B211C'; fitText(g, mine ? 'Schnell weitergeben!' : 'hält die Bombe', cx, cy + 10, tw, 14, { weight: 700, family: 'system-ui,sans-serif', minPx: 11, stroke: '#FFF9EE', lineWidth: 4 }); } // landscape: the panel beside it says who has it
     }
     // banner
     if (this.bannerT > 0) {
-      g.globalAlpha = Math.min(1, this.bannerT * 2); g.textAlign = 'center'; g.fillStyle = '#B5672B';
+      g.globalAlpha = Math.min(1, this.bannerT * 2); g.textAlign = 'center'; g.fillStyle = '#8A4304';
       const bx = this.w / 2 - (this.w < 500 ? 36 : 0);
       fitText(g, this.banner, bx, this.h / 2 + 46, Math.max(80, this.w - 110), 22, { stroke: '#FFF1DC', lineWidth: 5, family: 'system-ui,sans-serif', minPx: 12 }); g.globalAlpha = 1;
     }

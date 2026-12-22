@@ -225,6 +225,7 @@ export class SchleimClient implements ClientGame {
       if (!this.visible(cx, cy)) continue;
       const x = (cx + 0.5) * cp, y = (cy + 0.5) * cp, r = cp * (0.52 + (this.reduced ? 0 : 0.04 * Math.sin(this.time * 5 + p)));
       g.fillStyle = 'rgba(117,89,95,.16)'; g.beginPath(); g.ellipse(x, y + r * 1.05, r * 0.8, r * 0.28, 0, 0, 7); g.fill();
+      g.strokeStyle = '#75595F'; g.lineWidth = Math.max(2.5, r * 0.3); g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * 0.8, y); g.lineTo(x, y + r); g.lineTo(x + r * 0.8, y); g.closePath(); g.stroke();
       g.fillStyle = '#FFD95E'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * 0.8, y); g.lineTo(x, y + r); g.closePath(); g.fill();
       g.fillStyle = '#F5C242'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.8, y); g.lineTo(x, y + r); g.closePath(); g.fill();
       g.fillStyle = '#FFF9EE'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * 0.8, y); g.lineTo(x, y - r * 0.15); g.closePath(); g.fill();
@@ -291,6 +292,7 @@ export class SchleimClient implements ClientGame {
     const dark = shade(col);
     if (c.boosting && !this.reduced) { path(); g.strokeStyle = 'rgba(255,180,110,.45)'; g.lineWidth = w * (1.35 + 0.12 * Math.sin(this.time * 24)); g.stroke(); }
     g.save(); g.translate(0, w * 0.13); path(); g.strokeStyle = 'rgba(117,89,95,.22)'; g.lineWidth = w * 0.98; g.stroke(); g.restore();
+    path(); g.strokeStyle = '#75595F'; g.lineWidth = w * 0.98 + 3; g.stroke();
     path(); g.strokeStyle = dark; g.lineWidth = w * 0.98; g.stroke();
     path(); g.strokeStyle = col; g.lineWidth = w * 0.8; g.stroke();
     // folds: one crease per cell, so the body reads as a pleated paper strip
@@ -312,7 +314,7 @@ export class SchleimClient implements ClientGame {
     const x = (c.px + 0.5) * cp, y = (c.py + 0.5) * cp;
     const r = cp * 1.0;
     g.globalAlpha = c.ghost ? 0.5 : 1;
-    if (i === this.myIdx) { g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, cp * 0.14); g.globalAlpha = 0.5 + 0.4 * Math.sin(this.time * 8); g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); g.globalAlpha = c.ghost ? 0.5 : 1; }
+    if (i === this.myIdx) { g.strokeStyle = '#2B211C'; g.lineWidth = Math.max(2, cp * 0.14); g.globalAlpha = 0.5 + 0.4 * Math.sin(this.time * 8); g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); g.globalAlpha = c.ghost ? 0.5 : 1; }
     const figure = cp >= 11 && !!p;
     if (!figure) { g.fillStyle = p?.color ?? '#A8E6BC'; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, cp * 0.14); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }
     const dx = Math.cos(c.a), dy = Math.sin(c.a);

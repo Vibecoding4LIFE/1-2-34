@@ -3,7 +3,7 @@
 @font-face { font-family:'Titan One'; src:url('../assets/fonts/TitanOne.woff2') format('woff2'); font-display:block; }
 :root {
   --display:'Titan One', Roboto, system-ui, sans-serif;
-  --ink:#2B211C; --text:#2B211C; --muted:#75595F; --shadow:#6B5A6E;
+  --ink:#2B211C; --text:#2B211C; --muted:#634A50; --shadow:#6B5A6E;
   --bg:#FFF1DC; --bg2:#FBE2BE; --card:#FFF1DC; --card2:#FBE2BE; --well:#F1D6A8; --line:#EBC993; --slab:#BF9355; --okbg:#CBF1D5;
   --blue:#9CCBF0; --blue-l:#C9E3F8; --blue-d:#74A9DC; --blue-e:#46799F;
   --red:#F2695F; --red-l:#F99A90; --red-d:#D44A42; --red-e:#9C2E2A;
@@ -86,7 +86,7 @@ h1 { font-size:1.5rem; } h2 { font-size:1.25rem; } h3 { font-size:1rem; }
 .step-b { width:2.4rem; height:2.4rem; font-size:1.3rem; }
 .sl::-webkit-slider-runnable-track { border:0; background:linear-gradient(90deg,var(--mint-d) var(--p),var(--well) var(--p)); height:.7rem; }
 .sl::-webkit-slider-thumb { border:0; background:linear-gradient(var(--yellow-l),var(--yellow)); box-shadow:0 3px 0 var(--yellow-e); margin-top:-.45rem; }
-.sl-val, .lobby-name, .count, .set-group h3, .ttl, .ed-read, .ro-note { color:#A8570A; }
+.sl-val, .lobby-name, .count, .set-group h3, .ttl, .ed-read, .ro-note { color:#8A4304; }
 .chip, .tag, .chips .chip { border:0; background:var(--bg2); box-shadow:none; color:var(--ink); }
 .chip.c1 { background:var(--pink); } .chip.c2 { background:var(--blue); } .chip.c3 { background:var(--yellow); } .chip.c4 { background:var(--mint); } .chip.c5 { background:var(--lav); }
 .chip-b.on { background:linear-gradient(var(--mint-l),var(--mint)); border-bottom-color:var(--mint-e); }
@@ -140,8 +140,8 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 .me-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .daily-start { display:flex; align-items:center; gap:.6rem; width:min(19rem,100%); padding:.4rem .8rem; text-align:left; }
 .daily-start.done { background:linear-gradient(var(--mint-l),var(--mint)); }
-.ds-e { font-size:1.5rem; } .ds-t { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.1; } .ds-t small { font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; } .ds-t span { font-size:.7rem; } .ds-s { display:flex; flex-direction:column; align-items:center; font-size:1rem; }
-.credits-link { position:fixed; right:calc(var(--sar) + 10px); bottom:calc(var(--sab) + 6px); font-size:.65rem; color:var(--muted); background:none; border:0; opacity:.8; clip-path:none; }
+.ds-e { font-size:1.5rem; } .ds-t { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.1; } .ds-t small { font-size:.72rem; color:var(--ink); text-transform:uppercase; letter-spacing:.05em; } .ds-t span { font-size:.7rem; } .ds-s { display:flex; flex-direction:column; align-items:center; font-size:1rem; }
+.credits-link { position:fixed; right:calc(var(--sar) + 10px); bottom:calc(var(--sab) + 6px); font-size:.75rem; color:var(--ink); background:none; border:0; clip-path:none; }
 
 /* ===== Profil / Skins: zwei Spalten, passt ohne Scrollen ===== */
 .prof .prof-body, .prof-body { display:grid !important; grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr); gap:1rem; align-items:center; overflow:hidden !important; }
@@ -223,7 +223,7 @@ html.tv .stage-game:not(.full) { top:calc(var(--sat) + 72px) !important; }
 .hud-top { padding-right:3.4rem; }
 .pts-chip, .time-pill, .mode-pill { padding:.15rem .8rem .15rem .3rem; --c:8px; }
 .pts-chip { display:flex; align-items:center; gap:.4rem; } .pts-chip .avatar { width:1.9rem !important; height:1.9rem !important; margin:0 !important; }
-.pts-num { color:#A8570A; font-size:1.2rem; } .time-pill { min-width:6.5rem; text-align:center; padding:.1rem .9rem .35rem; } .time-num { font-size:1.4rem; }
+.pts-num { color:#8A4304; font-size:1.2rem; } .time-pill { min-width:6.5rem; text-align:center; padding:.1rem .9rem .35rem; } .time-num { font-size:1.4rem; }
 .time-bar { background:var(--well); border-radius:4px; } .time-pill.low { border-bottom-color:var(--red-e); } .time-pill.low .time-num { color:var(--red-e); }
 .live-rank li { padding:.1rem .6rem .1rem .4rem; border-left:.35rem solid var(--c); font-size:.78rem; } .live-rank li.me { background:linear-gradient(var(--yellow-l),var(--yellow)); }
 .live-rank .avatar { width:1.3rem !important; height:1.3rem !important; margin:0 !important; }
@@ -614,3 +614,7 @@ html.rm .lv-b.on .f-fire, html.rm .pv-d .f-fire { transform:none; }
 .ruf.an i { animation:rufBand .34s cubic-bezier(.23,1,.32,1) both; } .ruf.an b { animation:rufWort .4s cubic-bezier(.2,1.5,.4,1) .06s both; }
 .ruf.r3.an { animation:rufWeg .25s ease-out .5s both; }
 @keyframes rufBand { from { transform:perspective(700px) rotateX(-88deg); } } @keyframes rufWort { from { opacity:0; transform:scale(.6); } } @keyframes rufWeg { to { opacity:0; } }
+
+/* Readable on every background: small lines on the open scene are ink, never muted. */
+.pv-next, .pod-who small, .podium small { color:var(--ink) !important; }
+.sd-btn[disabled] b { opacity:1; }

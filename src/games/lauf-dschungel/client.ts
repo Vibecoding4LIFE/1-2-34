@@ -286,7 +286,7 @@ export class RunClient implements ClientGame {
       const d = gh.err * Math.min(1, dt * 5); gh.err -= d; gh.x += v * dt + d;
       const x = X(gh.x);
       if (x < -scale || x > W + scale) { (x < 0 ? left : right).push(i); continue; }
-      g.globalAlpha = 0.45; drawRunner(g, pl[i], x, gy + 2, scale * 0.85, 'run', gh.x / 2.6); g.globalAlpha = 1;
+      g.globalAlpha = 0.65; drawRunner(g, pl[i], x, gy + 2, scale * 0.85, 'run', gh.x / 2.6); g.globalAlpha = 1;
       if (gh.stumble) { g.font = `${Math.round(scale * 0.4)}px ${FONT}`; g.textAlign = 'center'; g.fillText('💫', x, gy - scale * 1.6); }
     }
     void sm;

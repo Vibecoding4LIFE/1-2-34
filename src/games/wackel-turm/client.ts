@@ -171,7 +171,7 @@ export class TowerClient implements ClientGame {
     if (gy > H + 200) return;
     // distant skyline
     const sk = floor('skyline');
-    if (sk) { const dh = W * (sk.naturalHeight / sk.naturalWidth) * 0.6; g.drawImage(sk, 0, sk.naturalHeight * 0.4, sk.naturalWidth, sk.naturalHeight * 0.6, 0, gy - dh, W, dh); }
+    if (sk) { const dh = W * (sk.naturalHeight / sk.naturalWidth) * 0.6; g.drawImage(sk, 0, sk.naturalHeight * 0.4, sk.naturalWidth, sk.naturalHeight * 0.6, 0, gy - dh, W, dh); g.fillStyle = 'rgba(255,249,238,.42)'; g.fillRect(0, gy - dh, W, dh); } // the city steps back, the blocks stand out
     else { g.fillStyle = 'rgba(40,24,80,.55)'; for (let i = 0; i < 12; i++) { const bw = 36 + (i * 37) % 40, bh = 40 + (i * 61) % 110, x = i * (W / 11) - 10; g.fillRect(x, gy - bh * 0.9, bw, bh); } }
     g.fillStyle = '#3a2d54'; g.fillRect(0, gy, W, H - gy + 4);
     g.fillStyle = '#6b5a2e'; g.fillRect(0, gy, W, 10);

@@ -240,7 +240,7 @@ export class DuelClient implements ClientGame {
         const p = shellAt(mz, { a: sh[1], p: sh[2] }, sn.w, t);
         g.fillStyle = '#75595F'; g.strokeStyle = pl?.color ?? '#fff'; g.lineWidth = sh[0] === this.me ? 3 : 2;
         g.beginPath(); g.arc(sx(p.x), sy(p.y), Math.max(4, 6 * s), 0, 6.2832); g.fill(); g.stroke();
-        if (sh[0] === this.me) { g.fillStyle = '#fff'; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.fillText('▼', sx(p.x), sy(p.y) - 12); }
+        if (sh[0] === this.me) { g.fillStyle = '#fff'; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.strokeStyle = '#FFF9EE'; g.lineWidth = 4; g.strokeText('▼', sx(p.x), sy(p.y) - 12); g.fillText('▼', sx(p.x), sy(p.y) - 12); }
       });
     }
     // particles + popups
@@ -284,7 +284,7 @@ export class DuelClient implements ClientGame {
       // avatar + marks
       const ar = Math.max(11, 15 * s * 1.1), ay = top - bl - ar - 6;
       drawFigure(g, pl, x, ay, ar * 0.95);
-      if (mine) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.textAlign = 'center'; g.fillText('DU ▼', x, ay - ar - 8); }
+      if (mine) { g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.textAlign = 'center'; g.strokeStyle = '#FFF9EE'; g.lineWidth = 4; g.strokeText('DU ▼', x, ay - ar - 8); g.fillText('DU ▼', x, ay - ar - 8); }
       if (sn.ph === 1 && sn.k[i]) { g.fillStyle = '#7FCF97'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.font = `900 16px ${FONT}`; g.strokeText('✔', x + ar + 6, ay - ar * 0.5); g.fillText('✔', x + ar + 6, ay - ar * 0.5); }
     } else {
       stand(g, 'turm_k', x, gy + 3, Math.max(44, w * 1.8));

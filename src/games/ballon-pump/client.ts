@@ -402,7 +402,7 @@ export class BalloonClient implements ClientGame {
     const wob = Math.sin(ph) * (strain ? 0.05 : 0.02);
     g.save(); g.globalAlpha = alpha; g.translate(x, y); g.rotate(wob);
     // string
-    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = big ? 3 : 1.5; g.beginPath(); g.moveTo(0, ry + r * 0.12);
+    g.strokeStyle = '#75595F'; g.lineWidth = big ? 3 : 1.5; g.beginPath(); g.moveTo(0, ry + r * 0.12);
     g.quadraticCurveTo(r * 0.35 * Math.sin(ph * 1.3), ry + r * 0.5, 0, ry + r * (big ? 0.95 : 0.7)); g.stroke();
     const im = tinted('ballon', color); // the picture ends with its knot, the player's head is the second cue besides the colour
     if (im) g.drawImage(im, -rx * 1.02, -ry, rx * 2.04, ry * 2.16);

@@ -121,7 +121,7 @@ export class HuntView {
         g.fillStyle = frozen ? `hsl(${hue} 20% 38%)` : `hsl(${hue} 78% 58%)`; g.fill();
       }
       g.fillStyle = '#2B211C'; g.font = `900 ${Math.max(18, Math.round(s.size * (s.n >= 10 ? 0.44 : 0.52)))}px system-ui, sans-serif`;
-      g.fillText(String(s.n), s.x, s.y + 1);
+      g.strokeStyle = '#FFF9EE'; g.lineWidth = Math.max(4, s.size * 0.09); g.lineJoin = 'round'; g.strokeText(String(s.n), s.x, s.y + 1); g.fillText(String(s.n), s.x, s.y + 1);
     }
     // pop effects for found numbers
     this.fx = this.fx.filter((f) => (f.t += dt) < 0.35);
@@ -176,7 +176,7 @@ export class HuntView {
       const frac = Math.min(1, (me ? this.next - 1 : this.prog[i] ?? 0) / this.count);
       drawFace(g, p, x + 6, y, 22);
       const bx = x + 24, bw = cw - 36;
-      g.fillStyle = 'rgba(43,33,28,.14)'; g.fillRect(bx, y - 4, bw, 8);
+      g.fillStyle = 'rgba(43,33,28,.38)'; g.fillRect(bx, y - 4, bw, 8);
       g.fillStyle = me ? '#FFD95E' : p.color; g.fillRect(bx, y - 4, bw * frac, 8);
       if (frac >= 1) { g.fillStyle = '#2B211C'; g.fillRect(bx + bw - 2, y - 6, 2, 12); }
     });

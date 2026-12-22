@@ -1,4 +1,5 @@
 // Player as a little paper figure from the side: body picture dyed in the player colour + head turned to the right.
+import { drawContoured } from '../core/contour';
 import { drawFace } from '../core/figure-canvas';
 import { figureOf, type FigureLike } from '../core/figure';
 import { preload, tinted } from './floors';
@@ -13,7 +14,7 @@ export function drawRunner(g: CanvasRenderingContext2D, p: FigureLike, x: number
   const name = pose === 'run' ? FRAMES[((Math.floor(cycle * 8) % 8) + 8) % 8] : POSE[pose];
   const im = tinted(name, p.color), k = u / 150;
   const h = im ? im.height * k : u, tall = figureOf(p).shape === 0 ? 0.08 : 0; // rabbit ears need a little more room
-  if (im) g.drawImage(im, x - (im.width * k) / 2, y - h, im.width * k, h);
+  if (im) drawContoured(g, im, x - (im.width * k) / 2, y - h, im.width * k, h);
   if (pose === 'slide') drawFace(g, p, x + u * 0.2, y - u * 0.36, u * 0.5, true);
   else drawFace(g, p, x + u * 0.05, y - h - u * (0.14 + tall), u * 0.62, true);
 }

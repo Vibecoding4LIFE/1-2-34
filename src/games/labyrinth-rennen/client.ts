@@ -226,7 +226,7 @@ export class MazeClient implements ClientGame {
     }
     g.lineCap = 'round'; g.lineJoin = 'round';
     const hc = document.documentElement.classList.contains('hc');
-const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16, '#D9B27C']] : [[0.3, 'rgba(117,89,95,.16)'], [0.2, '#D9B27C'], [0.08, '#FFF1DC']]; // card strips standing on the floor
+const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16, '#75595F']] : [[0.3, 'rgba(117,89,95,.16)'], [0.2, '#75595F'], [0.09, '#EBC993']]; // card strips standing on the floor
     for (const [w, c] of passes) { g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
     void s;
   }
@@ -260,14 +260,14 @@ const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16
       g.stroke(); g.globalAlpha = 1;
     }
     // start ring + goal
-    const [stx, sty] = this.pos(m.start); g.strokeStyle = '#A8E6BC'; g.lineWidth = 0.08; g.beginPath(); g.arc(stx, sty, 0.34, 0, 7); g.stroke();
+    const [stx, sty] = this.pos(m.start); g.strokeStyle = '#7FCF97'; g.lineWidth = 0.08; g.beginPath(); g.arc(stx, sty, 0.34, 0, 7); g.stroke();
     const [gx, gy] = this.pos(m.goal), pulse = 1 + Math.sin(this.time * 5) * 0.08;
     g.fillStyle = 'rgba(245,194,66,.35)'; g.beginPath(); g.arc(gx, gy, 0.62 * pulse, 0, 7); g.fill();
     g.strokeStyle = '#F285A8'; g.lineWidth = 0.1; g.beginPath(); g.arc(gx, gy, 0.4 * pulse, 0, 7); g.stroke();
     g.font = `${0.62}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; this.upright(g, gx, gy, () => g.fillText('🏁', 0, 0.04));
     // exits hint while standing still at a junction
     if (this.to < 0 && !this.finishedAt && !this.ctx.isSpectator) {
-      const [cx, cy] = this.pos(this.cell); g.fillStyle = `rgba(255,255,255,${0.35 + 0.25 * Math.sin(this.time * 6)})`;
+      const [cx, cy] = this.pos(this.cell); g.fillStyle = `rgba(43,33,28,${0.5 + 0.25 * Math.sin(this.time * 6)})`;
       for (let d = 0; d < 4; d++) if (this.canGo(this.cell, d)) {
         const ax = cx + DX[d] * 0.55, ay = cy + DY[d] * 0.55; g.beginPath(); g.moveTo(ax + DX[d] * 0.16, ay + DY[d] * 0.16); g.lineTo(ax - DY[d] * 0.14, ay + DX[d] * 0.14); g.lineTo(ax + DY[d] * 0.14, ay - DX[d] * 0.14); g.closePath(); g.fill();
       }
@@ -288,7 +288,7 @@ const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16
       if (this.to >= 0) { const [bx, by] = this.pos(this.to); mx = ax + (bx - ax) * this.p; my = ay + (by - ay) * this.p; } else { mx = ax; my = ay; }
       if (this.bump > 0) { this.bump -= dt; mx += (Math.random() - 0.5) * 0.06; }
       const me = pl[this.myIdx];
-      g.strokeStyle = '#fff'; g.globalAlpha = 0.5 + 0.3 * Math.sin(this.time * 8); g.lineWidth = 0.07; g.beginPath(); g.arc(mx, my, 0.5, 0, 7); g.stroke(); g.globalAlpha = 1;
+      g.strokeStyle = '#2B211C'; g.globalAlpha = 0.6 + 0.3 * Math.sin(this.time * 8); g.lineWidth = 0.07; g.beginPath(); g.arc(mx, my, 0.5, 0, 7); g.stroke(); g.globalAlpha = 1;
       this.upright(g, mx, my, () => drawFigure(g, me, 0, 0, 0.36));
     }
     g.restore();

@@ -253,7 +253,8 @@ export class QuizClient implements ClientGame {
       this.rocket(g, cx, cy, rw, p.color, i === this.me, r, p, this.answered.has(i));
       // score label
       g.font = `700 ${Math.max(11, Math.min(14, slot * 0.4))}px ${FONT}`; g.fillStyle = '#fff';
-      g.fillText(String(this.scores[i] ?? 0), cx, Math.min(hgt - 4, cy + rw * 1.95 + 12));
+      const sy = Math.min(hgt - 4, cy + rw * 1.95 + 12); g.strokeStyle = '#FFF9EE'; g.lineWidth = 4; g.lineJoin = 'round';
+      g.strokeText(String(this.scores[i] ?? 0), cx, sy); g.fillText(String(this.scores[i] ?? 0), cx, sy);
     });
     // floating gains
     g.font = `900 18px ${FONT}`;
@@ -262,7 +263,7 @@ export class QuizClient implements ClientGame {
       if (f.t > 1.6) { this.floats.splice(k, 1); continue; }
       const r = this.rockets[f.idx];
       const cx = left + slot * (f.idx + 0.5), cy = base - r.y * (base - top) - rw * 2.2 - f.t * 28;
-      g.globalAlpha = Math.max(0, 1 - f.t / 1.6); g.fillStyle = '#FFD95E'; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
+      g.globalAlpha = Math.min(1, (1.6 - f.t) * 3); g.fillStyle = '#2B211C'; g.strokeStyle = '#FFF9EE'; g.lineWidth = 5;
       g.strokeText(f.text, cx, cy); g.fillText(f.text, cx, cy);
     }
     g.globalAlpha = 1;
@@ -278,7 +279,7 @@ export class QuizClient implements ClientGame {
     g.fillStyle = '#FFF9EE'; g.beginPath(); g.arc(0, -hh * 0.07, w * 0.36, 0, 7); g.fill();
     drawFace(g, who, 0, -hh * 0.07, w * 0.5);
     g.restore();
-    if (mine) { g.fillStyle = '#fff'; g.font = `900 11px ${FONT}`; g.fillText('DU', cx, cy - hh * 0.78); }
+    if (mine) { g.fillStyle = '#fff'; g.font = `900 11px ${FONT}`; g.strokeStyle = '#FFF9EE'; g.lineWidth = 4; g.strokeText('DU', cx, cy - hh * 0.78); g.fillText('DU', cx, cy - hh * 0.78); }
     if (locked) { g.font = `12px ${FONT}`; g.fillText('✔', cx + w * 0.8, cy - hh * 0.45); }
   }
 

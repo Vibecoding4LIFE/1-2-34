@@ -153,11 +153,11 @@ export class AmpelView {
     if (this.r < 0) { main = 'Gleich geht’s los'; sub = 'Tippe erst bei Grün!'; }
     else if (done) { main = 'Geschafft!'; sub = ''; }
     else if (this.mine && (this.tapped || revealing)) {
-      if (this.mine.fs) { main = 'Fehlstart!'; sub = `Strafzeit ${FALSE_START_MS} ms`; mc = '#C23B3B'; }
-      else if (this.mine.miss) { main = 'Zu langsam'; sub = `${MISS_MS} ms`; mc = '#7A4E00'; }
-      else { main = `${this.mine.ms} ms`; sub = this.mine.ms < 250 ? 'Blitzschnell!' : this.mine.ms < 400 ? 'Stark!' : 'Geht schneller!'; mc = '#1F8A4C'; }
-    } else if (live) { main = 'JETZT!'; mc = '#1F8A4C'; sub = 'Tippen!'; }
-    else if (fake && fake[1] === 2) { main = 'Grün?'; mc = '#C23B3B'; sub = 'Nicht reinfallen …'; }
+      if (this.mine.fs) { main = 'Fehlstart!'; sub = `Strafzeit ${FALSE_START_MS} ms`; mc = '#2B211C'; }
+      else if (this.mine.miss) { main = 'Zu langsam'; sub = `${MISS_MS} ms`; mc = '#2B211C'; }
+      else { main = `${this.mine.ms} ms`; sub = this.mine.ms < 250 ? 'Blitzschnell!' : this.mine.ms < 400 ? 'Stark!' : 'Geht schneller!'; mc = '#2B211C'; }
+    } else if (live) { main = 'JETZT!'; mc = '#2B211C'; sub = 'Tippen!'; }
+    else if (fake && fake[1] === 2) { main = 'Grün?'; mc = '#2B211C'; sub = 'Nicht reinfallen …'; }
     else if (fake && fake[1] === 3) { main = 'Blau?'; mc = '#7DBDF0'; sub = 'Nicht reinfallen …'; }
     else { main = 'Warten …'; sub = 'Nicht zu früh tippen!'; mc = '#7A4E00'; }
     const fs = Math.max(30, Math.min(56, w / 9));

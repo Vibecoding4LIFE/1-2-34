@@ -122,7 +122,7 @@ export class FlyClient implements ClientGame {
       const x = X(o.x), y = Y(o.y), p = this.ctx.players[i];
       if (x > W - 14 && this.me >= 0) { g.globalAlpha = 0.9; drawFigure(g, p, W - 20 - edges.r, y, 12); g.globalAlpha = 1; return; } // already out of sight ahead: head on the edge
       if (x < -40) return;
-      g.globalAlpha = this.me < 0 ? 1 : 0.62; this.plane(g, x, y, u * 0.95, -o.tilt, p.color, p, 0); g.globalAlpha = 1;
+      g.globalAlpha = this.me < 0 ? 1 : 0.78; this.plane(g, x, y, u * 0.95, -o.tilt, p.color, p, 0); g.globalAlpha = 1;
     });
     if (this.me >= 0) {
       this.tilt += (-s.nose * 0.55 - this.tilt) * Math.min(1, dt * 12);

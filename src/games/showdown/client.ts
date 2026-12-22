@@ -51,7 +51,7 @@ const CSS = `
 .sd-pal.c3{grid-template-columns:repeat(3,1fr)}.sd-pal.c2{grid-template-columns:repeat(2,1fr)}
 .sd-btn{position:relative;min-height:clamp(64px,13vmin,96px);border-radius:22px;border:4px solid #BF9355;box-shadow:0 5px 0 #BF9355;color:#BF9355;font-weight:900;font-size:clamp(34px,9vmin,56px);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
 .sd-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #BF9355}
-.sd-btn[disabled]{filter:grayscale(.8) brightness(.6);cursor:default}
+.sd-btn[disabled]{filter:saturate(.6) brightness(1.08);cursor:default}
 .sd-btn b{position:absolute;left:9px;top:3px;font-size:16px;opacity:.8}
 .sd-main .sd-msg{padding-right:${OVERLAY.right}px;text-wrap:balance}
 .sd-msg{font-weight:900;font-size:clamp(20px,5vmin,30px);text-align:center;min-height:1.3em}
