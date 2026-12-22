@@ -171,12 +171,12 @@ export class HuntView {
     g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '16px system-ui, sans-serif';
     this.ctx.players.forEach((p, i) => {
       if (Math.floor(i / per) >= 3) return;
-      const x = 4 + edges.l + (i % per) * cw, y = edges.t + 14 + Math.floor(i / per) * 22;
+      const x = 12 + edges.l + (i % per) * cw, y = edges.t + 14 + Math.floor(i / per) * 22;
       const me = i === this.myIdx;
       const frac = Math.min(1, (me ? this.next - 1 : this.prog[i] ?? 0) / this.count);
-      drawFace(g, p, x + 8, y, 18);
-      const bx = x + 22, bw = cw - 28;
-      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx, y - 4, bw, 8);
+      drawFace(g, p, x + 6, y, 22);
+      const bx = x + 24, bw = cw - 36;
+      g.fillStyle = 'rgba(43,33,28,.14)'; g.fillRect(bx, y - 4, bw, 8);
       g.fillStyle = me ? '#FFD95E' : p.color; g.fillRect(bx, y - 4, bw * frac, 8);
       if (frac >= 1) { g.fillStyle = '#2B211C'; g.fillRect(bx + bw - 2, y - 6, 2, 12); }
     });

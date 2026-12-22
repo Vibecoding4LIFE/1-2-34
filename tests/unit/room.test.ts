@@ -127,9 +127,11 @@ describe('room basics', () => {
     host.host({ a: 'start' });
     await run(3100);
     expect(phaseOf(p1)).toBe('intro');
-    await run(5100);
+    await run(5100); // now "Auf die Plätze, fertig" is on the screen, the game must not run yet
+    expect(phaseOf(p1)).toBe('intro');
+    await run(2400);
     expect(phaseOf(p1)).toBe('playing');
-    await run(11_500 + 8000 + 5200);
+    await run(11_500 + 8000 + 7600);
     // the preview of round 1 already carries the round that follows it
     expect(seen).toEqual(['countdown:0', 'intro:0', 'playing:0', 'results:0', 'intro:1', 'playing:1']);
 

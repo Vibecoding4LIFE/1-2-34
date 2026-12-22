@@ -68,10 +68,10 @@ describe('kart-sprint physics', () => {
 });
 
 describe('kart-sprint host', () => {
-  it('karts stand still during the countdown and then drive', () => {
+  it('karts stand still for a blink and drive right after "LOS!"', () => {
     const s = setup(['a', 'b']); const x0 = s.race.karts[0].x;
-    s.step(30); expect(s.race.karts[0].x).toBe(x0);
-    s.step(80); expect(s.race.karts[0].x).not.toBe(x0);
+    s.step(3); expect(s.race.karts[0].x).toBe(x0);
+    s.step(30); expect(s.race.karts[0].x).not.toBe(x0);
   });
   it('validates input and counts item-use presses once', () => {
     expect(parseInput({ s: 9, d: 1, u: 2 })).toEqual({ s: 4, d: 1, u: 2 });
