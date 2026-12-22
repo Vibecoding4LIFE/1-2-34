@@ -42,7 +42,7 @@ G = {
 'wortblitz':('Wortblitz',['rosa','mint','gelb'],'','Buchstaben springen in das Wort, richtige Wörter lösen Fetzen aus.'),
 'zahlen-jagd':('Zahlenjagd',['pfirsich','rosa','mint','blau'],'zahl_01_blau zahl_02_rot zahl_03_pfirsich zahl_04_gelb zahl_05_mint zahl_06_rosa zahl_07_lavendel','Gefundene Zahl klappt weg, Papierstern beim Treffer.'),
 }
-FERTIG = set('falsche-tueren keks-ritzer minigolf muenzen-fang nacht-im-museum spion strasse-frei'.split())
+FERTIG = set('ampel-reflex auto-fussball ballon-pump bomben-weitergabe eis-hockey falsche-tueren farben-chaos farbinsel kanonen-duell kart-sprint keks-ritzer koenigsteich labyrinth-rennen laser-tanz luegen-detektiv memory-blitz minigolf muenzen-fang nacht-im-museum ochs-am-berg papier-voelkerball papierflieger quiz-rakete rhythmus-party schaetz-duell schleimspur showdown spion strasse-frei team-tauziehen wackel-turm wortblitz'.split())
 ALLG = [('Logo, Countdown, Pokal','pa_ziffer_1 pa_ziffer_2 pa_ziffer_3 pa_ziffer_4 pa_pokal*8','Kacheln falten sich auf, die Ziffer springt heraus. Der Pokal dreht sich bei der Siegerehrung.'),
 ('Knöpfe und Steuerung','pc_knopf_gelb*2 pc_knopf_rosa*2 pc_knopf_blau*2 pc_knopf_mint*2 ui_01_joystick_boden ui_02_joystick_knauf','Jeder Knopf hat zwei Zustände: hoch und eingedrückt. Beim Drücken vibriert das Handy.'),
 ('Fahnen','pc_wimpel_rot*8 pc_wimpel_blau*8 pc_wimpel_gelb*8 pc_ziel*8 pc_windsack*8','Acht Bilder je Fahne, sie wehen in jedem Spiel gleich.'),
