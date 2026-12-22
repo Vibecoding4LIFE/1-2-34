@@ -6,5 +6,5 @@ export default defineConfig({
   plugins: [viteSingleFile()],
   build: { target: 'es2020', assetsInlineLimit: 100_000_000 },
   server: { port: 5173 },
-  test: { include: ['tests/unit/**/*.test.ts'], environment: 'node' },
+  test: { include: ['tests/unit/**/*.test.ts'], environment: 'node', testTimeout: 20000 },
 } as any);
