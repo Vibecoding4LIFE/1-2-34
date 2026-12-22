@@ -1,0 +1,47 @@
+You are the lead artist of a cozy mobile party game. Create 8 production sprite sheets, called N01 to N08. All 8 must look like one family, made by the same hand on the same day. Use the attached picture only as the style reference.
+
+HOW TO WORK
+Make one sheet per picture. Start with N01. When I write "next", make the following sheet. Never mix two sheets in one picture.
+
+STYLE
+Handmade ORIGAMI PAPERCRAFT: every object is folded from matte construction paper with fine visible paper grain, crisp fold creases, large flat triangular facets in 3 to 4 clearly different tones of the same hue and slightly bevelled cut edges. Chunky, rounded, friendly, toy-like proportions. One clear silhouette that is still readable at 48 pixels. Cute, never scary.
+
+COLOURS
+Soft pastel paper only: pink #F285A8, peach #FFB46E, yellow #FFD95E, mint #A8E6BC, sky blue #A6DAF7, lavender #B79BEA, coral #F58E84, cream #FFF1DC, kraft #D9B27C, soft slate #7F8FA8 for dark parts. No neon, no pure black, no saturated primary colours.
+
+LIGHT
+One soft light from the top left, facets on the lower right are darker. No shadow on the background.
+
+LAYOUT OF EVERY SHEET
+2048 x 1536 pixels. Exactly 12 separate objects in a strict grid of 4 columns and 3 rows with equal invisible cells. Every object is centred in its cell and fills about 75 percent of it. Wide empty gaps, nothing touches, nothing is cropped. Same light, same paper and same level of detail everywhere. Background fully transparent (alpha channel) with clean cut-out edges. If two objects are called "the same", they have identical size, position, colours and shape, and only the named detail changes.
+
+FORBIDDEN
+Outlines, black contour lines, gloss, plastic, glow, gradients, text, letters, numbers, logos, watermark, hands, extra objects, visible grid lines, labels, checkerboard pattern instead of real transparency.
+
+Order of the objects: left to right, top to bottom.
+
+N01 SPACESHIP. Flat side view, no perspective, the rocket faces RIGHT.
+1 small cream rocket with pink fins and one round sky blue window, 2 the same rocket with dents, a patch and one torn fin, 3 the same rocket broken into five pieces, 4 small peach flame pointing left, 5 large peach and yellow flame pointing left, 6 friendly mint alien with three eyes, waving, 7 the same alien looking grumpy, 8 round slate space rock, 9 long slate space rock, 10 bundle of space scrap: bent antenna, bolts and a panel, 11 kraft paper moth with wings open, 12 the same moth with wings closed.
+
+N02 CONTROL PANEL. Straight front view. All parts in plain cream paper with a kraft base, so they can be coloured later. No symbols on them.
+1 big round push button, raised, 2 the same button, pressed in, 3 wide rectangular push button, raised, 4 the same button, pressed in, 5 lever tilted to the left, 6 the same lever upright, 7 the same lever tilted to the right, 8 hand pump with the handle up, 9 the same pump with the handle down, 10 toggle switch flipped up, 11 the same switch flipped down, 12 round dial knob with one notch at the top.
+
+N03 COOKIES. Strict top-down view, camera exactly overhead.
+1 large round golden butter cookie with a wavy, darker baked rim and an empty smooth middle, 2 the same cookie with one crack, 3 the same cookie with many cracks, 4 the same cookie broken into five pieces, 5 round sky blue cookie tin, open and empty, 6 scratching needle with a pink handle, the tip points to the lower left, 7 small pile of cookie crumbs, 8 heart cookie with pink icing and sprinkles, 9 star cookie with yellow icing and sprinkles, 10 fish cookie with sky blue icing, 11 moon cookie with lavender icing, 12 crown cookie with mint icing.
+
+N04 ROAD AND RIVER. Strict top-down view, camera exactly overhead, only roofs and tops visible, all vehicles face RIGHT and have the same scale.
+1 mint tractor with big rear wheels, 2 pink racing car, 3 long yellow bus, 4 truck with a cream cabin and a peach trailer, 5 coral train engine, 6 matching coral train wagon, 7 long floating kraft log, 8 mint water lily pad with a pink flower, 9 pair of folded lavender wings, 10 sky blue shield, 11 cream stopwatch with an empty face, 12 yellow five-pointed star.
+
+N05 MINIGOLF. Strict top-down view, camera exactly overhead.
+1 round peach windmill roof, 2 four windmill blades alone in cream and pink, exactly symmetrical around the middle, 3 round lavender bumper, 4 mint pipe opening, facing right, 5 mint pipe opening, facing left, 6 sand patch with a wavy edge, 7 small sky blue pond with two water lilies, 8 yellow boost plate with two chevrons pointing right, 9 straight kraft wall piece lying from left to right, 10 kraft corner wall piece, 11 dark round golf hole with a cream rim, 12 coral flag on a pole, seen slightly from the side.
+
+N06 PLACES. Each place is one compact paper toy, slight three-quarter front view, same camera for all.
+1 circus tent in pink and cream stripes, 2 school house with a bell, 3 bank with four columns, 4 supermarket trolley full of food, 5 coral fire engine with a ladder, 6 pirate ship with cream sails, 7 cave entrance with lavender crystals, 8 football stadium, 9 airport tower with a small plane, 10 castle with two towers, 11 zoo gate with a giraffe looking over it, 12 construction crane with a cone.
+
+N07 ANIMALS FOR A GUESSING GAME. Full body, front or side view, whichever shows the animal best. Every silhouette must be clearly different and fill its cell well.
+1 elephant, 2 giraffe, 3 owl, 4 crab, 5 hedgehog, 6 turtle, 7 butterfly, 8 octopus, 9 snail, 10 flamingo, 11 whale, 12 crocodile.
+
+N08 PROPS. Straight front view.
+1 large peach alarm clock with two bells and an empty cream face, no hands, no numbers, 2 single coral clock hand pointing up, 3 closed lavender paper curtain, 4 small peach radio with an antenna and an empty half-round display, 5 fox head with a detective hat and dark round glasses, 6 lavender playing card seen from the back with a simple folded diamond pattern, 7 judge's gavel in kraft, 8 sticky pink chewing gum blob with a paper wrapper, 9 mint slime puddle with drips, 10 yellow megaphone facing right, 11 empty cream speech bubble, 12 golden trophy cup.
+
+Check before you deliver: 12 objects, the right order, real transparency, no text, nothing cropped, same style as the reference. Now make sheet N01.
