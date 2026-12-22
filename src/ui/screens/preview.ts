@@ -7,6 +7,7 @@ import { t } from '../../i18n';
 import { h, isTouch } from '../dom';
 import { chip } from '../kit';
 import { gameInfo } from '../catalog';
+import { levelFigure } from '../figures';
 import { levelNote } from '../levels';
 import { difficultyFor } from '../../core/defaults';
 import type { Screen } from '../router';
@@ -29,7 +30,7 @@ export function createPreviewScreen(session: Session): Screen {
   const el = h('div', { class: 'preview', 'data-scene': id },
     h('div', { class: 'pv-pic' }, pics.length ? pics : h('div', { class: 'pv-e' }, g.emoji), h('span', { class: 'pv-tag' }, t('pv.example'))),
     h('div', { class: 'pv-info' },
-      h('div', { class: 'pv-chips' }, chip(t('pv.round', { n: st.round + 1, of: st.playlist.length }), 'c2'), last && st.settings.finalDouble ? chip(t('pv.double'), 'c1') : null, h('span', { class: `chip pv-d d${lv}` }, t(`hs.d${lv}`))),
+      h('div', { class: 'pv-chips' }, chip(t('pv.round', { n: st.round + 1, of: st.playlist.length }), 'c2'), last && st.settings.finalDouble ? chip(t('pv.double'), 'c1') : null, h('span', { class: `chip pv-d d${lv}` }, levelFigure(lv, true), t(`hs.d${lv}`))),
       h('small', { class: 'pv-next' }, t('pv.next')),
       h('h1', null, g.name),
       h('p', null, !isTouch() && g.controls.keyboardHint ? g.controls.keyboardHint : g.controls.hint),

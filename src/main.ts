@@ -22,7 +22,10 @@ setLang(getSettings().lang);
 
 const root = document.getElementById('app')!;
 const screens = h('div', { id: 'screens' });
-const wipe = h('div', { id: 'wipe', 'aria-hidden': 'true' }, ['l', 'r', 't', 'b'].map((k) => h('i', { class: k }, h('b'))));
+const wipe = h('div', { id: 'wipe', 'aria-hidden': 'true' }, 
+  h('div', { class: 'w-falt' }, ['l', 'r', 't', 'b'].map((k) => h('i', { class: k }, h('b')))),
+  h('div', { class: 'w-fan' }, Array.from({ length: 8 }, (_, n) => h('i', { style: `--n:${n}` }))),
+  h('div', { class: 'w-plane' }, [0, 1, 2].map((n) => h('i', { style: `--n:${n}` })), h('em')));
 const overlay = h('div', { id: 'overlay' });
 const modal = h('div', { id: 'modal-root' });
 root.append(screens, wipe, overlay, modal);

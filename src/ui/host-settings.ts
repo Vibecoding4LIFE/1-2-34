@@ -8,6 +8,7 @@ import { h } from './dom';
 import { btn, openSheet, seg, stepper, textField, toggle, type Field } from './kit';
 import { pickableGames } from './catalog';
 import { levelNote } from './levels';
+import { levelFigure, setLevelFigure } from './figures';
 
 export const CAT_EMOJI: Record<Category, string> = { action: '⚡', race: '🏁', arena: '🥊', brain: '🧠', memory: '🎵', creative: '🎨' };
 export const CAT_SYM: Record<Category, string> = { action: '▲', race: '●', arena: '■', brain: '◆', memory: '★', creative: '✚' };
@@ -44,7 +45,14 @@ export function createSettingsPanel(session: Pick<Session, 'updateSettings'>): S
   const winSeg = seg<'rounds' | 'firstTo'>(t('hs.win'), [{ value: 'rounds', label: t('hs.winRounds') }, { value: 'firstTo', label: t('hs.winFirst') }], cur.win.kind, (v) => patch({ win: v === 'rounds' ? { kind: 'rounds' } : { kind: 'firstTo', points: 50 } }));
   const winPts = stepper(t('hs.winPoints'), cur.win.kind === 'firstTo' ? cur.win.points : 50, 10, 300, (v) => patch({ win: { kind: 'firstTo', points: v } }), String, 10);
   ups.push((s) => { winSeg.set(s.win.kind); winPts.el.hidden = s.win.kind !== 'firstTo'; if (s.win.kind === 'firstTo') winPts.set(s.win.points); });
-  const diff = reg(seg<1 | 2 | 3>(t('hs.difficulty'), [{ value: 1, label: t('hs.easy') }, { value: 2, label: t('hs.normal') }, { value: 3, label: t('hs.hard') }], cur.difficulty, (v) => patch({ difficulty: v, gameDifficulty: {} })), (s) => s.difficulty);
+  // three paper figures: boat, crane, dragon (the more folds, the harder)
+  const lvBtns = ([1, 2, 3] as const).map((v) => {
+    const b = h('button', { type: 'button', class: 'lv-b', role: 'radio', 'data-d': String(v) }, levelFigure(v, true), h('b', null, t(`hs.d${v}`)));
+    b.addEventListener('click', () => { audio.sfx('flip', { pitch: 1.2 - v * 0.12 }); patch({ difficulty: v, gameDifficulty: {} }); });
+    ups.push((s) => { b.classList.toggle('on', s.difficulty === v); b.setAttribute('aria-checked', String(s.difficulty === v)); });
+    return b;
+  });
+  const diff = h('div', { class: 'row col' }, h('span', { class: 'row-label' }, t('hs.difficulty')), h('div', { class: 'lv', role: 'radiogroup', 'aria-label': t('hs.difficulty') }, lvBtns));
   const speed = reg(seg<1 | 2 | 3>(t('hs.speed'), [{ value: 1, label: t('hs.slow') }, { value: 2, label: t('hs.normal') }, { value: 3, label: t('hs.fast') }], cur.speed, (v) => patch({ speed: v })), (s) => s.speed);
   const team = reg(toggle(t('hs.team'), cur.teamMode, (v) => patch({ teamMode: v }), t('hs.teamHint')), (s) => s.teamMode);
   const skipIntros = reg(toggle(t('hs.skipIntros'), cur.skipIntros, (v) => patch({ skipIntros: v })), (s) => s.skipIntros);
@@ -75,7 +83,7 @@ export function createSettingsPanel(session: Pick<Session, 'updateSettings'>): S
     });
     gameBtns.set(m.id, b);
     // own difficulty of this game: every tap goes one step on; the step of all other games means "no own setting"
-    const d = h('button', { type: 'button', class: 'gp-d' }, h('i', { 'aria-hidden': 'true' }, h('u'), h('u'), h('u')), h('span'));
+    const fig = levelFigure(difficultyFor(cur, m.id)), d = h('button', { type: 'button', class: 'gp-d' }, fig, h('b'));
     d.addEventListener('click', () => {
       const next = (difficultyFor(cur, m.id) % 3 + 1) as 1 | 2 | 3, own = { ...cur.gameDifficulty };
       audio.sfx('tap', { pitch: 0.8 + next * 0.15 });
@@ -85,7 +93,7 @@ export function createSettingsPanel(session: Pick<Session, 'updateSettings'>): S
     ups.push((s) => {
       const v = difficultyFor(s, m.id), name = t(`hs.d${v}`), note = levelNote(m.id, v);
       d.dataset.d = String(v); d.classList.toggle('own', v !== s.difficulty);
-      d.querySelector('span')!.textContent = name;
+      d.querySelector('b')!.textContent = name; setLevelFigure(fig, v);
       d.setAttribute('aria-label', `${m.name}: ${t('hs.difficulty')} ${name}${note ? `, ${note}` : ''}`); d.title = note;
     });
     return h('div', { class: 'gp-w' }, b, d);
