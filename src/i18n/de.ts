@@ -42,7 +42,7 @@ export const de: Record<string, string> = {
   'hs.questions': 'Eigene Fragen', 'hs.questionsPh': 'Hauptstadt von Frankreich? | Paris | Rom | Madrid | Berlin', 'hs.questionsHint': 'Format: Frage | richtige Antwort | falsche Antworten, eine Frage pro Zeile.',
   'cat.action': 'Action', 'cat.race': 'Rennen', 'cat.arena': 'Arena', 'cat.brain': 'Denken', 'cat.memory': 'Gedächtnis', 'cat.creative': 'Kreativ',
   'fmt.ffa': 'Jeder gegen jeden', 'fmt.team': 'Team', 'fmt.duel': 'Duell', 'fmt.1vAll': 'Einer gegen alle', 'fmt.highscore': 'Highscore',
-  'cd.title': 'Gleich geht’s los', 'cd.go': 'Los!',
+  'cd.title': 'Gleich geht’s los', 'cd.go': 'Los!', 'ruf.1': 'Auf die Plätze …', 'ruf.2': 'Fertig …', 'ruf.3': 'LOS!',
   'pv.next': 'Als Nächstes', 'pv.round': 'Spiel {n} von {of}', 'pv.double': 'Doppelte Punkte', 'pv.example': 'Beispiel', 'pv.spectator': 'Du schaust zu und spielst in der nächsten Runde mit.',
   'hud.points': 'Punkte', 'hud.ranking': 'Rangliste', 'hud.spectating': 'Zuschauer-Modus',
   'stage.error': 'Dieses Spiel hat einen Fehler. Es geht gleich weiter.', 'stage.placeholder': 'Dieses Spiel ist noch nicht eingebaut. Tippe aufs Emoji zum Testen von Ton und Vibration.',

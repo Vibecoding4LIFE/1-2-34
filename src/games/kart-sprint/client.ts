@@ -44,7 +44,7 @@ export class KartClient implements ClientGame {
   private laps = 3;
   // snapshot state
   private got = false;
-  private cd = 0; private cd0 = 0; private cdShown = -1; private goT = 0;
+  private cd = 0;
   private boxMask = ~0;
   private bananas: number[] = [];
   private ranks: number[] = [];
@@ -134,7 +134,6 @@ export class KartClient implements ClientGame {
     });
     this.buf.push(s.k, e, performance.now());
     this.got = true;
-    if (s.g > 0 && this.cd0 === 0) this.cd0 = s.g;
     this.cd = s.g; this.raceT = s.t / 10; this.bananas = s.b; this.boxMask = s.o; this.ranks = s.r;
     this.reconcile(s.c[this.myIdx]);
   }
@@ -236,11 +235,6 @@ export class KartClient implements ClientGame {
 
   private events(): void {
     const a = this.ctx.audio, mf = this.flags[this.myIdx] ?? 0;
-    if (this.cd > 0) {
-      const num = Math.max(1, Math.ceil((3 * this.cd) / Math.max(1, this.cd0)));
-      if (num !== this.cdShown) { this.cdShown = num; a.sfx('countdown', { volume: 0.6, pitch: 0.9 + (3 - num) * 0.08 }); this.ctx.haptics(10); }
-    } else if (this.cdShown !== 0) { this.cdShown = 0; this.goT = 1; a.sfx('go', { volume: 0.7 }); this.ctx.haptics([30, 30, 60]); }
-    if (this.goT > 0) this.goT -= 1 / 60;
     if (this.myIdx < 0) return;
     const item = (mf >> 5) & 3;
     if (item && !this.lastItem) { a.sfx('powerup', { volume: 0.6 }); this.ctx.haptics(12); }
@@ -389,9 +383,7 @@ export class KartClient implements ClientGame {
       const lv = this.driftLv(me);
       for (let k = 0; k < 3; k++) { g.fillStyle = k < lv ? SPARK[lv] : 'rgba(255,255,255,.25)'; g.fillRect(W / 2 - 40 + k * 28, H * 0.52 + 52, 24, 8); }
     }
-    // countdown / go / finish / wrong way
-    if (this.cd > 0) this.text(g, String(this.cdShown), (W - OVERLAY.right * 0.4) / 2, H * 0.3, 96, '#FFD95E');
-    else if (this.goT > 0) this.text(g, 'LOS!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, 80, '#A8E6BC');
+    // finish / wrong way
     if (this.myFinished) { this.text(g, 'Im Ziel!', (W - OVERLAY.right * 0.4) / 2, H * 0.3, 54, '#A8E6BC'); this.text(g, `Platz ${place}`, (W - OVERLAY.right * 0.4) / 2, H * 0.3 + 48, 30); }
     if (me && this.cd <= 0 && !this.myFinished) {
       const t = this.tr, i = me.seg, along = me.vx * t.tx[i] + me.vy * t.ty[i];

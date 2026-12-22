@@ -22,7 +22,7 @@ import { FACE_COUNT, FACE_EMOJIS, SHAPE_COUNT, figureOf, freeLook, lookKey, take
 import type { LinkBudget } from './transport';
 import { RATES } from './transport';
 
-export const PHASE_MS = { countdown: 3000, intro: 5000, results: 8000, transition: 4000 } as const;
+export const PHASE_MS = { countdown: 3000, intro: 7400 /* 5 s preview + 2.4 s "Auf die Plätze, fertig, los" (ui/start-call.ts) */, results: 8000, transition: 4000 } as const;
 const PUBLISH_MIN_MS = 200;          // state broadcasts: max 5/s
 const REACT_MIN_MS = 1500;           // 1 reaction per player per 1.5 s
 const LOBBY_GHOST_MS = 20_000;       // a disconnected player disappears from the lobby after this

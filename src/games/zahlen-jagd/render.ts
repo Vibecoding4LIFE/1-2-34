@@ -178,7 +178,7 @@ export class HuntView {
       const bx = x + 22, bw = cw - 28;
       g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx, y - 4, bw, 8);
       g.fillStyle = me ? '#FFD95E' : p.color; g.fillRect(bx, y - 4, bw * frac, 8);
-      if (frac >= 1) { g.fillStyle = '#fff'; g.fillRect(bx + bw - 2, y - 6, 2, 12); }
+      if (frac >= 1) { g.fillStyle = '#2B211C'; g.fillRect(bx + bw - 2, y - 6, 2, 12); }
     });
   }
 

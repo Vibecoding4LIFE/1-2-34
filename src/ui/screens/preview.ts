@@ -10,6 +10,7 @@ import { gameInfo } from '../catalog';
 import { levelFigure } from '../figures';
 import { levelNote } from '../levels';
 import { difficultyFor } from '../../core/defaults';
+import { createStartCall } from '../start-call';
 import type { Screen } from '../router';
 
 const FILES = import.meta.glob<string>('../../assets/preview/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -37,10 +38,12 @@ export function createPreviewScreen(session: Session): Screen {
       note ? h('p', { class: 'pv-lv' }, note) : null,
       session.meAsPlayer()?.spectator ? h('p', { class: 'pv-spec' }, t('pv.spectator')) : null),
     h('div', { class: 'pv-bar', 'aria-hidden': 'true' }, bar));
+  const call = st.phase === 'intro' ? createStartCall() : null;
   let raf = 0, alive = true, timer = 0, cur = 0;
   const tick = () => {
     if (!alive) return;
     const rem = Math.max(0, (session.state?.phaseEndsAt ?? 0) - session.now());
+    call?.tick(rem);
     bar.style.transform = `scaleX(${Math.min(1, rem / total)})`;
     raf = requestAnimationFrame(tick);
   };
@@ -51,6 +54,6 @@ export function createPreviewScreen(session: Session): Screen {
       raf = requestAnimationFrame(tick);
       if (pics.length > 1 && !reducedMotion()) timer = window.setInterval(() => { pics[cur].classList.remove('on'); cur = (cur + 1) % pics.length; pics[cur].classList.add('on'); audio.sfx('flip', { volume: 0.5 }); }, PIC_MS);
     },
-    destroy() { alive = false; cancelAnimationFrame(raf); clearInterval(timer); },
+    destroy() { alive = false; cancelAnimationFrame(raf); clearInterval(timer); if (session.state?.phase === 'playing') call?.go(); else call?.cancel(); },
   };
 }

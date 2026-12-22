@@ -20,8 +20,10 @@
 html { font-size: clamp(11px, 3.3vh, 17px); }
 html.big { font-size: clamp(12px, 3.7vh, 19px); }
 html.cb { --pink:#F5B77E; --mint:#8ED3B0; }
-html, body { background:#3A2A2E; color:var(--ink); font-family:var(--font); font-weight:700; }
-body { background:#3A2A2E; }
+/* Hoher Kontrast: gleiche Papierfarben, aber volle Tinte und dunkle Kanten */
+html.hc { --muted:#2B211C; --line:#2B211C; --slab:#6B4A1E; --card:#FFF9EE; }
+html, body { background:#FBEBD3; color:var(--ink); font-family:var(--font); font-weight:700; }
+body, html.q-low body { background:#FBEBD3; } /* sichtbar neben der Kamera-Aussparung */
 h1, h2, h3, .btn, .tile, .t-tile, .seg-b, .row-label, b, .lg { font-weight:900; }
 h1 { font-size:1.5rem; } h2 { font-size:1.25rem; } h3 { font-size:1rem; }
 #app { background:#EFD8B8; overflow:hidden; }
@@ -294,7 +296,9 @@ html.tv .stage-game:not(.full) { top:calc(var(--sat) + 72px) !important; }
 .stage-game { color:var(--ink); }
 .stage-game [class*="-card"], .stage-game [class*="panel"], .stage-game [class*="display"] { background-color:rgba(255,246,230,.85) !important; color:var(--ink) !important; }
 .stage-game [class*="opt"], .stage-game [class*="ans"], .stage-game [class*="tile"] { color:var(--ink) !important; }
-.stage-game *:not(canvas):not(svg):not(path) { color:var(--ink) !important; text-shadow:none; }
+.stage-game *:not(canvas):not(svg):not(path):not(.farbig) { color:var(--ink) !important; text-shadow:none; }
+/* Hier ist die Farbe die Aufgabe: Farbe behalten, Rand aus Tinte, damit auch Gelb auf Creme lesbar ist */
+.stage-game .farbig { -webkit-text-stroke:.09em var(--ink); paint-order:stroke fill; }
 .stage-game [class*="bar"] { background-color:rgba(107,90,110,.2) !important; }
 
 /* ===== Ergebnis & Finale: feste Höhen in vh, nichts wird abgeschnitten ===== */
@@ -601,3 +605,12 @@ fieldset.hs:disabled :is(.gp-d,.lv-b) { pointer-events:none; }
 /* Weniger Bewegung: die Flammen stehen still */
 html.rm .lv-b.on .f-fire, html.rm .pv-d .f-fire { transform:none; }
 .gp-num { top:.2rem; right:.45rem; } /* innerhalb der gefalteten Ecke, sonst wird die Zahl abgeschnitten */
+/* ===== Auf die Plätze … Fertig … LOS! (start-call.ts) ===== */
+#overlay > .ruf { position:absolute; inset:0; z-index:5; display:grid; place-items:center; pointer-events:none; background:rgba(255,241,220,.55); } .ruf { --f:#FFD95E; --e:#D9A92C; }
+.ruf.r2 { --f:#FFB46E; --e:#D9853B; } .ruf.r3 { --f:#A8E6BC; --e:#6DBE8A; } #overlay > .ruf.r3 { background:none; }
+.ruf > * { grid-area:1/1; }
+.ruf i { width:min(80vw,40rem); height:clamp(6rem,38vh,12rem); background:linear-gradient(170deg,rgba(255,255,255,.55) 49.8%,transparent 50%),var(--f); clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%); }
+.ruf b { font-family:var(--display); font-weight:400; font-size:min(12.5vh,6.2vw,4.2rem); line-height:1; color:var(--ink); white-space:nowrap; } .ruf.r3 b { font-size:clamp(3rem,24vh,7rem); }
+.ruf.an i { animation:rufBand .34s cubic-bezier(.23,1,.32,1) both; } .ruf.an b { animation:rufWort .4s cubic-bezier(.2,1.5,.4,1) .06s both; }
+.ruf.r3.an { animation:rufWeg .25s ease-out .5s both; }
+@keyframes rufBand { from { transform:perspective(700px) rotateX(-88deg); } } @keyframes rufWort { from { opacity:0; transform:scale(.6); } } @keyframes rufWeg { to { opacity:0; } }

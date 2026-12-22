@@ -11,8 +11,6 @@
   --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
   --pad: 14px;
 }
-html.cb { --pink: #ff8a1f; --mint: #00d3a0; --cyan: #56b4e9; --yellow: #f0e442; --violet: #cc79a7; --orange: #e0b000; }
-html.hc { --muted: #ffffff; --line: #ffffff; --card: #22105a; --bg: #0a0220; }
 html.big { font-size: 118%; }
 
 *, *::before, *::after { box-sizing: border-box; }

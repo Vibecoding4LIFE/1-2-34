@@ -8,7 +8,7 @@ export const en: Record<string, string> = {
   'lobby.title': 'Lobby', 'lobby.code': 'Room code', 'lobby.copy': 'Copy link', 'lobby.copied': 'Link copied', 'lobby.share': 'Share', 'lobby.players': 'Players', 'lobby.addBot': 'Add bot',
   'lobby.readyOff': "I'm ready", 'lobby.start': "Let's go", 'lobby.force': 'Start anyway', 'lobby.settings': 'Game settings', 'lobby.editSettings': 'Change settings', 'lobby.viewSettings': 'View settings',
   'hs.title': 'Game settings', 'hs.rounds': 'Rounds', 'hs.all': 'All', 'hs.duration': 'Time per game', 'hs.short': 'Short', 'hs.normal': 'Normal', 'hs.long': 'Long', 'hs.reset': 'Reset to default',
-  'cd.go': 'Go!', 'pv.next': 'Up next', 'pv.round': 'Game {n} of {of}', 'pv.double': 'Double points', 'pv.example': 'Example', 'pv.spectator': 'You are watching and will join in the next round.', 'hud.points': 'Points', 'res.overall': 'Overall standings',
+  'cd.go': 'Go!', 'ruf.1': 'On your marks …', 'ruf.2': 'Get set …', 'ruf.3': 'GO!', 'pv.next': 'Up next', 'pv.round': 'Game {n} of {of}', 'pv.double': 'Double points', 'pv.example': 'Example', 'pv.spectator': 'You are watching and will join in the next round.', 'hud.points': 'Points', 'res.overall': 'Overall standings',
   'final.title': 'Awards', 'final.again': 'Play again', 'final.newSel': 'Same group, new selection', 'final.toLobby': 'Back to lobby', 'final.titles': 'Your titles',
   'set.title': 'Settings', 'set.audio': 'Sound', 'set.mute': 'Mute all', 'set.master': 'Master volume', 'set.music': 'Music', 'set.sfx': 'Sound effects', 'set.voice': 'Voices and announcements',
   'set.lang': 'Language', 'set.access': 'Accessibility', 'set.colorBlind': 'Colour-blind mode', 'set.bigText': 'Large text', 'set.reduced': 'Reduced motion', 'set.contrast': 'High contrast',

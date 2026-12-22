@@ -156,7 +156,7 @@ class MockSession implements Session {
   private enterIntro() {
     this.state.seed = Math.floor(Math.random() * 2 ** 31);
     if (this.state.settings.skipIntros) return this.afterIntro();
-    this.setPhase('intro', 5000, () => this.afterIntro());
+    this.setPhase('intro', 7400, () => this.afterIntro());
   }
   private afterIntro() { this.enterGame(); }
   private gameMeta() { const id = this.state.playlist[this.state.round]; return getGame(id)?.meta ?? CATALOG.find((c) => c.id === id) ?? CATALOG[0]; }
@@ -236,7 +236,7 @@ class MockSession implements Session {
     const meta = this.gameMeta();
     const dur = (ms: number) => ms;
     if (phase === 'countdown') this.setPhase('countdown', 3700, () => this.enterIntro());
-    else if (phase === 'intro') this.setPhase('intro', dur(5000), () => this.afterIntro());
+    else if (phase === 'intro') this.setPhase('intro', dur(7400), () => this.afterIntro());
     else if (phase === 'playing') this.enterGame();
     else if (phase === 'results') this.setPhase('results', 11000, () => { s.round++; this.enterIntro(); });
     else if (phase === 'transition') this.setPhase('transition', 4000, () => this.enterGame());

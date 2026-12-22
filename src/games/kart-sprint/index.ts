@@ -16,7 +16,7 @@ export class KartHost implements HostGame {
     // the first two draws are shared with the clients: track and item box layout
     const trackIdx = ctx.rng.int(0, TRACKS.length - 1);
     const laps = ctx.durationSec >= 50 ? 3 : 2;
-    const cd = ctx.durationSec <= 12 ? 1.5 : 2.6;
+    const cd = 0.15; // the call "Auf die Plätze, fertig, LOS!" already ran (ui/start-call.ts)
     this.race = new KartRace(ctx.players.map((p) => p.id), ctx.players.map((p) => p.isBot), trackIdx, laps, ctx.durationSec, ctx.rng, forkRng(ctx.seed, 'items'), forkRng(ctx.seed, 'bots'), cd, speedFactor(ctx.speed, ctx.difficulty), spinTime(ctx.difficulty));
   }
   start(): void { this.running = true; }

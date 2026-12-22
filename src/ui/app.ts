@@ -307,9 +307,9 @@ export class App {
     const key = this.keyFor(s);
     this.commentate(s, key);
     if (key === this.screenKey) { this.router.current?.update?.(s); return; }
-    const first = this.screenKey === '';
+    const first = this.screenKey === '', called = this.screenKey.startsWith('intro:') && s.phase === 'playing'; // after "LOS!" the game must be there at once
     this.screenKey = key;
-    this.router.show(this.build(s), { wipe: !first });
+    this.router.show(this.build(s), { wipe: !first && !called });
     if (s.phase === 'final') onMatchFinal(this.session, s);
   }
 

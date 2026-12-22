@@ -66,7 +66,6 @@ const CSS = `
 @media (max-height:480px) and (min-aspect-ratio:5/4){.sd-main.chaos{flex-direction:row;flex-wrap:wrap;gap:6px 16px}.sd-main.chaos .sd-msg{flex-basis:100%;min-height:0}.sd-main.chaos .sd-card{flex:1 1 40%}.sd-main.chaos .sd-pal{flex:1 1 40%;margin-top:0}.sd-pal.c3{grid-template-columns:repeat(6,1fr);width:min(640px,100%)}.sd-btn{min-height:60px}.sd-seq{min-height:70px}}
 html.rm .sd-nums span.on,html.rm .sd-sym,html.rm .sd-row{animation:none}
 html.rm .sd-fake{animation:none;opacity:.0}
-html.hc .sd-root{background:#000}
 html.big .sd-rule,html.big .sd-chip,html.big .sd-row{font-size:20px}
 `;
 
@@ -377,7 +376,7 @@ export class ShowdownClient implements ClientGame {
     if (v.pos >= CHAOS_N) { card.append(h('div', 'sym', '🏆')); return; }
     const p = this.prompts[v.pos];
     const rule = h('div', 'rule' + (p.kind === 1 ? ' inv' : ''), p.kind === 0 ? 'Tippe dieses Symbol' : p.kind === 1 ? '⇄ UMGEKEHRT: Taste diagonal gegenüber!' : p.kind === 2 ? '#️⃣ Tippe die ZAHL der Anzahl' : '📖 Der WORT-Text gilt, nicht das Bild!');
-    const sym = h('div', 'sym');
+    const sym = h('div', 'sym' + (p.kind === 2 ? '' : ' farbig'));
     if (p.kind === 0 || p.kind === 1) { sym.textContent = CH_SYMBOLS[p.sym]; sym.style.color = COL[p.sym]; }
     else if (p.kind === 2) { sym.textContent = '●'.repeat(p.count).split('').join(' '); sym.style.color = '#fff'; }
     else { sym.textContent = WORDS[p.word]; sym.style.fontSize = 'clamp(36px,11vmin,70px)'; sym.style.color = COL[p.sym]; card.append(rule, h('div', 'rule', `Bild: ${CH_SYMBOLS[p.sym]}`), sym); return this.maybeFake(p); }

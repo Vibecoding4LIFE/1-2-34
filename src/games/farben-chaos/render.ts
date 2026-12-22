@@ -54,7 +54,7 @@ export class ChaosView {
     this.style.textContent = CSS;
     this.root.className = 'fc-root';
     this.root.innerHTML = `<div class="fc-top"><span class="fc-sc">0 Pkt</span><span class="fc-st"></span></div>
-      <div class="fc-main"><div class="fc-card"><div class="fc-cue"></div><div class="fc-word"></div><div class="fc-mark"></div></div><div class="fc-grid"></div></div>`;
+      <div class="fc-main"><div class="fc-card"><div class="fc-cue"></div><div class="fc-word farbig"></div><div class="fc-mark"></div></div><div class="fc-grid"></div></div>`;
     el.append(this.style, this.root);
     const q = (s: string) => this.root.querySelector(s) as HTMLElement;
     this.card = q('.fc-card'); this.cue = q('.fc-cue'); this.word = q('.fc-word'); this.mark = q('.fc-mark');

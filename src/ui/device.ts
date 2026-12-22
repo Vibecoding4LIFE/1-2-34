@@ -36,7 +36,7 @@ export function initWakeLock(): void {
 // --- Canvas ----------------------------------------------------------------------------------
 export function dprFor(): number {
   const s = getSettings();
-  const cap = s.dataSaver || s.quality === 'low' ? 1 : s.quality === 'medium' ? 1.5 : 2;
+  const cap = s.dataSaver || s.quality === 'low' ? 1.5 : s.quality === 'medium' ? 2 : 3;
   return Math.min(window.devicePixelRatio || 1, cap);
 }
 
@@ -57,7 +57,7 @@ export function createGameCanvas(el: HTMLElement, disposers: (() => void)[]): Ga
     const d = dprFor();
     canvas.width = Math.round(w * d); canvas.height = Math.round(hh * d);
     canvas.style.width = `${w}px`; canvas.style.height = `${hh}px`;
-    raw.setTransform(d, 0, 0, d, 0, 0);
+    raw.setTransform(d, 0, 0, d, 0, 0); raw.imageSmoothingQuality = 'high';
   };
   resize();
   const ro = new ResizeObserver(resize);
