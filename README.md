@@ -1,6 +1,6 @@
 # 1-2-34 – Partyspiel im Browser
 
-27 Minispiele für 2 bis 12 Spieler. Jeder spielt auf dem eigenen Handy oder PC, ohne App und ohne Konto.
+32 Minispiele für 2 bis 12 Spieler. Jeder spielt auf dem eigenen Handy oder PC, ohne App und ohne Konto.
 
 - **Online-Version (mit Freunden):** https://vibecoding4life.github.io/1-2-34/
 - **QR-Code zur Startseite:** `docs/qr/1-2-34-qr.png` (nur Code) und `docs/qr/1-2-34-plakat.png` (zum Teilen/Drucken),
@@ -21,9 +21,10 @@ Weitere Knöpfe auf dem Startbildschirm: **Bestenlisten**, **Statistiken** (mit 
 **So wird gespielt** (alle Regeln), **Großer Bildschirm** (ein Laptop oder Fernseher zeigt Code und Rangliste groß),
 **Spiel des Tages** (mit Serie und Deko-Belohnungen).
 
-## Die 27 Spiele
+## Die 32 Spiele
 
-Alle 27 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit Ende-zu-Ende-Test über das echte Netz.
+Alle 32 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit Ende-zu-Ende-Test über das echte Netz
+(die fünf neuesten, mit * markiert, bisher nur im Browser mit Bots geprüft).
 
 | Spiel | Art | Kurz |
 |---|---|---|
@@ -45,6 +46,11 @@ Alle 27 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit 
 | Team-Tauziehen | Arena | Im Takt tippen, Power-Momente |
 | Kart-Sprint | Rennen | 3 Runden, Drift-Boosts, Turbo, Bananen und Schilde |
 | Ochs am Berg | Rennen | Zum Ochsen schleichen, aber stehen bleiben, wenn er schaut |
+| Falsche Türen * | Rennen | Durch Türen rennen, manche sind nur aufgemalt; schau, wo die anderen durchkommen |
+| Laser-Tanz * | Arena | Feinen Laserstrahlen ausweichen, die Bühne schrumpft, Geister schießen mit |
+| Farbinsel * | Arena | Auf die gerufene Farbe rennen, die anderen Inseln versinken |
+| Nacht im Museum * | Arena | Diebe verkleiden sich als Ausstellungsstück, der Wächter sucht mit der Taschenlampe, jede Runde ein neuer |
+| Papierball-Völkerball * | Arena | Abwerfen, ausweichen, fangen; wer getroffen wird, wechselt die Seite |
 | Labyrinth-Rennen | Rennen | Als Erster durch das Labyrinth |
 | Quiz-Rakete | Wissen | Quizfragen, Punkte nach Tempo (189 Fragen) |
 | Schätz-Duell | Wissen | Zahlen schätzen, wer am nächsten liegt (98 Fragen) |

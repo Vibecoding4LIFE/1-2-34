@@ -7,6 +7,7 @@ const GAME_SCENE: Record<string, number> = {
   'ballon-pump': 11, 'eis-hockey': 12, 'koenigsteich': 12, 'auto-fussball': 13, 'team-tauziehen': 13,
   'kart-sprint': 14, 'quiz-rakete': 15, 'mal-raten': 15, 'farbkampf': 18, 'wortblitz': 15, 'ochs-am-berg': 13, 'muenzen-fang': 16,
   'rhythmus-party': 17, 'showdown': 17, 'memory-blitz': 18, 'schaetz-duell': 18, 'luegen-detektiv': 18,
+  'laser-tanz': 17, 'farbinsel': 16, 'falsche-tueren': 13, 'nacht-im-museum': 18, 'papier-voelkerball': 13,
   'bomben-weitergabe': 18, 'wackel-turm': 19,
 };
 export function sceneIdx(key: string): number {
