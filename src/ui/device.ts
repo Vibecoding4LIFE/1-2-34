@@ -43,6 +43,18 @@ export function initWakeLock(): void {
   onSettings((s) => { if (s.keepAwake) void acquire(); else { void lock?.release(); lock = null; } });
 }
 
+// --- Safe radii ------------------------------------------------------------------------------
+// While a phone is turned, a canvas can be 1 px high for a moment. Radii worked out from that become negative, the browser
+// throws, and the game would be stopped. Here they count as 0, for every canvas and every Path2D.
+for (const C of [globalThis.CanvasRenderingContext2D, globalThis.Path2D]) {
+  if (!C) continue;
+  const P = C.prototype as unknown as Record<string, (...a: number[]) => unknown>;
+  for (const [name, at] of [['arc', [2]], ['ellipse', [2, 3]], ['arcTo', [4]], ['createRadialGradient', [2, 5]]] as [string, number[]][]) {
+    const old = P[name]; if (!old) continue;
+    P[name] = function (this: unknown, ...a: number[]) { for (const i of at) if (a[i] < 0) a[i] = 0; return old.apply(this, a); };
+  }
+}
+
 // --- Canvas ----------------------------------------------------------------------------------
 export function dprFor(): number {
   const s = getSettings();
