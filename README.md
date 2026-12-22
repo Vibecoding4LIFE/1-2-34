@@ -1,6 +1,6 @@
 # 1-2-34 – Partyspiel im Browser
 
-32 Minispiele für 2 bis 12 Spieler. Jeder spielt auf dem eigenen Handy oder PC, ohne App und ohne Konto.
+40 Minispiele für 2 bis 12 Spieler. Jeder spielt auf dem eigenen Handy oder PC, ohne App und ohne Konto.
 
 - **Online-Version (mit Freunden):** https://vibecoding4life.github.io/1-2-34/
 - **QR-Code zur Startseite:** `docs/qr/1-2-34-qr.png` (nur Code) und `docs/qr/1-2-34-plakat.png` (zum Teilen/Drucken),
@@ -21,10 +21,10 @@ Weitere Knöpfe auf dem Startbildschirm: **Bestenlisten**, **Statistiken** (mit 
 **So wird gespielt** (alle Regeln), **Großer Bildschirm** (ein Laptop oder Fernseher zeigt Code und Rangliste groß),
 **Spiel des Tages** (mit Serie und Deko-Belohnungen).
 
-## Die 32 Spiele
+## Die 40 Spiele
 
-Alle 32 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit Ende-zu-Ende-Test über das echte Netz
-(die fünf neuesten, mit * markiert, bisher nur im Browser mit Bots geprüft).
+Alle 40 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit Ende-zu-Ende-Test über das echte Netz
+(die dreizehn neuesten, mit * markiert, bisher nur im Browser mit Bots geprüft).
 
 | Spiel | Art | Kurz |
 |---|---|---|
@@ -60,6 +60,14 @@ Alle 32 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit 
 | Memory-Blitz | Gedächtnis | Wachsende Folge aus Farben und Tönen nachspielen |
 | Rhythmus-Party | Gedächtnis | Noten im Takt treffen |
 | Mal-Raten | Kreativ | Einer zeichnet, alle raten (349 Begriffe) |
+| Straße frei! * | Rennen | Über Straßen, Flüsse und Gleise hüpfen, fünf Fahrzeuge, vier Power-ups, Schubsen erlaubt |
+| Minigolf für alle * | Geschick | Alle schlagen gleichzeitig, fünf von acht Bahnen mit Windmühle, Teich, Flipper, Rohr und Eis |
+| Keks-Ritzer * | Geschick | Eine Form aus dem Keks ritzen: zu schnell oder daneben gibt Risse |
+| Blinde 7 Sekunden * | Reaktion | Die Uhr verschwindet, drück genau zur richtigen Zeit |
+| Was faltet sich da? * | Köpfchen | Ein Bild faltet sich auf, früh erkannt gibt mehr Punkte |
+| Auf einer Wellenlänge * | Kreativ | Einer sagt ein Wort, alle stellen den Zeiger zwischen zwei Gegensätze |
+| Raumschiff in Panik * | Team | Jeder hat andere echte Schalter und ruft Befehle, das Bordgericht bestraft einen |
+| Der Spion weiß nichts * | Reden | Alle kennen den Ort, nur einer nicht. Fragen stellen, abstimmen, verlängern möglich |
 
 ## Bekannte Fehler und Grenzen
 

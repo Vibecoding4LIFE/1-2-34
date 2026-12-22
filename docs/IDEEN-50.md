@@ -3,7 +3,7 @@
 Regeln für jede Idee: 20 bis 45 Sekunden, in einem Satz erklärt, 2 bis 12 Spieler gleichzeitig (niemand wartet lange), jeder am
 eigenen Handy, Papier-Look, Figuren und Gegenstände mit Kontur (`src/core/contour.ts`). Stand: **Ochs am Berg** ist gebaut (ersetzt den gelöschten Lauf-Dschungel), dazu kamen aus dem Katalog **Laser-Tanz, Farbinsel, Falsche Türen, Nacht im Museum** (mit „Ich bin nur eine Kiste“) und **Papierball-Völkerball**: 32 Spiele, 18 fehlen bis 50.
 
-Als Nächstes gewählt: Straße frei!, Minigolf für alle, Keks-Ritzer, Raumschiff in Panik, Der Spion weiß nichts, Auf einer Wellenlänge, Blinde 7 Sekunden, Was faltet sich da?
+Ebenfalls gebaut: Straße frei!, Minigolf für alle, Keks-Ritzer, Raumschiff in Panik, Der Spion weiß nichts, Auf einer Wellenlänge, Blinde 7 Sekunden, Was faltet sich da? Damit sind es 40 Spiele. Offen ist die Liste „Vielleicht“.
 
 Neu (Dezember): 50 weitere Ideen mit bewegter Vorschau und Auswahl in `docs/katalog-ideen/` (Seite: index.html, Szenen: raum.js, handy.js).
 

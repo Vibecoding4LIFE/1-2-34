@@ -2,6 +2,7 @@
 // keys, notes, labels, paper scraps and floating numbers. Own palette, so the canvas is not recoloured.
 import type { ClientCtx, ClientGame, GameMeta, GameModule, HostCtx, HostGame } from '../../core/game-api';
 import type { PlayerId, Ranking } from '../../core/types';
+import { drawFace } from '../../core/figure-canvas';
 import { edges } from '../../ui/device';
 import { DISPLAY, Floats, outlinedText, PARTY, Scraps } from './draw';
 
@@ -58,7 +59,7 @@ export abstract class BlattClient implements ClientGame {
     g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.globalAlpha = 1; g.setLineDash([]);
     if (!this.got) { g.fillStyle = '#FBE2BE'; g.fillRect(0, 0, W, H); this.text('Gleich geht’s los …', W / 2, H / 2, 24); g.restore(); return; }
     if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 85) * this.shake * 18, Math.cos(this.time * 70) * this.shake * 10); }
-    this.draw(dt, g, W, H); g.globalAlpha = 1; this.scraps.draw(g, dt); this.floats.draw(g, dt, 24); this.drawNote(dt, W); g.restore();
+    this.btns.length = 0; this.draw(dt, g, W, H); g.globalAlpha = 1; this.scraps.draw(g, dt); this.floats.draw(g, dt, 24); this.drawNote(dt, W); g.restore();
   }
 
   protected listen(t: EventTarget, ev: string, fn: (e: never) => void): void { t.addEventListener(ev, fn as EventListener); this.offs.push(() => t.removeEventListener(ev, fn as EventListener)); }
@@ -87,7 +88,19 @@ export abstract class BlattClient implements ClientGame {
     g.fillStyle = bg; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * 0.62, y); g.lineTo(x, y + h * 0.9); g.closePath(); g.fill(); g.restore(); g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke();
   }
   protected label(text: string, x = this.cw() / 2, y = this.ch() - edges.b - 24, bg = CREAM, size = 17): void { const g = this.g; g.font = `400 ${size}px ${DISPLAY}`; const w = Math.min(this.cw() - 20, g.measureText(text).width + 32); this.paper(x - w / 2, y - size, w, size * 2, bg, 14, 0); this.plain(text, x, y, size, INK, w - 20); }
+  // --- paper buttons: drawn every frame, the rectangles of the last frame are what the finger hits
+  private btns: { id: string; x: number; y: number; w: number; h: number }[] = []; private pressed = ''; private pressT = 0;
+  protected button(id: string, text: string, x: number, y: number, w: number, h: number, bg = '#FFD95E', side = '#D9A92E', size = 22, on = true): void {
+    if (on) this.btns.push({ id, x, y, w, h: h + 6 }); const d = this.pressed === id && this.time - this.pressT < 0.14 ? 4 : 0, g = this.g, a = g.globalAlpha; if (!on) g.globalAlpha = a * 0.5;
+    this.paper(x, y + d, w, h, bg, 14, 6 - d, side); if (text) this.plain(text, x + w / 2, y + d + h / 2, size, INK, w - 18); g.globalAlpha = a;
+  }
+  protected clearButtons(): void { this.btns.length = 0; }
+  protected hitBtn(x: number, y: number): string { let best = '', bd = 14; for (const b of this.btns) { const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = b.id; } } if (best) { this.pressed = best; this.pressT = this.time; } return best; }
+  protected face(i: number, x: number, y: number, size: number, ring = ''): void { const p = this.ctx.players[i]; if (!p) return; const g = this.g; if (ring) { g.fillStyle = ring; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(x, y, size * 0.66, 0, 6.2832); g.fill(); g.stroke(); } drawFace(g, p, x, y, size); }
+  protected tick(x: number, y: number, s: number, ok = true): void { const g = this.g; for (const [c, w] of [[INK, 7], [ok ? '#7FCF97' : '#F58E84', 4]] as const) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); if (ok) { g.moveTo(x - s, y); g.lineTo(x - s * 0.2, y + s * 0.7); g.lineTo(x + s, y - s * 0.8); } else { g.moveTo(x - s * 0.7, y - s * 0.7); g.lineTo(x + s * 0.7, y + s * 0.7); g.moveTo(x + s * 0.7, y - s * 0.7); g.lineTo(x - s * 0.7, y + s * 0.7); } g.stroke(); } }
   protected party(x: number, y: number): void { this.scraps.burst(x, y, this.reduced ? 8 : 40, PARTY, 300); }
   /** Checker of folded triangles as table or floor. */
   protected folds(W: number, H: number, a: string, b: string, z = 70): void { const g = this.g; g.fillStyle = a; g.fillRect(-20, -20, W + 40, H + 40); g.fillStyle = b; for (let y = 0; y * z < H; y++) for (let x = 0; x * z < W; x++) if ((x + y) & 1) { g.beginPath(); g.moveTo(x * z, y * z); g.lineTo((x + 1) * z, y * z); g.lineTo(x * z, (y + 1) * z); g.closePath(); g.fill(); } }
 }
+/** For things a phone must not be able to work out from the shared seed. */
+export function secretSeed(): number { const c = (globalThis as { crypto?: Crypto }).crypto; return c?.getRandomValues ? c.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random() * 4294967296) >>> 0; }

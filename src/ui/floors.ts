@@ -21,7 +21,8 @@ const SPR_RAW = import.meta.glob('../assets/origami/ui2/*.webp', { eager: true, 
 const SPR: Record<string, string> = {};
 const OBJ = import.meta.glob('../assets/origami/obj/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const NEU = import.meta.glob('../assets/origami/neu/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-for (const [k, v] of Object.entries({ ...SPR_RAW, ...NEU, ...OBJ })) SPR[k.split('/').pop()!.replace('.webp', '')] = v;
+const DING = import.meta.glob(['../assets/origami/ui/fig_0[12346]_*.webp', '../assets/origami/ui/item_0[1234789]_*.webp'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+for (const [k, v] of Object.entries({ ...DING, ...SPR_RAW, ...NEU, ...OBJ })) SPR[k.split('/').pop()!.replace('.webp', '')] = v;
 const sprCache = new Map<string, HTMLImageElement>();
 export function sprite(name: string): HTMLImageElement | null {
   let im = sprCache.get(name);

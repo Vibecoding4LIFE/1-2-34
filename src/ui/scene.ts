@@ -8,6 +8,7 @@ const GAME_SCENE: Record<string, number> = {
   'kart-sprint': 14, 'quiz-rakete': 15, 'mal-raten': 15, 'farbkampf': 18, 'wortblitz': 15, 'ochs-am-berg': 13, 'muenzen-fang': 16,
   'rhythmus-party': 17, 'showdown': 17, 'memory-blitz': 18, 'schaetz-duell': 18, 'luegen-detektiv': 18,
   'laser-tanz': 17, 'farbinsel': 16, 'falsche-tueren': 13, 'nacht-im-museum': 18, 'papier-voelkerball': 13,
+  'strasse-frei': 13, 'minigolf': 13, 'keks-ritzer': 16, 'blinde-sieben': 18, 'faltet-sich': 15, 'wellenlaenge': 15, 'raumschiff': 17, 'spion': 18,
   'bomben-weitergabe': 18, 'wackel-turm': 19,
 };
 export function sceneIdx(key: string): number {
