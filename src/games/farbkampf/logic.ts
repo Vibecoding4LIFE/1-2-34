@@ -1,6 +1,7 @@
 // Farbkampf rules (pure, deterministic). One shared paper wall; every tap throws a paint splat that covers what is below.
 //  - Paint: TANK splats fit into the bucket, it refills by itself (twice as fast in the last RUSH_S seconds).
-//  - Bonus on the wall: bucket (huge splat) or roller (a stripe across the whole wall). Whoever's splat touches it gets it.
+//  - Bonus on the wall: bucket (huge splat) or roller (a stripe across the whole wall). It has to be filled: every splat that
+//    hits it is one drop, and whoever puts in the LAST drop gets it.
 //  - Largest area wins. Teams: area of the team first, then who painted most.
 // The client runs the same `paintSplat` on the same grid, so picture and score always match. Snapshots repeat the splats
 // of the last seconds and carry one row of the grid each time, which repairs whatever got lost.
@@ -18,7 +19,12 @@ export const R_SPLAT = 4.2, R_BUCKET = 10, ROLLER_H = 7;
 export const CORNERS = 11;
 export const REPEAT_S = 1.2;
 export const BUCKET = 1, ROLLER = 2;     // splat kinds and bonus kinds; 0 = normal splat
-export interface Bonus { id: number; k: number; x: number; y: number; until: number }
+/** Seconds a bonus stays on the wall, by difficulty. Bots leave it alone for the first BOT_WAIT seconds, so people can see it first. */
+export const BONUS_LIFE = [15, 12, 9], BOT_WAIT = 1.6;
+/** Drops a bonus needs: more players fill it faster. */
+export const dropsFor = (players: number): number => Math.min(8, 3 + Math.ceil(players / 2));
+/** `fill` = owner of every drop so far, `need` = drops until it goes off. */
+export interface Bonus { id: number; k: number; x: number; y: number; until: number; need: number; fill: number[] }
 /** One paint event: number, owner, thrower, kind, position in cells. */
 export interface Splat { n: number; o: number; by: number; k: number; x: number; y: number; t: number }
 
@@ -85,7 +91,7 @@ export class FarbGame {
     this.ink[i] -= 1; this.throws[i]++;
     const x = Math.round(m.x * 2) / 2, y = Math.round(m.y * 2) / 2;
     this.paint(i, 0, x, y);
-    for (const b of [...this.bonus]) if (Math.hypot(b.x - x, b.y - y) < R_SPLAT + 2.5) { this.bonus.splice(this.bonus.indexOf(b), 1); this.bonuses[i]++; this.paint(i, b.k, b.x, b.y); }
+    for (const b of [...this.bonus]) if (Math.hypot(b.x - x, b.y - y) < R_SPLAT + 2.5) { b.fill.push(this.owner(i)); if (b.fill.length < b.need) continue; this.bonus.splice(this.bonus.indexOf(b), 1); this.bonuses[i]++; this.paint(i, b.k, b.x, b.y); }
     return true;
   }
   private paint(i: number, k: number, x: number, y: number): void {
@@ -101,7 +107,7 @@ export class FarbGame {
     this.bonus = this.bonus.filter((b) => b.until > this.time);
     if (this.time >= this.bonusAt) {
       this.bonusAt = this.time + 4.5 + this.rng.next() * 3;
-      if (this.bonus.length < 3) this.bonus.push({ id: this.nextId++, k: this.rng.next() < 0.6 ? BUCKET : ROLLER, x: this.rng.int(12, W - 12), y: this.rng.int(8, H - 8), until: this.time + [8, 6, 4][this.diff - 1] });
+      if (this.bonus.length < 3) this.bonus.push({ id: this.nextId++, k: this.rng.next() < 0.6 ? BUCKET : ROLLER, x: this.rng.int(12, W - 12), y: this.rng.int(8, H - 8), until: this.time + BONUS_LIFE[this.diff - 1], need: dropsFor(this.n), fill: [] });
     }
   }
   percent(o: number): number { return Math.round(this.area[o] / (W * H) * 1000) / 10; }
@@ -116,20 +122,22 @@ export class FarbGame {
     if (th >= 0) hl.push({ title: 'Klecks-Maschine', playerId: this.ids[th], detail: `${this.throws[th]} Kleckse` });
     return { placements, highlights: hl };
   }
-  /** t seconds left, m number of the last splat, p recent splats [n, thrower*4 + kind, x*2, y*2, ...], a area per owner, i paint*10, b bonuses, r/g one row of the wall. */
-  snapshot(): { t: number; m: number; p: number[]; a: number[]; i: number[]; b: number[]; r: number; g: string } {
+  /** t seconds left, m number of the last splat, p recent splats [n, thrower*4 + kind, x*2, y*2, ...], a area per owner, i paint*10, b bonuses [id, kind, x, y, drops needed, ...], f owners of the drops per bonus (base 36), r/g one row of the wall. */
+  snapshot(): { t: number; m: number; p: number[]; a: number[]; i: number[]; b: number[]; f: string[]; r: number; g: string } {
     this.row = (this.row + 1) % H;
     const from = this.splats.findIndex((s) => this.time - s.t <= REPEAT_S);
     if (from > 60) this.splats.splice(0, from); else if (from < 0 && this.splats.length > 60) this.splats = [];
     const p = this.splats.filter((s) => this.time - s.t <= REPEAT_S).flatMap((s) => [s.n, s.by * 4 + s.k, s.x * 2, s.y * 2]);
-    return { t: Math.max(0, Math.round((this.dur - this.time) * 10) / 10), m: this.count, p, a: this.area.slice(), i: this.ink.map((v) => Math.floor(v * 10)), b: this.bonus.flatMap((b) => [b.id, b.k, b.x, b.y]), r: this.row, g: rowText(this.grid, this.row) };
+    return { t: Math.max(0, Math.round((this.dur - this.time) * 10) / 10), m: this.count, p, a: this.area.slice(), i: this.ink.map((v) => Math.floor(v * 10)), b: this.bonus.flatMap((b) => [b.id, b.k, b.x, b.y, b.need]), f: this.bonus.map((b) => b.fill.map((o) => o.toString(36)).join('')), r: this.row, g: rowText(this.grid, this.row) };
   }
   bot(id: string, diff: 1 | 2 | 3): unknown | null {
     const i = this.ids.indexOf(id), r = this.brng;
     if (i < 0 || this.over || this.time < this.botNext[i] || this.ink[i] < 1) return null;
     this.botNext[i] = this.time + [1.15, 0.7, 0.35][diff - 1] * (0.6 + r.next() * 0.8);
     const me = this.owner(i) + 1; let bx = 0, by = 0, best = -1;
-    if (this.bonus.length && r.next() < [0.1, 0.35, 0.7][diff - 1]) { const b = r.pick(this.bonus); bx = b.x; by = b.y; }
+    const free = this.bonus.filter((b) => b.until - this.time <= BONUS_LIFE[this.diff - 1] - BOT_WAIT);
+    const hot = free.find((b) => b.need - b.fill.length === 1); // the last drop decides: good bots go for it
+    if (free.length && r.next() < (hot ? [0.15, 0.4, 0.75] : [0.12, 0.3, 0.45])[diff - 1]) { const b = hot ?? r.pick(free); bx = b.x; by = b.y; }
     else for (let k = 0; k < [1, 4, 12][diff - 1]; k++) {
       const x = 3 + r.next() * (W - 6), y = 3 + r.next() * (H - 6); let v = 0;
       for (let dy = -3; dy <= 3; dy += 1.5) for (let dx = -3; dx <= 3; dx += 1.5) { const cx = Math.floor(x + dx), cy = Math.floor(y + dy); if (cx >= 0 && cy >= 0 && cx < W && cy < H && this.grid[cy * W + cx] !== me) v++; }

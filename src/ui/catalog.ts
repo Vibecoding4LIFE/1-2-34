@@ -7,7 +7,7 @@ import type { Category } from '../core/types';
 type Stub = [id: string, name: string, emoji: string, cat: Category, min: number, max: number, desc: string, hint: string, bg: string, accent: string];
 const STUBS: Stub[] = [
   ['papierflieger', 'Papierflieger', '✈️', 'race', 1, 12, 'Segelt alle durch denselben Himmel. Wer am weitesten fliegt, gewinnt.', 'Halten = steigen, loslassen = Sturzflug', '#A6DAF7', '#F285A8'],
-  ['farbkampf', 'Farbkampf', '🪣', 'action', 2, 12, 'Alle klecksen gleichzeitig auf dieselbe Wand. Die größte Fläche gewinnt.', 'Tippe auf die Wand', '#FBE2BE', '#F285A8'],
+  ['farbkampf', 'Farbkampf', '🪣', 'action', 2, 12, 'Alle klecksen gleichzeitig auf dieselbe Wand. Die größte Fläche gewinnt.', 'Tippe auf die Wand. Eimer und Rolle volltippen: Der letzte Tropfen gewinnt sie!', '#FBE2BE', '#F285A8'],
   ['tipp-tempo', 'Tipp-Tempo', '👆', 'action', 2, 12, 'Wer tippt in der Zeit am häufigsten? Schnapp dir Power-Ups.', 'Tippe so schnell du kannst', '#3a0f6e', '#ffd23f'],
   ['ampel-reflex', 'Ampel-Reflex', '🚦', 'action', 2, 12, 'Bei Grün so schnell wie möglich drücken. Fehlstarts kosten Punkte.', 'Tippe bei Grün', '#0f3d3a', '#22e3a0'],
   ['farben-chaos', 'Farben-Chaos', '🎨', 'action', 2, 12, 'Das Wort sagt eine Farbe, die Schrift zeigt eine andere. Wähle die richtige.', 'Tippe die Farbe der Schrift', '#4a0f55', '#ff8ce0'],

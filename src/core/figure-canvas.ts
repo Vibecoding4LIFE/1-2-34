@@ -40,7 +40,7 @@ export function drawFace(g: CanvasRenderingContext2D, p: FigureLike, x: number, 
 /** Origami animal of the player; the skin follows the player colour. */
 export function drawFigure(g: CanvasRenderingContext2D, p: FigureLike, x: number, y: number, r: number, color: string = p.color): void {
   const im = img(animalUrl(figureOf(p).shape, color)); const box = r * 2.5;
-  if (!im) return;
+  if (!im || r <= 0) return;
   g.fillStyle = 'rgba(80,50,30,.16)'; g.beginPath(); g.ellipse(x, y + r * 1.02, r * 0.85, r * 0.24, 0, 0, 6.2832); g.fill(); // soft contact shadow (much cheaper than shadowBlur)
   g.drawImage(sized(g, im, box), x - box / 2, y - box / 2, box, box);
 }

@@ -4,7 +4,7 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { drawFigure } from '../../core/figure-canvas';
 import { DISPLAY, outlinedText, Scraps, teamBadge } from '../_arena/draw';
 import { assignTeams, TEAM_COLORS } from '../_arena/team-match';
-import { BUCKET, H, outline, paintSplat, refill, ROLLER, RUSH_S, TANK, W } from './logic';
+import { BONUS_LIFE, BUCKET, H, outline, paintSplat, refill, ROLLER, RUSH_S, TANK, W } from './logic';
 
 const PX = 12;                                   // off-screen pixels per cell
 const COLORS = ['#F285A8', '#A6DAF7', '#FFD95E', '#A8E6BC', '#B79BEA', '#FFB46E', '#F58E84', '#7DBDF0', '#7FCF97', '#D9B27C', '#F5C242', '#FBE2BE'];
@@ -26,7 +26,7 @@ export class FarbClient implements ClientGame {
   private grid = new Uint8Array(W * H);
   private last = 0; private tapN = 0; private time = 0; private left = 99;
   private area: number[] = []; private shown: number[] = []; private ink = TANK; private inkMax = 0;
-  private bonus: number[] = []; private born = new Map<number, number>();
+  private bonus: number[] = []; private fills: string[] = []; private hit = new Map<number, number>(); private born = new Map<number, number>();
   private pops: { x: number; y: number; by: number; t: number; big: boolean }[] = [];
   private pending: { x: number; y: number; t: number }[] = [];
   private chips = new Scraps(); private shake = 0; private deny = 0;
@@ -64,7 +64,7 @@ export class FarbClient implements ClientGame {
   }
 
   applySnapshot(raw: unknown): void {
-    const s = raw as { t: number; m: number; p: number[]; a: number[]; i: number[]; b: number[]; r: number; g: string };
+    const s = raw as { t: number; m: number; p: number[]; a: number[]; i: number[]; b: number[]; f: string[]; r: number; g: string };
     if (!s || !Array.isArray(s.p) || typeof s.m !== 'number' || (this.got && s.m < this.last)) return;
     const first = !this.got; this.got = true; this.left = s.t; this.area = s.a;
     for (let q = 0; q + 3 < s.p.length; q += 4) {
@@ -88,8 +88,13 @@ export class FarbClient implements ClientGame {
       if (this.grid[c] !== o) { this.grid[c] = o; this.wg.fillStyle = o ? this.colors[o - 1] ?? '#FFF9EE' : '#FFF9EE'; this.wg.fillRect(x * PX, s.r * PX, PX, PX); }
     }
     if (this.me >= 0) { const host = s.i[this.me] / 10 - this.pending.length; if (Math.abs(host - this.ink) > 0.5) this.ink = Math.max(0, host); }
-    this.bonus = s.b;
-    for (let q = 0; q + 3 < s.b.length; q += 4) if (!this.born.has(s.b[q])) { this.born.set(s.b[q], this.time); if (!first) this.ctx.audio.sfx('pop', { volume: 0.5, pitch: 1.3 }); }
+    s.f.forEach((f, q) => { // a drop went in: higher tone the fuller it is
+      const id = s.b[q * 5], at = this.bonus.indexOf(id), old = at >= 0 && at % 5 === 0 ? this.fills[at / 5].length : 0;
+      if (first || f.length <= old) return;
+      this.hit.set(id, this.time); this.ctx.audio.sfx('pop', { volume: 0.7, pitch: 0.9 + f.length / s.b[q * 5 + 4] });
+    });
+    this.bonus = s.b; this.fills = s.f;
+    for (let q = 0; q + 4 < s.b.length; q += 5) if (!this.born.has(s.b[q])) { this.born.set(s.b[q], this.time); if (!first) { this.ctx.audio.sfx('pop', { volume: 0.9, pitch: 1.3 }); this.ctx.haptics(12); } }
     if (s.t <= RUSH_S && !this.rush && !first) { this.rush = true; this.note = { text: 'Endspurt! Doppelte Farbe!', t: 2 }; this.ctx.audio.sfx('go', { volume: 0.7 }); }
     else if (s.t <= RUSH_S) this.rush = true;
   }
@@ -134,7 +139,6 @@ export class FarbClient implements ClientGame {
       const p = this.pending[i]; p.t -= dt; if (p.t <= 0) { this.pending.splice(i, 1); continue; }
       g.globalAlpha = 0.6; g.fillStyle = this.colors[this.team ? this.team[this.me] : this.me]; g.beginPath(); g.arc(v.x + p.x * v.s, v.y + p.y * v.s, 3.6 * v.s * Math.min(1, (0.6 - p.t) * 12 + 0.4), 0, 6.2832); g.fill(); g.globalAlpha = 1;
     }
-    for (let q = 0; q + 3 < this.bonus.length; q += 4) this.drawBonus(g, this.bonus[q], this.bonus[q + 1], v.x + this.bonus[q + 2] * v.s, v.y + this.bonus[q + 3] * v.s, v.s);
     // who painted: the head pops up on the fresh splat
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const p = this.pops[i], pl = this.ctx.players[p.by]; p.t += dt; if (p.t > 0.7 || !pl) { this.pops.splice(i, 1); continue; }
@@ -142,21 +146,42 @@ export class FarbClient implements ClientGame {
       drawFigure(g, pl, v.x + p.x * v.s, v.y + p.y * v.s, r); g.globalAlpha = 1;
     }
     this.chips.draw(g, dt);
+    // always on top of paint and heads, otherwise nobody finds them
+    for (let q = 0; q + 4 < this.bonus.length; q += 5) this.drawBonus(g, this.bonus[q], this.bonus[q + 1], v.x + this.bonus[q + 2] * v.s, v.y + this.bonus[q + 3] * v.s, v.s, this.bonus[q + 4], this.fills[q / 5] ?? '');
     g.restore();
     if (this.me >= 0) this.drawInk(g, dt, cw, ch);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (this.note.t > 0) { this.note.t -= dt; g.globalAlpha = Math.min(1, this.note.t * 3); outlinedText(g, this.note.text, cw / 2, v.y + hh * 0.18, 30, '#2B211C', '#FFF9EE', ww * 0.8); g.globalAlpha = 1; }
-    else if (this.got && this.tapN === 0 && this.me >= 0 && this.left > 0) outlinedText(g, 'Tippe auf die Wand!', cw / 2, v.y + hh / 2, 30, '#2B211C', '#FFF9EE', ww * 0.8);
+    else if (this.got && this.tapN === 0 && this.me >= 0 && this.left > 0 && this.time < 4) outlinedText(g, 'Tippe auf die Wand!', cw / 2, v.y + hh / 2, 30, '#2B211C', '#FFF9EE', ww * 0.8);
     if (!this.got) outlinedText(g, 'Gleich geht’s los …', cw / 2, ch / 2, 24, '#2B211C', '#FFF9EE', cw - 40);
   }
 
-  /** Folded sticker with bucket or roller, shaking a little so it is noticed. */
-  private drawBonus(g: CanvasRenderingContext2D, id: number, k: number, x: number, y: number, s: number): void {
-    const age = this.time - (this.born.get(id) ?? 0), pop = Math.min(1, age * 5), r = s * 3 * pop * (this.reduced ? 1 : 1 + Math.sin(this.time * 6) * 0.05);
-    g.save(); g.translate(x, y); if (!this.reduced) g.rotate(Math.sin(this.time * 5 + id) * 0.12);
-    const star = (q: number, oy: number) => { g.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, d = q * (i % 2 ? 0.84 : 1.06); g.lineTo(Math.cos(a) * d, Math.sin(a) * d + oy); } g.closePath(); g.fill(); };
-    g.fillStyle = '#D9B27C'; star(r * 1.2, r * 0.14); g.fillStyle = '#F5C242'; star(r * 1.2, 0); g.fillStyle = '#FFF9EE'; star(r * 0.98, 0);
-    const col = this.colors[this.team ? this.team[Math.max(0, this.me)] : Math.max(0, this.me)], dark = tone(col, 0.82), hi = tone(col, 1.3), u = r * 0.62;
+  /** Big round paper token with an ink rim (the splats are pastel stars, so round and dark stands out). It drops onto the wall and
+   *  sends out rings. Every drop colours one field of the rim and raises the paint inside; the last drop wins it. */
+  private drawBonus(g: CanvasRenderingContext2D, id: number, k: number, x: number, y: number, s: number, need: number, fill: string): void {
+    const age = this.time - (this.born.get(id) ?? 0), life = BONUS_LIFE[this.ctx.difficulty - 1], left = Math.max(0, 1 - age / life), fall = this.reduced ? 1 : Math.min(1, age / 0.45);
+    const r = Math.max(26, s * 4.4), n = fill.length, rest = need - n, since = this.time - (this.hit.get(id) ?? -9), own = (q: number) => this.colors[parseInt(fill[q], 36)] ?? '#FFD95E', circle = (q: number) => { g.beginPath(); g.arc(0, 0, q, 0, 6.2832); };
+    g.save(); g.translate(x, y);
+    // where it lands + rings that keep calling
+    if (fall < 1) { g.strokeStyle = '#2B211C'; g.lineWidth = 3; g.setLineDash([7, 6]); circle(r * (1.7 - fall * 0.6)); g.stroke(); g.setLineDash([]); }
+    else if (!this.reduced) for (const o of [0, 0.5]) { const w = (age * 0.75 + o) % 1; g.globalAlpha = 1 - w; g.strokeStyle = '#FFF9EE'; g.lineWidth = 7; circle(r * (1.05 + w * 0.75)); g.stroke(); g.strokeStyle = '#2B211C'; g.lineWidth = 2.5; g.stroke(); }
+    g.globalAlpha = 1;
+    const bounce = fall < 1 ? 0 : Math.max(0, 1 - (age - 0.45) * 4) * Math.sin((age - 0.45) * 22) * 0.16, hop = this.reduced ? 0 : Math.max(0, Math.sin(age * 3.4)) * r * 0.12;
+    const blink = left < 0.25 && !this.reduced ? 0.92 + Math.sin(age * 16) * 0.08 : 1;
+    g.fillStyle = 'rgba(80,50,30,.28)'; g.beginPath(); g.ellipse(0, r * 1.02, r * (0.5 + fall * 0.45), r * 0.24, 0, 0, 6.2832); g.fill();
+    g.translate(0, -(1 - fall) * (1 - fall) * r * 7 - hop); const jolt = !this.reduced && since < 0.25 ? 1 + Math.sin(since / 0.25 * Math.PI) * 0.18 : 1; g.scale((1 + bounce) * blink * jolt, (1 - bounce) * blink * jolt);
+    g.fillStyle = '#FFF9EE'; circle(r * 1.16); g.fill(); g.fillStyle = '#2B211C'; circle(r * 1.06); g.fill();
+    // rim: one field per drop, in the colour of whoever threw it
+    for (let q = 0; q < need; q++) {
+      const a = -1.5708 + q / need * 6.2832, gap = 0.07;
+      g.strokeStyle = q < n ? own(q) : 'rgba(255,249,238,.45)'; g.lineWidth = r * 0.24; g.beginPath(); g.arc(0, 0, r * 0.92, a + gap, a + 6.2832 / need - gap); g.stroke();
+    }
+    g.fillStyle = '#FFF9EE'; circle(r * 0.78); g.fill();
+    if (n) { // paint level inside, in the colour of the last thrower
+      const top = r * 0.78 * (1 - 2 * n / need); g.save(); circle(r * 0.78); g.clip(); g.fillStyle = tone(own(n - 1), 1.25);
+      g.beginPath(); g.moveTo(-r, r); g.lineTo(-r, top); for (let q = 0; q <= 6; q++) g.lineTo(-r + q * r / 3, top + (q % 2 ? 1 : -1) * r * 0.05 * (this.reduced ? 1 : Math.sin(this.time * 5))); g.lineTo(r, r); g.fill(); g.restore();
+    }
+    const col = k === BUCKET ? '#F58E84' : '#7DBDF0', dark = tone(col, 0.82), hi = tone(col, 1.3), u = r * 0.5;
     const poly = (c: string, ...p: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i] * u, p[i + 1] * u); g.closePath(); g.fill(); };
     if (k === BUCKET) {
       g.strokeStyle = '#75595F'; g.lineWidth = u * 0.12; g.beginPath(); g.arc(0, -u * 0.45, u * 0.72, Math.PI, 0); g.stroke();
@@ -167,6 +192,8 @@ export class FarbClient implements ClientGame {
       g.strokeStyle = '#75595F'; g.lineWidth = u * 0.13; g.lineJoin = 'round'; g.beginPath(); g.moveTo(u * 0.7, -u * 0.5); g.lineTo(u, -u * 0.5); g.lineTo(u, u * 0.1); g.lineTo(0, u * 0.1); g.lineTo(0, u * 0.35); g.stroke();
       poly('#EBC993', -0.17, 0.3, 0, 0.3, 0, 1.1, -0.17, 1.1); poly('#D9B27C', 0, 0.3, 0.17, 0.3, 0.17, 1.1, 0, 1.1);
     }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (fall >= 1) outlinedText(g, rest === 1 ? 'Letzter!' : `noch ${rest}`, 0, r * 1.2, Math.max(14, r * (rest === 1 ? 0.6 : 0.48)), '#2B211C', rest === 1 ? '#FFD95E' : '#FFF9EE');
     g.restore();
   }
 

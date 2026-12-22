@@ -23,7 +23,7 @@ const farbkampf: GameModule = {
     id: 'farbkampf', name: 'Farbkampf', emoji: '🪣',
     description: 'Alle klecksen gleichzeitig auf dieselbe Wand. Wer am Ende die größte Fläche hat, gewinnt!',
     category: 'action', formats: ['ffa', 'team'], minPlayers: 2, maxPlayers: 12, durationSec: 45, fullscreen: true, netMode: 'shared',
-    controls: { kind: ['tap'], hint: 'Tippe auf die Wand: Klecks! Eimer und Rolle treffen = riesige Fläche. Farbe füllt sich von selbst nach.', keyboardHint: 'Mausklick auf die Wand' },
+    controls: { kind: ['tap'], hint: 'Tippe auf die Wand: Klecks! Eimer und Rolle volltippen: Wer den letzten Tropfen setzt, bekommt die Riesenfläche.', keyboardHint: 'Mausklick auf die Wand' },
     theme: { bg: '#FBE2BE', accent: '#F285A8' }, music: { bpm: 138, mood: 'funky' },
   },
   createHost: () => new FarbHost(),

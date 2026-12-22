@@ -71,7 +71,7 @@ export function createGameStage(session: Session): Screen {
   let raf = 0, alive = true, last = performance.now(), hudAcc = 1, total = 0, lastSec = -1;
   const loop = (now: number) => {
     if (!alive) return;
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; // the first frame time can lie before shown(): never negative
     try { client?.render(dt); } catch (e) { fail(e); }
     hudAcc += dt;
     if (hudAcc >= 0.1) { hudAcc = 0; paintHud(); }
