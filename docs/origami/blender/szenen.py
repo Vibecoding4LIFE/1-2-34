@@ -1,7 +1,7 @@
 """Hintergrund-Szenen (sz_<name>.png): kleine Papier-Dioramen mit Tiefe, eine je Spiel. Die Mitte bleibt ruhig, dort liegt das Spiel."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from papier import *
-R = math.radians; T = math.tau; B, H = 1280, 592; rnd = random.Random(1)
+R = math.radians; T = math.tau; B = int(os.environ.get("BREITE", 2400)); H = round(B * 592 / 1280); rnd = random.Random(1)
 def misch(a, b, t): a, b = PAL.get(a, a).lstrip('#'), PAL.get(b, b).lstrip('#'); return '#' + ''.join('%02X' % round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (0, 2, 4))
 def an(x, y, s=1, z=0, d=0, e=None): o = leer(e); o.location = (x, y, z); o.scale = (s, s, s); o.rotation_euler = (0, 0, R(d)); return o
 def steh(e, x=0, y=0, z=0, s=1): o = leer(e); o.location = (x, y, z); o.rotation_euler = (R(90), 0, 0); o.scale = (s, s, s); return o
