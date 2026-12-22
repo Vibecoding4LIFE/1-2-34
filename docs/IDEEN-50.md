@@ -3,6 +3,8 @@
 Regeln für jede Idee: 20 bis 45 Sekunden, in einem Satz erklärt, 2 bis 12 Spieler gleichzeitig (niemand wartet lange), jeder am
 eigenen Handy, Papier-Look, Figuren und Gegenstände mit Kontur (`src/core/contour.ts`). Stand: **Ochs am Berg** ist gebaut (ersetzt den gelöschten Lauf-Dschungel), also 27 Spiele; 23 fehlen bis 50.
 
+Neu (Dezember): 50 weitere Ideen mit bewegter Vorschau und Auswahl in `docs/katalog-ideen/` (Seite: index.html, Szenen: raum.js, handy.js).
+
 ## Nur mit vielen Handys möglich
 1. **Heißes Ei** – Alle Handys sind eine lange Strecke. Das Ei rollt aus deinem Bildschirm in das nächste Handy. Fang es und wirf es weiter, bevor es zerbricht.
 2. **Falt-Monster** – Einer malt den Kopf, einer den Bauch, einer die Beine, ohne die anderen Teile zu sehen. Dann klappt das Blatt auf und alle stimmen ab.

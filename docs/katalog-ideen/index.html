@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katalog neuer Minispiele</title>
+<meta name="claude:search" content="Katalog mit 50 neuen Ideen für das Partyspiel 1-2-34. Zu jeder Idee läuft eine kurze bewegte Vorschau mit Papierfiguren, dazu Regeln, Dauer und Steuerung. Man wählt je Spiel Rein, Vielleicht oder Raus und schreibt Notizen. Pastellfarbener Origami-Look.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2B211C;--hell:#634A50;--creme:#FFF9EE;--papier:#FBE2BE;--kante:#EBC993;--rosa:#F285A8;--gelb:#FFD95E;--mint:#A8E6BC;--gruen:#7FCF97;--rot:#F58E84;--blau:#A6DAF7;--lav:#B79BEA}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--papier);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.chip{font-family:'Titan One',system-ui,sans-serif;font-weight:400}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px}h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 8px}h3{font-size:24px;line-height:1.15;margin:0}
+p{margin:0}
+.band{padding:28px max(16px,calc((100vw - 1240px)/2))}
+header{background:linear-gradient(168deg,var(--rosa) 0 46%,#F7A0BB 46.2% 100%);padding-bottom:0!important;display:grid;gap:8px}
+header p{max-width:58ch;font-weight:700;font-size:17px}
+#buehne{display:block;width:100%;aspect-ratio:1240/250}
+#leiste{position:sticky;top:0;z-index:5;background:var(--creme);border-block:3px solid var(--ink);padding-block:10px;display:grid;gap:8px}
+#stand{font-weight:900}
+.knoepfe{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+button{min-height:44px;padding:8px 16px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font-size:16px;cursor:pointer;flex:none;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:4px solid var(--lav);outline-offset:2px}
+button:active{transform:translateY(2px)}
+#leiste button[aria-pressed=true]{background:var(--gelb)}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px;margin-top:18px}
+article{background:var(--creme);border:3px solid var(--ink);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+article.rein{box-shadow:0 0 0 5px var(--gruen)}article.vielleicht{box-shadow:0 0 0 5px var(--gelb)}article.raus .innen>*:not(.wahl){opacity:.6}article.raus canvas{filter:none;opacity:.55}
+article canvas{display:block;width:100%;aspect-ratio:16/9;border-bottom:3px solid var(--ink);background:var(--blau);cursor:pointer}
+.sagt{background:var(--gelb);border-bottom:3px solid var(--ink);padding:9px 16px;font-weight:900;min-height:66px;display:flex;align-items:center;line-height:1.3}
+.innen{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.kopf{display:flex;gap:10px;align-items:start;justify-content:space-between}
+.tipp{background:var(--lav);border:2px solid var(--ink);border-radius:10px;padding:2px 9px;font:900 14px/1.4 Nunito,sans-serif;flex:none}
+.satz{font-weight:900;font-size:17px;line-height:1.35}
+ol{margin:0;padding-left:22px}li+li{margin-top:4px}
+.kick{background:#FFE3EC;border-radius:12px;padding:10px 12px;font-weight:700}
+.info{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:700}.info span{background:#fff;border:2px solid var(--kante);border-radius:9px;padding:2px 9px}
+.vor{font-size:14px;color:var(--hell)}
+.wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto}.wahl button{padding:8px 4px}
+.wahl button[aria-pressed=true]:nth-child(1){background:var(--gruen)}.wahl button[aria-pressed=true]:nth-child(2){background:var(--gelb)}.wahl button[aria-pressed=true]:nth-child(3){background:var(--rot)}
+textarea{width:100%;font:500 16px/1.4 Nunito,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--kante);border-radius:12px;padding:10px 12px;min-height:46px;resize:vertical}
+textarea::placeholder{color:#7A636A;opacity:1}
+.alt{background:var(--mint)}.zeile{background:var(--creme);border:3px solid var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.zeile.rein{background:#D9F2E0}.zeile.vielleicht{background:#FFF0BB}.zeile.raus{background:#FBDAD6}
+.ende{background:var(--blau)}.ende textarea{min-height:120px;margin:12px 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div><h1>50 neue Minispiele</h1><p>25 Spiele, bei denen ihr euch im Raum anschaut, anlügt und anschreit. Und 25 für Joystick und Knöpfe. Jede Vorschau zeigt eine kurze Runde. Tippt auf „Rein“, wenn ihr es spielen wollt.</p></div><canvas id="buehne" width="1240" height="250" role="img" aria-label="Papierfiguren rennen, streiten und jubeln"></canvas></header>
+<nav id="leiste" class="band" aria-label="Auswahl"><p id="stand" role="status">0 von 50 bewertet</p><div class="knoepfe" id="filter"></div></nav>
+<main>
+<section class="band" id="s-raum"><h2>Im Raum</h2><p>Das Handy gibt euch eine Zahl, eine Rolle oder ein Geheimnis. Gespielt wird mit den anderen.</p><div class="karten" id="raum"></div></section>
+<section class="band" id="s-handy" style="background:var(--blau)"><h2>Auf dem Handy</h2><p>Joystick, Knöpfe und Wischen, alle gleichzeitig auf einem Feld.</p><div class="karten" id="handy"></div></section>
+<section class="band alt" id="s-alt"><h2>Die 27 Ideen von vorher</h2><p>Noch ohne Vorschau. Was du hier auf „Rein“ stellst, bekommt auch eine.</p><div class="karten" id="alt"></div></section>
+<p class="band" id="leer" hidden>Hier ist noch nichts. Bewerte ein paar Spiele oder wähle „Alle“.</p>
+</main>
+<footer class="band ende"><h2>Deine eigene Idee</h2><label for="n-eigene">Schreib einfach drauflos, auch halbe Ideen.</label><textarea id="n-eigene" data-id="eigene" placeholder="Zum Beispiel: Alle sind Köche und …"></textarea><button id="kopie">Auswahl kopieren</button> <span id="kopiert" role="status"></span></footer>
+<script src="motor.js"></script><script src="atlas.js"></script><script src="raum.js"></script><script src="handy.js"></script><script src="alt.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wahlKn=id=>`<div class="wahl" data-id="${id}" role="group" aria-label="Bewertung">${[['rein','Rein'],['vielleicht','Vielleicht'],['raus','Raus']].map(([k,n])=>`<button data-w="${k}" aria-pressed="false">${n}</button>`).join('')}</div>`;
+const notiz=id=>`<textarea id="n-${id}" data-id="${id}" rows="1" aria-label="Notiz" placeholder="Notiz: Was würdest du ändern?"></textarea>`;
+for(const s of SP)$('#'+s.art).insertAdjacentHTML('beforeend',`<article id="${s.id}" data-art="${s.art}" ${s.tipp?'data-tipp="1"':''}><canvas width="640" height="360" role="img" aria-label="Vorschau: ${s.cap.map(c=>c[1]).join(' ').replace(/"/g,'')}"></canvas><p class="sagt">${s.cap[0][1]}</p><div class="innen"><div class="kopf"><h3>${s.n}</h3>${s.tipp?'<span class="tipp">Mein Tipp</span>':''}</div><p class="satz">${s.satz}</p><ol>${s.so.map(x=>`<li>${x}</li>`).join('')}</ol><p class="kick">${s.kick}</p><div class="info"><span>${s.zeit}</span><span>${s.sp} Spieler</span><span>${s.st}</span></div><p class="vor">Vorbild: ${s.vor}</p>${wahlKn(s.id)}${notiz(s.id)}</div></article>`);
+$('#alt').innerHTML=ALT.map(([id,n,x])=>`<div class="zeile" id="${id}" data-art="alt"><h3>${n}</h3><p>${x}</p>${wahlKn(id)}</div>`).join('');
+
+// ---- Auswahl merken: im Artefakt-Speicher (dann kann Claude sie lesen), sonst nur auf diesem Geraet
+let W={},db=null,filter='alle';
+try{W=JSON.parse(localStorage.getItem('katalog-wahl')||'{}')}catch{}
+const auf={},wart={};
+async function sichern(id){
+  try{localStorage.setItem('katalog-wahl',JSON.stringify(W))}catch{}
+  if(!db)return;if(auf[id]){wart[id]=1;return}auf[id]=1;
+  try{await db.doc('wahl/'+id).set({wahl:W[id]?.wahl||'',notiz:W[id]?.notiz||''})}catch{$('#stand').dataset.fehler='1';zeigen()}
+  auf[id]=0;if(wart[id]){wart[id]=0;sichern(id)}
+}
+function zeigen(){
+  const alle=[...SP.map(s=>s.id),...ALT.map(a=>a[0])],z=k=>alle.filter(i=>W[i]?.wahl===k).length,n50=SP.filter(s=>W[s.id]?.wahl).length;
+  $('#stand').textContent=`${n50} von 50 bewertet · ${z('rein')} rein · ${z('vielleicht')} vielleicht`+($('#stand').dataset.fehler?' · Speichern klappt gerade nicht, nutz unten „Auswahl kopieren“':'');
+  for(const e of $$('[data-art]')){const w=W[e.id]?.wahl||'';e.classList.remove('rein','vielleicht','raus');if(w)e.classList.add(w);e.querySelectorAll('.wahl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w));
+    e.hidden=!(filter==='alle'||filter===e.dataset.art||(filter==='tipp'&&e.dataset.tipp)||(filter==='offen'&&!w)||filter===w)}
+  for(const s of['raum','handy','alt'])$('#s-'+s).hidden=!$$(`#${s}>*`).some(e=>!e.hidden);
+  $('#leer').hidden=$$('[data-art]').some(e=>!e.hidden);
+  for(const f of $$('textarea')){const v=W[f.dataset.id]?.notiz||'';if(f!==document.activeElement&&f.value!==v)f.value=v}
+}
+$('#filter').innerHTML=[['alle','Alle'],['raum','Im Raum'],['handy','Auf dem Handy'],['tipp','Meine Tipps'],['offen','Noch offen'],['rein','Rein'],['vielleicht','Vielleicht'],['raus','Raus']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${k==='alle'}">${n}</button>`).join('');
+$('#filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;$$('#filter button').forEach(x=>x.setAttribute('aria-pressed',x===b));zeigen();const y=$('main').getBoundingClientRect().top+scrollY-$('#leiste').offsetHeight;if(scrollY>y)scrollTo(0,y)};
+document.addEventListener('click',e=>{const b=e.target.closest('.wahl button');if(!b)return;const id=b.parentElement.dataset.id,w=b.dataset.w;W[id]={...W[id],wahl:W[id]?.wahl===w?'':w};const alt=filter;if(['offen','rein','vielleicht','raus'].includes(filter)){sichern(id);const c=document.getElementById(id);c.classList.remove('rein','vielleicht','raus');if(W[id].wahl)c.classList.add(W[id].wahl);b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===W[id].wahl));setTimeout(zeigen,500)}else{zeigen();sichern(id)}});
+const uhren={};document.addEventListener('input',e=>{const id=e.target.dataset?.id;if(e.target.tagName!=='TEXTAREA')return;W[id]={...W[id],notiz:e.target.value};clearTimeout(uhren[id]);uhren[id]=setTimeout(()=>{uhren[id]=0;sichern(id)},700)});
+document.addEventListener('focusout',e=>{const id=e.target.dataset?.id;if(e.target.tagName==='TEXTAREA'&&uhren[id]){clearTimeout(uhren[id]);uhren[id]=0;sichern(id)}});
+$('#kopie').onclick=async()=>{const N=Object.fromEntries([...SP.map(s=>[s.id,s.n]),...ALT.map(a=>[a[0],a[1]]),['eigene','Eigene Idee']]);const t=['rein','vielleicht','raus',''].map(k=>{const l=Object.entries(W).filter(([i,w])=>N[i]&&(w.wahl||'')===k&&(k||w.notiz)).map(([i,w])=>'- '+N[i]+(w.notiz?': '+w.notiz:''));return l.length?(k?k[0].toUpperCase()+k.slice(1):'Notizen')+'\n'+l.join('\n'):''}).filter(Boolean).join('\n\n')||'Noch nichts ausgewählt';try{await navigator.clipboard.writeText(t);$('#kopiert').textContent='Kopiert!'}catch{const f=$('#n-eigene');f.focus();$('#kopiert').textContent='Kopieren ging hier nicht.'}};
+zeigen();
+(async()=>{try{db=await window.claude?.use?.('db')||null}catch{}if(!db)return;
+  db.collection('wahl').onSnapshot(s=>{for(const d of s.docs){if(auf[d.id]||wart[d.id]||uhren[d.id])continue;const v=d.data();W[d.id]={wahl:String(v.wahl||''),notiz:String(v.notiz||'')}}zeigen()},()=>{})})();
+
+// ---- Vorschauen: nur zeichnen, was zu sehen ist
+const zu=Object.fromEntries(SP.map(s=>[s.id,s])),sicht=new Set(),start={},pause={};
+const io=new IntersectionObserver(l=>{for(const e of l){const id=e.target.closest('article').id;if(e.isIntersecting){sicht.add(id);start[id]??=performance.now()}else{sicht.delete(id);delete start[id]}}},{rootMargin:'40px'});
+$$('article canvas').forEach(c=>{io.observe(c);c.onclick=()=>{const i=c.closest('article').id;pause[i]=pause[i]===undefined?zeit(i,performance.now()):undefined;if(pause[i]===undefined)start[i]=performance.now()-c.dataset.t*1000}});
+const zeit=(id,n)=>((n-start[id])/1000)%zu[id].L;
+function malen(id,sek){const s=zu[id],a=document.getElementById(id),c=a.querySelector('canvas');g=c.getContext('2d');t=sek;c.dataset.t=sek;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.save();s.z();g.restore();let k=0;s.cap.forEach((q,i)=>{if(sek>=q[0])k=i});const p=a.querySelector('.sagt');if(p.textContent!==s.cap[k][1])p.textContent=s.cap[k][1]}
+const bc=$('#buehne').getContext('2d');
+function kopfbild(sek){g=bc;t=sek;g.clearRect(0,0,1240,250);V([[0,206],[300,180],[760,214],[1240,176],[1240,260],[0,260]],PAPIER,null);[[0,90],[3,190],[1,300]].forEach(([i,x],k)=>fig(i,x+sin(sek+k)*5,232,96));bub('Ich hab nur eine 3!',300,40,196,84,24);fig(5,470,236,110,'run');S('bombe_f',540,120-Math.abs(sin(sek*3))*34,58);fig(6,640,236,110,'run',0,sek*1.7+.4);[[2,790],[7,886]].forEach(([i,x],k)=>fig(i,x,234-Math.abs(sin(sek*4+k))*16,96));krone(840,70+sin(sek*2)*4,54);kopf(4,1158,176,84);ph(1034,172,150,84,CREME,()=>{K(-44,16,18,'#fff');K(-44+cos(sek*2)*8,16+sin(sek*2)*8,9,ROSA);K(46,16,16,PFI);S('stern',0,-12,30)})}
+const PAPIER='#FBE2BE';let zuletzt=0;
+function bild(n){requestAnimationFrame(bild);if(n-zuletzt<30||document.hidden)return;zuletzt=n;if(scrollY<700)kopfbild(n/1000);for(const id of sicht)malen(id,pause[id]??zeit(id,n))}
+atlas.onload=async()=>{try{await Promise.race([document.fonts.load("20px 'Titan One'"),new Promise(r=>setTimeout(r,2500))])}catch{}if(ruhig){kopfbild(1);SP.forEach(s=>malen(s.id,s.held))}else requestAnimationFrame(bild)};
+atlas.src='atlas.webp';
+}
+</script>
+</body>
+</html>
