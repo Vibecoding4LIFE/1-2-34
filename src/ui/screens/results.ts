@@ -1,11 +1,12 @@
-import { foldTitle } from '../falttext';
+import { createTreppe, type Stufe } from '../treppe';
+import { fitTitle } from '../falttext';
 import type { Placement, Player, RoomState } from '../../core/types';
 import type { Session } from '../../net/session-api';
 import { audio } from '../../audio';
 import { reducedMotion } from '../../core/app-settings';
 import { t } from '../../i18n';
 import { h } from '../dom';
-import { avatar, placeSymbol } from '../kit';
+import { avatar } from '../kit';
 import { createConfetti } from '../confetti';
 import { gameInfo } from '../catalog';
 import { vibrate } from '../device';
@@ -25,14 +26,8 @@ export function createResultsScreen(session: Session): Screen {
 
   // podium: visual order 2nd, 1st, 3rd
   const top = plc.slice(0, 3);
-  const slot = (p: Placement | undefined, cls: string, i: number) => {
-    if (!p) return h('div', { class: `pod ${cls} empty` });
-    const pl = nameOf(st, p.playerId);
-    return h('div', { class: `pod ${cls} p${p.place}`, style: `--d:${rm ? 0 : [1.6, 0.9, 0.3][i]}s;--c:${pl?.color ?? '#fff'}` },
-      h('div', { class: 'pod-who' }, pl ? avatar(pl, 52) : null, h('b', null, pl?.name ?? '?'), h('small', null, p.label ?? String(p.score)), h('span', { class: 'plus' }, `+${p.points ?? 0}`)),
-      h('div', { class: 'pod-block' }, h('span', { class: 'pod-n' }, String(p.place)), h('i', { class: 'sym' }, placeSymbol(p.place))));
-  };
-  const podium = h('div', { class: 'podium' }, slot(top[1], 'second', 1), slot(top[0], 'first', 0), slot(top[2], 'third', 2));
+  const step = (p: Placement): Stufe => { const pl = nameOf(st, p.playerId) ?? null; return { place: p.place, player: pl, name: pl?.name ?? '?', lines: [h('span', null, p.label ?? String(p.score)), h('span', { class: 'plus' }, `+${p.points ?? 0}`)] }; };
+  const stairs = createTreppe([top[1], top[0], top[2]].filter((p): p is Placement => !!p).map(step)), podium = stairs.el;
   const rest = plc.slice(3);
   const restList = rest.length ? h('ol', { class: 'rest', start: 4 }, rest.map((p) => { const pl = nameOf(st, p.playerId); return h('li', null, h('span', { class: 'rk' }, String(p.place)), pl ? avatar(pl, 30) : null, h('span', { class: 'rn' }, pl?.name ?? '?'), h('small', null, p.label ?? String(p.score)), h('b', { class: 'plus' }, `+${p.points ?? 0}`)); })) : null;
   const hl = rec?.ranking.highlights.length ? h('div', { class: 'hls' }, rec.ranking.highlights.map((x) => { const pl = nameOf(st, x.playerId); return h('div', { class: 'hl' }, h('span', { class: 'hl-e' }, '✨'), h('div', null, h('b', null, x.title), h('small', null, `${pl?.name ?? ''}${x.detail ? ' · ' + x.detail : ''}`))); })) : null;
@@ -58,7 +53,7 @@ export function createResultsScreen(session: Session): Screen {
   };
   renumber(prevTotal);
   const el = h('div', { class: 'results', style: `--ac:${g.theme.accent}` },
-    h('header', { class: 'res-head' }, h('span', { class: 'res-e' }, g.emoji), foldTitle('h1', t('res.title', { name: g.name }), Math.min(34, Math.max(19, window.innerHeight * 0.055)))),
+    h('header', { class: 'res-head' }, h('div', { class: 'kopf-links' }, h('span', { class: 'res-e' }, g.emoji), fitTitle(t('res.title', { name: g.name }), Math.min(34, Math.max(20, window.innerHeight * 0.066))))),
     h('div', { class: 'res-cols' },
       h('div', { class: 'res-left' }, plc.length ? podium : h('p', { class: 'hint' }, t('res.none')), restList, hl),
       h('div', { class: 'res-right' }, h('h3', null, t('res.overall')), list)));
@@ -95,10 +90,9 @@ export function createResultsScreen(session: Session): Screen {
     shown() {
       audio.music('results');
       if (rm) { for (const p of final) rows.get(p.id)!.pts.textContent = String(st.totals[p.id] ?? 0); animateStandings(); return; }
-      later(() => audio.sfx('stamp', { pitch: 0.85 }), 300);
-      later(() => audio.sfx('stamp'), 900);
-      later(() => { audio.sfx('win'); vibrate([40, 30, 80]); const r = el.querySelector('.pod.first')?.getBoundingClientRect(), b = el.getBoundingClientRect(); if (r) cf.burst(r.left - b.left + r.width / 2, r.top - b.top + 40, 90); }, 1700);
-      later(animateStandings, 3000);
+      const up = stairs.start(later);
+      later(() => { audio.sfx('win'); vibrate([40, 30, 80]); const r = el.querySelector('.tr-saeule.s1')?.getBoundingClientRect(), b = el.getBoundingClientRect(); if (r) cf.burst(r.left - b.left + r.width / 2, r.top - b.top + r.height * 0.35, 90); }, up);
+      later(animateStandings, up + 700);
     },
     destroy() { timers.forEach(clearTimeout); cf.destroy(); },
   };

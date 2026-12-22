@@ -725,4 +725,55 @@ html.rm #oscene .licht i, html.q-low #oscene .licht i { animation:none; }
 /* ganze Tiere auf Siegertreppe und Profil */
 .avatar.ganz { position:relative; overflow:visible !important; } .avatar.ganz .lebfig { position:absolute; left:50%; bottom:-6%; height:158%; width:auto; transform:translateX(-50%); } .avatar.ganz .av-hat { top:-62% !important; }
 .final .pod-who .avatar.ganz { margin-top:calc(clamp(1.5rem,24cqh,4rem) * .5) !important; } .final .trophy { position:relative; z-index:1; } .prof-prev .avatar.ganz { margin-top:3.2rem !important; }
-@media (orientation:landscape) { .final-head { padding-right:24vw !important; } }
+
+
+/* ===== Siegertreppe: Podeste mit eingebauter Zahl fahren aus dem Bühnenboden hoch (ui/treppe.ts) ===== */
+.results .treppe, .final .treppe { flex:1 1 0; min-height:7.5rem; width:100%; display:flex; flex-direction:column; position:relative; }
+.tr-feld, .tr-boden { display:flex; justify-content:center; gap:min(1rem,2.4%); padding:0 3%; }
+.tr-feld { flex:1 1 0; min-height:0; overflow:hidden; container-type:size; align-items:stretch; }
+.tr-saeule { flex:1 1 0; min-width:0; max-width:min(9.5rem,50cqh); position:relative; display:flex; flex-direction:column; justify-content:flex-end; }
+.tr-lift { position:relative; display:flex; flex-direction:column; align-items:center; animation:tr-hoch var(--r) cubic-bezier(.33,.02,.25,1) var(--d) both; will-change:transform; }
+@keyframes tr-hoch { 0% { transform:translateY(102%); } 86% { transform:translateY(-1.6%); } 100% { transform:none; } }
+.tr-block { width:100%; background:url('../assets/origami/neu/po_3.webp') top center/100% auto no-repeat, linear-gradient(90deg,transparent 7.5%,#EE9C69 7.5% 92.5%,transparent 92.5%); --hh:37cqh; height:var(--hh); }
+.s2 .tr-block { --hh:46cqh; background-image:url('../assets/origami/neu/po_2.webp'), linear-gradient(90deg,transparent 7.5%,#BCCDE7 7.5% 92.5%,transparent 92.5%); }
+.s1 .tr-block { --hh:55cqh; background-image:url('../assets/origami/neu/po_1.webp'), linear-gradient(90deg,transparent 7.5%,#F5C64B 7.5% 92.5%,transparent 92.5%); }
+.finale .s1 .tr-block { --hh:51cqh; } .finale .s2 .tr-block { --hh:43.5cqh; } .finale .s3 .tr-block { --hh:36cqh; }
+.tr-fig { position:relative; z-index:1; height:42cqh; margin-bottom:max(-12%,-1rem); display:flex; justify-content:center; } .tr-fig .lebfig { height:100%; width:auto; } .finale .tr-fig { height:37cqh; }
+.tr-hut { position:absolute; top:-2%; left:50%; font-size:9cqh; font-style:normal; transform:translateX(-50%); }
+.treppe .trophy.pokal { width:auto; height:13cqh; margin-bottom:-2.5cqh; z-index:2; }
+.tr-strahlen { position:absolute; left:50%; bottom:20%; width:150cqh; height:150cqh; margin:0 0 -40cqh -75cqh; border-radius:50%; background:repeating-conic-gradient(rgba(255,238,170,.5) 0 12deg,transparent 12deg 30deg); -webkit-mask:radial-gradient(closest-side,#000 10%,transparent 78%); mask:radial-gradient(closest-side,#000 10%,transparent 78%); animation:tr-an 1.6s ease-out var(--d) both, tr-dreh 60s linear infinite; }
+@keyframes tr-an { from { opacity:0; } } @keyframes tr-dreh { to { transform:rotate(360deg); } }
+.tr-boden { flex:none; position:relative; z-index:3; background:url('../assets/origami/neu/po_boden.webp') top center/max(100%,30rem) 100% no-repeat; padding-top:.5rem; padding-bottom:.3rem; filter:drop-shadow(0 3px 2px rgba(80,50,30,.22)); }
+.tr-name { flex:1 1 0; min-width:0; max-width:9.5rem; background:#FFF9EE; border-radius:6px; border-bottom:3px solid #EBC993; padding:.12rem .3rem .1rem; text-align:center; line-height:1.15; color:var(--ink); animation:tr-karte .7s cubic-bezier(.2,.9,.3,1) var(--d) both; transform-origin:50% 100%; }
+@keyframes tr-karte { from { opacity:0; transform:perspective(300px) rotateX(-80deg); } }
+.tr-name b { display:block; font-size:.86rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tr-name small { display:flex; justify-content:center; align-items:center; gap:.3rem; font-size:.7rem; font-weight:700; white-space:nowrap; } .tr-name small > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; } .tr-name .plus { flex:none; } .tr-name .plus { background:#A8E6BC; border-radius:99px; padding:0 .4rem; font-weight:900; }
+.n5 .tr-name b, .n6 .tr-name b, .n7 .tr-name b, .n8 .tr-name b { font-size:.68rem; } .n6 .tr-name small, .n7 .tr-name small, .n8 .tr-name small { display:none; }
+html.rm :is(.tr-lift,.tr-name,.tr-strahlen) { animation:none; }
+html.hc .tr-name { border:2px solid #000; }
+/* Kopfzeile auf Ergebnis und Siegerehrung: Titel mittig über der Treppe, rechts daneben hat der Moderator seinen festen Platz */
+.passt { flex-wrap:nowrap !important; justify-content:center; width:100%; white-space:nowrap; } .passt .falttext, .passt canvas { flex:none; max-width:none !important; }
+.kopf-links { flex:1 1 0; min-width:0; }
+@media (orientation:landscape) {
+  .results .res-head, .final .final-head { display:flex; align-items:center; gap:1rem; padding:0 !important; min-height:clamp(3rem,17vh,4.6rem); text-align:center; } .res-head::after, .final-head::after { content:''; flex:.9 1 0; }
+  .res-head .kopf-links { flex:1.1 1 0; display:flex; align-items:center; gap:.4rem; } .res-head .kopf-links h1 { flex:1 1 0; width:auto; } .final-head .kopf-links { flex:1.1 1 0; }
+  .results .res-left, .final .final-left { flex:1.1 1 0 !important; } .results .res-right, .final .final-right { flex:.9 1 0 !important; }
+}
+/* Der Moderator */
+.mascot-fig { width:auto !important; height:3.5rem !important; aspect-ratio:145/182; animation:none !important; } .mascot-fig canvas { width:100%; height:100%; display:block; }
+.mascot { transition:transform .6s cubic-bezier(.25,.9,.3,1.05) !important; } .mascot-bubble { transform-origin:0 60%; border-radius:12px !important; position:relative; } .mascot-bubble::before { content:''; position:absolute; left:-7px; bottom:30%; border:solid transparent; border-width:6px 9px 6px 0; border-right-color:#FFF6E6; }
+@media (orientation:landscape) {
+  body:has(.results, .final) .mascot { left:calc(55% + .6rem) !important; right:calc(var(--sar) + 62px) !important; top:calc(var(--sat) + .2rem) !important; max-width:none; transform:translateY(-160%); }
+  body:has(.results, .final) .mascot:is(.on,.da) { transform:none; } body:has(.results, .final) .mascot-fig { height:clamp(3rem,17.5vh,5rem) !important; }
+  body:has(.results, .final) .mascot-bubble { max-width:none !important; font-size:clamp(.68rem,3.1vh,.86rem) !important; line-height:1.2; opacity:0; transform:scale(.9); transition:opacity .35s ease-out, transform .45s cubic-bezier(.2,.9,.3,1.1); } body:has(.results, .final) .mascot.on .mascot-bubble { opacity:1; transform:none; }
+}
+@media (orientation:landscape) and (max-width:760px) { .final > .final-actions { flex-wrap:nowrap !important; gap:.35rem !important; } .final-actions .btn { font-size:.66rem !important; padding-inline:.55rem !important; flex:1 1 auto !important; min-width:0; } }
+
+/* Endspurt: die letzten Sekunden als Papierzahl unter der Uhr, warmes Licht am Rand */
+.endzahl { position:absolute; left:50%; top:calc(var(--sat) - .1rem); z-index:12; pointer-events:none; transform:translateX(-50%); animation:endzahl .95s ease-in-out both; }
+@keyframes endzahl { 0% { opacity:0; transform:translateX(-50%) perspective(300px) rotateX(-75deg); } 28% { opacity:1; transform:translateX(-50%); } 70% { opacity:1; transform:translateX(-50%); } 100% { opacity:0; transform:translateX(-50%) scale(1.12); } }
+.stage::after { content:''; position:absolute; inset:0; pointer-events:none; z-index:7; opacity:0; transition:opacity 1.6s ease-in-out; background:radial-gradient(ellipse at center,transparent 58%,rgba(255,150,70,.34) 100%); } .stage.endspurt::after { opacity:1; }
+.pc-av { cursor:pointer; position:relative; }
+.title-card .ttl { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } @media (max-height:520px) { .title-card .ttl { font-size:.68rem; } .title-card { gap:.4rem !important; padding-inline:.5rem !important; } }
+/* played paper effects (ui/fx-dom.ts): float above everything, never take part in the layout or in touches */
+.fxd { position:absolute; display:block; z-index:20; pointer-events:none; background-repeat:no-repeat; margin:0 !important; }
+.tr-name small { font-size:max(10px,.72rem) !important; color:#2B211C; } .tr-name small .plus { color:#2B211C; }

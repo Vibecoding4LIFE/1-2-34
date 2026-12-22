@@ -270,7 +270,7 @@ export class KartClient implements ClientGame {
     g.strokeStyle = def.grass; g.lineWidth = 2 * (tr.hw + GRASS); g.stroke(this.path);                  // slow grass strip
     g.strokeStyle = '#F58E84'; g.lineWidth = 2 * (tr.hw + 16); g.stroke(this.path);                     // kerbs
     g.strokeStyle = '#ffffff'; g.setLineDash([26, 26]); g.stroke(this.path); g.setLineDash([]);
-    g.strokeStyle = this.hc ? ROAD[tr.idx] : '#D8CBB8'; g.lineWidth = 2 * tr.hw; g.stroke(this.path);                        // asphalt
+    g.strokeStyle = this.hc ? ROAD[tr.idx] : '#BBB4D3'; g.lineWidth = 2 * tr.hw; g.stroke(this.path);                        // asphalt
     g.strokeStyle = 'rgba(255,249,238,.6)'; g.lineWidth = 4; g.setLineDash([30, 44]); g.stroke(this.path); g.setLineDash([]);
     // start / finish line
     const p = pointAt(tr, 0);
@@ -307,7 +307,7 @@ export class KartClient implements ClientGame {
     g.save(); g.translate(x, y); g.rotate(a);
     if (boost) put(g, 'flamme_s', -43, 0, 21, 34 + 5 * Math.sin(this.time * 12), Math.PI / 2);
     // the picture covers the collision circle (radius 22): 60 long, 46 wide
-    const car = keyed('pe_kart', AVATAR_COLORS[colorIndex(p.color)], 3); if (car) g.drawImage(car, -32, -25, 64, 50); else { g.fillStyle = p.color; g.beginPath(); g.roundRect(-29, -16, 58, 32, 10); g.fill(); }
+    const car = keyed('pe_kart', AVATAR_COLORS[colorIndex(p.color)], 1.6); if (car) g.drawImage(car, -32, -25, 64, 50); else { g.fillStyle = p.color; g.beginPath(); g.roundRect(-29, -16, 58, 32, 10); g.fill(); }
     g.restore();
     g.save(); g.translate(x, y);
     drawFace(g, p, -11 * Math.cos(a), -11 * Math.sin(a) - 2, 25);

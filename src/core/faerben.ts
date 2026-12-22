@@ -1,6 +1,8 @@
 // Pictures with a key colour: everything that belongs to the player was rendered in magenta (docs/origami/blender/figuren.py)
 // and becomes the player colour here. Folds, light and cream parts stay exactly as rendered.
 const EDGE = '#5A4038';
+/** Contour of a dyed picture: a deep tone of its own colour instead of the same dark brown for all, so it frames without shouting. */
+const edgeOf = (color: string): string => { if (!color) return EDGE; const a = rgb(color), b = rgb(EDGE); return `rgb(${a.map((v, i) => Math.round(v * 0.38 + b[i] * 0.56)).join(',')})`; };
 const rgb = (c: string): number[] => [1, 3, 5].map((o) => parseInt(c.slice(o, o + 2), 16) || 0);
 
 /** Replaces the magenta share of every pixel. `d` = RGBA bytes. */
@@ -21,7 +23,7 @@ export function cutDyed(im: HTMLImageElement, sx: number, sy: number, w: number,
   const out = make(), o = out.getContext('2d')!;
   if (line > 0) {
     const sil = make(), s = sil.getContext('2d')!; s.drawImage(pic, 0, 0); s.globalCompositeOperation = 'source-in'; if (halo > 0) { s.fillStyle = '#FFF9EE'; s.fillRect(0, 0, sil.width, sil.height); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832; o.drawImage(sil, Math.cos(a) * (line + halo), Math.sin(a) * (line + halo)); } }
-    s.fillStyle = EDGE; s.fillRect(0, 0, sil.width, sil.height);
+    s.fillStyle = edgeOf(color); s.fillRect(0, 0, sil.width, sil.height);
     for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832; o.drawImage(sil, Math.cos(a) * line, Math.sin(a) * line); }
   }
   o.drawImage(pic, 0, 0); return out;

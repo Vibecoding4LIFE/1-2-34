@@ -85,7 +85,7 @@ export class Floats {
 /** Draws one running effect and moves it on; false when it is over. */
 export function drawFx(g: CanvasRenderingContext2D, q: { kind: FxKind; x: number; y: number; size: number; t: number; color: string; rot: number }, dt: number): boolean {
   const [name, n, sec, up] = FX[q.kind], e = q.t / sec; if (e >= 1) return false; q.t += dt; const f = Math.min(n - 0.01, e * n), old = g.globalAlpha, y = q.y - q.size * up; g.globalAlpha = old * Math.min(1, (1 - e) * 3.5);
-  if (q.color) { const im = keyed(name, q.color, 2, n, Math.floor(f)); if (im) { const h = (q.size * im.height) / im.width; g.drawImage(im, q.x - q.size / 2, y - h / 2, q.size, h); } } else strip(g, name, n, f, q.x, y, q.size, q.rot, f < n - 1);
+  if (q.color) { const im = keyed(name, q.color, 1.2, n, Math.floor(f)); if (im) { const h = (q.size * im.height) / im.width; g.drawImage(im, q.x - q.size / 2, y - h / 2, q.size, h); } } else strip(g, name, n, f, q.x, y, q.size, q.rot, f < n - 1);
   g.globalAlpha = old; return true;
 }
 

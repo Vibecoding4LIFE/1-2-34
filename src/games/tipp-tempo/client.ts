@@ -1,3 +1,4 @@
+import { HEAD, drawFold } from '../../ui/falttext';
 // Tipptempo client: DOM only. One huge tap pad, a chip per rival, power-up icons that pop up at host-given spots.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { LEVEL, type TipEvent } from './logic';
@@ -22,6 +23,9 @@ export class TipClient implements ClientGame {
   private root!: HTMLElement;
   private pad!: HTMLElement;
   private big!: HTMLElement;
+  private digits = Object.assign(document.createElement('canvas'), { width: 640, height: 260 });
+  private drawn = -1;
+  private inked = false;
   private sub!: HTMLElement;
   private banner!: HTMLElement;
   private toast!: HTMLElement;
@@ -68,6 +72,7 @@ export class TipClient implements ClientGame {
     this.sub = h('span', 'font-size:clamp(20px,5vmin,34px);font-weight:900;color:#1a0628;margin-top:6px;pointer-events:none', 'TIPPEN!');
     this.banner = h('div', 'position:absolute;left:0;right:0;top:12px;text-align:center;font-weight:900;font-size:clamp(18px,4.6vmin,30px);color:#1a0628;pointer-events:none;min-height:30px');
     this.toast = h('div', 'position:absolute;left:8px;right:8px;bottom:12px;text-align:center;font-weight:800;font-size:clamp(16px,3.8vmin,24px);color:#1a0628;pointer-events:none;opacity:0;transition:opacity .25s');
+    this.digits.style.cssText = 'height:clamp(84px,30vmin,220px);width:auto;display:block';
     this.pad.append(this.banner, this.big, this.sub, this.toast);
     this.root.append(strip, this.pad);
     el.append(this.root);
@@ -149,7 +154,12 @@ export class TipClient implements ClientGame {
     const target = (this.scores[this.me] ?? 0) + pend;
     this.shown += (target - this.shown) * Math.min(1, dt * 18);
     if (Math.abs(target - this.shown) < 0.5) this.shown = target;
-    this.big.textContent = String(Math.round(this.shown));
+    const num = Math.round(this.shown), hc = document.documentElement.classList.contains('hc');
+    if (hc) this.big.textContent = String(num);
+    else if (num !== this.drawn || !this.inked) { // paper digits, drawn into one canvas (no new element per tap)
+      this.drawn = num; if (!this.digits.isConnected) this.big.replaceChildren(this.digits);
+      const g = this.digits.getContext('2d')!; g.clearRect(0, 0, 640, 260); this.inked = drawFold(g, String(num), 320, 134, 176, HEAD.rot);
+    }
     const k = this.reduced ? 0 : this.bump;
     this.big.style.transform = `scale(${1 + k * 0.12})`;
     this.bump = Math.max(0, this.bump - dt * 7);

@@ -41,7 +41,7 @@ def auge(e, x, y, z, r=.135, w=1.0):
     nur('normal', o, s, s2); nur('zu', *bogen(a, 0, -r * .6, -.03, r * 1.05, -r * .55)); nur('froh', *bogen(a, 0, -r * .6, .02, r * 1.05, r * 1.0, .036))
     for q in (-1, 1): nur('au', roehre((-r * .85, -r * .55, q * r * .85), (r * .85, -r * .55, -q * r * .85), .036, .036, DU, 6, eltern=a, streu=0))
     if DETAIL['falz']:
-        b = netz('braue', [(-.12, -.05, r * 1.75), (.12, -.05, r * 1.75), (.09, -.09, r * 2.15), (-.09, -.09, r * 2.15)], [(0, 1, 2, 3)], K3 if e.get('hell') is None else DU, eltern=a, streu=0); b.rotation_euler = (0, R(-10 if x > 0 else 10), 0)
+        b = netz('braue', [(-.12, -.05, r * 1.75), (.12, -.05, r * 1.75), (.09, -.09, r * 2.15), (-.09, -.09, r * 2.15)], [(0, 1, 2, 3)], K3 if e.get('hell') is None else DU, eltern=a, streu=0); b.rotation_euler = (0, R(9 if x > 0 else -9), 0)
         sx = 1 if x > 0 else -1; netz('wange', [(sx * .1, .02, -.3), (sx * .3, .16, -.26), (sx * .27, .14, -.4), (sx * .13, .04, -.42)], [(0, 1, 2, 3)], '#FF9C86', eltern=a, streu=.02)
     return a
 

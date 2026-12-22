@@ -93,6 +93,7 @@ export class HuntView {
     }
   }
 
+  private readonly calm = document.documentElement.classList.contains('rm');
   render(dt: number): void {
     const g = this.g, w = this.cv.width(), h = this.cv.height();
     if (w < 80 || h < 120) return;
@@ -110,6 +111,7 @@ export class HuntView {
       const isNext = s.n === this.next;
       const pulse = help && isNext ? 1 + Math.sin(now / 150) * 0.08 : 1;
       const r = (s.size / 2) * pulse;
+      g.save(); if (!this.calm) { g.translate(s.x, s.y + Math.sin(now / 900 + s.n * 1.7) * 2.6); g.rotate(Math.sin(now / 1300 + s.n) * 0.05); g.translate(-s.x, -s.y); } // hangs softly like a paper lantern (less than the tap tolerance)
       const tile = sprite(TILES[s.n % TILES.length]);
       if (tile) {
         if (frozen) g.globalAlpha = 0.45;
@@ -121,7 +123,7 @@ export class HuntView {
         g.fillStyle = frozen ? `hsl(${hue} 20% 38%)` : `hsl(${hue} 78% 58%)`; g.fill();
       }
       g.fillStyle = '#2B211C'; g.font = `900 ${Math.max(18, Math.round(s.size * (s.n >= 10 ? 0.44 : 0.52)))}px system-ui, sans-serif`;
-      g.strokeStyle = '#FFF9EE'; g.lineWidth = Math.max(4, s.size * 0.09); g.lineJoin = 'round'; g.strokeText(String(s.n), s.x, s.y + 1); g.fillText(String(s.n), s.x, s.y + 1);
+      g.strokeStyle = '#FFF9EE'; g.lineWidth = Math.max(4, s.size * 0.09); g.lineJoin = 'round'; g.strokeText(String(s.n), s.x, s.y + 1); g.fillText(String(s.n), s.x, s.y + 1); g.restore();
     }
     // pop effects for found numbers
     this.fx = this.fx.filter((f) => (f.t += dt) < 0.35);

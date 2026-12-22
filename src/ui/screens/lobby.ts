@@ -1,3 +1,5 @@
+import { fxDom } from '../fx-dom';
+import { reducedMotion } from '../../core/app-settings';
 import { foldTitle } from '../falttext';
 import type { Player, RoomState } from '../../core/types';
 import { FACE_EMOJIS, takenLooks } from '../../core/figure';
@@ -106,6 +108,11 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
   }
 
   function paintCard(el: HTMLElement, p: Player) {
+    if (!el.dataset.hop) { el.dataset.hop = '1'; el.addEventListener('click', (e) => { // tap on a head: it hops and is happy
+      const av = (e.target as HTMLElement).closest<HTMLElement>('.pc-av'); if (!av || reducedMotion()) return;
+      audio.sfx('pop'); av.animate([{ transform: 'none' }, { transform: 'translateY(0) scale(1.1,.88)', offset: 0.18 }, { transform: 'translateY(-34%) scale(.95,1.07) rotate(-5deg)', offset: 0.48 }, { transform: 'translateY(0) scale(1.07,.93)', offset: 0.8 }, { transform: 'none' }], { duration: 760, easing: 'ease-in-out' });
+      fxDom(av, 'herz', av.clientWidth / 2, av.clientHeight * 0.3, av.clientWidth * 0.7);
+    }); }
     const isHost = p.id === state.hostId;
     const ready = p.ready || p.isBot;
     el.className = `pcard${ready ? ' ready' : ''}${p.connected ? '' : ' off'}${p.id === session.me ? ' me' : ''}${p.spectator ? ' spec' : ''}`;

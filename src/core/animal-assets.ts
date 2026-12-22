@@ -25,14 +25,14 @@ export type Mood = keyof typeof FACES;
 export function animalPic(kind: 'k' | 's' | 'g', shape: number, color: string, mood: Mood = 'normal'): HTMLCanvasElement | null {
   const c = AVATAR_COLORS[colorIndex(color)], n = kind === 'k' ? 4 : 1, f = kind === 'k' ? FACES[mood] : 0, key = `${kind}${f}|${shape % ANIMALS}${c}`, hit = done.get(key); if (hit) return hit;
   const im = pic(kind + (shape % ANIMALS)); if (!ready(im)) return null;
-  const o = cutDyed(im, (im.naturalWidth / n) * f, 0, im.naturalWidth / n, im.naturalHeight, c, kind === 'g' ? 3 : 4.5); done.set(key, o); return o;
+  const o = cutDyed(im, (im.naturalWidth / n) * f, 0, im.naturalWidth / n, im.naturalHeight, c, kind === 'g' ? 1.6 : 2.3); done.set(key, o); return o;
 }
 export const CELL_W = 136, CELL_H = 168, COLS = 8;
 /** Movement picture `i` of the sheet (order: BILDER in figuren.py). */
 export function animalFrame(shape: number, color: string, i: number): HTMLCanvasElement | null {
   const c = AVATAR_COLORS[colorIndex(color)], key = `b${shape % ANIMALS}${c}${i}`, hit = done.get(key); if (hit) return hit;
   const im = pic(`b${shape % ANIMALS}`); if (!ready(im)) return null;
-  const o = cutDyed(im, (i % COLS) * CELL_W, Math.floor(i / COLS) * CELL_H, CELL_W, CELL_H, c, 2.1); done.set(key, o); return o;
+  const o = cutDyed(im, (i % COLS) * CELL_W, Math.floor(i / COLS) * CELL_H, CELL_W, CELL_H, c, 1.1); done.set(key, o); return o;
 }
 
 const urls = new Map<string, string>();

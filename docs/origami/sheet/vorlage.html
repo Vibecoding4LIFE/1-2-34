@@ -18,13 +18,13 @@ article{background:#FFF9EE;border-radius:14px;overflow:hidden;padding-bottom:18p
 figure{margin:0;position:relative}figure img{display:block;width:100%;aspect-ratio:640/296;background:#eee}figcaption{position:absolute;left:8px;bottom:8px;background:#FFF9EE;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}
 .f{display:flex;gap:6px;margin-top:14px!important}.f i{width:30px;height:14px;border-radius:4px}
 .fl{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.fl button{font:700 16px Figtree,system-ui;min-height:44px;padding:0 18px;border:0;border-bottom:4px solid #d9b27c;border-radius:10px;background:#FFF9EE;color:#2B211C;cursor:pointer}.fl button[aria-pressed=true]{background:#FFD95E;border-color:#d9a92e}.fl button:focus-visible{outline:3px solid #2B211C;outline-offset:2px}
-article[hidden]{display:none}@media(prefers-reduced-motion:reduce){.a{animation:none!important}}
+.il{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:14px}.il li{display:grid;gap:2px}.il b::after{font:700 13px Figtree,system-ui;padding:2px 8px;border-radius:6px;margin-left:8px;white-space:nowrap}.il [data-s="1"] b::after{content:"ist drin";background:#7FCF97}.il [data-s="0"] b::after{content:"als Nächstes";background:#FFF9EE}.id{margin-top:8px!important}@media(prefers-reduced-motion:reduce){.a{animation:none!important}}
 </style></head><body>
-<div class="top"><div class="w"><div><h1>Alle Elemente von 1-2-34</h1><p>Die Grundlage für die Überarbeitung: eine Palette, ein Papier-Look, ein Satz Bausteine für {{ALLE}} Spiele. {{OK}} Spiele sind schon umgestellt.</p></div><div class="logo">{{LOGO}}</div></div></div>
+<div class="top"><div class="w"><div><h1>Alle Elemente von 1-2-34</h1><p>Eine Palette, ein Papier-Look, ein Satz Bausteine. Alle {{ALLE}} Spiele sind umgestellt. Unten stehen die Ideen: was schon drin ist und was als Nächstes kommt.</p></div><div class="logo">{{LOGO}}</div></div></div>
 <ul id="farben">{{PAL}}</ul>
-<div class="band"><div class="w"><h2>Bausteine für das ganze Spiel</h2><div class="ks">{{ALLG}}<section class="k fig"><h3>Figuren</h3><div class="e g">{{FIG}}</div><p>Sechs Tiere in zwölf Farben. Sie atmen im Stehen, lehnen sich beim Laufen nach vorn und wirbeln Papierstaub auf.</p></section></div></div></div>
-<div class="band lav"><div class="w"><h2>Die {{ALLE}} Spiele</h2><div class="fl"><button aria-pressed="true" data-f="">Alle</button><button aria-pressed="false" data-f="1">Überarbeitet</button><button aria-pressed="false" data-f="0">Geplant</button></div><div class="sp">{{SPIELE}}</div></div></div>
+<div class="band"><div class="w"><h2>Bausteine für das ganze Spiel</h2><div class="ks">{{ALLG}}<section class="k fig"><h3>Figuren</h3><div class="e g">{{FIG}}</div><p>Zwölf Tiere in zwölf Farben, je 68 Bewegungsbilder: laufen, jubeln, fallen, ziehen, werfen und mehr.</p></section></div></div></div>
+<div class="band mint"><div class="w"><h2>Ideenplan</h2><div class="ks">{{IDEEN}}</div></div></div>
+<div class="band lav"><div class="w"><h2>Die {{ALLE}} Spiele</h2><div class="sp">{{SPIELE}}</div></div></div>
 <script>{
 for(const a of document.querySelectorAll('.a')){const n=+getComputedStyle(a).getPropertyValue('--n');a.style.animation='none';if(!matchMedia('(prefers-reduced-motion:reduce)').matches)a.animate({backgroundPosition:Array.from({length:n+1},(_,i)=>`${Math.min(i,n-1)/(n-1)*100}% 0`),easing:'step-end'},{duration:n>2?n*110:1600,iterations:Infinity})}
-const b=[...document.querySelectorAll('.fl button')];for(const x of b)x.addEventListener('click',()=>{b.forEach(y=>y.setAttribute('aria-pressed',y===x));document.querySelectorAll('article').forEach(a=>a.hidden=x.dataset.f!==''&&a.dataset.ok!==x.dataset.f)})
 }</script></body></html>

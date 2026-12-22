@@ -1,3 +1,5 @@
+import { reducedMotion } from '../core/app-settings';
+import { HEAD, foldEl } from './falttext';
 // Full-screen game stage: builds the ClientCtx from the Session, mounts the game's ClientGame,
 // runs the rAF loop and draws the HUD (time, own points, live ranking).
 import { preloadAnimal } from '../core/animal-assets';
@@ -91,6 +93,11 @@ export function createGameStage(session: Session): Screen {
     if (hudAcc >= 0.1) { hudAcc = 0; paintHud(); }
     raf = requestAnimationFrame(loop);
   };
+  /** The last three seconds as big paper digits on the clock: they unfold and fade, nothing of the game is hidden. */
+  function lastCall(sec: number): void {
+    if (reducedMotion()) return; const e = foldEl(String(sec), Math.min(54, Math.max(40, window.innerHeight * 0.125)), [HEAD.rot, HEAD.orange, HEAD.gruen][sec - 1], 'endzahl'); e.setAttribute('aria-hidden', 'true');
+    el.append(e); window.setTimeout(() => e.remove(), 950);
+  }
   function paintHud() {
     const end = state.phaseEndsAt;
     if (end) {
@@ -100,7 +107,8 @@ export function createGameStage(session: Session): Screen {
       timeBar.style.width = `${total ? clamp((left / total) * 100, 0, 100) : 0}%`;
       timePill.classList.toggle('low', left < 6000);
       const sec = Math.ceil(left / 1000);
-      if (sec !== lastSec) { lastSec = sec; if (sec > 0 && sec <= 5) audio.sfx('tick', { pitch: 1 + (5 - sec) * 0.05 }); }
+      el.classList.toggle('endspurt', left < 10500 && total > 20000);
+      if (sec !== lastSec) { lastSec = sec; if (sec > 0 && sec <= 3 && total > 15000) lastCall(sec); if (sec > 0 && sec <= 5) audio.sfx('tick', { pitch: 1 + (5 - sec) * 0.05 }); }
       audio.setIntensity(clamp(1 - left / Math.max(1, total * 0.55), 0, 1));
     } else { timeNum.textContent = '∞'; timeBar.style.width = '100%'; }
     pts.textContent = String(score(session.me));

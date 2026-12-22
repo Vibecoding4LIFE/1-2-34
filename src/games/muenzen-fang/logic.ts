@@ -63,6 +63,7 @@ export class MuenzenGame {
   crown = -1;                      // wearer, -1 = lies on the map or has not appeared yet
   crownCoins: Int32Array;
   rain = { x: 0, y: 0, until: 0 };
+  private finalRain = false;                                       // one more, bigger rain in the last seconds
   private crownT = 0; private crownOut = false; private rainAt: number;
   private nextId = 1;
   private spawnAt = 0.8; private bigAt: number; private magAt: number;
@@ -200,11 +201,13 @@ export class MuenzenGame {
 
   private spawns(): void {
     if (!this.crownOut && this.time >= CROWN_AT) { this.crownOut = true; this.put(COIN_CROWN, 0, 0, 0, 0); }
-    if (this.time >= this.rainAt) {
+    const last = !this.finalRain && this.dur > 20 && this.time >= this.dur - 7;
+    if (last || this.time >= this.rainAt) {
+      if (last) this.finalRain = true;
       this.rainAt = this.time + (13 + this.crng.next() * 4) * this.rate;
       const x = (this.crng.next() * 2 - 1) * (this.hx - 7), y = (this.crng.next() * 2 - 1) * (this.hy - 6);
       this.rain = { x, y, until: this.time + 2.2 };
-      for (let k = 0; k < RAIN_N; k++) { const a = this.crng.next() * 6.283, d = 1 + this.crng.next() * 4; this.put(COIN_SMALL, x + Math.cos(a) * d, y + Math.sin(a) * d, 0.7 + k * 0.08, 10); }
+      for (let k = 0; k < RAIN_N * (last ? 1.6 : 1); k++) { const a = this.crng.next() * 6.283, d = 1 + this.crng.next() * (last ? 6 : 4); this.put(COIN_SMALL, x + Math.cos(a) * d, y + Math.sin(a) * d, 0.7 + k * 0.08, 10); }
     }
     if (this.time >= this.spawnAt) {
       this.spawnAt = this.time + 0.55 * this.rate;

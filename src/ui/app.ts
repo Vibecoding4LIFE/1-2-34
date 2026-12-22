@@ -1,3 +1,4 @@
+import { preloadScene } from './scene';
 // App controller: owns the router, the active Session, and maps room phases to screens.
 import { getSettings, onSettings } from '../core/app-settings';
 import { loadProfile, randomProfile, saveProfile } from '../core/profile';
@@ -325,21 +326,24 @@ export class App {
     if (key === this.screenKey) return;
     const ranked = [...s.players].filter((p) => !p.spectator).sort((a, b) => (s.totals[b.id] ?? 0) - (s.totals[a.id] ?? 0));
     const [a, b] = ranked;
+    mascot.stay(s.phase === 'results' || s.phase === 'final');
     if (s.phase === 'countdown') mascot.say(t('mascot.go'), { ms: 2500 });
     else if (s.phase === 'results' && a) {
       const rec = s.history[s.history.length - 1];
       const win = rec?.ranking.placements.find((p) => p.place === 1);
       const wn = s.players.find((p) => p.id === win?.playerId)?.name;
       const gap = b ? (s.totals[a.id] ?? 0) - (s.totals[b.id] ?? 0) : 99;
-      let line = wn ? t('mascot.roundWin', { name: wn }) : '';
+      let line = wn ? t((['mascot.roundWin', 'mascot.roundWin1', 'mascot.roundWin2', 'mascot.roundWin3'] as const)[s.round % 4], { name: wn }) : '';
       const lead = gap <= 3 && b ? t('mascot.close', { a: a.name, b: b.name }) : this.prevLeader && this.prevLeader !== a.id ? t('mascot.newLeader', { a: a.name }) : t('mascot.leads', { a: a.name });
       this.prevLeader = a.id;
-      setTimeout(() => mascot.say(`${line ? line + ' ' : ''}${lead}`), 3200);
+      setTimeout(() => mascot.say(`${line ? line + ' ' : ''}${lead}`, { mood: 'cheer' }), 3500);
     } else if (s.phase === 'final' && a) {
       const top = ranked.filter((p) => (s.totals[p.id] ?? 0) === (s.totals[a.id] ?? 0)).map((p) => p.name); // tie for 1st: name everybody
-      setTimeout(() => mascot.say(top.length > 1 ? t('mascot.finalTie', { names: top.slice(0, -1).join(', ') + t('final.and') + top[top.length - 1] }) : t('mascot.final', { name: a.name })), 2600);
+      setTimeout(() => mascot.say(top.length > 1 ? t('mascot.finalTie', { names: top.slice(0, -1).join(', ') + t('final.and') + top[top.length - 1] }) : t('mascot.final', { name: a.name }), { mood: 'cheer', ms: 6500 }), 4800);
     }
     else if (s.phase === 'intro' && s.round === s.playlist.length - 1 && s.settings.finalDouble) mascot.say(t('mascot.double'));
+    else if (s.phase === 'intro' && s.playlist[s.round]) mascot.say(t((['mascot.next0', 'mascot.next1', 'mascot.next2', 'mascot.next3'] as const)[s.round % 4], { game: gameInfo(s.playlist[s.round]).name }));
+    if (s.phase === 'results' && s.playlist[s.round + 1]) preloadScene(s.playlist[s.round + 1]); // the next backdrop is ready before it is needed
     void getSettings;
   }
 }

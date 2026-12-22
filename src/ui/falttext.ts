@@ -14,7 +14,7 @@ function letter(c: string, color: string): HTMLCanvasElement | null {
   const key = c + color, hit = cache.get(key); if (hit) return hit;
   const im = sprite('falt_abc'), m = LETTERS[c]; if (!im || !m) return null;
   if (cache.size > 420) cache.clear();
-  const o = cutDyed(im, m[0], m[1], m[2], CELL, color, 3, 8); cache.set(key, o); return o;
+  const o = cutDyed(im, m[0], m[1], m[2], CELL, color, 2.2, 8); cache.set(key, o); return o;
 }
 export const foldReady = (): boolean => !!sprite('falt_abc');
 /** Width for capital letters of `h` px height. */
@@ -40,7 +40,7 @@ export function drawFold(g: CanvasRenderingContext2D, text: string, x: number, y
 /** The same as an element for menus and signs. `h` = letter height in CSS px. */
 export function foldEl(text: string, h: number, color: string | string[], cls = ''): HTMLElement {
   const el = document.createElement('span'); el.className = `falttext ${cls}`; el.setAttribute('role', 'img'); el.setAttribute('aria-label', text);
-  const c = document.createElement('canvas'), w = foldWidth(text, h) + h * 0.3, d = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); c.width = Math.ceil(w * d); c.height = Math.ceil(h * 1.62 * d); c.style.cssText = `width:${w}px;height:${h * 1.62}px`; c.setAttribute('aria-hidden', 'true');
+  const c = document.createElement('canvas'), w = foldWidth(text, h) + h * 0.3, d = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); c.width = Math.ceil(w * d); c.height = Math.ceil(h * 1.62 * d); c.style.cssText = `width:${(w / h).toFixed(3)}em;height:1.62em`; el.style.fontSize = `${h}px`; c.setAttribute('aria-hidden', 'true');
   const g = c.getContext('2d')!; let tries = 0;
   const go = (): void => { g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h * 2); if (!drawFold(g, text, w / 2, h * 0.92, h, color) && tries++ < 40) setTimeout(go, 60); };
   go(); el.append(c); return el;
@@ -55,4 +55,15 @@ export function foldTitle(tag: 'h1' | 'h2' | 'b', text: string, h: number, color
   const el = document.createElement(tag); el.className = `faltkopf ${cls}`;
   if (!canFold(text)) { el.textContent = text; el.classList.add('schlicht'); return el; }
   el.setAttribute('aria-label', text); text.trim().split(/\s+/).forEach((w, i) => { const s = foldEl(w, h, color, 'auf'); s.style.setProperty('--w', String(i)); el.append(s); }); return el;
+}
+/** Headline on one line in the middle of its place: it shrinks until everything fits (`h` = the largest letter height). */
+export function fitTitle(text: string, h: number, color = headTone(text)): HTMLElement {
+  const el = foldTitle('h1', text, h, color, 'passt'), parts = [...el.children] as HTMLElement[];
+  const fit = (): void => {
+    const room = el.clientWidth; if (room < 20) return;
+    if (!parts.length) { el.style.fontSize = `${h}px`; el.style.fontSize = `${Math.min(h, (h * room) / Math.max(1, el.scrollWidth))}px`; return; }
+    const need = parts.reduce((a, p) => a + parseFloat((p.firstElementChild as HTMLElement).style.width), 0) + (parts.length - 1) * 0.3, px = Math.max(11, Math.min(h, (room - 4) / need)); // in letter heights
+    el.style.fontSize = `${px}px`; parts.forEach((p) => { p.style.fontSize = '1em'; });
+  };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(el); requestAnimationFrame(fit); return el;
 }

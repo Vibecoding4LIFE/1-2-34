@@ -2,7 +2,7 @@
 PAL = [('Rosa','#F285A8','Knöpfe, Team, Spieler 1'),('Pfirsich','#FFB46E','Wärme, Hinweise'),('Gelb','#FFD95E','Hauptknopf, Belohnung'),('Mint','#A8E6BC','Weiter, richtig, Wiese'),('Himmelblau','#A6DAF7','Himmel, Wasser, Eis'),('Lavendel','#B79BEA','Nacht, Rätsel, Extras'),('Koralle','#F58E84','Gefahr, Gegner'),('Gold','#F5C242','Münzen, Pokale'),('Creme','#FFF9EE','Papier, Flächen, Ränder'),('Karton','#D9B27C','Holz, Wände, Kanten'),('Tinte','#2B211C','Text und Zeichen')]
 G = {
 'ampel-reflex':('Ampelreflex',['koralle','gelb','mint'],'amp_05_rot_an amp_06_gelb_an amp_07_gruen_an amp_01_gehaeuse pc_ziel','Lampen leuchten beim Umschalten auf, Zielflaggen wehen neben der Ampel, Papierknall beim schnellsten Tipp.'),
-'auto-fussball':('Autofußball',['mint','blau','koralle'],'auto_4 auto_rot ball tor_blau tor_rot pc_wimpel_blau pc_wimpel_rot','Eckfahnen in Teamfarbe wehen, Papierknall beim Tor, Ball rollt sichtbar.'),
+'auto-fussball':('Autofußball',['mint','blau','koralle'],'pe_auto_blau pe_auto_rot ball tor_blau tor_rot pc_wimpel_blau pc_wimpel_rot','Eckfahnen in Teamfarbe wehen, Papierknall beim Tor, Ball rollt sichtbar.'),
 'ballon-pump':('Ballonpumpe',['himmel','gelb','mint'],'ballon pumpe bal_02_ballon_geplatzt pa_knall pc_ballon','Ballon zittert vor dem Platzen, neuer Papierknall, Heißluftballons im Himmel.'),
 'blinde-sieben':('Blinde 7 Sekunden',['lavendel','creme','gold'],'obj_19_stoppuhr pa_stern','Farbiger Boden mit Sternen, Ergebnis springt auf das Lineal, Stern für den besten Tipp.'),
 'bomben-weitergabe':('Bombe weitergeben',['pfirsich','koralle','creme'],'bombe bombe_a bombe_f bom_01_lunte_funke pa_knall','Neue Explosion aus Papier, Bombe pocht schneller, Figuren zucken zusammen.'),
@@ -13,7 +13,7 @@ G = {
 'farbinsel':('Farbinsel',['himmel','rosa','gelb','lavendel'],'pa_insel_0 pa_insel_1 pa_insel_2 pa_insel_3 pa_insel_4 pa_insel_5 pa_insel_6 pc_fisch','Inseln aus Papierklötzen mit Schaumrand, Fische springen aus dem Wasser.'),
 'farbkampf':('Farbkampf',['rosa','mint','pfirsich'],'obj_22_pinsel item_08_feuer','Farbkleckse mit Papierkante, volle Extras platzen mit dem Papierknall auf.'),
 'kanonen-duell':('Kanonenduell',['himmel','mint','rosa'],'turm rohr lafette kan_07_kugel pc_windsack pa_knall','Windsack zeigt echten Wind, Fahnen auf den Türmen, neuer Einschlag.'),
-'kart-sprint':('Kartrennen',['mint','koralle','lavendel'],'kart_0 kart_1 kart_2 kiste banane pc_ziel','Zielfahnen wehen an der Linie, Reifenstaub beim Driften.'),
+'kart-sprint':('Kartrennen',['mint','koralle','lavendel'],' kiste banane pc_ziel','Zielfahnen wehen an der Linie, Reifenstaub beim Driften.'),
 'keks-ritzer':('Keksritzer',['rosa','karton','himmel'],'pa_keks pa_teller','Keks und Teller neu gebaut, Krümel aus Papier.'),
 'koenigsteich':('Königsteich',['himmel','lavendel','koralle'],'pc_fisch item_10_wind','Fische schwimmen unter dem Eis, Schollen mit dicker Papierkante.'),
 'labyrinth-rennen':('Labyrinth',['creme','karton','mint'],'pc_ziel pa_stern','Wände mit Höhe und Schatten, Zielfahne weht, Extras drehen sich.'),
@@ -48,4 +48,5 @@ ALLG = [('Logo, Countdown, Pokal','pa_ziffer_1 pa_ziffer_2 pa_ziffer_3 pa_ziffer
 ('Fahnen','pc_wimpel_rot*8 pc_wimpel_blau*8 pc_wimpel_gelb*8 pc_ziel*8 pc_windsack*8','Acht Bilder je Fahne, sie wehen in jedem Spiel gleich.'),
 ('Leben im Hintergrund','pc_kranich*8 pc_falter*6 pc_fisch*6 pc_windrad pc_ballon pc_flocke pc_blatt pc_stern','Kraniche, Schmetterlinge, Fische, Windräder, Ballons, Schnee und Blätter, passend zum Ort.'),
 ('Belohnung und Treffer','pa_muenze*8 pa_stern*8 pa_krone pa_knall*7','Münzen und Sterne drehen sich. Der Papierknall ersetzt alle alten Explosionen.')]
+ALLG += [('Moderator','moderator*22','Ein Kranich mit Mikrofon führt durch die Party: Er redet, wartet und jubelt.'),('Siegertreppe','po_1 po_2 po_3','Drei Podeste mit eingebauter Zahl. Sie fahren aus dem Bühnenboden hoch.')]
 FIG = [('k%d_%d' % (a, c)) for a, c in ((0,2),(1,5),(2,1),(3,0),(4,3),(5,4))]
