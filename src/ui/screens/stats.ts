@@ -147,5 +147,5 @@ export function createStatsScreen(onBack: () => void): Screen {
   const render = () => body.replaceChildren(...(tab === 'overview' ? overview() : tab === 'matches' ? matchesTab() : badgesTab()).filter(Boolean) as Node[]);
   const tabs = seg<Tab>(null, [{ value: 'overview', label: t('stats.tabOverview') }, { value: 'matches', label: t('stats.tabMatches') }, { value: 'badges', label: t('stats.tabBadges') }], tab, (v) => { tab = v; tabs.set(v); render(); });
   render();
-  return { el: h('div', { class: 'page stats' }, h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), h('h1', null, t('stats.title'))), tabs.el, body) };
+  return { el: h('div', { class: 'page stats' }, h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), h('h1', null, t('stats.title')), tabs.el), body) };
 }

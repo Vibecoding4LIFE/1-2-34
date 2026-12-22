@@ -17,8 +17,8 @@
   --font: Roboto, "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif;
   --pad: 10px;
 }
-html { font-size: clamp(11px, 3.3vh, 17px); }
-html.big { font-size: clamp(12px, 3.7vh, 19px); }
+html { font-size: clamp(13px, 3.3vh, 17px); }
+html.big { font-size: clamp(14px, 3.7vh, 19px); }
 html.cb { --pink:#F5B77E; --mint:#8ED3B0; }
 /* Hoher Kontrast: gleiche Papierfarben, aber volle Tinte und dunkle Kanten */
 html.hc { --muted:#2B211C; --line:#2B211C; --slab:#6B4A1E; --card:#FFF9EE; }
@@ -106,7 +106,9 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 .page { display:flex; flex-direction:column; gap:.5rem; height:100%; min-height:0; max-width:none; width:100%; margin:0 auto; overflow:hidden; }
 .page-head { flex:none; display:flex; align-items:center; gap:.6rem; padding-right:3.4rem; min-height:2.7rem; }
 .page-head h1 { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); text-shadow:0 2px 0 rgba(255,255,255,.7); }
-.page > :not(.page-head):not(.page-foot) { flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
+/* Exactly ONE child between head and foot: it gets the whole height and is the only scroll area.
+   Several children would share the height and squeeze each other, so wrap them (see .page-body). */
+.page > :not(.page-head):not(.page-foot) { flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
 .page-foot { flex:none; display:flex; justify-content:center; gap:.6rem; padding-top:.2rem; } .page-foot .btn { width:min(24rem,100%); }
 
 /* ===== Start ===== */
@@ -618,3 +620,46 @@ html.rm .lv-b.on .f-fire, html.rm .pv-d .f-fire { transform:none; }
 /* Readable on every background: small lines on the open scene are ink, never muted. */
 .pv-next, .pod-who small, .podium small { color:var(--ink) !important; }
 .sd-btn[disabled] b { opacity:1; }
+
+/* ---- Menu pages in landscape: one scroll area, big enough targets ---- */
+.seg-b { min-height:max(2.75rem,42px); }
+.page-head .seg { flex-wrap:nowrap; } .page-head > .row.col { flex:0 1 auto; min-width:0; margin:0; padding:0; }
+.page-head .head-btn { flex:0 1 auto; min-height:max(2.75rem,42px); font-size:.8rem; padding:.3rem 1rem; }
+.howto-page .page-body { padding:.2rem .3rem 1.2rem .1rem; }
+.howto-page .howto { display:grid; grid-template-columns:repeat(auto-fit,minmax(17rem,1fr)); gap:.5rem; }
+.how-title { display:flex; align-items:baseline; gap:.7rem; margin:.8rem 0 .3rem; } .how-title .sub { margin:0; } .how-title .muted { color:var(--ink); font-weight:800; }
+.how-bar { position:sticky; top:-.2rem; z-index:3; display:flex; align-items:center; gap:.6rem; padding:.4rem .5rem; margin:0 0 .6rem; background:#FFF9EE; border-radius:10px; box-shadow:0 .2rem 0 #EBC993; }
+.how-bar .inp[type=search] { flex:1 1 9rem; min-width:7.5rem; min-height:max(2.75rem,42px); margin:0; padding-block:.3rem; font-size:1rem; }
+.how-bar .how-cats { flex:0 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; gap:.35rem; padding:0 0 .1rem; touch-action:pan-x pan-y; scrollbar-width:none; }
+.how-bar .how-cats::-webkit-scrollbar { display:none; }
+.how-bar .chip-b { flex:none; min-height:max(2.75rem,42px); font-size:.9rem; padding:.3rem .8rem; }
+.page > .lb-cols { display:flex; gap:.8rem; overflow:hidden; }
+.lb-cols .lb-strip { flex:0 0 13.5rem; display:grid; grid-template-columns:1fr 1fr; align-content:start; gap:.45rem; overflow-y:auto; overflow-x:hidden; padding:.2rem .3rem 1rem .1rem; scroll-snap-type:none; touch-action:pan-y; overscroll-behavior:contain; }
+.lb-cols .lb-tab { width:auto; min-width:0; min-height:4.3rem; font-size:.78rem; }
+.lb-main { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:.5rem; } .lb-main > .row.col { flex:none; margin:0; padding:0; }
+.lb-main .lb-list { flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; padding:.1rem .3rem 1rem .1rem; }
+.lb .page-head h1 { flex:0 0 auto; } .lb .page-head .lb-title { flex:1; min-width:0; text-align:right; font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lb-score, .st-v { color:#8A4304; } .lb-row.me { background:linear-gradient(var(--yellow-l),var(--yellow)); }
+.page.stats .stats-body { padding:.2rem .3rem 1.2rem .1rem; justify-content:flex-start; }
+.credits-link { min-height:max(2.75rem,42px); min-width:3.5rem; display:flex; align-items:flex-end; justify-content:flex-start; }
+.ed-stage { background:repeating-linear-gradient(45deg,#CFE9DA 0 14px,#C5E3D2 14px 28px); } .ed-label, .ed-kb { color:var(--ink); }
+.ed-drag.stick { background:rgba(255,249,238,.55); border-color:#75595F; }
+@media (orientation:portrait) { .lb-cols .lb-strip { flex-basis:6.5rem; grid-template-columns:1fr; } .page-head { flex-wrap:wrap; } }
+.dc-top small { color:var(--ink) !important; }
+/* profile: never cut anything off; on low screens name and labels sit side by side */
+.page > .prof-body { align-items:safe center; align-content:safe center; overflow-y:auto !important; padding:.2rem .3rem .3rem; }
+@media (max-height:350px) and (orientation:landscape) {
+  .prof-right { gap:.25rem; } .prof-right .row.col { padding:0; margin:0; gap:.1rem; } .prof-right .inp { min-height:2.4rem; padding-block:.2rem; }
+  .prof-right .pick-grid { padding-block:.1rem; } .prof .page-foot .btn { min-height:2.5rem; }
+}
+@media (orientation:landscape) { .ed-main { flex-direction:row !important; } .ed-panel { flex:0 0 min(360px,40%) !important; max-height:none !important; } }
+@media (hover:none) { .ed-kb { display:none; } }
+/* items in a scrolling column keep their height (otherwise they collapse to a line) */
+.stats-body > *, .lb-list > *, .sheet-body > * { flex-shrink:0; }
+.bd-n { color:var(--ink); font-weight:800; }
+.step-b { min-width:max(2.75rem,42px); min-height:max(2.75rem,42px); } .sheet-body .btn, .sheet-body .inp, .prof-right .inp, .lobby-left .btn { min-height:max(2.75rem,42px) !important; }
+@media (orientation:landscape) and (max-width:780px) { .players, .players:not(:has(> :nth-child(7))) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (orientation:landscape) and (max-height:480px) { .qr-sheet { display:flex; align-items:center; justify-content:center; gap:1.2rem; max-height:none; overflow:visible; } .qr-sheet .qr.big { flex:none; margin:0; width:min(58vh,15rem) !important; } .qr-sheet p { max-width:11rem; text-align:left; font-size:1.05rem; } }
+.icon-btn, .gear { width:max(2.7rem,42px); height:max(2.7rem,42px); } .pc-menu { width:max(2.2rem,38px); height:max(2.2rem,38px); } .react-b { width:max(2.8rem,40px); height:max(2.8rem,40px); }
+.lobby-bottom .btn, .page-foot .btn, .join .btn { min-height:max(2.7rem,42px) !important; }
+@media (max-height:350px) and (orientation:landscape) { .prof .page-foot { position:absolute; z-index:2; top:calc(var(--sat) + 8px); right:calc(var(--sar) + 66px); padding:0; width:auto; } .prof .page-foot .btn { width:auto; min-width:11rem; } }

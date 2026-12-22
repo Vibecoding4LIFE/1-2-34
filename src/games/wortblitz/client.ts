@@ -40,6 +40,10 @@ const CSS = `
   .wb-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;min-height:0}
   .wb-wordbox{flex-basis:34px;height:50px;font-size:1.5rem}.wb-word{min-height:54px}
 }
+@media (orientation:landscape) and (max-height:350px){
+  .wb{gap:4px;padding-top:2px;padding-bottom:6px}.wb-ctl{gap:5px}.wb-tiles{gap:5px;flex:1 0 auto;grid-auto-rows:minmax(42px,1fr)}
+  .wb-tile{min-height:42px;font-size:1.6rem}.wb-word{min-height:40px}.wb-wordbox{height:38px;font-size:1.3rem;border-width:2px}.wb-btn{min-height:42px}
+}
 .wb-left{display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0}
 .wb-rev{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 4px 8px 0}
 .wb-pl{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 10px;border:2px solid transparent}

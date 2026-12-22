@@ -97,8 +97,8 @@ export function createLeaderboardsScreen(onBack: () => void, initial = ''): Scre
 
   paintTabs();
   const el = h('div', { class: 'page lb' },
-    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), h('h1', null, t('leaderboards.title'))),
-    strip, filters.el, title, list);
+    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), h('h1', null, t('leaderboards.title')), title),
+    h('div', { class: 'lb-cols' }, strip, h('div', { class: 'lb-main' }, filters.el, list)));
   void load();
   return { el, shown: () => strip.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }) };
 }
