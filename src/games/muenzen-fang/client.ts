@@ -1,4 +1,4 @@
-// Münzen-Fang client: interpolated bodies, coins eased towards their snapshot position, arena rotated on portrait phones.
+// Münzenfang client: interpolated bodies, coins eased towards their snapshot position, arena rotated on portrait phones.
 import { edges } from '../../ui/device';
 import type { ControlLayout } from '../../core/game-api';
 import { drawIcon } from '../../ui/icons';
@@ -53,7 +53,7 @@ export class MuenzenClient extends ArenaClient {
     }
     const wears = this.flags.findIndex((q) => (q & F_CROWN) !== 0);
     if (wears !== this.crown) {
-      if (wears >= 0) { this.say(wears === this.myIdx ? 'Du hast die Krone! Lauf weg!' : `${this.ctx.players[wears]?.name ?? '?'} hat die Krone – hol sie dir!`); this.ctx.audio.sfx('powerup', { volume: wears === this.myIdx || this.crown === this.myIdx ? 0.8 : 0.4 }); if (wears === this.myIdx) this.ctx.haptics([30, 20, 60]); }
+      if (wears >= 0) { this.say(wears === this.myIdx ? 'Du hast die Krone! Lauf weg!' : `${this.ctx.players[wears]?.name ?? '?'} hat die Krone, hol sie dir!`); this.ctx.audio.sfx('powerup', { volume: wears === this.myIdx || this.crown === this.myIdx ? 0.8 : 0.4 }); if (wears === this.myIdx) this.ctx.haptics([30, 20, 60]); }
       this.crown = wears;
     }
     if (Array.isArray(m.r) && !this.rain) { this.say('Goldregen!'); this.ctx.audio.sfx('coin', { volume: 0.7, pitch: 0.8 }); }

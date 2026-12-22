@@ -1,4 +1,4 @@
-// Schätz-Duell client: big number pad during the question, animated number line at the reveal.
+// Schätzduell client: big number pad during the question, animated number line at the reveal.
 // No question bank on the client: the host sends question text + unit, and the true value only at the reveal.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { fitFont } from '../../core/text-fit';

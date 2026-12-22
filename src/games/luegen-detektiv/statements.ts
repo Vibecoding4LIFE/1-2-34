@@ -1,4 +1,4 @@
-// Statements for Lügen-Detektiv: [true version, false twist]. Stable facts, family-friendly, one clear difference each.
+// Statements for Lügendetektiv: [true version, false twist]. Stable facts, family-friendly, one clear difference each.
 // The host decides per round which of the two texts is shown (and tells only the narrator).
 export type Statement = readonly [truth: string, lie: string];
 

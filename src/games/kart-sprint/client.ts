@@ -1,4 +1,4 @@
-// Kart-Sprint client: draws the track with kerbs, follows the own kart with a camera and a mini-map, interpolates the other karts from the
+// Kartrennen client: draws the track with kerbs, follows the own kart with a camera and a mini-map, interpolates the other karts from the
 // host snapshots (_arena InterpBuffer) and predicts the own kart locally with the same physics step (light correction towards the host).
 
 import { edges } from '../../ui/device';

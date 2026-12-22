@@ -1,4 +1,4 @@
-// Pure rules of "Farben-Chaos" (Stroop): sequence generation, validation and scoring.
+// Pure rules of "Farbenchaos" (Stroop): sequence generation, validation and scoring.
 import type { Rng } from '../../core/game-api';
 
 export interface ColorDef { id: number; name: string; word: string; hex: string; symbol: string }

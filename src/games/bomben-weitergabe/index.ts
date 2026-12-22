@@ -1,4 +1,4 @@
-// Bomben-Weitergabe: a bomb with a hidden fuse (host-only, crypto-seeded) is held by one player. The holder solves a
+// Bombe weitergeben: a bomb with a hidden fuse (host-only, crypto-seeded) is held by one player. The holder solves a
 // tiny task (tap the symbol / swipe the direction / swipe the opposite) to pass it on. Whoever holds it at the
 // explosion is out; new bomb, new fuse, until one is left or time runs out. Ranking by elimination order.
 // Input: { k:'a', n: taskSerial, a: 0..3 }. Events (broadcast): pass {f,t,ms}, boom {p}, miss {p} (player indexes).
@@ -57,9 +57,9 @@ export class BombHost implements HostGame {
 const bombenWeitergabe: GameModule = {
   meta: {
     id: 'bomben-weitergabe',
-    name: 'Bomben-Weitergabe',
+    name: 'Bombe weitergeben',
     emoji: '💣',
-    description: 'Die Bombe tickt! Löse schnell deine Mini-Aufgabe und gib sie weiter – wer sie beim Knall hat, ist raus.',
+    description: 'Die Bombe tickt! Löse schnell deine Miniaufgabe und gib sie weiter, wer sie beim Knall hat, ist raus.',
     category: 'action',
     formats: ['ffa'],
     minPlayers: 2,

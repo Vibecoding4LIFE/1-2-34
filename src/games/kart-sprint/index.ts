@@ -1,4 +1,4 @@
-// Kart-Sprint: top-down kart racing, 'shared' world simulated on the host at 30 Hz. Clients send steering/drift/item inputs only when they
+// Kartrennen: top-down kart racing, 'shared' world simulated on the host at 30 Hz. Clients send steering/drift/item inputs only when they
 // change; the host decides physics, pickups, item effects and ranking and broadcasts compact snapshots (~6 numbers per kart).
 
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -40,9 +40,9 @@ export class KartHost implements HostGame {
 const kartSprint: GameModule = {
   meta: {
     id: 'kart-sprint',
-    name: 'Kart-Sprint',
+    name: 'Kartrennen',
     emoji: '🏎️',
-    description: 'Rase 3 Runden über kurze Strecken. Drifte für Mini-Boosts und nutze Turbo, Bananen und Schilde!',
+    description: 'Rase 3 Runden über kurze Strecken. Drifte für kleine Boosts und nutze Turbo, Bananen und Schilde!',
     category: 'race',
     formats: ['ffa', 'highscore'],
     minPlayers: 2,
@@ -52,7 +52,7 @@ const kartSprint: GameModule = {
     controls: {
       kind: ['joystick', 'buttons', 'keys'],
       buttons: [{ id: 'drift', label: 'Drift' }, { id: 'item', label: 'Item' }],
-      hint: 'Joystick lenkt, Gas gibt dein Kart automatisch. Drift halten und lenken = Mini-Boost beim Loslassen!',
+      hint: 'Joystick lenkt, Gas gibt dein Kart automatisch. Drift halten und lenken = kleiner Boost beim Loslassen!',
       keyboardHint: 'Pfeile/WASD lenken, Leertaste Drift, Shift Item',
     },
     theme: { bg: '#1b2a41', accent: '#F58E84' },

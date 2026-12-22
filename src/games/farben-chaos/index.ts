@@ -1,4 +1,4 @@
-// Farben-Chaos (Stroop): pick the INK colour of a colour word. Same sequence for everybody (seeded);
+// Farbenchaos (Stroop): pick the INK colour of a colour word. Same sequence for everybody (seeded);
 // clients send {i, choice, t}; the host re-checks everything against the seeded sequence.
 
 import type { ClientCtx, ClientGame, GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -105,7 +105,7 @@ class ChaosClient implements ClientGame {
 const farbenChaos: GameModule = {
   meta: {
     id: 'farben-chaos',
-    name: 'Farben-Chaos',
+    name: 'Farbenchaos',
     emoji: '🎨',
     description: 'Das Wort sagt eine Farbe, die Schrift hat eine andere! Wähle die richtige Farbe, so schnell du kannst.',
     category: 'action',

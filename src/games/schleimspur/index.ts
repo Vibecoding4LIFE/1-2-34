@@ -30,7 +30,7 @@ const schleimspur: GameModule = {
     id: 'schleimspur',
     name: 'Schleimspur',
     emoji: '🐍',
-    description: 'Lenke deinen Wurm frei über die große Wiese, sammle Edelsteine und Power-Ups und schneide den anderen mit dem Boost den Weg ab. Wer crasht, kommt nach 3 Sekunden zurück!',
+    description: 'Lenke deinen Wurm frei über die große Wiese, sammle Edelsteine und Powerups und schneide den anderen mit dem Boost den Weg ab. Wer crasht, kommt nach 3 Sekunden zurück!',
     category: 'arena',
     formats: ['ffa', 'highscore'],
     minPlayers: 2,

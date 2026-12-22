@@ -86,7 +86,7 @@ describe('computeTitles', () => {
     const totals = { a: 28, b: 23, c: 16, d: 28 };
     const titles = computeTitles({ history, totals, players: ps });
     expect(Object.keys(titles).sort()).toEqual(['a', 'b', 'c', 'd']);
-    expect(titles.b.label).toBe('Reaktions-König');
+    expect(titles.b.label).toBe('Reaktionskönig');
     expect(titles.c.label).toBe('Pechvogel');
     expect(new Set(Object.values(titles).map((t) => t.label)).size).toBe(4);
   });
@@ -94,7 +94,7 @@ describe('computeTitles', () => {
   it('detects the comeback player', () => {
     const history = [round(['b', 'c', 'd', 'a']), round(['b', 'c', 'd', 'a']), round(['a', 'b', 'c', 'd']), round(['a', 'b', 'c', 'd']), round(['a', 'b', 'c', 'd'])];
     const totals = { a: 4 + 4 + 30, b: 10 + 10 + 21, c: 7 + 7 + 15, d: 5 + 5 + 12 };
-    expect(computeTitles({ history, totals, players: ps }).a.label).toBe('Comeback-Meister');
+    expect(computeTitles({ history, totals, players: ps }).a.label).toBe('Comebackkönig');
   });
 
   it('works with an empty history', () => {

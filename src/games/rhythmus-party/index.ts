@@ -1,4 +1,4 @@
-// Rhythmus-Party – tap falling notes in time with a procedural song (same chart + backing track for everyone from ctx.seed).
+// Rhythmusparty – tap falling notes in time with a procedural song (same chart + backing track for everyone from ctx.seed).
 // 'parallel' netMode: every device simulates its own copy and judges instantly; the host re-judges the CUMULATIVE hit list
 // { k:'h', c, l:[[noteIdx, songMs],...] } against the deterministic chart, rejects impossible timings and owns combo/score.
 
@@ -29,7 +29,7 @@ export class RhythmHost implements HostGame {
 const rhythmusParty: GameModule = {
   meta: {
     id: 'rhythmus-party',
-    name: 'Rhythmus-Party',
+    name: 'Rhythmusparty',
     emoji: '🥁',
     description: 'Tippe die Noten genau auf der Linie! Perfekte Treffer bauen Kombos auf und spielen die Melodie.',
     category: 'memory',

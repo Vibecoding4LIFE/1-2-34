@@ -1,4 +1,4 @@
-// Kanonen-Duell: pure rules. Every player owns one tower on a RING (the world wraps around, so shots that leave on one
+// Kanonenduell: pure rules. Every player owns one tower on a RING (the world wraps around, so shots that leave on one
 // side come back on the other). All players aim at the same time, then all shells fly at once; the host resolves the
 // flight with a fixed 1/60 s step in the closed-form ballistic model below, clients only animate the same formulas.
 import type { Rng } from '../../core/game-api';

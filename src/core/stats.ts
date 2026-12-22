@@ -120,7 +120,8 @@ export interface Stats {
   distinctGames: number;
 }
 
-export function computeStats(matches: MatchRec[]): Stats {
+/** `current`: ids that can still be played. Removed games keep counting for wins and points, but are no favourite or best game. */
+export function computeStats(matches: MatchRec[], current?: readonly string[]): Stats {
   const sorted = [...matches].sort((a, b) => a.at - b.at);
   const perGame: Record<string, GameStat> = {};
   let wins = 0, streak = 0, bestStreak = 0, pts = 0, sec = 0, rSum = 0, rN = 0;
@@ -137,7 +138,7 @@ export function computeStats(matches: MatchRec[]): Stats {
       if (r.g === 'ampel-reflex' && r.rr && r.score > 0) { rSum += r.score / r.rr; rN++; }
     }
   }
-  const games = Object.values(perGame);
+  const games = Object.values(perGame).filter((g) => !current || current.includes(g.g));
   const fav = [...games].sort((a, b) => b.played - a.played || a.avgPlace - b.avgPlace)[0];
   const best = [...games].filter((g) => g.played >= 2).sort((a, b) => a.avgPlace - b.avgPlace || b.played - a.played)[0] ?? [...games].sort((a, b) => a.avgPlace - b.avgPlace)[0];
   return {
@@ -170,18 +171,18 @@ export const ACHIEVEMENTS: AchDef[] = [
   { id: 'fifty', emoji: '🏟️', name: 'Stammgast', nameEn: 'Regular', desc: 'Beende 50 Partien.', descEn: 'Finish 50 matches.', progress: (c) => [c.stats.played, 50] },
   { id: 'firstwin', emoji: '🥇', name: 'Erster Sieg', nameEn: 'First win', desc: 'Gewinne eine Partie.', descEn: 'Win a match.', progress: (c) => [c.stats.wins, 1] },
   { id: 'winstreak', emoji: '🔥', name: 'Siegesserie', nameEn: 'Hot streak', desc: 'Gewinne 3 Partien hintereinander.', descEn: 'Win 3 matches in a row.', progress: (c) => [c.stats.bestStreak, 3] },
-  { id: 'blitz', emoji: '⚡', name: 'Blitzfinger', nameEn: 'Lightning finger', desc: 'Erreiche bei Ampel-Reflex im Schnitt unter 300 ms.', descEn: 'Average under 300 ms in Ampel-Reflex.', progress: (c) => { const b = bestReaction(c); return [b < 300 ? 1 : 0, 1]; } },
-  { id: 'comeback', emoji: '🚀', name: 'Comeback-König', nameEn: 'Comeback king', desc: 'Gewinne eine Partie, nachdem du zur Halbzeit hinten lagst.', descEn: 'Win a match after trailing at the halfway point.', progress: (c) => [c.matches.filter((m) => m.comeback).length, 1] },
+  { id: 'blitz', emoji: '⚡', name: 'Blitzfinger', nameEn: 'Lightning finger', desc: 'Erreiche bei Ampelreflex im Schnitt unter 300 ms.', descEn: 'Average under 300 ms in Ampelreflex.', progress: (c) => { const b = bestReaction(c); return [b < 300 ? 1 : 0, 1]; } },
+  { id: 'comeback', emoji: '🚀', name: 'Comebackkönig', nameEn: 'Comeback king', desc: 'Gewinne eine Partie, nachdem du zur Halbzeit hinten lagst.', descEn: 'Win a match after trailing at the halfway point.', progress: (c) => [c.matches.filter((m) => m.comeback).length, 1] },
   { id: 'all25', emoji: '🎯', name: 'Alle Spiele gespielt', nameEn: 'All games played', desc: 'Spiele jedes Minispiel mindestens einmal.', descEn: 'Play every mini-game at least once.', progress: (c) => [c.stats.distinctGames, c.totalGames] },
   { id: 'neverlast', emoji: '🛡️', name: 'Nie Letzter', nameEn: 'Never last', desc: 'Beende 3 Partien, ohne in einem Spiel Letzter zu sein.', descEn: 'Finish 3 matches without ever coming last in a game.', progress: (c) => [c.matches.filter((m) => m.neverLast).length, 3] },
   { id: 'team', emoji: '🤝', name: 'Teamplayer', nameEn: 'Team player', desc: 'Spiele 3 Partien im Teammodus.', descEn: 'Play 3 matches in team mode.', progress: (c) => [c.matches.filter((m) => m.team).length, 3] },
   { id: 'words', emoji: '🔤', name: 'Wortakrobat', nameEn: 'Word acrobat', desc: 'Gewinne Wortblitz 3 Mal.', descEn: 'Win Wortblitz 3 times.', progress: (c) => [countGameWins(c, 'wortblitz'), 3] },
-  { id: 'numbers', emoji: '🔢', name: 'Zahlen-Zauberer', nameEn: 'Number wizard', desc: 'Gewinne Zahlen-Jagd 3 Mal.', descEn: 'Win Zahlen-Jagd 3 times.', progress: (c) => [countGameWins(c, 'zahlen-jagd'), 3] },
+  { id: 'numbers', emoji: '🔢', name: 'Zahlenzauberer', nameEn: 'Number wizard', desc: 'Gewinne Zahlenjagd 3 Mal.', descEn: 'Win Zahlenjagd 3 times.', progress: (c) => [countGameWins(c, 'zahlen-jagd'), 3] },
   { id: 'crowd', emoji: '🎪', name: 'Volles Haus', nameEn: 'Full house', desc: 'Spiele eine Partie mit mindestens 6 Spielern.', descEn: 'Play a match with 6 or more players.', progress: (c) => [Math.max(0, ...c.matches.map((m) => m.players)), 6] },
   { id: 'points', emoji: '💰', name: 'Punktesammler', nameEn: 'Point collector', desc: 'Sammle insgesamt 500 Punkte.', descEn: 'Collect 500 points in total.', progress: (c) => [c.stats.totalPoints, 500] },
   { id: 'marathon', emoji: '⏱️', name: 'Dauerspieler', nameEn: 'Marathon', desc: 'Spiele insgesamt eine Stunde.', descEn: 'Play for one hour in total.', progress: (c) => [Math.round(c.stats.playSec / 60), 60] },
-  { id: 'daily3', emoji: '📅', name: 'Täglich dabei', nameEn: 'Daily regular', desc: 'Schaffe die Tages-Herausforderung 3 Tage in Folge.', descEn: 'Complete the daily challenge 3 days in a row.', progress: (c) => [c.dailyBestStreak, 3] },
-  { id: 'daily7', emoji: '🗓️', name: 'Wochenheld', nameEn: 'Week hero', desc: 'Schaffe die Tages-Herausforderung 7 Tage in Folge.', descEn: 'Complete the daily challenge 7 days in a row.', progress: (c) => [c.dailyBestStreak, 7] },
+  { id: 'daily3', emoji: '📅', name: 'Täglich dabei', nameEn: 'Daily regular', desc: 'Schaffe die Tagesaufgabe 3 Tage in Folge.', descEn: 'Complete the daily challenge 3 days in a row.', progress: (c) => [c.dailyBestStreak, 3] },
+  { id: 'daily7', emoji: '🗓️', name: 'Wochenheld', nameEn: 'Week hero', desc: 'Schaffe die Tagesaufgabe 7 Tage in Folge.', descEn: 'Complete the daily challenge 7 days in a row.', progress: (c) => [c.dailyBestStreak, 7] },
 ];
 
 export function achievementProgress(def: AchDef, c: AchCtx): { value: number; goal: number; done: boolean } {

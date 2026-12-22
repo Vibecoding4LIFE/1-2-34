@@ -1,4 +1,4 @@
-// Bomben-Weitergabe rules (pure): hidden fuse, tasks, passing, elimination order, bots.
+// Bombe weitergeben rules (pure): hidden fuse, tasks, passing, elimination order, bots.
 import type { Rng } from '../../core/game-api';
 import { forkRng } from '../../core/rng';
 import { rankByScore } from '../../core/ranking';
@@ -153,7 +153,7 @@ export class BombGame {
     const survivors = this.alive;
     if (survivors.length === 1 && this.ids.length > 1) hl.push({ title: 'Letzter Überlebender', playerId: survivors[0], detail: `${this.passes[survivors[0]]} Mal weitergereicht` });
     const fast = [...this.ids].filter((i) => Number.isFinite(this.fastest[i])).sort((a, b) => this.fastest[a] - this.fastest[b])[0];
-    if (fast) hl.push({ title: 'Blitz-Weitergabe', playerId: fast, detail: `${this.fastest[fast]} ms` });
+    if (fast) hl.push({ title: 'Blitzweitergabe', playerId: fast, detail: `${this.fastest[fast]} ms` });
     const most = [...this.ids].sort((a, b) => this.passes[b] - this.passes[a])[0];
     if (most && this.passes[most] > 0 && most !== fast) hl.push({ title: 'Heiße Kartoffel', playerId: most, detail: `${this.passes[most]} Weitergaben` });
     if (this.out[0] && hl.length < 3 && this.ids.length > 1) hl.push({ title: 'Pechvogel', playerId: this.out[0], detail: 'als Erster in die Luft geflogen' });

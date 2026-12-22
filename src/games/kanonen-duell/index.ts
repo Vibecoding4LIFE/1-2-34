@@ -1,4 +1,4 @@
-// Kanonen-Duell – simultaneous artillery on a ring world. 'shared' netMode: the host owns the rounds and resolves every
+// Kanonenduell – simultaneous artillery on a ring world. 'shared' netMode: the host owns the rounds and resolves every
 // flight; clients send CUMULATIVE aim messages { r: round, a: angle, p: power, f: locked } (idempotent, last one wins) and
 // animate the shells from the snapshot with the same closed-form formulas. Ring layout (see client.ts) keeps 12 towers readable.
 
@@ -33,7 +33,7 @@ export class DuelHost implements HostGame {
 const kanonenDuell: GameModule = {
   meta: {
     id: 'kanonen-duell',
-    name: 'Kanonen-Duell',
+    name: 'Kanonenduell',
     emoji: '💥',
     description: 'Stelle Winkel und Kraft ein und feuere gleichzeitig mit allen. Achte auf den Wind und knacke die Türme der anderen!',
     category: 'arena',

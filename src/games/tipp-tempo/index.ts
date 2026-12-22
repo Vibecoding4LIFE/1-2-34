@@ -1,5 +1,5 @@
-// Tipp-Tempo: whoever taps the most wins. 'shared' netMode: clients send CUMULATIVE tap counts (idempotent, batched),
-// the host rate-caps them (~16 taps/s), applies Doppel-Tipp / Frost and owns the scores. Power-ups spawn at seeded
+// Tipptempo: whoever taps the most wins. 'shared' netMode: clients send CUMULATIVE tap counts (idempotent, batched),
+// the host rate-caps them (~16 taps/s), applies Doppeltipp / Frost and owns the scores. Power-ups spawn at seeded
 // moments for everybody; the earliest shared-clock timestamp wins the claim.
 
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -41,16 +41,16 @@ export class TipHost implements HostGame {
 const tippTempo: GameModule = {
   meta: {
     id: 'tipp-tempo',
-    name: 'Tipp-Tempo',
+    name: 'Tipptempo',
     emoji: '👆',
-    description: 'Tippe so schnell du kannst! Schnapp dir Power-Ups: Doppel-Tipp für dich oder Frost für den Führenden.',
+    description: 'Tippe so schnell du kannst! Schnapp dir Powerups: Doppeltipp für dich oder Frost für den Führenden.',
     category: 'action',
     formats: ['ffa', 'highscore'],
     minPlayers: 2,
     maxPlayers: 12,
     durationSec: 30,
     netMode: 'shared',
-    controls: { kind: ['tap'], hint: 'Tippe wild auf die Fläche – Power-Ups zuerst antippen!', keyboardHint: 'Leertaste tippt, Maus für Power-Ups' },
+    controls: { kind: ['tap'], hint: 'Tippe wild auf die Fläche, Powerups zuerst antippen!', keyboardHint: 'Leertaste tippt, Maus für Powerups' },
     theme: { bg: '#2a0d3d', accent: '#FFD95E' },
     music: { bpm: 150, mood: 'hype' },
   },

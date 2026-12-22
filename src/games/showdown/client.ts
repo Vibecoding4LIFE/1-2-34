@@ -11,15 +11,15 @@ import {
 } from './logic';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-const COL = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#CC79A7', '#D55E00'];
+const COL = ['#FFB46E', '#A6DAF7', '#A8E6BC', '#FFD95E', '#F285A8', '#C9B2F2'];
 const STYLE_ID = 'sd-style';
 const CSS = `
 .sd-root{position:absolute;inset:0;display:flex;flex-direction:column;font-family:${FONT};color:#2B211C;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;background:rgba(255,241,220,.35)}
 .sd-top{display:flex;align-items:center;gap:8px;padding:6px 10px;padding-right:${OVERLAY.right + 8}px;min-height:50px}
 .sd-pill{font-weight:900;font-size:clamp(16px,3.8vmin,22px);background:#FFD95E;color:#2B211C;border-radius:999px;padding:4px 12px;white-space:nowrap}
 .sd-board{display:flex;gap:6px;overflow:hidden;flex:1;justify-content:flex-end}
-.sd-chip{display:flex;align-items:center;gap:3px;background:#ffffffd0;border:2px solid #BF9355;border-radius:12px;padding:2px 7px;font-weight:900;font-size:16px;white-space:nowrap}
-.sd-chip.me{border-color:#FFD95E;background:#FFD95E33}
+.sd-chip{display:flex;align-items:center;gap:3px;background:#FFF9EE;border:2px solid #BF9355;border-radius:12px;padding:2px 7px;font-weight:900;font-size:16px;white-space:nowrap}
+.sd-chip.me{border-color:#FFD95E;background:#FFEFB0}
 .sd-bar{height:7px;margin:0 ${OVERLAY.right + 8}px 0 10px;border-radius:4px;background:#ffffff99;overflow:hidden}
 .sd-bar i{display:block;height:100%;background:linear-gradient(90deg,#F285A8,#FFD95E)}
 .sd-main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}
@@ -32,9 +32,9 @@ const CSS = `
 .sd-name{font-weight:900;font-size:clamp(26px,7vmin,48px);letter-spacing:2px;color:#2B211C;text-shadow:0 3px 0 #5b1f7a}
 .sd-rule{font-size:clamp(16px,3.6vmin,22px);font-weight:700;text-align:center;opacity:.92;margin:4px 0 8px;padding:0 8px;max-width:520px}
 .sd-rank{display:flex;flex-direction:column;gap:4px;width:min(420px,100%);margin-top:6px}
-.sd-row{display:flex;align-items:center;gap:8px;background:#ffffffc0;border-radius:14px;padding:3px 10px;font-weight:900;font-size:16px;animation:sd-in .4s both}
-.sd-row.me{background:#FFD95E33;outline:2px solid #FFD95E}
-.sd-row .p{width:28px;text-align:center;color:#FFD95E}
+.sd-row{display:flex;align-items:center;gap:8px;background:#FFF9EE;border-radius:14px;padding:3px 10px;font-weight:900;font-size:16px;animation:sd-in .4s both}
+.sd-row.me{background:#FFEFB0;outline:2px solid #FFD95E}
+.sd-row .p{width:28px;text-align:center;color:#8A4304}
 .sd-row .e{font-size:22px}
 .sd-row .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd-row .d{color:#2E8B62}
@@ -46,13 +46,13 @@ const CSS = `
 .sd-pips{display:flex;gap:6px 8px;margin-top:8px;flex-wrap:wrap;justify-content:center;max-width:100%;padding:0 6px}
 .sd-pips b{background:#FFF6E6;border-radius:12px;padding:4px 10px;font-size:16px;color:#2B211C;white-space:nowrap}
 .sd-seq{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:clamp(70px,18vmin,120px)}
-.sd-sym{width:clamp(56px,16vmin,100px);height:clamp(56px,16vmin,100px);border-radius:20px;border:4px solid #BF9355;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,10vmin,64px);color:#BF9355;font-weight:900;animation:sd-pop .35s both}
+.sd-sym{width:clamp(56px,16vmin,100px);height:clamp(56px,16vmin,100px);border-radius:20px;border:4px solid #BF9355;display:flex;align-items:center;justify-content:center;font-size:clamp(34px,10vmin,64px);color:#2B211C;font-weight:900;animation:sd-pop .35s both}
 .sd-pal{display:grid;gap:10px;width:min(480px,100%);margin-top:10px}
 .sd-pal.c3{grid-template-columns:repeat(3,1fr)}.sd-pal.c2{grid-template-columns:repeat(2,1fr)}
-.sd-btn{position:relative;min-height:clamp(64px,13vmin,96px);border-radius:22px;border:4px solid #BF9355;box-shadow:0 5px 0 #BF9355;color:#BF9355;font-weight:900;font-size:clamp(34px,9vmin,56px);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.sd-btn{position:relative;min-height:clamp(64px,13vmin,96px);border-radius:22px;border:4px solid #BF9355;box-shadow:0 5px 0 #BF9355;color:#2B211C;font-weight:900;font-size:clamp(34px,9vmin,56px);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
 .sd-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #BF9355}
 .sd-btn[disabled]{filter:saturate(.6) brightness(1.08);cursor:default}
-.sd-btn b{position:absolute;left:9px;top:3px;font-size:16px;opacity:.8}
+.sd-btn b{position:absolute;left:9px;top:3px;font-size:16px}
 .sd-main .sd-msg{padding-right:${OVERLAY.right}px;text-wrap:balance}
 .sd-msg{font-weight:900;font-size:clamp(20px,5vmin,30px);text-align:center;min-height:1.3em}
 .sd-card{background:#ffffffb0;border:3px solid #BF9355;border-radius:26px;padding:10px 16px;text-align:center;min-width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -186,7 +186,7 @@ export class ShowdownClient implements ClientGame {
       const w = h('div', 'sd-nums'); [0, 1, 2, 3].forEach((s) => { const sp = h('span', s === cur ? 'on' : s < done ? 'done' : '', String(s + 1)); w.append(sp); if (s < 3) w.append(h('span', '', '·')); }); return w;
     };
     if (phase === 'intro') {
-      const w = nums(-1, 0); m.append(w, h('div', 'sd-name', 'SHOWDOWN'), h('div', 'sd-rule', 'Das Finale! Vier Aufgaben, jede Stufe zählt – gib alles!'));
+      const w = nums(-1, 0); m.append(w, h('div', 'sd-name', 'SHOWDOWN'), h('div', 'sd-rule', 'Das Finale! Vier Aufgaben, jede Stufe zählt, gib alles!'));
       this.ctx.audio.sfx('go', { pitch: 0.8 }); this.ctx.haptics([30, 30, 60]);
       return;
     }
@@ -236,7 +236,7 @@ export class ShowdownClient implements ClientGame {
       if (v.res[f.i] === null) {
         if (now < f.T) { state = 'arm'; text = 'Gleich …'; sub = 'Nicht zu früh tippen!'; }
         else { state = 'go'; text = '⚡ JETZT! ⚡'; sub = 'TIPPEN!'; }
-      } else if (v.res[f.i] === -1) { state = 'bad'; text = '✖ Fehlstart!'; sub = 'Zu früh – 0 Punkte für diesen Blitz'; }
+      } else if (v.res[f.i] === -1) { state = 'bad'; text = '✖ Fehlstart!'; sub = 'Zu früh, 0 Punkte für diesen Blitz'; }
       else if (v.res[f.i] === -2) { state = 'bad'; text = '⏱ Verpasst'; sub = 'Das war zu langsam'; }
       else { state = 'ok'; text = `✔ ${v.res[f.i]} ms`; sub = v.res[f.i] < 250 ? 'Blitzschnell!' : v.res[f.i] < 400 ? 'Gut gemacht!' : 'Geht schneller!'; }
     }
@@ -256,7 +256,7 @@ export class ShowdownClient implements ClientGame {
     const palEl = h('div', `sd-pal c${pal === 6 ? 3 : 2}`);
     const btns: HTMLButtonElement[] = [];
     for (let i = 0; i < pal; i++) {
-      const b = document.createElement('button'); b.className = 'sd-btn'; b.style.background = COL[i]; b.disabled = true; b.append(MEM_SYMBOLS[i], h('b', '', String(i + 1))); b.setAttribute('aria-label', `Symbol ${i + 1}`);
+      const b = document.createElement('button'); b.className = 'sd-btn'; b.style.background = COL[i]; b.disabled = true; b.dataset.noico = ''; b.append(MEM_SYMBOLS[i], h('b', '', String(i + 1))); b.setAttribute('aria-label', `Symbol ${i + 1}`);
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.memTap(i); }); btns.push(b); palEl.append(b);
     }
     this.main.append(msg, seq, palEl);
@@ -280,7 +280,7 @@ export class ShowdownClient implements ClientGame {
     const showing = v.phase === 0;
     sq.replaceChildren(...this.seq.map((s, k) => {
       const e = h('div', 'sd-sym');
-      if (showing) { if (k >= v.shown) { e.style.visibility = 'hidden'; } e.style.background = COL[s]; e.textContent = MEM_SYMBOLS[s]; }
+      if (showing) { e.dataset.noico = ''; if (k >= v.shown) { e.style.visibility = 'hidden'; } e.style.background = COL[s]; e.textContent = MEM_SYMBOLS[s]; }
       else { const got = k < v.att.length; e.style.background = got ? (v.att[k] === s ? '#7FCF97' : '#F58E84') : '#ffffff22'; e.textContent = got ? MEM_SYMBOLS[v.att[k]] : '?'; e.style.animation = 'none'; }
       return e;
     }));
@@ -344,7 +344,7 @@ export class ShowdownClient implements ClientGame {
     g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(px - 6, py); g.lineTo(px + 6, py); g.moveTo(px, py - 6); g.lineTo(px, py + 6); g.stroke();
     g.fillStyle = '#fff'; g.font = `900 20px ${FONT}`; g.textAlign = 'center';
     g.fillText(`Im Kreis: ${v.total ? Math.round((v.inside / v.total) * 100) : 0} %`, W / 2, oy + 22);
-    if (v.hint && !this.ctx.isSpectator) { g.font = `900 ${Math.max(16, Math.min(22, W / 18))}px ${FONT}`; g.fillText('Ziehe – der Punkt folgt dir!', W / 2, oy + S - 14); }
+    if (v.hint && !this.ctx.isSpectator) { g.font = `900 ${Math.max(16, Math.min(22, W / 18))}px ${FONT}`; g.fillText('Ziehe, der Punkt folgt dir!', W / 2, oy + S - 14); }
     if (inside !== v.lastIn) { v.lastIn = inside; if (inside) this.ctx.haptics(6); }
   }
 
@@ -352,7 +352,7 @@ export class ShowdownClient implements ClientGame {
   private buildChaos(): void {
     const prog = h('div', 'sd-msg', ''); const card = h('div', 'sd-card'); const pal = h('div', 'sd-pal c2'); const btns: HTMLButtonElement[] = [];
     for (let i = 0; i < 4; i++) {
-      const b = document.createElement('button'); b.className = 'sd-btn'; b.style.background = COL[i]; b.append(CH_SYMBOLS[i], h('b', '', String(i + 1))); b.setAttribute('aria-label', `Taste ${i + 1}`);
+      const b = document.createElement('button'); b.className = 'sd-btn'; b.style.background = COL[i]; b.dataset.noico = ''; b.append(CH_SYMBOLS[i], h('b', '', String(i + 1))); b.setAttribute('aria-label', `Taste ${i + 1}`);
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.chaosTap(i); }); btns.push(b); pal.append(b);
     }
     this.main.classList.add('chaos'); this.main.append(prog, card, pal);
@@ -377,7 +377,7 @@ export class ShowdownClient implements ClientGame {
     const p = this.prompts[v.pos];
     const rule = h('div', 'rule' + (p.kind === 1 ? ' inv' : ''), p.kind === 0 ? 'Tippe dieses Symbol' : p.kind === 1 ? '⇄ UMGEKEHRT: Taste diagonal gegenüber!' : p.kind === 2 ? '#️⃣ Tippe die ZAHL der Anzahl' : '📖 Der WORT-Text gilt, nicht das Bild!');
     const sym = h('div', 'sym' + (p.kind === 2 ? '' : ' farbig'));
-    if (p.kind === 0 || p.kind === 1) { sym.textContent = CH_SYMBOLS[p.sym]; sym.style.color = COL[p.sym]; }
+    if (p.kind === 0 || p.kind === 1) { sym.dataset.noico = ''; sym.textContent = CH_SYMBOLS[p.sym]; sym.style.color = COL[p.sym]; }
     else if (p.kind === 2) { sym.textContent = '●'.repeat(p.count).split('').join(' '); sym.style.color = '#fff'; }
     else { sym.textContent = WORDS[p.word]; sym.style.fontSize = 'clamp(36px,11vmin,70px)'; sym.style.color = COL[p.sym]; card.append(rule, h('div', 'rule', `Bild: ${CH_SYMBOLS[p.sym]}`), sym); return this.maybeFake(p); }
     card.append(rule, sym); this.maybeFake(p);

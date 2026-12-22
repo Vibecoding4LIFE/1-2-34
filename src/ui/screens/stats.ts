@@ -60,16 +60,16 @@ export function pointsChart(m: MatchRec): SVGSVGElement | null {
 export function createStatsScreen(onBack: () => void): Screen {
   const demo = isMock() && new URLSearchParams(location.search).get('demo') === '1';
   const matches = demo ? demoMatches() : loadMatches();
-  const stats = computeStats(matches);
+  const gameIds = pickableGames().metas.map((m) => m.id).sort();
+  const stats = computeStats(matches, gameIds);
   const daily = loadDaily();
   const today = dayKey();
   const unlocked = loadUnlocked();
-  const gameIds = pickableGames().metas.map((m) => m.id).sort();
   const ctx: AchCtx = { matches, stats, dailyDone: daily.done, dailyBestStreak: daily.best, totalGames: Math.max(gameIds.length, 1) };
   let tab: Tab = (new URLSearchParams(location.search).get('tab') as Tab) || 'overview';
   const body = h('div', { class: 'stats-body' });
 
-  const gname = (id: string | null) => (id ? `${gameInfo(id).emoji} ${gameInfo(id).name}` : '–');
+  const gname = (id: string | null) => (id ? `${gameInfo(id).emoji} ${gameInfo(id).name}` : 'Noch keins');
   const tile = (emoji: string, label: string, value: string, cls = '') => h('div', { class: `stat-tile ${cls}` }, h('span', { class: 'st-e', 'aria-hidden': 'true' }, emoji), h('b', { class: 'st-v' }, value), h('small', null, label));
 
   function dailyCard(): HTMLElement {
@@ -117,7 +117,7 @@ export function createStatsScreen(onBack: () => void): Screen {
       if (open && !built) {
         built = true;
         const chart = pointsChart(m);
-        const rows = m.rounds.map((r, i) => { const g = gameInfo(r.g); return h('tr', null, h('td', null, String(i + 1)), h('td', null, `${g.emoji} ${g.name}`), h('td', null, r.win ?? '–'), h('td', { class: 'num' }, `${r.place}.`)); });
+        const rows = m.rounds.map((r, i) => { const g = gameInfo(r.g); return h('tr', null, h('td', null, String(i + 1)), h('td', null, `${g.emoji} ${g.name}`), h('td', null, r.win ?? 'Niemand'), h('td', { class: 'num' }, `${r.place}.`)); });
         detail.append(chart ? h('div', { class: 'chart-wrap' }, h('h3', null, t('stats.chart')), chart, h('div', { class: 'chart-legend' }, (m.series ?? []).map((s) => h('span', { class: s.me ? 'me' : '', style: `--c:${s.color}` }, `${s.emoji} ${s.name}`)))) : h('p', { class: 'muted' }, t('stats.noChart')),
           h('h3', null, t('stats.whoWon')), h('div', { class: 'tbl-wrap' }, h('table', { class: 'won-tbl' }, h('thead', null, h('tr', null, h('th', null, '#'), h('th', null, t('stats.game')), h('th', null, t('stats.winner')), h('th', { class: 'num' }, t('stats.you')))), h('tbody', null, rows))));
       }

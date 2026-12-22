@@ -1,4 +1,4 @@
-// Kart-Sprint – host-authoritative top-down kart physics, track progress, items, bots and ranking. No DOM.
+// Kartrennen – host-authoritative top-down kart physics, track progress, items, bots and ranking. No DOM.
 // The same `stepBody` is used by the client for light own-kart prediction.
 
 import type { Rng } from '../../core/game-api';
@@ -323,10 +323,10 @@ export class KartRace {
     const fast = this.karts.filter((k) => k.bestLap > 0).sort((a, b) => a.bestLap - b.bestLap)[0];
     if (fast) hl.push({ title: 'Schnellste Runde', playerId: fast.id, detail: `${fast.bestLap.toFixed(1).replace('.', ',')} s` });
     const drift = [...this.karts].sort((a, b) => b.boosts - a.boosts)[0];
-    if (drift && drift.boosts >= 3) hl.push({ title: 'Drift-König', playerId: drift.id, detail: `${drift.boosts} Mini-Boosts` });
+    if (drift && drift.boosts >= 3) hl.push({ title: 'Driftkönig', playerId: drift.id, detail: `${drift.boosts} kleine Boosts` });
     const ban = [...this.karts].sort((a, b) => b.bananaHits - a.bananaHits)[0];
-    if (ban && ban.bananaHits >= 1) hl.push({ title: 'Bananen-Schreck', playerId: ban.id, detail: `${ban.bananaHits} Treffer` });
-    if (!hl.length && placements[0]) hl.push({ title: 'Pole-Position', playerId: placements[0].playerId, detail: this.tr.def.name });
+    if (ban && ban.bananaHits >= 1) hl.push({ title: 'Bananenschreck', playerId: ban.id, detail: `${ban.bananaHits} Treffer` });
+    if (!hl.length && placements[0]) hl.push({ title: 'Startplatz 1', playerId: placements[0].playerId, detail: this.tr.def.name });
     return { placements, highlights: hl.slice(0, 3) };
   }
 }

@@ -1,4 +1,4 @@
-// Kanonen-Duell client. Layout decision: the world is a RING (circumference 480..1200 units, one tower per player, 100 units
+// Kanonenduell client. Layout decision: the world is a RING (circumference 480..1200 units, one tower per player, 100 units
 // apart for 12 players). The camera shows ~700 units around your own tower (so towers stay thumb-sized on a phone), a mini
 // ring strip on top shows every tower + shell, and the camera follows your own shell in flight. Controls: slingshot drag on
 // the canvas OR two big sliders + FEUER button (keyboard: arrows + space).
@@ -192,7 +192,7 @@ export class DuelClient implements ClientGame {
     const sn = this.snap!; let m = '';
     const dead = this.me >= 0 && sn.hp[this.me] <= 0;
     if (sn.ph === 0) m = 'Kanonen laden …';
-    else if (sn.ph === 1) { const left = Math.max(0, sn.t + sn.m - now); m = this.shotsFired === 0 && !dead && !this.ctx.isSpectator ? 'Ziehen, zielen, loslassen!' : now - sn.t < 900 ? `Runde ${sn.r}` : dead ? 'Dein Turm ist gefallen – schau zu!' : this.locked ? 'Bereit! Warte auf die anderen …' : left < 2500 ? 'Schnell, zielen!' : ''; }
+    else if (sn.ph === 1) { const left = Math.max(0, sn.t + sn.m - now); m = this.shotsFired === 0 && !dead && !this.ctx.isSpectator ? 'Ziehen, zielen, loslassen!' : now - sn.t < 900 ? `Runde ${sn.r}` : dead ? 'Dein Turm ist gefallen, schau zu!' : this.locked ? 'Bereit! Warte auf die anderen …' : left < 2500 ? 'Schnell, zielen!' : ''; }
     else if (sn.ph === 4) m = 'Schluss!';
     if (m !== this.lastMsg) { this.lastMsg = m; this.msgEl.textContent = m; }
   }

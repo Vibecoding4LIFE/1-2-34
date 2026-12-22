@@ -1,4 +1,4 @@
-// Labyrinth-Rennen – pure maze rules: seeded generator, run-length path codec, host-side path validation, ranking.
+// Labyrinth – pure maze rules: seeded generator, run-length path codec, host-side path validation, ranking.
 // Directions: 0 up, 1 right, 2 down, 3 left. `open[c]` is a bitmask of the directions that are NOT walled off.
 
 import type { Rng } from '../../core/game-api';
@@ -189,7 +189,7 @@ export class MazeGame {
     const eff = fin.filter((id) => this.st[id].steps <= short * 1.08 + 1)[0];
     if (eff && fin.length > 1) hl.push({ title: 'Kürzester Weg', playerId: eff, detail: `${this.st[eff].steps} Felder, kaum Umwege` });
     const wander = [...this.ids].sort((a, b) => this.st[b].wasted - this.st[a].wasted)[0];
-    if (wander && this.st[wander].wasted >= 8 && this.ids.length > 1) hl.push({ title: 'Irrgarten-Wanderer', playerId: wander, detail: `${this.st[wander].wasted} Felder doppelt gelaufen` });
+    if (wander && this.st[wander].wasted >= 8 && this.ids.length > 1) hl.push({ title: 'Irrgartenwanderer', playerId: wander, detail: `${this.st[wander].wasted} Felder doppelt gelaufen` });
     if (!hl.length && placements[0]) hl.push({ title: 'Am weitesten gekommen', playerId: placements[0].playerId, detail: `noch ${m.dist[this.st[placements[0].playerId].cell]} Felder bis zum Ziel` });
     return { placements, highlights: hl.slice(0, 3) };
   }

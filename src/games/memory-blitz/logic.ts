@@ -1,4 +1,4 @@
-// Memory-Blitz: pure rules. Simon-style growing sequence, the SAME for everybody. The host runs the level clock, sends the
+// Memory Blitz: pure rules. Simon-style growing sequence, the SAME for everybody. The host runs the level clock, sends the
 // sequence at level start (clients only play it back) and verifies each player's CUMULATIVE input "level L, pads [...]".
 // A mistake (or running out of time) only costs you the current level: you are back in for the next, longer one.
 import type { Rng } from '../../core/game-api';

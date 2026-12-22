@@ -1,4 +1,4 @@
-// Papierball-Völkerball – dodgeball where nobody is out, everybody only changes sides. 'shared' on the host.
+// Völkerball – dodgeball where nobody is out, everybody only changes sides. 'shared' on the host.
 import { laufModule } from '../_arena/lauf';
 import { VoelkerClient } from './client';
 import { VoelkerGame } from './logic';

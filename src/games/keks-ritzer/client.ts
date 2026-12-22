@@ -1,4 +1,4 @@
-// Keks-Ritzer client: a big cookie in a tin, the needle follows the finger with its offset, so the finger never hides the line.
+// Keksritzer client: a big cookie in a tin, the needle follows the finger with its offset, so the finger never hides the line.
 import { edges } from '../../ui/device';
 import { BlattClient, CREAM, GOLD, INK } from '../_arena/blatt';
 import { forkRng } from '../../core/rng';

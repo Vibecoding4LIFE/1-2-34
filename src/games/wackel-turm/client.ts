@@ -1,4 +1,4 @@
-// Wackel-Turm client: simulates the own tower locally (same logic as the host), sends cumulative drop times,
+// Wackelturm client: simulates the own tower locally (same logic as the host), sends cumulative drop times,
 // draws a construction-site scene with a crane, a camera that follows the tower and height lines of the other players.
 
 import { edges } from '../../ui/device';

@@ -1,4 +1,4 @@
-// Labyrinth-Rennen: the same seeded maze for everyone ('parallel'). Clients walk locally and report their cumulative path as a
+// Labyrinth: the same seeded maze for everyone ('parallel'). Clients walk locally and report their cumulative path as a
 // run-length string; the host replays it step by step (walls, speed limit) and ranks by finish time, then distance to the goal.
 
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -33,9 +33,9 @@ export class MazeHost implements HostGame {
 const labyrinthRennen: GameModule = {
   meta: {
     id: 'labyrinth-rennen',
-    name: 'Labyrinth-Rennen',
+    name: 'Labyrinth',
     emoji: '🌀',
-    description: 'Alle rennen durch dasselbe Papier-Labyrinth. Wer zuerst das Ziel erreicht, gewinnt – die anderen zählen nach Entfernung zum Ziel.',
+    description: 'Alle rennen durch dasselbe Papierlabyrinth. Wer zuerst das Ziel erreicht, gewinnt, die anderen zählen nach Entfernung zum Ziel.',
     category: 'race',
     formats: ['ffa', 'highscore'],
     minPlayers: 1,

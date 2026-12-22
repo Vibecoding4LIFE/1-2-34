@@ -1,4 +1,4 @@
-// Pure rules of "Ampel-Reflex": round scheduling, reaction validation, scoring, bot model.
+// Pure rules of "Ampelreflex": round scheduling, reaction validation, scoring, bot model.
 import type { Rng } from '../../core/game-api';
 
 /** Reactions faster than this are physically impossible: counted as false start. */

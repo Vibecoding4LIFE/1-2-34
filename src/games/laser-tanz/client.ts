@@ -1,4 +1,4 @@
-// Laser-Tanz client: folded stage at dusk, thin glowing beams computed from the shared beam functions.
+// Lasertanz client: folded stage at dusk, thin glowing beams computed from the shared beam functions.
 import type { ControlLayout } from '../../core/game-api';
 import { edges } from '../../ui/device';
 import { BODY, GHOST, type LaufSnap } from '../_arena/lauf';

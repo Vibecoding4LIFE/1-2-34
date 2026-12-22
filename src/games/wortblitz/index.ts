@@ -67,7 +67,7 @@ const wortblitz: GameModule = {
     id: 'wortblitz',
     name: 'Wortblitz',
     emoji: '🔤',
-    description: 'Alle haben dieselben Buchstaben. Bilde so viele Wörter wie möglich – Wörter, die nur du findest, zählen voll!',
+    description: 'Alle haben dieselben Buchstaben. Bilde so viele Wörter wie möglich, Wörter, die nur du findest, zählen voll!',
     category: 'brain',
     formats: ['ffa', 'highscore'],
     minPlayers: 1,

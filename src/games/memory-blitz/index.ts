@@ -1,4 +1,4 @@
-// Memory-Blitz – growing Simon sequence. 'shared' netMode: the host runs the level clock and the secret sequence,
+// Memory Blitz – growing Simon sequence. 'shared' netMode: the host runs the level clock and the secret sequence,
 // players send CUMULATIVE "level L, pads [...]" lists that the host verifies pad by pad.
 
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -35,7 +35,7 @@ export class MemHost implements HostGame {
 const memoryBlitz: GameModule = {
   meta: {
     id: 'memory-blitz',
-    name: 'Memory-Blitz',
+    name: 'Memory Blitz',
     emoji: '🧠',
     description: 'Merke dir die wachsende Folge aus Farben und Tönen und spiele sie nach. Ein Fehler wirft dich nur aus dieser Runde!',
     category: 'memory',

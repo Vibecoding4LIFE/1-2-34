@@ -1,4 +1,4 @@
-// Labyrinth-Rennen client: the maze is fitted (and rotated 90° if that gives bigger cells) into the screen. One swipe
+// Labyrinth client: the maze is fitted (and rotated 90° if that gives bigger cells) into the screen. One swipe
 // (or arrow key) = one cell, nothing runs by itself; quick swipes are remembered (QUEUE) and walked one after the other. Other players are small shaped dots.
 
 import { paperContext } from '../../ui/paperize';

@@ -1,4 +1,4 @@
-// Wackel-Turm: stack swinging blocks as precisely as possible. 'parallel': every device simulates its own tower from the same
+// Wackelturm: stack swinging blocks as precisely as possible. 'parallel': every device simulates its own tower from the same
 // seeded levels; the client reports the cumulative list of drop times and the host re-simulates the tower (height = result).
 
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -50,9 +50,9 @@ export class TowerHost implements HostGame {
 const wackelTurm: GameModule = {
   meta: {
     id: 'wackel-turm',
-    name: 'Wackel-Turm',
+    name: 'Wackelturm',
     emoji: '🏗️',
-    description: 'Stapele die schwingenden Blöcke so genau wie möglich. Überstehendes fällt ab – wer am höchsten baut, gewinnt!',
+    description: 'Stapele die schwingenden Blöcke so genau wie möglich. Überstehendes fällt ab, wer am höchsten baut, gewinnt!',
     category: 'action',
     formats: ['ffa', 'highscore'],
     minPlayers: 1,

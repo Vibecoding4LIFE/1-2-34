@@ -1,4 +1,4 @@
-// Tipp-Tempo: pure rules. Tap as often as you can; power-ups (Doppel-Tipp, Frost) appear for everybody at the
+// Tipptempo: pure rules. Tap as often as you can; power-ups (Doppeltipp, Frost) appear for everybody at the
 // same seeded moments and the earliest claim (shared-clock timestamp) wins. All functions take the shared clock
 // `now` (ms) explicitly so the whole thing is unit-testable without timers.
 import type { Rng } from '../../core/game-api';
@@ -22,7 +22,7 @@ export const MIN_REACT_MS = 120;
 export const CLAIM_WINDOW_MS = 450;
 export const FUTURE_TOLERANCE_MS = 300;
 
-export type PuType = 'x' | 'f'; // x = Doppel-Tipp, f = Frost
+export type PuType = 'x' | 'f'; // x = Doppeltipp, f = Frost
 
 export interface PuSpawn { id: number; ty: PuType; x: number; y: number; atMs: number }
 
@@ -238,9 +238,9 @@ export class TipGame {
     const fast = [...this.ids].sort((a, b) => peak(b) - peak(a))[0];
     if (fast && peak(fast) >= 3) hl.push({ title: 'Schnellster Finger', playerId: fast, detail: `${peak(fast)} Taps in einer Sekunde` });
     const col = [...this.ids].sort((a, b) => this.st[b].pus - this.st[a].pus)[0];
-    if (col && this.st[col].pus > 0) hl.push({ title: 'Power-Sammler', playerId: col, detail: `${this.st[col].pus} Power-Up${this.st[col].pus > 1 ? 's' : ''}` });
+    if (col && this.st[col].pus > 0) hl.push({ title: 'Powersammler', playerId: col, detail: `${this.st[col].pus} Powerup${this.st[col].pus > 1 ? 's' : ''}` });
     const ice = [...this.ids].sort((a, b) => this.st[b].frostsHit - this.st[a].frostsHit)[0];
-    if (ice && this.st[ice].frostsHit > 0) hl.push({ title: 'Eis-Opfer', playerId: ice, detail: `${this.st[ice].frostsHit}x eingefroren` });
+    if (ice && this.st[ice].frostsHit > 0) hl.push({ title: 'Eisopfer', playerId: ice, detail: `${this.st[ice].frostsHit}x eingefroren` });
     if (!hl.length && placements[0]) hl.push({ title: 'Meiste Taps', playerId: placements[0].playerId, detail: `${placements[0].score} Punkte` });
     return { placements, highlights: hl.slice(0, 3) };
   }

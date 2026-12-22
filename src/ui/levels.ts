@@ -23,7 +23,7 @@ export const LEVEL_NOTE: Record<string, readonly [string, string]> = {
   'luegen-detektiv': ['Mehr Zeit zum Überlegen', 'Kurze Zeit, falsch kostet Punkte'],
   'mal-raten': ['Leichte Wörter', 'Schwere Wörter'],
   'memory-blitz': ['Die Folge läuft langsamer', '6 Felder statt 4'],
-  'minigolf': ['Großes Loch, lange Ziel-Linie', 'Kleines Loch, kurze Ziel-Linie'],
+  'minigolf': ['Großes Loch, lange Ziellinie', 'Kleines Loch, kurze Ziellinie'],
   'muenzen-fang': ['Viele Münzen, wenig Verlust', 'Wenige Münzen, viel Verlust'],
   'papier-voelkerball': ['Fangen ist leicht', 'Fangen nur im genauen Moment'],
   'papierflieger': ['Wenig Gewitter', 'Viele Gewitter'],
@@ -38,7 +38,7 @@ export const LEVEL_NOTE: Record<string, readonly [string, string]> = {
   'tipp-tempo': ['Extras bleiben länger, kurzer Frost', 'Extras verschwinden schnell, langer Frost'],
   'wackel-turm': ['Block schwingt langsam', 'Block schwingt schnell, genauer treffen'],
   'spion': ['Nur 8 Orte zur Auswahl', '16 Orte zur Auswahl'],
-  'wellenlaenge': ['Breite Treffer-Felder', 'Schmale Treffer-Felder'],
+  'wellenlaenge': ['Breite Trefferfelder', 'Schmale Trefferfelder'],
   'wortblitz': ['Buchstaben mit vielen Wörtern', 'Wörter ab 4 Buchstaben'],
   'zahlen-jagd': ['20 Zahlen', '40 Zahlen'],
 };

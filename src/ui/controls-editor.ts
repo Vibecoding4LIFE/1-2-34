@@ -49,7 +49,7 @@ export function openControlEditor(startGameId?: string): { close(): void } {
     for (const w of ws) {
       const pos = positionOf(prefs, layout, w.id);
       const size = w.kind === 'stick' ? 150 * prefs.scale : Math.max(56, 78 * prefs.scale);
-      const el = h('div', { class: `ed-drag ${w.kind}`, style: `left:${pos.x * 100}%;top:${pos.y * 100}%;width:${size}px;height:${size}px;opacity:${prefs.opacity}`, tabIndex: 0, role: 'button', 'aria-label': `${w.kind === 'stick' ? t('ctl.stick') : w.label} – ${t('ctl.drag')}` },
+      const el = h('div', { class: `ed-drag ${w.kind}`, style: `left:${pos.x * 100}%;top:${pos.y * 100}%;width:${size}px;height:${size}px;opacity:${prefs.opacity}`, tabIndex: 0, role: 'button', 'aria-label': `${w.kind === 'stick' ? t('ctl.stick') : w.label}, ${t('ctl.drag')}` },
         w.kind === 'stick' ? h('i', { class: 'ctl-knob' }) : w.label || w.id.toUpperCase());
       let id = -1;
       const setPos = (x: number, y: number) => { prefs.positions[w.id] = { x, y }; el.style.left = `${x * 100}%`; el.style.top = `${y * 100}%`; };

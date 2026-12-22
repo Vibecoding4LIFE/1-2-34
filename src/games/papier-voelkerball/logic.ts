@@ -1,4 +1,4 @@
-// Papierball-Völkerball rules (pure, deterministic). Two halves, paper balls. Pick up by walking over, button = throw.
+// Völkerball rules (pure, deterministic). Two halves, paper balls. Pick up by walking over, button = throw.
 //  - Without a ball the button is a catch: a ball that arrives in that moment is yours and the thrower changes sides.
 //  - Whoever is hit changes sides. A set ends when one half is empty (+3 for
 //    everybody who started there and still stands there), then new teams. Everybody collects own points.

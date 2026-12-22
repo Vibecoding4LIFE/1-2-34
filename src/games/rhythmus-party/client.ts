@@ -1,4 +1,4 @@
-// Rhythmus-Party client (canvas). Lanes use colour + shape + key label. The backing track is generated with WebAudio in a
+// Rhythmusparty client (canvas). Lanes use colour + shape + key label. The backing track is generated with WebAudio in a
 // game-local AudioContext, scheduled against the shared clock (ctx.now()); the stage's own background music is switched off
 // while the song plays. Each hit plays the melody note of that chart note, so only hit notes make the tune audible.
 import { fitText } from '../../core/text-fit';

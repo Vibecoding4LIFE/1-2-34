@@ -1,4 +1,4 @@
-// Wackel-Turm – pure, deterministic stacker rules. The host re-simulates every player's tower from the list of
+// Wackelturm – pure, deterministic stacker rules. The host re-simulates every player's tower from the list of
 // drop times alone, so a client can never claim a height. No DOM, no Math.sin (triangle wave only) -> identical on every device.
 
 import type { Rng } from '../../core/game-api';
@@ -155,7 +155,7 @@ export class StackerGame {
     const perf = [...this.ids].sort((a, b) => this.st[b].tower.perfects - this.st[a].tower.perfects)[0];
     if (perf && this.st[perf].tower.perfects >= 2) hl.push({ title: 'Präzisionsarbeit', playerId: perf, detail: `${this.st[perf].tower.perfects} perfekte Drops` });
     const streak = [...this.ids].sort((a, b) => this.st[b].tower.bestStreak - this.st[a].tower.bestStreak)[0];
-    if (streak && this.st[streak].tower.bestStreak >= 3) hl.push({ title: 'Perfekt-Serie', playerId: streak, detail: `${this.st[streak].tower.bestStreak} am Stück` });
+    if (streak && this.st[streak].tower.bestStreak >= 3) hl.push({ title: 'Perfekte Serie', playerId: streak, detail: `${this.st[streak].tower.bestStreak} am Stück` });
     if (hl.length === 0 && top) hl.push({ title: 'Mutiger Stapler', playerId: top.playerId, detail: `${top.score} Blöcke` });
     return { placements, highlights: hl.slice(0, 3) };
   }

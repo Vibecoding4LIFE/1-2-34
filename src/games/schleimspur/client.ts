@@ -386,7 +386,7 @@ export class SchleimClient implements ClientGame {
       fitText(g, 'Crash! -5 Punkte', W / 2, H * 0.4 + 30, W - 24, 17, { stroke: '#0b0320', lineWidth: 5, family: FONT });
     } else if (me?.alive && me.ghost) {
       g.fillStyle = '#fff';
-      fitText(g, 'Geist-Modus: kurz unverwundbar', W / 2, H * 0.3, W - 24, 17, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
+      fitText(g, 'Geistmodus: kurz unverwundbar', W / 2, H * 0.3, W - 24, 17, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
     }
   }
 

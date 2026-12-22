@@ -1,4 +1,4 @@
-// Keks-Ritzer rules (pure). Everybody scratches the same cookies on the own phone. The phone judges line and speed
+// Keksritzer rules (pure). Everybody scratches the same cookies on the own phone. The phone judges line and speed
 // (Ritzer, no lag), the host only accepts progress that is possible in the time gone by.
 import type { Highlight, Ranking } from '../../core/types';
 import { rankByScore } from '../../core/ranking';

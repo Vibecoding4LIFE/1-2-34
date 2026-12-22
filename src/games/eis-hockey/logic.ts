@@ -1,4 +1,4 @@
-// Eis-Hockey rules (pure, deterministic). Two teams (lobby team field when teamMode and both sides are populated,
+// Eishockey rules (pure, deterministic). Two teams (lobby team field when teamMode and both sides are populated,
 // otherwise alternating by seat), 1v1 up to 6v6 on a rink that grows with the player count.
 //  - Joystick accelerates on slippery ice, shoot button hits the puck when it is within reach (cooldown 0.45 s).
 //  - Goal: puck centre behind the goal line. 2.4 s celebration pause, then kick-off positions. First to 7 or time up;

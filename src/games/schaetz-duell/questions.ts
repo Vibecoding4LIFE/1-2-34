@@ -1,4 +1,4 @@
-// Schätz-Duell question bank: exact, stable integer answers with a unit. No years, no records that change.
+// Schätzduell question bank: exact, stable integer answers with a unit. No years, no records that change.
 // Entry: [question, answer, unit shown next to the number]
 export type EstimateEntry = readonly [string, number, string];
 

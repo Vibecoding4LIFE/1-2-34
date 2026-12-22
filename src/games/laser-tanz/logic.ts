@@ -1,4 +1,4 @@
-// Laser-Tanz rules (pure, deterministic). Everybody dances on a round stage that shrinks; thin light beams are first
+// Lasertanz rules (pure, deterministic). Everybody dances on a round stage that shrinks; thin light beams are first
 // announced (pale line) and then burn. Every beam is a function of time, so phones draw exactly what the host checks.
 //  - Beam = -1 heart and a short safe time. Button = hop over beams (long pause). No hearts left: ghost at the edge, whose
 //    button sends an own beam through the middle.

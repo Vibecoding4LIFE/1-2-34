@@ -2,7 +2,7 @@ import type { GameMeta } from '../../core/game-api';
 
 export const meta: GameMeta = {
   id: 'muenzen-fang',
-  name: 'Münzen-Fang',
+  name: 'Münzenfang',
   emoji: '🪙',
   description: 'Sammle Münzen, warte auf den Goldregen und hol dir die Krone: Wer sie trägt, bekommt ständig Münzen. Mit dem Rempler klaust du sie!',
   category: 'arena',

@@ -118,8 +118,8 @@ export class FarbGame {
     const hl: Highlight[] = [], top = (a: number[]) => a.reduce((b, v, i) => (v > (b < 0 ? 0 : a[b]) ? i : b), -1);
     const st = top(this.stolen), bo = top(this.bonuses), th = top(this.throws);
     if (st >= 0) hl.push({ title: 'Übermaler', playerId: this.ids[st], detail: `${Math.round(this.stolen[st] / (W * H) * 100)} % geklaut` });
-    if (bo >= 0) hl.push({ title: 'Eimer-Jäger', playerId: this.ids[bo], detail: `${this.bonuses[bo]}× Bonus` });
-    if (th >= 0) hl.push({ title: 'Klecks-Maschine', playerId: this.ids[th], detail: `${this.throws[th]} Kleckse` });
+    if (bo >= 0) hl.push({ title: 'Eimerjäger', playerId: this.ids[bo], detail: `${this.bonuses[bo]}× Bonus` });
+    if (th >= 0) hl.push({ title: 'Klecksmaschine', playerId: this.ids[th], detail: `${this.throws[th]} Kleckse` });
     return { placements, highlights: hl };
   }
   /** t seconds left, m number of the last splat, p recent splats [n, thrower*4 + kind, x*2, y*2, ...], a area per owner, i paint*10, b bonuses [id, kind, x, y, drops needed, ...], f owners of the drops per bonus (base 36), r/g one row of the wall. */

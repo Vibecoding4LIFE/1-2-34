@@ -1,4 +1,4 @@
-// Team-Tauziehen client (canvas). Top: team strength bars; middle: the rope with both crowds (they follow the knot);
+// Tauziehen client (canvas). Top: team strength bars; middle: the rope with both crowds (they follow the knot);
 // bottom: the tap zone with an approach ring that closes exactly on the beat. Power-Moments swap the tap zone for four
 // symbol buttons (shape + colour + number, so they work without colour vision).
 import { edges } from '../../ui/device';
@@ -245,11 +245,11 @@ export class TugClient implements ClientGame {
     const R = R0 * (1 + 0.65 * f);
     g.lineWidth = 6; g.strokeStyle = f < 0.2 ? '#A8E6BC' : '#ffffffcc'; g.setLineDash(f < 0.2 ? [] : [10, 8]); g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#fff'; g.font = `900 ${Math.round(R0 * 0.55)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(this.ended() ? '' : 'TIPP', cx, cy); g.textBaseline = 'alphabetic';
-    // one text line: Power-Moment warning beats combo / hint
+    // one text line: Powermoment warning beats combo / hint
     const nxt = this.plan.findIndex((p) => now < this.snap!.t0 + p.at);
     const left = nxt >= 0 ? this.snap.t0 + this.plan[nxt].at - now : 1e9;
     const land = Wu > H * 1.25, tx = land ? Wu * 0.2 : cx, ty = land ? cy : H * 0.6, tw = land ? Wu * 0.3 : Wu - 36;   // landscape: beside the ring
-    if (left < 3500 && left > 0) { g.fillStyle = '#F285A8'; fitText(g, `⚡ Power-Moment in ${Math.ceil(left / 1000)} …`, tx, ty, tw, 22); }
+    if (left < 3500 && left > 0) { g.fillStyle = '#F285A8'; fitText(g, `⚡ Powermoment in ${Math.ceil(left / 1000)} …`, tx, ty, tw, 22); }
     else { g.fillStyle = '#FFD95E'; fitText(g, this.combo > 1 ? `Kombo ×${comboMult(this.combo).toFixed(1).replace('.', ',')}  🔥${this.combo}` : 'Tippe im Takt!', tx, ty, tw, 22); }
     // beat dots
     for (let i = 0; i < 4; i++) { const k = Math.floor((now - this.snap.t0) / this.beatMs); const on = ((k % 4) + 4) % 4 === i; g.fillStyle = on ? '#FFD95E' : '#ffffff44'; g.beginPath(); g.arc(cx + (i - 1.5) * 26, H * 0.9, on ? 8 : 6, 0, 6.2832); g.fill(); }
@@ -260,7 +260,7 @@ export class TugClient implements ClientGame {
     g.fillStyle = '#2a0a3acc'; g.beginPath(); g.roundRect(8, H * 0.54, Wu - 16, H * 0.45, 24); g.fill();
     g.fillStyle = '#FFD95E'; g.textAlign = 'center';
     const land = Wu > H * 1.25;
-    fitText(g, this.pmDone.has(q) ? '💪 Geschafft!' : '⚡ POWER-MOMENT!', land ? Wu * 0.3 : Wu / 2, land ? H * 0.54 + 44 : H * 0.585, (land ? Wu * 0.5 : Wu) - 36, Math.min(26, Wu / 14));
+    fitText(g, this.pmDone.has(q) ? '💪 Geschafft!' : '⚡ POWERMOMENT!', land ? Wu * 0.3 : Wu / 2, land ? H * 0.54 + 44 : H * 0.585, (land ? Wu * 0.5 : Wu) - 36, Math.min(26, Wu / 14));
     // the sequence to copy
     const sw = Math.min(48, H * 0.09, (Wu - 40) / (p.len + 0.5));
     for (let k = 0; k < p.len; k++) {

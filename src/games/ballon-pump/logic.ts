@@ -1,4 +1,4 @@
-// Ballon-Pump: pure, deterministic rules (no DOM). The host owns every secret burst limit.
+// Ballonpumpe: pure, deterministic rules (no DOM). The host owns every secret burst limit.
 // The limits come from a host-only random stream (`secretSeed` is NOT ctx.seed, which every client knows),
 // they never appear in snapshots or events. Clients only learn "strain" hints and "burst" results.
 

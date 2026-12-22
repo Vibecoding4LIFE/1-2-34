@@ -1,4 +1,4 @@
-// Auto-Fußball client: team-oriented pitch, interpolated cars (with heading) and ball, light prediction of the own car.
+// Autofußball client: team-oriented pitch, interpolated cars (with heading) and ball, light prediction of the own car.
 import type { ControlLayout } from '../../core/game-api';
 import { floor, preload, put } from '../../ui/floors';
 import { dq, dqAngle, POS_Q, VEL_Q } from '../_arena/codec';

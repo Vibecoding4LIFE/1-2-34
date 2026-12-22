@@ -1,4 +1,4 @@
-// Papierball-Völkerball client: gym floor with two halves, crumpled paper balls with a trail, team disc under every figure.
+// Völkerball client: gym floor with two halves, crumpled paper balls with a trail, team disc under every figure.
 import type { ControlLayout } from '../../core/game-api';
 import { edges } from '../../ui/device';
 import { outlinedText } from '../_arena/draw';

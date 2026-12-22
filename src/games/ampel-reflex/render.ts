@@ -1,4 +1,4 @@
-// Canvas view of Ampel-Reflex (client side only).
+// Canvas view of Ampelreflex (client side only).
 import { edges } from '../../ui/device';
 import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';

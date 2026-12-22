@@ -1,4 +1,4 @@
-// Quiz-Rakete client: a canvas sky with one rocket per player + DOM question/answer buttons.
+// Quizrakete client: a canvas sky with one rocket per player + DOM question/answer buttons.
 // The client has no question bank: texts arrive from the host with shuffled answers, the correct index arrives at the reveal.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';

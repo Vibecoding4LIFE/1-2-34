@@ -28,41 +28,41 @@ Alle 40 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit 
 
 | Spiel | Art | Kurz |
 |---|---|---|
-| Ampel-Reflex | Action | Tippen, sobald es grün wird; Fehlstart kostet Strafzeit |
-| Farben-Chaos | Action | Das Wort sagt eine Farbe, die Schrift hat eine andere: richtig wählen |
-| Zahlen-Jagd | Action | 1, 2, 3 … der Reihe nach antippen |
+| Ampelreflex | Action | Tippen, sobald es grün wird; Fehlstart kostet Strafzeit |
+| Farbenchaos | Action | Das Wort sagt eine Farbe, die Schrift hat eine andere: richtig wählen |
+| Zahlenjagd | Action | 1, 2, 3 … der Reihe nach antippen |
 | Papierflieger | Rennen | Halten = steigen, loslassen = Sturzflug: durch Ringe, um Gewitterwolken, so weit wie möglich |
 | Farbkampf | Action | Alle klecksen auf dieselbe Wand, die größte Fläche gewinnt, allein oder im Team |
-| Ballon-Pump | Action | Aufpumpen, aber nicht platzen lassen |
-| Tipp-Tempo | Action | So schnell tippen wie möglich, mit Power-Ups |
-| Bomben-Weitergabe | Action | Mini-Aufgabe lösen und die Bombe weitergeben, bevor sie platzt |
-| Wackel-Turm | Action | Schwingende Blöcke genau stapeln, wer am höchsten baut, gewinnt |
+| Ballonpumpe | Action | Aufpumpen, aber nicht platzen lassen |
+| Tipptempo | Action | So schnell tippen wie möglich, mit Powerups |
+| Bombe weitergeben | Action | Miniaufgabe lösen und die Bombe weitergeben, bevor sie platzt |
+| Wackelturm | Action | Schwingende Blöcke genau stapeln, wer am höchsten baut, gewinnt |
 | Schleimspur | Arena | Wurm mit Joystick frei lenken, Boost nutzen, andere in den eigenen Körper lenken |
 | Königsteich | Arena | Andere von der schrumpfenden Eisscholle schubsen |
-| Münzen-Fang | Arena | Münzen sammeln, Magnet nutzen, andere anrempeln |
-| Eis-Hockey | Arena | Rutschiges Mini-Hockey im Team, bis 6 gegen 6 |
-| Auto-Fußball | Arena | Kleine Autos schieben einen Riesenball ins Tor, mit Golden Goal |
-| Kanonen-Duell | Arena | Ziehen, zielen, loslassen, Wind beachten, Türme treffen |
-| Team-Tauziehen | Arena | Im Takt tippen, Power-Momente |
-| Kart-Sprint | Rennen | 3 Runden, Drift-Boosts, Turbo, Bananen und Schilde |
+| Münzenfang | Arena | Münzen sammeln, Magnet nutzen, andere anrempeln |
+| Eishockey | Arena | Rutschiges Eishockey im Team, bis 6 gegen 6 |
+| Autofußball | Arena | Kleine Autos schieben einen Riesenball ins Tor, mit Golden Goal |
+| Kanonenduell | Arena | Ziehen, zielen, loslassen, Wind beachten, Türme treffen |
+| Tauziehen | Arena | Im Takt tippen, Powermomente |
+| Kartrennen | Rennen | 3 Runden, Drift-Boosts, Turbo, Bananen und Schilde |
 | Ochs am Berg | Rennen | Zum Ochsen schleichen, aber stehen bleiben, wenn er schaut |
 | Falsche Türen * | Rennen | Durch Türen rennen, manche sind nur aufgemalt; schau, wo die anderen durchkommen |
-| Laser-Tanz * | Arena | Feinen Laserstrahlen ausweichen, die Bühne schrumpft, Geister schießen mit |
+| Lasertanz * | Arena | Feinen Laserstrahlen ausweichen, die Bühne schrumpft, Geister schießen mit |
 | Farbinsel * | Arena | Auf die gerufene Farbe rennen, die anderen Inseln versinken |
 | Nacht im Museum * | Arena | Diebe verkleiden sich als Ausstellungsstück, der Wächter sucht mit der Taschenlampe, jede Runde ein neuer |
-| Papierball-Völkerball * | Arena | Abwerfen, ausweichen, fangen; wer getroffen wird, wechselt die Seite |
-| Labyrinth-Rennen | Rennen | Als Erster durch das Labyrinth |
-| Quiz-Rakete | Wissen | Quizfragen, Punkte nach Tempo (189 Fragen) |
-| Schätz-Duell | Wissen | Zahlen schätzen, wer am nächsten liegt (98 Fragen) |
+| Völkerball * | Arena | Abwerfen, ausweichen, fangen; wer getroffen wird, wechselt die Seite |
+| Labyrinth | Rennen | Als Erster durch das Labyrinth |
+| Quizrakete | Wissen | Quizfragen, Punkte nach Tempo (189 Fragen) |
+| Schätzduell | Wissen | Zahlen schätzen, wer am nächsten liegt (98 Fragen) |
 | Wortblitz | Wissen | Wörter aus denselben Buchstaben bilden (6279 Wörter) |
-| Lügen-Detektiv | Wissen | Wahr oder gelogen? Abstimmen |
+| Lügendetektiv | Wissen | Wahr oder gelogen? Abstimmen |
 | 1-2-34 Showdown | Wissen | Das Finale in vier Stufen: Reaktion, Merken, Geschick, Chaos |
-| Memory-Blitz | Gedächtnis | Wachsende Folge aus Farben und Tönen nachspielen |
-| Rhythmus-Party | Gedächtnis | Noten im Takt treffen |
-| Mal-Raten | Kreativ | Einer zeichnet, alle raten (349 Begriffe) |
+| Memory Blitz | Gedächtnis | Wachsende Folge aus Farben und Tönen nachspielen |
+| Rhythmusparty | Gedächtnis | Noten im Takt treffen |
+| Malen und Raten | Kreativ | Einer zeichnet, alle raten (349 Begriffe) |
 | Straße frei! * | Rennen | Über Straßen, Flüsse und Gleise hüpfen, fünf Fahrzeuge, vier Power-ups, Schubsen erlaubt |
 | Minigolf für alle * | Geschick | Alle schlagen gleichzeitig, fünf von acht Bahnen mit Windmühle, Teich, Flipper, Rohr und Eis |
-| Keks-Ritzer * | Geschick | Eine Form aus dem Keks ritzen: zu schnell oder daneben gibt Risse |
+| Keksritzer * | Geschick | Eine Form aus dem Keks ritzen: zu schnell oder daneben gibt Risse |
 | Blinde 7 Sekunden * | Reaktion | Die Uhr verschwindet, drück genau zur richtigen Zeit |
 | Was faltet sich da? * | Köpfchen | Ein Bild faltet sich auf, früh erkannt gibt mehr Punkte |
 | Auf einer Wellenlänge * | Kreativ | Einer sagt ein Wort, alle stellen den Zeiger zwischen zwei Gegensätze |
@@ -71,7 +71,7 @@ Alle 40 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit 
 
 ## Bekannte Fehler und Grenzen
 
-- **Actionspiele mit gemeinsamer Welt** (Kart, Hockey, Auto-Fußball, Schleimspur, Königsteich, Münzen-Fang) laufen
+- **Actionspiele mit gemeinsamer Welt** (Kart, Hockey, Autofußball, Schleimspur, Königsteich, Münzenfang) laufen
   bei mehr als 8 Spielern nur flüssig, wenn die direkte Verbindung (WebRTC) klappt. Fällt ein Spieler auf den
   Supabase-Ausweichweg zurück (manche Firmen- oder Mobilfunknetze), wird er mit weniger Bildern pro Sekunde versorgt.
 - **Supabase Free:** höchstens 100 Nachrichten pro Sekunde für alle Räume zusammen und 2 Mio. pro Monat. Für Freundesrunden reicht das;
@@ -86,7 +86,7 @@ Alle 40 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit 
 
 ## Annahmen (korrigierbar)
 
-- Punkte pro Platz 10/7/5/4/3/2/1…, letzte Runde doppelt, +2 Comeback-Bonus für den Letzten (alles abschaltbar).
+- Punkte pro Platz 10/7/5/4/3/2/1…, letzte Runde doppelt, +2 Comebackbonus für den Letzten (alles abschaltbar).
 - Standard: 5 Runden, Reihenfolge zufällig, ab 3 Runden ist der Showdown immer das Finale.
 - Jeder Spieler darf starten, wenn alle bereit sind; „Nur der Host startet“ ist einstellbar.
 - Kein Konto, keine Werbung, keine Käufe. Chat nur mit Emojis, Namen werden gefiltert.
@@ -99,9 +99,9 @@ Alle 40 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit 
 | Vorbild | Übernommen | Bewusst weggelassen |
 |---|---|---|
 | Jackbox | Beitritt per Link/Code ohne App, versteckbarer Code, Passwort, „Nur Host startet“, Zuschauer, Moderator-Stimme mit Untertiteln, „weniger Bewegung“, getrennte Lautstärken | Publikum mit eigener Abstimmung (bei 12 Spielern selten nötig) |
-| Mario Party | Formate (jeder gegen jeden, Teams, Duell, Highscore), Erklärung + Probe vor jedem Spiel, doppelte Punkte im Finale, Comeback-Bonus | Brettspiel-Modus (zu groß für diese Etappe) |
+| Mario Party | Formate (jeder gegen jeden, Teams, Duell, Highscore), Erklärung + Probe vor jedem Spiel, doppelte Punkte im Finale, Comebackbonus | Brettspiel-Modus (zu groß für diese Etappe) |
 | Fall Guys / Stumble Guys | Party-Einstellungen mit „Auf Standard zurücksetzen“, Bots auffüllen, Lobby-Name, Spielerlimit, Kosmetik | Level-Editor |
-| skribbl.io / Gartic Phone / Kahoot | Mal-Raten, eigene Wörter und Fragen vom Host, Punkte nach Tempo, Podium | Freitext-Chat (Sicherheit: nur Emojis) |
+| skribbl.io / Gartic Phone / Kahoot | Malen und Raten, eigene Wörter und Fragen vom Host, Punkte nach Tempo, Podium | Freitext-Chat (Sicherheit: nur Emojis) |
 | 1 2 3 4 Player Games (App Store) | Viele kurze Minispiele, große Tasten, knallige Farben, sofort losspielen | Alle Spieler an einem Gerät (hier hat jeder sein eigenes Handy), Werbung |
 
 ## Entwickeln

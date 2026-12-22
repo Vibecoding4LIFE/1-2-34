@@ -1,4 +1,4 @@
-// Mal-Raten: one player draws a secret word (3 options via sendTo), the others guess by typing. Guesses show up in a
+// Malen und Raten: one player draws a secret word (3 options via sendTo), the others guess by typing. Guesses show up in a
 // public chat (wrong ones as typed, a correct one only as "✓ erraten", never with the word). Strokes travel as small reliable batches:
 // drawer -> host input { k:'st', r, s, c, w, a:[ints 0..500], f } -> validated, stored, broadcast to all with a version.
 // Late/reconnecting players get a keyframe of all strokes inside the snapshot (small drawings: always, else every ~4 s).
@@ -91,7 +91,7 @@ export class MalHost implements HostGame {
 const malRaten: GameModule = {
   meta: {
     id: 'mal-raten',
-    name: 'Mal-Raten',
+    name: 'Malen und Raten',
     emoji: '🎨',
     description: 'Einer zeichnet einen Begriff, die anderen raten. Schnelles Raten und gutes Zeichnen bringen Punkte!',
     category: 'creative',
@@ -100,7 +100,7 @@ const malRaten: GameModule = {
     maxPlayers: 12,
     durationSec: 120,
     netMode: 'shared',
-    controls: { kind: ['draw', 'tap', 'keys'], hint: 'Zeichnen mit dem Finger – oder Begriff eintippen und raten', keyboardHint: 'Enter = raten' },
+    controls: { kind: ['draw', 'tap', 'keys'], hint: 'Zeichnen mit dem Finger oder Begriff eintippen und raten', keyboardHint: 'Enter = raten' },
     theme: { bg: '#10324a', accent: '#F58E84' },
     music: { bpm: 108, mood: 'chill' },
   },

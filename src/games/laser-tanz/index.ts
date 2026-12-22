@@ -1,4 +1,4 @@
-// Laser-Tanz – dodge thin light beams on a shrinking stage. 'shared': the host moves everybody and announces the beams.
+// Lasertanz – dodge thin light beams on a shrinking stage. 'shared': the host moves everybody and announces the beams.
 import { laufModule } from '../_arena/lauf';
 import { LaserClient } from './client';
 import { LaserGame } from './logic';

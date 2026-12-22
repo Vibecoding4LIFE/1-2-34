@@ -1,4 +1,4 @@
-// Ballon-Pump client: canvas drawing + input. The client never knows a burst limit; it only shows what the host
+// Ballonpumpe client: canvas drawing + input. The client never knows a burst limit; it only shows what the host
 // reports (pump count, creak hint, bank, burst). Own pumps are batched into <= ~12 messages / s.
 
 import { edges } from '../../ui/device';
@@ -355,7 +355,7 @@ export class BalloonClient implements ClientGame {
     const sw = Math.max(80, W - 24), sp = H < 420 ? 17 : 20;
     fitText(g, label, lay.cx, lay.btnTop - 4, sw, sp, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
     if (this.left > 0 && this.left <= 6 && this.shownN() > 0 && !this.ctx.isSpectator) {
-      g.fillStyle = '#F58E84'; const t = 'Gleich vorbei – sichern!';
+      g.fillStyle = '#F58E84'; const t = 'Gleich vorbei, sichern!';
       fitText(g, t, lay.cx, lay.btnTop - 30, sw, sp, { stroke: '#0b0320', lineWidth: 5, family: FONT, minPx: 13 });
     }
     this.pumpBtn.style.opacity = this.lockT > 0 ? '0.55' : '1';

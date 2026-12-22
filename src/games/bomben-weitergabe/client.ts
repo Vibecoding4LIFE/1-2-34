@@ -1,4 +1,4 @@
-// Bomben-Weitergabe client: canvas arena (players in a ring, the bomb sits at the holder, ticking speeds up with the
+// Bombe weitergeben client: canvas arena (players in a ring, the bomb sits at the holder, ticking speeds up with the
 // bomb's age) + a DOM task panel for the holder. Never knows the fuse; only the bomb age from the host.
 import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
@@ -160,7 +160,7 @@ export class BombClient implements ClientGame {
     if (!mine) {
       const out = s.o.includes(this.myIdx);
       const alive = this.ctx.players.length - s.o.length;
-      const t = s.st === 3 ? 'Vorbei!' : out ? 'Du bist raus – schau zu 👀' : s.st === 1 ? `${this.ctx.players[s.h]?.name ?? ''} hat die Bombe – hoffentlich nicht du …` : 'Macht euch bereit …';
+      const t = s.st === 3 ? 'Vorbei!' : out ? 'Du bist raus, schau zu 👀' : s.st === 1 ? `${this.ctx.players[s.h]?.name ?? ''} hat die Bombe, hoffentlich nicht du …` : 'Macht euch bereit …';
       p.append(this.el('div', 'bb-wait', t), this.el('div', 'bb-wait', `Noch im Spiel: ${alive}`));
       return;
     }

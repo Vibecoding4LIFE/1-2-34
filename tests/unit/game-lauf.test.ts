@@ -1,4 +1,4 @@
-// Laser-Tanz, Farbinsel, Falsche Türen: the games on the shared running base.
+// Lasertanz, Farbinsel, Falsche Türen: the games on the shared running base.
 import { describe, expect, it } from 'vitest';
 import { DOWN, GHOST, LaufGame, OK } from '../../src/games/_arena/lauf';
 import { beamDist, HEARTS, LaserGame, LINE, RING, stageAt, SWEEP } from '../../src/games/laser-tanz/logic';

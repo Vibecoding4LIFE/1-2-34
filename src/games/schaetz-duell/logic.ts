@@ -1,4 +1,4 @@
-// Schätz-Duell: pure rules. The host holds the answer; clients only get the question + unit and the answer at the reveal.
+// Schätzduell: pure rules. The host holds the answer; clients only get the question + unit and the answer at the reveal.
 // Scoring is by RELATIVE error (log ratio): off by factor 3 or more = 0, exact = 1000, plus a bonus for the closest guess.
 import type { Rng } from '../../core/game-api';
 import { createRng, forkRng } from '../../core/rng';

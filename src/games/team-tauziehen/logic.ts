@@ -1,4 +1,4 @@
-// Team-Tauziehen: pure rules. Two teams pull one rope. The host defines the beat grid on the shared clock (beat k at
+// Tauziehen: pure rules. Two teams pull one rope. The host defines the beat grid on the shared clock (beat k at
 // t0 + k * beatMs); every client sends CUMULATIVE tap batches { k:'t', c: total taps, t: [latest timestamps] }. The host
 // grades each timestamp against the grid: on-beat taps pull (and build a combo), off-beat taps pull nothing and PENALISE
 // the own team a little, so spamming loses against rhythm. "Power-Moments" are a seeded symbol sequence worth a big pull.
@@ -16,7 +16,7 @@ export const MAX_BATCH = 16;
 export const OFF_PENALTY = 0.12;        // pull units lost by the own team per off-beat tap
 export const U = 0.026;                 // rope units per pull unit (whole team on beat -> one pull unit per beat)
 export const PM_SYMBOLS = 4;
-export const PM_BASE = 4;               // pull units of a completed Power-Moment (plus up to PM_SPEED for speed)
+export const PM_BASE = 4;               // pull units of a completed Powermoment (plus up to PM_SPEED for speed)
 export const PM_SPEED = 3;
 export const MIN_QTE_TAP_MS = 110;
 export const END_HOLD_MS = 1600;
@@ -36,7 +36,7 @@ export function gradeTap(t: number, t0: number, beatMs: number, lastBeat: number
 }
 
 export interface PmPlan { at: number; len: number; ms: number; seq: number[] }
-/** Power-Moment schedule: identical on host and clients (seeded). Times are offsets from t0 in ms. */
+/** Powermoment schedule: identical on host and clients (seeded). Times are offsets from t0 in ms. */
 export function pmPlan(seed: number, durationSec: number, difficulty: 1 | 2 | 3): PmPlan[] {
   const total = Math.max(0, durationSec * 1000 - LEAD_MS);
   const count = durationSec <= 15 ? 1 : Math.max(1, Math.floor(durationSec / 22));
@@ -231,9 +231,9 @@ export class TugGame {
     const top = best((i) => this.st[i].contrib);
     if (this.st[top].contrib > 0) hl.push({ title: 'Zugpferd', playerId: this.ids[top], detail: `${(this.st[top].contrib).toFixed(1).replace('.', ',')} Zugkraft` });
     const fast = best((i) => (Number.isFinite(this.st[i].pmFast) ? 100000 - this.st[i].pmFast : -1));
-    if (Number.isFinite(this.st[fast].pmFast)) hl.push({ title: 'Power-Blitz', playerId: this.ids[fast], detail: `Power-Moment in ${(this.st[fast].pmFast / 1000).toFixed(1).replace('.', ',')} s` });
+    if (Number.isFinite(this.st[fast].pmFast)) hl.push({ title: 'Powerblitz', playerId: this.ids[fast], detail: `Powermoment in ${(this.st[fast].pmFast / 1000).toFixed(1).replace('.', ',')} s` });
     const combo = best((i) => this.st[i].maxCombo);
-    if (hl.length < 3 && this.st[combo].maxCombo >= 5) hl.push({ title: 'Kombo-König', playerId: this.ids[combo], detail: `${this.st[combo].maxCombo} Takte am Stück` });
+    if (hl.length < 3 && this.st[combo].maxCombo >= 5) hl.push({ title: 'Kombokönig', playerId: this.ids[combo], detail: `${this.st[combo].maxCombo} Takte am Stück` });
     if (!hl.length && placements[0]) hl.push({ title: 'Wildes Gezerre', playerId: placements[0].playerId, detail: 'Hauptsache dabei' });
     return { placements, highlights: hl.slice(0, 3) };
   }

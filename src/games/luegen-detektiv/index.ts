@@ -1,4 +1,4 @@
-// Lügen-Detektiv: each round one player (Erzähler) secretly learns whether the shown statement is TRUE or a LIE
+// Lügendetektiv: each round one player (Erzähler) secretly learns whether the shown statement is TRUE or a LIE
 // (sendTo, never in a snapshot). Everyone else votes Wahr/Gelogen; the narrator may add a preset reaction.
 // Inputs: { k:'v', r, a:0|1 } vote · { k:'rx', r, i } reaction · { k:'need', r } (narrator lost the secret).
 // Events (sendTo narrator): { k:'s', r, v:0|1 }.
@@ -78,7 +78,7 @@ export class LuegenHost implements HostGame {
 const luegenDetektiv: GameModule = {
   meta: {
     id: 'luegen-detektiv',
-    name: 'Lügen-Detektiv',
+    name: 'Lügendetektiv',
     emoji: '🕵️',
     description: 'Der Erzähler weiß heimlich, ob seine Aussage stimmt. Alle anderen stimmen ab: Wahr oder gelogen?',
     category: 'brain',

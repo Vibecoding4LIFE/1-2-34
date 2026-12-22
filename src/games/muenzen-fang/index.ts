@@ -1,4 +1,4 @@
-// Münzen-Fang – coin arena. 'shared': the host simulates 30 Hz and decides every pick-up; clients interpolate.
+// Münzenfang – coin arena. 'shared': the host simulates 30 Hz and decides every pick-up; clients interpolate.
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
 import type { PlayerId, Ranking } from '../../core/types';
 import { MuenzenGame } from './logic';

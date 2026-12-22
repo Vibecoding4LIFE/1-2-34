@@ -1,4 +1,4 @@
-// Auto-Fußball – cars push a big ball into the goals, 2 teams. 'shared': host simulates at 30 Hz, clients interpolate.
+// Autofußball – cars push a big ball into the goals, 2 teams. 'shared': host simulates at 30 Hz, clients interpolate.
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
 import type { PlayerId, Ranking } from '../../core/types';
 import { assignTeams, FussballGame } from './logic';

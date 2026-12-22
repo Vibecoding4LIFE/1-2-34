@@ -1,5 +1,5 @@
-// Team-Tauziehen – two teams, one rope, rhythm beats spam. 'shared' netMode: the host owns the rope, the beat grid (shared clock,
-// t0 in every snapshot) and grades CUMULATIVE tap batches { k:'t', c, t:[timestamps] } and Power-Moment attempts { k:'q', q, s:[symbols], t }.
+// Tauziehen – two teams, one rope, rhythm beats spam. 'shared' netMode: the host owns the rope, the beat grid (shared clock,
+// t0 in every snapshot) and grades CUMULATIVE tap batches { k:'t', c, t:[timestamps] } and Powermoment attempts { k:'q', q, s:[symbols], t }.
 // Teams: player.team when settings.teamMode and both teams are populated (and balanced within 2), otherwise alternating seats.
 
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -33,9 +33,9 @@ export class TugHost implements HostGame {
 const teamTauziehen: GameModule = {
   meta: {
     id: 'team-tauziehen',
-    name: 'Team-Tauziehen',
+    name: 'Tauziehen',
     emoji: '🪢',
-    description: 'Tippe im Takt und zieh dein Team zum Sieg! Wildes Tippen zieht kaum, Rhythmus und Power-Momente schon.',
+    description: 'Tippe im Takt und zieh dein Team zum Sieg! Wildes Tippen zieht kaum, Rhythmus und Powermomente schon.',
     category: 'arena',
     formats: ['team', 'ffa'],
     minPlayers: 2,

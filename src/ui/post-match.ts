@@ -45,7 +45,7 @@ export function onMatchFinal(session: Session, s: RoomState): void {
         const matches = saveMatch(rec);
         const gameIds = pickableGames().metas.map((m) => m.id).sort();
         const daily = applyMatchToDaily(rec, gameIds);
-        const ctx: AchCtx = { matches, stats: computeStats(matches), dailyDone: daily.state.done, dailyBestStreak: daily.state.best, totalGames: Math.max(1, gameIds.length) };
+        const ctx: AchCtx = { matches, stats: computeStats(matches, gameIds), dailyDone: daily.state.done, dailyBestStreak: daily.state.best, totalGames: Math.max(1, gameIds.length) };
         const known = loadUnlocked();
         const fresh = newlyUnlocked(ctx, known);
         const now = Date.now();

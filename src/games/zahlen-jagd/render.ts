@@ -1,4 +1,4 @@
-// Canvas view of Zahlen-Jagd: numbers on a seeded layout, progress strip of all players on top.
+// Canvas view of Zahlenjagd: numbers on a seeded layout, progress strip of all players on top.
 import { edges } from '../../ui/device';
 import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';

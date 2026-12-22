@@ -1,4 +1,4 @@
-// Quiz-Rakete: pure rules. The host owns the deck, the answer shuffle and the correct index. Clients only ever see
+// Quizrakete: pure rules. The host owns the deck, the answer shuffle and the correct index. Clients only ever see
 // the question text + the shuffled answers (sent at question start) and the correct index after the window closed.
 //
 // Secrecy design (documented choice): the host sends question TEXT with it; the client has no bank. Question order is
@@ -232,11 +232,11 @@ export class QuizGame {
     const placements = rankByScore(scores, true);
     const hl: Highlight[] = [];
     const fast = [...this.ids].sort((a, b) => this.st[a].fastest - this.st[b].fastest)[0];
-    if (fast && Number.isFinite(this.st[fast].fastest)) hl.push({ title: 'Blitz-Kopf', playerId: fast, detail: `${(this.st[fast].fastest / 1000).toFixed(1).replace('.', ',')} s` });
+    if (fast && Number.isFinite(this.st[fast].fastest)) hl.push({ title: 'Blitzkopf', playerId: fast, detail: `${(this.st[fast].fastest / 1000).toFixed(1).replace('.', ',')} s` });
     const smart = [...this.ids].sort((a, b) => this.st[b].right - this.st[a].right || this.st[b].best - this.st[a].best)[0];
-    if (smart && this.st[smart].right > 0) hl.push({ title: this.st[smart].right === this.deck.length ? 'Alles gewusst' : 'Wissens-Rakete', playerId: smart, detail: `${this.st[smart].right} von ${this.deck.length} richtig` });
+    if (smart && this.st[smart].right > 0) hl.push({ title: this.st[smart].right === this.deck.length ? 'Alles gewusst' : 'Wissensrakete', playerId: smart, detail: `${this.st[smart].right} von ${this.deck.length} richtig` });
     const streak = [...this.ids].sort((a, b) => this.st[b].best - this.st[a].best)[0];
-    if (streak && this.st[streak].best >= 3 && streak !== smart) hl.push({ title: 'Serien-Starter', playerId: streak, detail: `${this.st[streak].best} richtige in Folge` });
+    if (streak && this.st[streak].best >= 3 && streak !== smart) hl.push({ title: 'Serienstarter', playerId: streak, detail: `${this.st[streak].best} richtige in Folge` });
     if (!hl.length && placements[0]) hl.push({ title: 'Höchster Flug', playerId: placements[0].playerId, detail: `${placements[0].score} Punkte` });
     return { placements, highlights: hl.slice(0, 3) };
   }

@@ -1,4 +1,4 @@
-// Tipp-Tempo client: DOM only. One huge tap pad, a chip per rival, power-up icons that pop up at host-given spots.
+// Tipptempo client: DOM only. One huge tap pad, a chip per rival, power-up icons that pop up at host-given spots.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { LEVEL, type TipEvent } from './logic';
 import { figureEl } from '../../core/figure-dom';
@@ -105,7 +105,7 @@ export class TipClient implements ClientGame {
     if (e.k === 'pu') {
       if (this.icons.has(e.id)) return;
       const el = h('button', `position:absolute;left:${(e.x * 100).toFixed(1)}%;top:${(e.y * 100).toFixed(1)}%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:5px solid #D9B27C;background:${e.ty === 'x' ? '#7FCF97' : '#A6DAF7'};font-size:34px;line-height:1;font-weight:900;color:#1a0628;box-shadow:0 5px 0 #1a0628;cursor:pointer;touch-action:none;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0`);
-      el.setAttribute('aria-label', e.ty === 'x' ? 'Power-Up Doppel-Tipp' : 'Power-Up Frost');
+      el.setAttribute('aria-label', e.ty === 'x' ? 'Powerup Doppeltipp' : 'Powerup Frost');
       el.append(h('span', 'font-size:32px;line-height:34px', e.ty === 'x' ? '⚡' : '❄️'), h('span', 'font-size:13px;line-height:14px', e.ty === 'x' ? 'x2' : 'FROST'));
       const icon: Icon = { id: e.id, ty: e.ty, el, ex: e.ex, at: e.at, claimed: false };
       const down = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); if (icon.claimed || this.ctx.isSpectator) return; icon.claimed = true; el.style.opacity = '.5'; this.ctx.send({ g: icon.id, t: this.ctx.now() }); this.ctx.audio.sfx('click'); this.ctx.haptics(10); };
@@ -121,7 +121,7 @@ export class TipClient implements ClientGame {
       const mine = e.by === this.ctx.me;
       if (e.ty === 'x') {
         if (mine) { this.doubleUntil = e.until; this.ctx.audio.sfx('powerup'); this.ctx.haptics([15, 20, 15]); }
-        this.say(mine ? '⚡ Doppel-Tipp für dich!' : `⚡ ${who?.name ?? '?'} tippt doppelt`);
+        this.say(mine ? '⚡ Doppeltipp für dich!' : `⚡ ${who?.name ?? '?'} tippt doppelt`);
       } else {
         const victim = this.ctx.players.find((p) => p.id === e.to);
         if (e.to === this.ctx.me) { this.frozenUntil = e.until; this.ctx.audio.sfx('buzz'); this.ctx.haptics([60, 30, 60]); }
@@ -167,7 +167,7 @@ export class TipClient implements ClientGame {
     const frozen = now < this.frozenUntil, dbl = now < this.doubleUntil;
     let b = '';
     if (frozen) b = `❄️ EINGEFROREN ${(Math.max(0, this.frozenUntil - now) / 1000).toFixed(1).replace('.', ',')} s`;
-    else if (dbl) b = `⚡ DOPPEL-TIPP ${(Math.max(0, this.doubleUntil - now) / 1000).toFixed(1).replace('.', ',')} s`;
+    else if (dbl) b = `⚡ DOPPELTIPP ${(Math.max(0, this.doubleUntil - now) / 1000).toFixed(1).replace('.', ',')} s`;
     if (b !== this.lastBanner) { this.lastBanner = b; this.banner.textContent = b; }
     this.pad.classList.toggle('fz', frozen); this.pad.classList.toggle('dbl', !frozen && dbl);
     this.pad.style.background = frozen ? 'repeating-linear-gradient(45deg,#A6DAF7 0 18px,#A6DAF7 18px 36px)' : dbl ? 'radial-gradient(circle at 50% 40%,#A8E6BC,#7FCF97 72%)' : PAD_BG;
@@ -185,7 +185,7 @@ export class TipClient implements ClientGame {
   hud(): string {
     const now = this.ctx.now();
     if (now < this.frozenUntil) return 'Eingefroren!';
-    if (now < this.doubleUntil) return 'Doppel-Tipp!';
+    if (now < this.doubleUntil) return 'Doppeltipp!';
     return 'Tippe wie wild!';
   }
 

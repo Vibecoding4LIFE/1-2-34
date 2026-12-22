@@ -1,4 +1,4 @@
-// Mal-Raten rules (pure): word choice, guess checking, hints, stroke state with limits, scoring, bots.
+// Malen und Raten rules (pure): word choice, guess checking, hints, stroke state with limits, scoring, bots.
 import type { Rng } from '../../core/game-api';
 import { forkRng } from '../../core/rng';
 import { rankByScore } from '../../core/ranking';
@@ -313,13 +313,13 @@ export class MalGame {
     const placements = rankByScore(this.scores, true);
     const hl: Highlight[] = [];
     const best = [...this.log].filter((l) => l.guessed.length > 0).sort((a, b) => b.guessed.length / b.guessers - a.guessed.length / a.guessers)[0];
-    if (best) hl.push({ title: 'Pinsel-Picasso', playerId: best.drawer, detail: `${best.word}: ${best.guessed.length} von ${best.guessers} haben es erraten` });
+    if (best) hl.push({ title: 'Picasso', playerId: best.drawer, detail: `${best.word}: ${best.guessed.length} von ${best.guessers} haben es erraten` });
     const cnt: Record<PlayerId, number> = {};
     for (const l of this.log) for (const g of l.guessed) cnt[g.id] = (cnt[g.id] ?? 0) + 1;
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-    if (top) hl.push({ title: 'Rate-Genie', playerId: top[0], detail: `${top[1]} Begriffe erraten` });
+    if (top) hl.push({ title: 'Rategenie', playerId: top[0], detail: `${top[1]} Begriffe erraten` });
     const fast = this.log.flatMap((l) => l.guessed).sort((a, b) => a.t - b.t)[0];
-    if (fast) hl.push({ title: 'Blitz-Rater', playerId: fast.id, detail: `${fast.t.toFixed(1).replace('.', ',')} s` });
+    if (fast) hl.push({ title: 'Blitzrater', playerId: fast.id, detail: `${fast.t.toFixed(1).replace('.', ',')} s` });
     const rich = [...this.ids].sort((a, b) => this.scores[b] - this.scores[a])[0];
     if (rich && this.scores[rich] > 0 && hl.length < 3 && !hl.some((h) => h.playerId === rich)) hl.push({ title: 'Punktekönig', playerId: rich, detail: `${this.scores[rich]} Punkte` });
     return { placements, highlights: hl.slice(0, 3) };

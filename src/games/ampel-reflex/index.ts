@@ -1,4 +1,4 @@
-// Ampel-Reflex: tap as soon as the light turns green. The host owns the green moment (shared clock),
+// Ampelreflex: tap as soon as the light turns green. The host owns the green moment (shared clock),
 // clients report the shared-clock time of their tap and the host computes the reaction.
 
 import type { ClientCtx, ClientGame, GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -175,7 +175,7 @@ class AmpelClient implements ClientGame {
 const ampelReflex: GameModule = {
   meta: {
     id: 'ampel-reflex',
-    name: 'Ampel-Reflex',
+    name: 'Ampelreflex',
     emoji: '🚦',
     description: 'Tippe, sobald die Ampel auf Grün springt. Vorsicht vor Täuschungen: Wer zu früh tippt, bekommt Strafzeit!',
     category: 'action',

@@ -1,4 +1,4 @@
-// Shared rules for the "run around together" games (Laser-Tanz, Farbinsel, Falsche Türen): paper figures walk on firm
+// Shared rules for the "run around together" games (Lasertanz, Farbinsel, Falsche Türen): paper figures walk on firm
 // ground, bump into each other, have hearts and one action button. Whoever is out keeps playing as a paper ghost.
 // Pure and deterministic; every game adds its own floor rules in rules() and its own extras in extra().
 import type { GameModule, GameMeta, HostCtx, HostGame, Rng, ClientGame } from '../../core/game-api';

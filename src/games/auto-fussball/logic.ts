@@ -1,8 +1,8 @@
-// Auto-Fußball rules (pure, deterministic). Two teams (lobby team field in teamMode, else alternating by seat).
+// Autofußball rules (pure, deterministic). Two teams (lobby team field in teamMode, else alternating by seat).
 //  - Car steering: the joystick direction is the target heading; the car turns towards it and accelerates by itself
 //    while the stick is held (stick released = brake). Sideways grip is strong, so cars drift only a little.
 //  - Boost button: +speed for 0.9 s, cooldown 4 s. Cars push the big ball; goals, 2.4 s celebration, kick-off reset.
-//  - First to 5 goals or time up; draw -> 10 s golden goal, may end level. Ranking like Eis-Hockey (winners first).
+//  - First to 5 goals or time up; draw -> 10 s golden goal, may end level. Ranking like Eishockey (winners first).
 import { forkRng } from '../../core/rng';
 import type { Rng } from '../../core/game-api';
 import type { Highlight, Ranking } from '../../core/types';

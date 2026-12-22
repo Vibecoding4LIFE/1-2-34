@@ -1,4 +1,4 @@
-// DOM view of Farben-Chaos: one word card + four colour buttons (colour + shape + name).
+// DOM view of Farbenchaos: one word card + four colour buttons (colour + shape + name).
 import type { ClientCtx } from '../../core/game-api';
 import { COLORS, FREEZE_MS, MIN_ANSWER_MS, correctChoice, scoreAnswer, type Item } from './logic';
 

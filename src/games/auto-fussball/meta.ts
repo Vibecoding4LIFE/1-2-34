@@ -2,9 +2,9 @@ import type { GameMeta } from '../../core/game-api';
 
 export const meta: GameMeta = {
   id: 'auto-fussball',
-  name: 'Auto-Fußball',
+  name: 'Autofußball',
   emoji: '⚽',
-  description: 'Kleine Autos schieben einen Riesenball ins gegnerische Tor. Zwei Teams, Turbo-Boost und Tor-Jubel!',
+  description: 'Kleine Autos schieben einen Riesenball ins gegnerische Tor. Zwei Teams, Turboboost und Torjubel!',
   category: 'arena',
   formats: ['team'],
   minPlayers: 2,

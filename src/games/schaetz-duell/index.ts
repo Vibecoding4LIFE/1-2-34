@@ -1,4 +1,4 @@
-// Schätz-Duell – estimate a number, closest wins. 'shared' netMode: the host runs the question clock and keeps the
+// Schätzduell – estimate a number, closest wins. 'shared' netMode: the host runs the question clock and keeps the
 // answers secret until the reveal; clients send their (latest) guess, the host scores by relative error.
 
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -35,7 +35,7 @@ export class DuelHost implements HostGame {
 const schaetzDuell: GameModule = {
   meta: {
     id: 'schaetz-duell',
-    name: 'Schätz-Duell',
+    name: 'Schätzduell',
     emoji: '🎯',
     description: 'Schätze eine Zahl, zum Beispiel die Höhe der Zugspitze. Wer am nächsten dran ist, bekommt die meisten Punkte!',
     category: 'brain',

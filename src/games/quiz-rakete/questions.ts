@@ -1,4 +1,4 @@
-// Quiz-Rakete question bank (German, family friendly, no facts that change over time).
+// Quizrakete question bank (German, family friendly, no facts that change over time).
 // Each entry: [category, question, CORRECT answer, wrong 1, wrong 2, wrong 3]. The correct answer is always written
 // first here; the host shuffles the four answers with a host-only secret before sending a question to the clients.
 

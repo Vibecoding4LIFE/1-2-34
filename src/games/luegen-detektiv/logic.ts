@@ -1,4 +1,4 @@
-// Lügen-Detektiv rules (pure): round plan, secret truth, votes, scoring, bots.
+// Lügendetektiv rules (pure): round plan, secret truth, votes, scoring, bots.
 import type { Rng } from '../../core/game-api';
 import { forkRng } from '../../core/rng';
 import { rankByScore } from '../../core/ranking';
@@ -196,7 +196,7 @@ export class LuegenGame {
     const placements = rankByScore(this.scores, true);
     const hl: Highlight[] = [];
     const best = [...this.log].sort((a, b) => b.fooled - a.fooled)[0];
-    if (best && best.fooled > 0) hl.push({ title: 'Meister-Lügner', playerId: best.narrator, detail: `${best.fooled} von ${best.voters} getäuscht${best.truth ? ' – mit der Wahrheit!' : ''}` });
+    if (best && best.fooled > 0) hl.push({ title: 'Meisterlügner', playerId: best.narrator, detail: `${best.fooled} von ${best.voters} getäuscht${best.truth ? ', mit der Wahrheit!' : ''}` });
     const det = [...this.ids].sort((a, b) => this.correctVotes[b] - this.correctVotes[a])[0];
     if (det && this.correctVotes[det] > 0) hl.push({ title: 'Detektiv', playerId: det, detail: `${this.correctVotes[det]} Mal richtig` });
     const fast = this.log.map((l) => l.fastest).filter((x): x is { id: PlayerId; ms: number } => !!x).sort((a, b) => a.ms - b.ms)[0];

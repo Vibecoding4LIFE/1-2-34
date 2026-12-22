@@ -1,4 +1,4 @@
-// Ballon-Pump – push your luck. 'parallel': every player has their own balloon, the host is the only one who
+// Ballonpumpe – push your luck. 'parallel': every player has their own balloon, the host is the only one who
 // knows the secret burst limits and decides pump / bank / burst. Clients send { id, p, b } and get the result back.
 
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -49,7 +49,7 @@ export class BalloonPumpHost implements HostGame {
 const ballonPump: GameModule = {
   meta: {
     id: 'ballon-pump',
-    name: 'Ballon-Pump',
+    name: 'Ballonpumpe',
     emoji: '🎈',
     description: 'Pumpe deinen Ballon auf und sichere die Punkte, bevor er platzt! Wer zu gierig ist, verliert alles.',
     category: 'action',
@@ -61,7 +61,7 @@ const ballonPump: GameModule = {
     controls: {
       kind: ['tap', 'buttons', 'keys'],
       buttons: [{ id: 'pump', label: 'Pumpen' }, { id: 'bank', label: 'Sichern' }],
-      hint: 'Pumpen (tippen oder halten) – kurz vorm Platzen sichern!',
+      hint: 'Pumpen (tippen oder halten), kurz vorm Platzen sichern!',
       keyboardHint: 'Leertaste = pumpen, Shift = sichern',
     },
     theme: { bg: '#1b2a6b', accent: '#F285A8' },

@@ -1,4 +1,4 @@
-// Zahlen-Jagd: tap 1..N in order, faster than the others. Same seeded layout for all; the client reports
+// Zahlenjagd: tap 1..N in order, faster than the others. Same seeded layout for all; the client reports
 // "I have found n numbers, the n-th at shared time t"; the host checks order and plausibility.
 
 import type { ClientCtx, ClientGame, GameModule, HostCtx, HostGame } from '../../core/game-api';
@@ -81,7 +81,7 @@ class HuntHost implements HostGame {
     const highlights: Highlight[] = [];
     const ids = this.ctx.players.map((p) => p.id);
     const winner = placements[0];
-    if (winner && this.st[winner.playerId].prog >= this.count) highlights.push({ title: 'Zahlen-Jäger', playerId: winner.playerId, detail: `alle ${this.count} in ${(this.st[winner.playerId].finishMs / 1000).toFixed(1).replace('.', ',')} s` });
+    if (winner && this.st[winner.playerId].prog >= this.count) highlights.push({ title: 'Zahlenjäger', playerId: winner.playerId, detail: `alle ${this.count} in ${(this.st[winner.playerId].finishMs / 1000).toFixed(1).replace('.', ',')} s` });
     const clean = ids.filter((id) => this.st[id].prog >= this.count && this.st[id].wrong === 0).sort((a, b) => this.st[a].finishMs - this.st[b].finishMs)[0];
     if (clean && ids.length > 1) highlights.push({ title: 'Ohne Fehltipp', playerId: clean, detail: 'sauber durchgetippt' });
     const clumsy = ids.filter((id) => this.st[id].wrong >= 3).sort((a, b) => this.st[b].wrong - this.st[a].wrong)[0];
@@ -110,7 +110,7 @@ class HuntClient implements ClientGame {
 const zahlenJagd: GameModule = {
   meta: {
     id: 'zahlen-jagd',
-    name: 'Zahlen-Jagd',
+    name: 'Zahlenjagd',
     emoji: '🔢',
     description: 'Die Zahlen liegen wild verstreut. Tippe sie der Reihe nach an, schneller als die anderen!',
     category: 'action',

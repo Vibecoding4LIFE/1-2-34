@@ -396,12 +396,12 @@ html.big .pc-name { font-size:.85rem; } html.big .chip { font-size:.62rem; }
 .qr-a.ok { background-image:url('../assets/origami/ui2/ant_05_richtig.webp') !important; } .qr-a.mine-bad { background-image:url('../assets/origami/ui2/ant_06_falsch.webp') !important; }
 .stage-game .sd-disp { background:rgba(255,246,230,.92) !important; border:0 !important; border-bottom:.3rem solid #BF9355 !important; }
 
-/* Ballon-Pump: Papier-Knöpfe */
+/* Ballonpumpe: Papier-Knöpfe */
 .pbtn { border:0 !important; border-radius:0 !important; box-shadow:none !important; filter:none !important; clip-path:none !important; padding-bottom:.5rem !important; }
 .pbtn.yy { background:url('../assets/origami/ui/btn_04_gelb.webp') center/100% 100% no-repeat !important; }
 .pbtn.mm { background:url('../assets/origami/ui/btn_05_mint.webp') center/100% 100% no-repeat !important; }
 
-/* Tipp-Tempo: Papier-Fläche */
+/* Tipptempo: Papier-Fläche */
 .tt-pad { border:0 !important; border-radius:0 !important; box-shadow:none !important; background:url('../assets/origami/ui2/tip_01_flaeche.webp') center/100% 100% no-repeat !important; clip-path:none !important; }
 .tt-pad:active { background-image:url('../assets/origami/ui2/tip_02_flaeche_gedrueckt.webp') !important; }
 .tt-pad.fz { filter:hue-rotate(170deg) saturate(.8); } .tt-pad.dbl { filter:hue-rotate(75deg); }
@@ -440,7 +440,7 @@ button, .btn, [role=button], canvas { touch-action: pan-x pan-y; }
 .sheet { box-sizing:border-box !important; max-height:96% !important; }
 .sheet-body { flex:1 1 auto; min-height:0; overflow-y:auto !important; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain; }
 .sheet-head { flex:none; }
-/* Party-Raum: beide Spalten scrollen mit dem Finger, Inhalt wird nicht gequetscht */
+/* Partyraum: beide Spalten scrollen mit dem Finger, Inhalt wird nicht gequetscht */
 .lobby-left, .lobby-right { overflow-y:auto !important; overflow-x:hidden; touch-action:pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
 .lobby-left > *, .lobby-right > * { flex-shrink:0; }
 .lobby-cols { grid-template-rows:minmax(0,1fr) !important; }

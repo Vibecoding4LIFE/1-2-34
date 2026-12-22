@@ -1,4 +1,4 @@
-// Mal-Raten client (DOM + one canvas). Drawer: createDrawSurface -> batched stroke inputs. Others: guess input
+// Malen und Raten client (DOM + one canvas). Drawer: createDrawSurface -> batched stroke inputs. Others: guess input
 // that is never shown to anybody else. Strokes arrive as versioned reliable events; the snapshot keyframe repairs gaps.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createDrawSurface, type Stroke as SurfStroke } from '../../input';
@@ -375,7 +375,7 @@ export class MalClient implements ClientGame {
       const g = inp.value.trim(); if (!g) return;
       this.ctx.send({ k: 'g', r: s.r, g }); inp.value = ''; this.ctx.audio.sfx('tap');
       this.say('…', false);
-      clearTimeout(this.wrongTimer); this.wrongTimer = window.setTimeout(() => this.say('Leider nicht – versuch’s nochmal', false), 900);
+      clearTimeout(this.wrongTimer); this.wrongTimer = window.setTimeout(() => this.say('Leider nicht, versuch’s nochmal', false), 900);
     };
     inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); });
     go.addEventListener('click', send);

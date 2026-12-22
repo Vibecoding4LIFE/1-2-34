@@ -1,4 +1,4 @@
-// Münzen-Fang rules (pure, deterministic). Top-down arena with walls; coins appear at seeded positions.
+// Münzenfang rules (pure, deterministic). Top-down arena with walls; coins appear at seeded positions.
 //  - Small coin = 1, big coin = 5 (spawns near whoever is last: catch-up), magnet = 6 s of pulling + auto-collecting coins in range.
 //  - Bodies block each other. Dash (cooldown 3 s): the first body hit during the 0.35 s dash loses up to 3 coins,
 //    they drop around it (pick-up delay 0.6 s for everybody). The victim is immune for 1.5 s (no chain stealing).
@@ -232,7 +232,7 @@ export class MuenzenGame {
     const cr = best(this.crownCoins);
     if (cr >= 0) hl.push({ title: 'Kronenträger', playerId: this.ids[cr], detail: `${this.crownCoins[cr]} Münzen mit der Krone` });
     const mg = best(this.magnetCoins);
-    if (mg >= 0) hl.push({ title: 'Magnet-Meister', playerId: this.ids[mg], detail: `${this.magnetCoins[mg]} per Magnet` });
+    if (mg >= 0) hl.push({ title: 'Magnetmeister', playerId: this.ids[mg], detail: `${this.magnetCoins[mg]} per Magnet` });
     return { placements, highlights: hl.slice(0, 3) };
   }
 

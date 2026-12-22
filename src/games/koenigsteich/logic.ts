@@ -197,13 +197,13 @@ export class KoenigGame {
     const hl: Highlight[] = [];
     let bk = -1;
     for (let i = 0; i < this.n; i++) if (this.ko[i] > 0 && (bk < 0 || this.ko[i] > this.ko[bk])) bk = i;
-    if (bk >= 0) hl.push({ title: 'Eisbrecher – meiste Rauswürfe', playerId: this.ids[bk], detail: `${this.ko[bk]}×` });
+    if (bk >= 0) hl.push({ title: 'Eisbrecher, meiste Rauswürfe', playerId: this.ids[bk], detail: `${this.ko[bk]}×` });
     if (this.maxHitBy >= 0 && this.maxHit > 6) hl.push({ title: 'Härtester Rempler', playerId: this.ids[this.maxHitBy], detail: `${Math.round(this.maxHit * 3.6)} km/h` });
     let bg = -1;
     for (let i = 0; i < this.n; i++) if (this.nudges[i] > 0 && (bg < 0 || this.nudges[i] > this.nudges[bg])) bg = i;
-    if (bg >= 0) hl.push({ title: 'Spuk vom Eis – Geisterschubser', playerId: this.ids[bg], detail: `${this.nudges[bg]} Schubser` });
+    if (bg >= 0) hl.push({ title: 'Spuk vom Eis, Geisterschubser', playerId: this.ids[bg], detail: `${this.nudges[bg]} Schubser` });
     const top = placements[0];
-    if (hl.length < 3 && top && top.place === 1) hl.push({ title: 'Letzte Scholle – König/in des Teichs', playerId: top.playerId, detail: `${(top.score / 10).toFixed(1)} s` });
+    if (hl.length < 3 && top && top.place === 1) hl.push({ title: 'Letzte Scholle, König/in des Teichs', playerId: top.playerId, detail: `${(top.score / 10).toFixed(1)} s` });
     return { placements, highlights: hl.slice(0, 3) };
   }
 

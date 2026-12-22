@@ -1,4 +1,4 @@
-// Pure rules of "Zahlen-Jagd": count per difficulty, seeded layout, plausibility checks, bot model, scoring.
+// Pure rules of "Zahlenjagd": count per difficulty, seeded layout, plausibility checks, bot model, scoring.
 import type { Rng } from '../../core/game-api';
 
 export const COUNT_BY_DIFFICULTY: Record<1 | 2 | 3, number> = { 1: 20, 2: 30, 3: 40 };

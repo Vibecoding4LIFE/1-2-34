@@ -100,7 +100,7 @@ describe('tipp-tempo host', () => {
     // a claim for a resolved icon is refused
     expect(g.claim('c', { g: sp.id, t: t0 + 700 }, t0 + 1300)).toBe(false);
   });
-  it('Doppel-Tipp doubles for 3 s, Frost freezes a leading opponent for 2 s', () => {
+  it('Doppeltipp doubles for 3 s, Frost freezes a leading opponent for 2 s', () => {
     // find seeds with each type first
     const g = new TipGame(['a', 'b', 'c'], [], 30, createRng(1), 1);
     g.start(0);

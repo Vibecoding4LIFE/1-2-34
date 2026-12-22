@@ -2,9 +2,9 @@ import type { GameMeta } from '../../core/game-api';
 
 export const meta: GameMeta = {
   id: 'eis-hockey',
-  name: 'Eis-Hockey',
+  name: 'Eishockey',
   emoji: '🏒',
-  description: 'Rutschiges Mini-Hockey im Team: bis 6 gegen 6! Schieß den Puck ins gegnerische Tor.',
+  description: 'Rutschiges Eishockey im Team: bis 6 gegen 6! Schieß den Puck ins gegnerische Tor.',
   category: 'arena',
   formats: ['team'],
   minPlayers: 2,
@@ -14,7 +14,7 @@ export const meta: GameMeta = {
   controls: {
     kind: ['joystick', 'buttons', 'keys'],
     buttons: [{ id: 'a', label: '🏒' }],
-    hint: 'Stick = gleiten, 🏒 = Schuss in Stick-Richtung, wenn der Puck nah ist.',
+    hint: 'Stick = gleiten, 🏒 = Schuss in Stickrichtung, wenn der Puck nah ist.',
     keyboardHint: 'Pfeile/WASD, Leertaste = Schuss',
   },
   theme: { bg: '#0d2b4d', accent: '#A6DAF7' },

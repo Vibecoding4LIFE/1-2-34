@@ -1,4 +1,4 @@
-// Rhythmus-Party: pure rules. Chart and backing track come from the shared seed (identical on every device). Clients judge
+// Rhythmusparty: pure rules. Chart and backing track come from the shared seed (identical on every device). Clients judge
 // their own taps for instant feedback and send CUMULATIVE hit lists { k:'h', c: total, l: [[noteIdx, songMs], ...] }; the host
 // re-judges every entry against the deterministic chart, rejects impossible timings and recomputes combo + score itself.
 import type { Rng } from '../../core/game-api';
@@ -220,9 +220,9 @@ export class RhythmGame {
     const best = (f: (i: number) => number): number => { let b = 0; for (let i = 1; i < this.n; i++) if (f(i) > f(b)) b = i; return b; };
     const total = Math.max(1, this.chart.notes.length);
     const pf = best((i) => st[i].perfect);
-    if (st[pf].perfect > 0) hl.push({ title: 'Perfekt-Maschine', playerId: this.ids[pf], detail: `${st[pf].perfect} von ${total} perfekt` });
+    if (st[pf].perfect > 0) hl.push({ title: 'Perfekter Takt', playerId: this.ids[pf], detail: `${st[pf].perfect} von ${total} perfekt` });
     const cb = best((i) => st[i].maxCombo);
-    if (st[cb].maxCombo >= 3) hl.push({ title: 'Kombo-König', playerId: this.ids[cb], detail: `${st[cb].maxCombo} Noten am Stück` });
+    if (st[cb].maxCombo >= 3) hl.push({ title: 'Kombokönig', playerId: this.ids[cb], detail: `${st[cb].maxCombo} Noten am Stück` });
     const acc = best((i) => (st[i].perfect + st[i].good) / total - st[i].rejected * 0.001);
     if (hl.length < 3 && acc !== pf) hl.push({ title: 'Treffsicher', playerId: this.ids[acc], detail: `${Math.round(((st[acc].perfect + st[acc].good) / total) * 100)} % getroffen` });
     if (!hl.length && placements[0]) hl.push({ title: 'Taktlos, aber tapfer', playerId: placements[0].playerId, detail: 'immerhin mitgetanzt' });

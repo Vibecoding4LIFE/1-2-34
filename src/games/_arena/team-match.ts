@@ -1,4 +1,4 @@
-// Shared helpers for the team games (Eis-Hockey, Auto-Fussball): team split, rink walls with goals, ranking.
+// Shared helpers for the team games (Eishockey, Auto-Fussball): team split, rink walls with goals, ranking.
 import { rankByScore } from '../../core/ranking';
 import type { Placement } from '../../core/types';
 import { World } from './physics';

@@ -20,7 +20,7 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'hat-crown', kind: 'hat', name: 'Krone', nameEn: 'Crown', glyph: '👑', unlock: { streak: 7 } },
   { id: 'hat-helm', kind: 'hat', name: 'Helm', nameEn: 'Helmet', glyph: '⛑️', unlock: { ach: 'ten' } },
   { id: 'frame-gold', kind: 'frame', name: 'Goldrahmen', nameEn: 'Gold frame', glyph: '🟡', unlock: { streak: 3 } },
-  { id: 'frame-neon', kind: 'frame', name: 'Neon-Rahmen', nameEn: 'Neon frame', glyph: '🟢', unlock: { ach: 'first' } },
+  { id: 'frame-neon', kind: 'frame', name: 'Neonrahmen', nameEn: 'Neon frame', glyph: '🟢', unlock: { ach: 'first' } },
   { id: 'frame-rainbow', kind: 'frame', name: 'Regenbogen', nameEn: 'Rainbow', glyph: '🌈', unlock: { streak: 5 } },
   { id: 'fx-sparkle', kind: 'fx', name: 'Glitzer', nameEn: 'Sparkle', glyph: '✨', unlock: { daily: 2 } },
   { id: 'fx-glow', kind: 'fx', name: 'Leuchten', nameEn: 'Glow', glyph: '💡', unlock: { streak: 4 } },
@@ -41,7 +41,7 @@ export function isUnlocked(c: Cosmetic, u: UnlockState): boolean {
 
 export function unlockText(c: Cosmetic, en = false): string {
   const k = c.unlock;
-  if ('daily' in k) return en ? `${k.daily} daily challenge${k.daily > 1 ? 's' : ''} done` : `${k.daily} Tages-Herausforderung${k.daily > 1 ? 'en' : ''} geschafft`;
+  if ('daily' in k) return en ? `${k.daily} daily challenge${k.daily > 1 ? 's' : ''} done` : `${k.daily} Tagesaufgabe${k.daily > 1 ? 'en' : ''} geschafft`;
   if ('streak' in k) return en ? `${k.streak}-day streak` : `${k.streak} Tage in Folge`;
   return en ? `Achievement: ${k.ach}` : `Abzeichen: ${k.ach}`;
 }

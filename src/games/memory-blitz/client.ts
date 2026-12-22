@@ -1,4 +1,4 @@
-// Memory-Blitz client: pads with colour + shape + pitch (colour-blind safe). The host sends the sequence at level start;
+// Memory Blitz client: pads with colour + shape + pitch (colour-blind safe). The host sends the sequence at level start;
 // the client plays it back from the shared clock, then collects taps and sends the CUMULATIVE list.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { pitchesFor, type MemEvent } from './logic';
@@ -150,7 +150,7 @@ export class MemClient implements ClientGame {
       e.st.forEach((s, i) => { const b = this.chipEls[i].querySelector('b')!; b.textContent = s === 1 ? '✔' : '✖'; });
       this.result = mine === 1 ? 'ok' : 'bad';
       if (mine === 2 && this.status !== 2) { this.status = 2; this.ctx.audio.sfx('miss'); }
-      this.msg.textContent = mine === 1 ? `✔ Folge ${e.L} geschafft in ${(e.ms[this.me] / 1000).toFixed(1).replace('.', ',')} s` : this.taps.length ? '✖ Diesmal nicht – gleich geht es weiter' : '⏱ Zu langsam – gleich geht es weiter';
+      this.msg.textContent = mine === 1 ? `✔ Folge ${e.L} geschafft in ${(e.ms[this.me] / 1000).toFixed(1).replace('.', ',')} s` : this.taps.length ? '✖ Diesmal nicht, gleich geht es weiter' : '⏱ Zu langsam, gleich geht es weiter';
       this.pads.forEach((p) => p.classList.add('dis'));
     }
   }

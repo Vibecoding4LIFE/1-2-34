@@ -1,4 +1,4 @@
-// Eis-Hockey client: team-oriented rink (own goal at the bottom on portrait), interpolated players and puck.
+// Eishockey client: team-oriented rink (own goal at the bottom on portrait), interpolated players and puck.
 import type { ControlLayout } from '../../core/game-api';
 import { floor, preload, put } from '../../ui/floors';
 import { drawFigure } from '../../core/figure-canvas';

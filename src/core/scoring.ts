@@ -148,9 +148,9 @@ interface TitleRule {
 // Priority order: earlier titles are handed out first; each player gets exactly one title.
 const RULES: TitleRule[] = [
   { title: { id: 'champion', label: 'Champion', emoji: '👑' }, metric: (s) => s.total, min: 1, detail: (s) => `${s.total} Punkte` },
-  { title: { id: 'reaction', label: 'Reaktions-König', emoji: '⚡' }, metric: (s) => s.speed, min: 1, detail: (s) => `${s.speed}x am schnellsten` },
-  { title: { id: 'comeback', label: 'Comeback-Meister', emoji: '🚀' }, metric: (s) => s.rise, min: 2, detail: (s) => `${s.rise} Plätze aufgeholt` },
-  { title: { id: 'winner', label: 'Serien-Sieger', emoji: '🏆' }, metric: (s) => s.wins, min: 2, detail: (s) => `${s.wins} Spielsiege` },
+  { title: { id: 'reaction', label: 'Reaktionskönig', emoji: '⚡' }, metric: (s) => s.speed, min: 1, detail: (s) => `${s.speed}x am schnellsten` },
+  { title: { id: 'comeback', label: 'Comebackkönig', emoji: '🚀' }, metric: (s) => s.rise, min: 2, detail: (s) => `${s.rise} Plätze aufgeholt` },
+  { title: { id: 'winner', label: 'Seriensieger', emoji: '🏆' }, metric: (s) => s.wins, min: 2, detail: (s) => `${s.wins} Spielsiege` },
   { title: { id: 'unlucky', label: 'Pechvogel', emoji: '🐦' }, metric: (s) => s.lasts, min: 2, detail: (s) => `${s.lasts}x Letzter` },
   { title: { id: 'steady', label: 'Dauerbrenner', emoji: '🔥' }, metric: (s) => s.topHalf, min: 3, detail: (s) => `${s.topHalf}x obere Hälfte` },
   { title: { id: 'close', label: 'Knapp daneben', emoji: '🥈' }, metric: (s) => s.seconds, min: 1, detail: (s) => `${s.seconds}x Zweiter` },

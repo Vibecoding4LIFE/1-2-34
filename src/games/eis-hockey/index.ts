@@ -1,4 +1,4 @@
-// Eis-Hockey – slippery team hockey, 1v1 up to 6v6. 'shared': host simulates at 30 Hz, clients interpolate.
+// Eishockey – slippery team hockey, 1v1 up to 6v6. 'shared': host simulates at 30 Hz, clients interpolate.
 import type { GameModule, HostCtx, HostGame } from '../../core/game-api';
 import type { PlayerId, Ranking } from '../../core/types';
 import { assignTeams, HockeyGame } from './logic';

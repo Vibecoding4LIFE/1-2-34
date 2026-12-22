@@ -1,4 +1,4 @@
-// Lügen-Detektiv client (DOM). Renders from snapshots; the narrator's secret arrives via sendTo ({k:'s'}).
+// Lügendetektiv client (DOM). Renders from snapshots; the narrator's secret arrives via sendTo ({k:'s'}).
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { REACTIONS } from './logic';
 
@@ -156,7 +156,7 @@ export class LuegenClient implements ClientGame {
     if (iAmNar) {
       if (sec) {
         const d = this.el('div', 'lgd-secret ' + (sec.v ? 't' : 'f'), sec.v ? '✔ Deine Aussage ist WAHR' : '✘ Deine Aussage ist GELOGEN');
-        d.append(this.el('small', '', 'Streng geheim! Überzeuge die anderen – wähle eine Reaktion:'));
+        d.append(this.el('small', '', 'Streng geheim! Überzeuge die anderen, wähle eine Reaktion:'));
         pn.append(d);
       } else pn.append(this.el('div', 'lgd-note', 'Lade dein Geheimnis …'));
       const g = this.el('div', 'lgd-rx');
@@ -185,7 +185,7 @@ export class LuegenClient implements ClientGame {
       return btn;
     };
     v.append(mk(true), mk(false));
-    pn.append(v, this.el('div', 'lgd-note', mine !== undefined ? `Gespeichert – warte auf die anderen (${s.vc}/${s.vt})` : `${s.vc}/${s.vt} haben abgestimmt`));
+    pn.append(v, this.el('div', 'lgd-note', mine !== undefined ? `Gespeichert, warte auf die anderen (${s.vc}/${s.vt})` : `${s.vc}/${s.vt} haben abgestimmt`));
   }
 
   private paintReveal(s: Snap, iAmNar: boolean): void {

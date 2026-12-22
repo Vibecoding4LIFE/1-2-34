@@ -11,7 +11,7 @@ import { rankByScore } from '../../core/ranking';
 import type { Highlight, PlayerId, Ranking } from '../../core/types';
 
 export const STAGE_NAMES = ['Reaktion', 'Merken', 'Geschick', 'Chaos'];
-export const STAGE_RULES = ['Tippe sofort, wenn der Bildschirm aufblitzt!', 'Merke dir die Symbole und tippe sie nach!', 'Halte deinen Punkt im wandernden Kreis!', 'Wechselnde Regeln, falsche Alarme – bleib wach!'];
+export const STAGE_RULES = ['Tippe sofort, wenn der Bildschirm aufblitzt!', 'Merke dir die Symbole und tippe sie nach!', 'Halte deinen Punkt im wandernden Kreis!', 'Wechselnde Regeln, falsche Alarme, bleib wach!'];
 export const PTS_BY_PLACE = [10, 7, 5, 4, 3, 2, 1];
 export const stagePts = (place: number): number => PTS_BY_PLACE[place - 1] ?? 0;
 
@@ -355,7 +355,7 @@ export class ShowdownGame {
     let bg = -1; this.ids.forEach((_, i) => { if (this.st[i].inside > 0 && (bg < 0 || this.st[i].inside > this.st[bg].inside)) bg = i; });
     if (bg >= 0 && hl.length < 3) hl.push({ title: 'Ruhige Hand', playerId: this.ids[bg], detail: `${this.st[bg].inside * SAMPLE_MS / 1000} s im Kreis`.replace('.', ',') });
     let bc = -1; this.ids.forEach((_, i) => { if (this.st[i].chOk > 0 && (bc < 0 || this.st[i].chOk > this.st[bc].chOk)) bc = i; });
-    if (bc >= 0 && hl.length < 3) hl.push({ title: 'Chaos-Bändiger', playerId: this.ids[bc], detail: `${this.st[bc].chOk} von ${CHAOS_N} Aufgaben` });
+    if (bc >= 0 && hl.length < 3) hl.push({ title: 'Chaosbändiger', playerId: this.ids[bc], detail: `${this.st[bc].chOk} von ${CHAOS_N} Aufgaben` });
     if (!hl.length && placements[0]) hl.push({ title: 'Finalist', playerId: placements[0].playerId, detail: 'durchgehalten bis zum Schluss' });
     return { placements, highlights: hl.slice(0, 3) };
   }

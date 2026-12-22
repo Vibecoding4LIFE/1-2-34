@@ -1,4 +1,4 @@
-// Drawing surface helper (for "Mal-Raten"). Strokes use normalised 0..1 coordinates so they
+// Drawing surface helper (for "Malen und Raten"). Strokes use normalised 0..1 coordinates so they
 // look identical on every screen size.
 export interface Stroke { c: string; w: number; p: [number, number][] }   // colour, width (fraction of min side), points
 export interface DrawOpts {
