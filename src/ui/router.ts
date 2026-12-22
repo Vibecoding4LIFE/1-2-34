@@ -2,13 +2,9 @@
 import type { RoomState } from '../core/types';
 import { reducedMotion } from '../core/app-settings';
 import { audio } from '../audio';
+import { createFold } from './folds';
 import { applyScene } from './scene';
 
-/** Paper transitions: [shut, open] in ms. Must match the #wipe animations in origami.css (duration + longest delay). */
-const FOLDS = { falt: [280, 360], fan: [310, 400], plane: [400, 420] } as const;
-type Fold = keyof typeof FOLDS;
-/** Menu pages: a paper plane pulls the new page in. Everything about a game: a fan. Lobby and results: four corners. */
-const foldFor = (el: HTMLElement): Fold => (el.matches('.start, .page') ? 'plane' : el.matches('.lobby, .results, .final') ? 'falt' : 'fan');
 const ENTER_MS = 1300;
 
 export interface Screen {
@@ -23,12 +19,15 @@ export class Router {
   private cur: Screen | null = null;
   private pending: Screen | null = null;
   private busy = false;
-  constructor(private layer: HTMLElement, private wipe: HTMLElement) {}
+  private tap: { x: number; y: number; at: number } | null = null;
+  constructor(private layer: HTMLElement, private wipe: HTMLElement) {
+    addEventListener('pointerdown', (e) => { this.tap = { x: e.clientX, y: e.clientY, at: Date.now() }; }, { capture: true, passive: true });
+  }
 
   get current(): Screen | null { return this.cur; }
 
   /**
-   * Paper transition: paper covers the old screen (see `foldFor`), the screens are swapped underneath,
+   * Paper transition: paper covers the old screen (see folds.ts), the screens are swapped underneath,
    * then the paper goes away again. It opens only after the swap is done, so a slow phone never shows a half-built screen.
    */
   show(next: Screen, o: { wipe?: boolean } = {}): void {
@@ -37,17 +36,17 @@ export class Router {
     this.pending = next;
     if (this.busy) return; // the running fold picks it up
     this.busy = true;
-    const w = this.wipe.classList, fold = foldFor(next.el), [shutMs, openMs] = FOLDS[fold];
-    this.wipe.dataset.fold = fold;
-    w.add('shut'); audio.sfx(fold === 'plane' ? 'whoosh' : 'fold', fold === 'plane' ? { volume: 0.6 } : undefined);
+    const w = this.wipe, r = w.getBoundingClientRect(), t = this.tap && Date.now() - this.tap.at < 1500 ? this.tap : null;
+    const fold = createFold(w, t ? t.x - r.left : r.width / 2, t ? t.y - r.top : r.height / 2);
+    w.classList.add('shut'); audio.sfx(fold.sound);
     setTimeout(() => {
       this.swapPending();
       // timers, not requestAnimationFrame: frames stop in a hidden tab and the paper would stay shut
       setTimeout(() => {
-        w.add('open'); audio.sfx('unfold');
-        setTimeout(() => { w.remove('shut', 'open'); this.busy = false; this.swapPending(); }, openMs);
+        w.classList.add('open'); audio.sfx(fold.name === 'treppe' ? 'fold' : 'unfold');
+        setTimeout(() => { w.classList.remove('shut', 'open'); w.replaceChildren(); this.busy = false; this.swapPending(); }, fold.open());
       }, 40);
-    }, shutMs);
+    }, fold.shut());
   }
 
   private swapPending(): void { const p = this.pending; this.pending = null; if (p) this.swap(p); }

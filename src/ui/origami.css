@@ -505,31 +505,9 @@ html:not(.tv) .live-rank .lr-pos { display:none; }
 @media (orientation:landscape) and (max-height:520px) { .results .pod.p2 .pod-block { height:19vh !important; } .results .pod.p3 .pod-block { height:14vh !important; } }
 .stage-game.full .ctl-layer { left:var(--sal); right:var(--sar); bottom:calc(var(--sab) * .5); }
 
-/* ===== Falt-Übergang: vier Papier-Ecken klappen vom Rand zur Mitte zu und wieder auf (nur transform/opacity) ===== */
+/* ===== Papier-Übergang: das Papier selbst kommt aus folds.ts ===== */
 #wipe { position:absolute; inset:0; z-index:30; overflow:hidden; pointer-events:none; visibility:hidden; }
-#wipe.shut { visibility:visible; pointer-events:auto; } #wipe.open { pointer-events:none; }
-#wipe .w-falt i { position:absolute; will-change:transform; background:#FFF9EE; }
-#wipe .w-falt i b { position:absolute; inset:0; }
-#wipe .w-falt i b::after { content:""; position:absolute; inset:0; background:#2B211C; opacity:0; }
-/* Rand aus Papier (creme), darin die farbige Fläche mit einem Knick in der Mitte; 50.3 % = keine Fuge zwischen den Ecken */
-#wipe .w-falt .l, #wipe .w-falt .r { top:0; bottom:0; width:50.3%; --ax:scaleX(0); }
-#wipe .w-falt .t, #wipe .w-falt .b { left:0; right:0; height:50.3%; --ax:scaleY(0); }
-#wipe .w-falt .l { left:0; transform-origin:0 50%; clip-path:polygon(0 0,100% 50%,0 100%); }
-#wipe .w-falt .l b { clip-path:polygon(0 3.5%,97% 50%,0 96.5%); background:linear-gradient(#F9B3C8 50%,#F285A8 50%); }
-#wipe .w-falt .r { right:0; transform-origin:100% 50%; clip-path:polygon(100% 0,0 50%,100% 100%); }
-#wipe .w-falt .r b { clip-path:polygon(100% 3.5%,3% 50%,100% 96.5%); background:linear-gradient(#C9EFD5 50%,#A8E6BC 50%); }
-#wipe .w-falt .t { top:0; transform-origin:50% 0; clip-path:polygon(0 0,100% 0,50% 100%); }
-#wipe .w-falt .t b { clip-path:polygon(2.2% 0,97.8% 0,50% 95.6%); background:linear-gradient(90deg,#FFE896 50%,#FFD95E 50%); }
-#wipe .w-falt .b { bottom:0; transform-origin:50% 100%; clip-path:polygon(0 100%,100% 100%,50% 0); }
-#wipe .w-falt .b b { clip-path:polygon(2.2% 100%,97.8% 100%,50% 4.4%); background:linear-gradient(90deg,#CDB9F2 50%,#B79BEA 50%); }
-#wipe .w-falt .t, #wipe .w-falt .b { --n:1; }
-#wipe.shut .w-falt i { animation:foldShut .22s cubic-bezier(.77,0,.175,1) calc(var(--n,0) * 50ms) both; }
-#wipe.shut .w-falt i b::after { animation:foldShade .22s linear calc(var(--n,0) * 50ms) both; }
-#wipe.open .w-falt i { animation:foldOpen .28s cubic-bezier(.77,0,.175,1) calc((1 - var(--n,0)) * 60ms) both; }
-#wipe.open .w-falt i b::after { animation:foldShade .28s linear calc((1 - var(--n,0)) * 60ms) reverse both; }
-@keyframes foldShut { from { transform:var(--ax); } to { transform:none; } }
-@keyframes foldOpen { from { transform:none; } to { transform:var(--ax); } }
-@keyframes foldShade { from { opacity:.35; } to { opacity:0; } }
+#wipe.shut { visibility:visible; pointer-events:auto; } #wipe.open { pointer-events:none; } #wipe i { position:absolute; will-change:transform; backface-visibility:visible; }
 .screen.no-in { animation:none; }
 /* Fenster falten sich aus der Mitte auf und wieder zu */
 .sheet { animation:sheetUnfold .36s cubic-bezier(.23,1,.32,1) both; }
@@ -570,38 +548,21 @@ body:has(.results, .final) .mascot { left:auto !important; right:calc(var(--sar)
 .final .podium.dense .pod-who .avatar { width:min(24cqh,10cqw) !important; height:min(24cqh,10cqw) !important; font-size:min(24cqh,10cqw) !important; } .final .podium.crowd .pod-who .avatar { width:min(24cqh,7cqw) !important; height:min(24cqh,7cqw) !important; font-size:min(24cqh,7cqw) !important; }
 @media (max-width:760px) { body:has(.results, .final) .mascot-bubble { max-width:9.5rem !important; } }
 
-/* ===== Weitere Papier-Übergänge. #wipe[data-fold] zeigt genau einen davon ===== */
-#wipe > div { display:none; position:absolute; inset:0; } #wipe[data-fold="falt"] .w-falt, #wipe[data-fold="fan"] .w-fan, #wipe[data-fold="plane"] .w-plane { display:block; }
-/* Fächer: acht Papierstreifen klappen nacheinander auf */
-.w-fan i { position:absolute; top:0; bottom:0; left:calc(var(--n) * 12.5%); width:12.7%; transform-origin:0 50%; will-change:transform; background:linear-gradient(90deg,var(--a) 50%,var(--z) 50%); }
-.w-fan i:nth-child(4n+1) { --a:#F9B3C8; --z:#F285A8; } .w-fan i:nth-child(4n+2) { --a:#FFE896; --z:#FFD95E; } .w-fan i:nth-child(4n+3) { --a:#C9EFD5; --z:#A8E6BC; } .w-fan i:nth-child(4n) { --a:#CDB9F2; --z:#B79BEA; }
-#wipe.shut .w-fan i { animation:fanShut .2s cubic-bezier(.23,1,.32,1) calc(var(--n) * 15ms) both; }
-#wipe.open .w-fan i { transform-origin:100% 50%; animation:fanOpen .28s cubic-bezier(.77,0,.175,1) calc(var(--n) * 16ms) both; }
-@keyframes fanShut { from { transform:scaleX(0) skewY(8deg); } } @keyframes fanOpen { to { transform:scaleX(0) skewY(-8deg); } }
-/* Papierflieger zieht drei Bögen über den Bildschirm */
-.w-plane i { position:absolute; top:0; bottom:0; left:-20%; width:145%; will-change:transform; clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%,12% 50%); background:linear-gradient(var(--a) 50%,var(--z) 50%); }
-.w-plane i:nth-child(1) { --a:#CFEBFB; --z:#A6DAF7; } .w-plane i:nth-child(2) { --a:#FFE896; --z:#FFD95E; } .w-plane i:nth-child(3) { --a:#FFF9EE; --z:#FBE9CF; }
-.w-plane em { position:absolute; left:calc(125% - 21vh); top:50%; width:42vh; height:42vh; margin-top:-21vh; background:url(../assets/origami/ui/fig_06_papierflieger.webp) center/contain no-repeat; }
-#wipe.shut .w-plane i { animation:planeIn .32s cubic-bezier(.45,.05,.35,1) calc(var(--n) * 40ms) both; }
-#wipe.shut .w-plane em { animation:planeFly .32s cubic-bezier(.45,.05,.35,1) both; }
-#wipe.open .w-plane i { animation:planeOut .34s cubic-bezier(.65,0,.6,1) calc((2 - var(--n)) * 40ms) both; }
-@keyframes planeIn { from { transform:translateX(-100%); } } @keyframes planeOut { to { transform:translateX(100%); } }
-@keyframes planeFly { from { transform:translateX(-160vw) rotate(-8deg); } }
 
 /* ===== Teile eines Bildschirms kommen nacheinander herein (.rein liegt nur kurz auf dem Bildschirm) ===== */
 @keyframes aufklapp { from { opacity:0; transform:perspective(600px) rotateX(-80deg) translateY(-14px); } }
 @keyframes vonOben { from { opacity:0; transform:translateY(-46px) rotate(-14deg); } } @keyframes vonUnten { from { opacity:0; transform:translateY(34px); } }
-@keyframes vonLinks { from { opacity:0; transform:translateX(-44px) rotate(-2deg); } } @keyframes vonRechts { from { opacity:0; transform:translateX(44px); } }
+@keyframes auf { from { opacity:0; transform:scale(.88); } } @keyframes entfalt { from { opacity:0; transform:perspective(900px) rotateX(-70deg); } }
 .rein .t-tile { animation:aufklapp .46s cubic-bezier(.2,1.25,.4,1) calc(.3s + var(--i,0) * 55ms) both; transform-origin:50% 0; }
 .t-tile:nth-child(2) { --i:1; } .t-tile:nth-child(3) { --i:2; } .t-tile:nth-child(4) { --i:3; } .t-tile:nth-child(5) { --i:4; } .t-tile:nth-child(6) { --i:5; } .t-tile:nth-child(7) { --i:6; }
 .rein .lg { animation:vonOben .5s cubic-bezier(.2,1.4,.4,1) calc(.18s + var(--i,0) * 60ms) both; }
-.rein .tagline, .rein .daily-start { animation:vonUnten .4s cubic-bezier(.23,1,.32,1) .5s both; } .rein .me-chip { animation:vonLinks .4s cubic-bezier(.23,1,.32,1) .5s both; }
+.rein .tagline, .rein .daily-start { animation:vonUnten .4s cubic-bezier(.23,1,.32,1) .5s both; } .rein .me-chip { animation:auf .4s cubic-bezier(.23,1,.32,1) .5s both; }
 .rein .page-head { animation:vonOben .36s cubic-bezier(.23,1,.32,1) .2s both; } .rein.page > :not(.page-head):not(.page-foot) { animation:vonUnten .42s cubic-bezier(.23,1,.32,1) .28s both; } .rein .page-foot { animation:vonUnten .4s cubic-bezier(.23,1,.32,1) .4s both; }
-.rein .lobby-left > * { animation:vonLinks .42s cubic-bezier(.23,1,.32,1) .18s both; } .rein .lobby-left > :nth-child(2) { animation-delay:.26s; } .rein .lobby-left > :nth-child(3) { animation-delay:.34s; }
-.rein .lobby-right { animation:vonRechts .42s cubic-bezier(.23,1,.32,1) .22s both; } .rein .lobby-bottom { animation:vonUnten .4s cubic-bezier(.23,1,.32,1) .36s both; }
-.rein .pv-pic { animation:bildAuf .55s cubic-bezier(.2,1.15,.4,1) .2s both; transform-origin:0 50%; } @keyframes bildAuf { from { opacity:0; transform:perspective(1200px) rotateY(75deg); } }
-.rein .pv-info > * { animation:vonRechts .4s cubic-bezier(.23,1,.32,1) .3s both; } .rein .pv-info > :nth-child(2) { animation-delay:.36s; } .rein .pv-info > :nth-child(3) { animation-delay:.42s; } .rein .pv-info > :nth-child(n+4) { animation-delay:.5s; }
-.rein .standings li { animation:vonRechts .4s cubic-bezier(.23,1,.32,1) .3s both; } .rein .standings li:nth-child(2) { animation-delay:.36s; } .rein .standings li:nth-child(3) { animation-delay:.42s; } .rein .standings li:nth-child(n+4) { animation-delay:.48s; }
+.rein .lobby-left > * { transform-origin:50% 0; animation:entfalt .42s cubic-bezier(.23,1,.32,1) .18s both; } .rein .lobby-left > :nth-child(2) { animation-delay:.26s; } .rein .lobby-left > :nth-child(3) { animation-delay:.34s; }
+.rein .lobby-right { animation:auf .42s cubic-bezier(.23,1,.32,1) .22s both; } .rein .lobby-bottom { animation:vonUnten .4s cubic-bezier(.23,1,.32,1) .36s both; }
+.rein .pv-pic { animation:bildAuf .55s cubic-bezier(.2,1.15,.4,1) .2s both; transform-origin:50% 0; } @keyframes bildAuf { from { opacity:0; transform:perspective(1200px) rotateX(-75deg); } }
+.rein .pv-info > * { animation:auf .4s cubic-bezier(.23,1,.32,1) .3s both; } .rein .pv-info > :nth-child(2) { animation-delay:.36s; } .rein .pv-info > :nth-child(3) { animation-delay:.42s; } .rein .pv-info > :nth-child(n+4) { animation-delay:.5s; }
+.rein .standings li { animation:auf .4s cubic-bezier(.23,1,.32,1) .3s both; } .rein .standings li:nth-child(2) { animation-delay:.36s; } .rein .standings li:nth-child(3) { animation-delay:.42s; } .rein .standings li:nth-child(n+4) { animation-delay:.48s; }
 .cd-num.pop { animation:zahlAuf .5s cubic-bezier(.2,1.5,.4,1); } @keyframes zahlAuf { from { opacity:0; transform:perspective(700px) rotateX(-88deg) scale(.7); } }
 
 /* ===== Menü lebt: jedes Symbol hat eine eigene kleine Bewegung mit langer Pause ===== */
@@ -611,13 +572,11 @@ body:has(.results, .final) .mascot { left:auto !important; right:calc(var(--sar)
 .t-tile.board .emo { animation-name:mHuepf; animation-delay:1.8s; } .t-tile.tv .emo { animation-name:mHuepf; animation-delay:4.4s; } @keyframes mHuepf { 0%,80%,100% { transform:none; } 84% { transform:scale(1.14,.82); } 89% { transform:translateY(-26%) scale(.94,1.1); } 95% { transform:scale(1.08,.92); } }
 .t-tile.stats .emo { animation-name:mWachs; animation-delay:2.7s; transform-origin:50% 100%; } @keyframes mWachs { 0%,80%,100% { transform:none; } 84% { transform:scaleY(.5); } 91% { transform:scaleY(1.16); } }
 .t-tile.sett .emo { animation-name:mDreh; } @keyframes mDreh { 0%,70% { transform:none; } 90%,100% { transform:rotate(180deg); } }
-.start::before { content:""; position:absolute; left:0; top:0; width:min(17vh,5rem); height:min(17vh,5rem); background:url(../assets/origami/ui/fig_06_papierflieger.webp) center/contain no-repeat; pointer-events:none; opacity:.9; animation:mFlug 17s linear 2s infinite both; }
-@keyframes mFlug { 0% { transform:translate(-14vw,62vh) rotate(-14deg); } 12% { transform:translate(14vw,30vh) rotate(-20deg); } 22% { transform:translate(38vw,6vh) rotate(4deg); } 32% { transform:translate(62vw,14vh) rotate(16deg); } 42% { transform:translate(84vw,4vh) rotate(-12deg); } 50%,100% { transform:translate(112vw,-20vh) rotate(-18deg); } }
 
 /* ===== Einstellungen: Auswahl klappt um, Abschnitte falten sich auf ===== */
 .acc[open] > .acc-body { animation:aufklapp .34s cubic-bezier(.23,1,.32,1) both; transform-origin:50% 0; }
 .seg-b.on { animation:segAn .28s cubic-bezier(.2,1.5,.4,1); } @keyframes segAn { from { transform:perspective(400px) rotateX(70deg); } }
-.gp { transition:transform .16s; } .gp:active { transform:scale(.95); } .gp.on { animation:gpAn .36s cubic-bezier(.2,1.3,.4,1); } @keyframes gpAn { from { transform:perspective(500px) rotateY(85deg); } }
+.gp { transition:transform .16s; } .gp:active { transform:scale(.95); } .gp.on { animation:gpAn .36s cubic-bezier(.2,1.3,.4,1); } @keyframes gpAn { from { transform:perspective(500px) rotateX(80deg); } }
 
 /* ===== Schwierigkeit: Boot, Kranich, Drache (figures.ts) ===== */
 .lvf { display:inline-block; flex:none; width:2.4rem; aspect-ratio:86/52; } .lvf svg { display:block; width:100%; height:100%; overflow:visible; }
@@ -639,7 +598,6 @@ body:has(.results, .final) .mascot { left:auto !important; right:calc(var(--sar)
 .chip.pv-d { background:#D8F3E1; font-size:1rem; padding:.1rem .8rem .1rem .3rem; } .chip.pv-d.d2 { background:#D6EEFB; } .chip.pv-d.d3 { background:#FBD3CE; }
 .pv-lv { font-size:.95rem; color:#75595F; } .gp-h { font-size:.85rem; line-height:1.3; color:#75595F; }
 fieldset.hs:disabled :is(.gp-d,.lv-b) { pointer-events:none; }
-/* Weniger Bewegung: die Flammen stehen still, der Flieger fehlt */
-html.rm .start::before { display:none; } html.rm .lv-b.on .f-fire, html.rm .pv-d .f-fire { transform:none; }
-@media (prefers-reduced-motion:reduce) { .start::before { display:none; } }
+/* Weniger Bewegung: die Flammen stehen still */
+html.rm .lv-b.on .f-fire, html.rm .pv-d .f-fire { transform:none; }
 .gp-num { top:.2rem; right:.45rem; } /* innerhalb der gefalteten Ecke, sonst wird die Zahl abgeschnitten */
