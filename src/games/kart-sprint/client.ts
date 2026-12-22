@@ -12,7 +12,7 @@ import { MAX_SPEED, spinTime, ITEM_NAMES, makeBoxes, newBody, speedFactor, stepB
 import { GRASS, TRACKS, buildTrack, pointAt, type Track } from './tracks';
 import { drawFace } from '../../core/figure-canvas';
 import { colorIndex } from '../../core/animal-assets';
-import { preload, put, sprite } from '../../ui/floors';
+import { preload, put, sprite, flag } from '../../ui/floors';
 
 const STRIDE = 7;   // x, y, vx, vy, angle, flags, d
 const ROAD = ['#3c3f50', '#4a4036', '#5f7a96']; // high contrast mode
@@ -276,6 +276,7 @@ export class KartClient implements ClientGame {
     const cols = 10, cw = (2 * tr.hw) / cols;
     for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) { g.fillStyle = (r + c) & 1 ? '#75595F' : '#FFF9EE'; g.fillRect(-14 + r * 14, -tr.hw + c * cw, 14, cw); }
     g.restore();
+    for (const q of [-1, 1]) { const d = (tr.hw + 34) * q; flag(g, 'ziel', p.x - Math.sin(p.a) * d, p.y + Math.cos(p.a) * d, 84, this.time + q); }
   }
 
   private drawPickups(g: CanvasRenderingContext2D, vx0: number, vx1: number, vy0: number, vy1: number): void {

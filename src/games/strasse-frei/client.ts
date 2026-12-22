@@ -1,17 +1,16 @@
 // Straße frei! client: lanes run from top to bottom, everybody hops to the right. Own steps are shown at once (prediction).
 import { createSwipe } from '../../input';
 import { edges } from '../../ui/device';
-import { preload, put } from '../../ui/floors';
+import { preload, put, strip } from '../../ui/floors';
 import { drawRunner, preloadRunner } from '../../ui/runner';
-import { BlattClient, CREAM, GOLD, INK } from '../_arena/blatt';
+import { LINE, BlattClient, CREAM, GOLD } from '../_arena/blatt';
 import { AUTO, BUS, DX, DY, GRASS, LASTER, RAIL, RENNER, RIVER, ROAD, ROWS, SHIELD, STAR, Street, WING, type Lane } from './logic';
 
-const PAINT = [['#F285A8', '#C95E82'], ['#7DBDF0', '#4E92C9'], ['#FFB46E', '#D98A3F'], ['#A8E6BC', '#5FB57C'], ['#B79BEA', '#8A6CC4']];
 interface P { l: number; y: number; st: number; fl: number; dx: number; dy: number; hop: number; fx: number; fy: number; flat: number; face: number }
 export class StrasseClient extends BlattClient {
   private street!: Street; private p: P[] = []; private pend: { s: number; n: number; t: number }[] = []; private seq = 0; private wc = 0; private rate = 1; private cam = -3; private camV = 0; private ca = -3; private taken = new Set<number>(); private pts: number[] = []; private bell = 0;
   protected setup(): void {
-    this.street = new Street(this.ctx.seed, this.diff, this.ctx.speed); preloadRunner(); preload('auto_0', 'auto_1', 'auto_2', 'auto_3', 'auto_4', 'auto_5', 'kart_0', 'kart_4', 'baum_m', 'baum_r', 'busch_o', 'stein_o', 'blume_o', 'obj_08_stern', 'item_03_schild', 'obj_19_stoppuhr');
+    this.street = new Street(this.ctx.seed, this.diff, this.ctx.speed); preloadRunner(); preload('pa_stamm', 'pa_stern', ...['traktor', 'bus', 'lok', 'auto0', 'auto1', 'auto2', 'auto3', 'auto4', 'laster0', 'laster1', 'laster2', 'laster3', 'laster4', 'renner0', 'renner1', 'renner2'].flatMap((n) => [`pb_${n}_ab`, `pb_${n}_auf`]), 'pb_wagen0', 'pb_wagen1', 'pb_wagen2', 'baum_m', 'baum_r', 'busch_o', 'stein_o', 'blume_o', 'item_03_schild', 'obj_19_stoppuhr');
     if (this.me < 0) return; this.onEnd(createSwipe(this.canvas, { minDist: 18, maxMs: 900, onSwipe: (d) => this.step(d === 'right' ? 0 : d === 'left' ? 1 : d === 'up' ? 2 : 3), onTap: () => this.step(0) }));
     this.key((c, down) => { const s = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].indexOf(c), w = ['KeyD', 'KeyA', 'KeyW', 'KeyS'].indexOf(c), k = c === 'Space' ? 0 : Math.max(s, w); if (k < 0) return false; if (down) this.step(k); return true; });
   }
@@ -53,7 +52,7 @@ export class StrasseClient extends BlattClient {
       if (i === this.me) this.text('DU', x, yy - h - u * 1.72, 14);
     }
     // the pushing edge: a paper roller comes from the left
-    const ex = Math.max(0, this.X(this.cam) - z * 0.5); g.fillStyle = 'rgba(245,142,132,.35)'; g.fillRect(-20, 0, ex + 20, H); g.fillStyle = '#F58E84'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ex - 14, -10); for (let y = -10; y < H + 30; y += 22) { g.lineTo(ex + 8, y + 11); g.lineTo(ex - 4, y + 22); } g.lineTo(ex - 14, H + 20); g.closePath(); g.fill(); g.stroke();
+    const ex = Math.max(0, this.X(this.cam) - z * 0.5); g.fillStyle = 'rgba(245,142,132,.35)'; g.fillRect(-20, 0, ex + 20, H); g.fillStyle = '#F58E84'; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ex - 14, -10); for (let y = -10; y < H + 30; y += 22) { g.lineTo(ex + 8, y + 11); g.lineTo(ex - 4, y + 22); } g.lineTo(ex - 14, H + 20); g.closePath(); g.fill(); g.stroke();
     if (this.rate < 1) { g.fillStyle = 'rgba(183,155,234,.16)'; g.fillRect(0, 0, W, H); }
   }
   private lane(g: CanvasRenderingContext2D, l: number, H: number, z: number): void {
@@ -65,23 +64,24 @@ export class StrasseClient extends BlattClient {
   }
   private things(g: CanvasRenderingContext2D, l: number, z: number): void {
     const q = this.street.get(l), x = this.X(l); if (q.t === GRASS) for (let r = 0; r < ROWS; r++) if (q.block & (1 << r)) { const y = this.Y(r), k = (l * 7 + r * 3) % 5; g.fillStyle = 'rgba(40,60,40,.22)'; g.beginPath(); g.ellipse(x + 2, y + z * 0.24, z * 0.44, z * 0.24, 0, 0, 6.2832); g.fill(); put(g, k < 2 ? 'baum_m' : k === 2 ? 'baum_r' : k === 3 ? 'busch_o' : 'stein_o', x, y, z * (k > 2 ? 0.86 : 1.02)); }
-    if (q.item && !this.taken.has(l)) { const y = this.Y(q.row) + (this.reduced ? 0 : Math.sin(this.time * 3 + l) * 2.5); g.fillStyle = 'rgba(255,249,238,.75)'; g.strokeStyle = q.item === STAR ? GOLD : '#8A6CC4'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, z * 0.42, 0, 6.2832); g.fill(); g.stroke(); if (q.item === WING) { g.fillStyle = '#B79BEA'; g.strokeStyle = INK; g.lineWidth = 2; for (const s of [-0.24, 0.02]) { g.beginPath(); g.moveTo(x + s * z, y - z * 0.22); g.lineTo(x + (s + 0.24) * z, y); g.lineTo(x + s * z, y + z * 0.22); g.closePath(); g.fill(); g.stroke(); } } else put(g, q.item === STAR ? 'obj_08_stern' : q.item === SHIELD ? 'item_03_schild' : 'obj_19_stoppuhr', x, y, z * 0.62); }
-    if (q.t === RAIL) { const w = this.street.warned(l, this.wc), on = w && Math.floor(this.time * 7) % 2 === 0; if (w && this.time > this.bell) { this.bell = this.time + 0.3; this.ctx.audio.sfx('tick', { volume: 0.3, pitch: 1.6 }); } for (const y of [this.oy + 12, this.oy + ROWS * z - 12]) { g.fillStyle = '#75595F'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.roundRect(x - z * 0.46, y - 9, z * 0.92, 18, 6); g.fill(); g.stroke(); for (const s of [-1, 1]) { g.fillStyle = w && (s > 0) === on ? '#F2685A' : '#4B3A40'; g.beginPath(); g.arc(x + s * z * 0.22, y, 6, 0, 6.2832); g.fill(); g.stroke(); } } if (w) { g.fillStyle = 'rgba(242,104,90,.2)'; g.fillRect(x - z / 2, 0, z, this.ch()); } }
+    if (q.item && !this.taken.has(l)) { const y = this.Y(q.row) + (this.reduced ? 0 : Math.sin(this.time * 3 + l) * 2.5); g.fillStyle = 'rgba(255,249,238,.75)'; g.strokeStyle = q.item === STAR ? GOLD : '#8A6CC4'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, z * 0.42, 0, 6.2832); g.fill(); g.stroke(); if (q.item === WING) { g.fillStyle = '#B79BEA'; g.strokeStyle = LINE; g.lineWidth = 2; for (const s of [-0.24, 0.02]) { g.beginPath(); g.moveTo(x + s * z, y - z * 0.22); g.lineTo(x + (s + 0.24) * z, y); g.lineTo(x + s * z, y + z * 0.22); g.closePath(); g.fill(); g.stroke(); } } else if (q.item === STAR) strip(g, 'pa_stern', 8, this.reduced ? 0 : this.time * 9 + l, x, y, z * 0.72); else put(g, q.item === SHIELD ? 'item_03_schild' : 'obj_19_stoppuhr', x, y, z * 0.62); }
+    if (q.t === RAIL) { const w = this.street.warned(l, this.wc), on = w && Math.floor(this.time * 7) % 2 === 0; if (w && this.time > this.bell) { this.bell = this.time + 0.3; this.ctx.audio.sfx('tick', { volume: 0.3, pitch: 1.6 }); } for (const y of [this.oy + 12, this.oy + ROWS * z - 12]) { g.fillStyle = '#75595F'; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.roundRect(x - z * 0.46, y - 9, z * 0.92, 18, 6); g.fill(); g.stroke(); for (const s of [-1, 1]) { g.fillStyle = w && (s > 0) === on ? '#F2685A' : '#4B3A40'; g.beginPath(); g.arc(x + s * z * 0.22, y, 6, 0, 6.2832); g.fill(); g.stroke(); } } if (w) { g.fillStyle = 'rgba(242,104,90,.2)'; g.fillRect(x - z / 2, 0, z, this.ch()); } }
     if (q.t === GRASS) return; const up = q.v < 0;
-    this.street.cars(l, this.wc).forEach((p, k) => { const y = this.Y(p); g.save(); g.translate(x, y); g.rotate(up ? -Math.PI / 2 : Math.PI / 2); this.vehicle(g, q, z, (l * 3 + k) % 5, k); g.restore(); });
+    this.street.cars(l, this.wc).forEach((p, k) => { const y = this.Y(p); g.save(); g.translate(x, y); if (q.t === RIVER) g.rotate(up ? -Math.PI / 2 : Math.PI / 2); this.vehicle(g, q, z, (l * 3 + k) % 5, k); g.restore(); });
   }
   /** Drawn driving to the right, `q.len` fields long. */
   private vehicle(g: CanvasRenderingContext2D, q: Lane, z: number, c: number, k: number): void {
-    const L = q.len * z, w = z * 0.8, [hell, dunkel] = PAINT[c]; g.strokeStyle = INK; g.lineWidth = 2.2;
-    const box = (x: number, y: number, a: number, b: number, col: string, r = 5) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, a, b, r); g.fill(); g.stroke(); };
-    if (q.t === RIVER) { g.fillStyle = 'rgba(40,80,120,.25)'; g.fillRect(-L / 2 + 3, -w * 0.38, L, w * 0.95); box(-L / 2, -w * 0.45, L, w * 0.9, '#C48B64', 9); g.fillStyle = '#DDAA82'; g.fillRect(-L / 2 + 7, -w * 0.36, L - 14, w * 0.2); g.strokeStyle = '#8D5F45'; g.beginPath(); for (const s of [0.05, 0.28]) { g.moveTo(-L * 0.36, w * s); g.lineTo(L * 0.3, w * s); } g.stroke(); g.fillStyle = '#F0CBA2'; g.strokeStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * (L / 2 - 5), 0, 6, w * 0.43, 0, 0, 6.2832); g.fill(); g.stroke(); } return; }
-    g.fillStyle = 'rgba(40,25,30,.25)'; g.beginPath(); g.roundRect(-L / 2 + 3, -w / 2 + 5, L, w, 8); g.fill();
-    if (q.t === RAIL) { for (let i = 0; i < 4; i++) { const a = L / 4, x = -L / 2 + i * a; box(x + 2, -w * 0.52, a - 5, w * 1.04, i === 3 ? '#F58E84' : ['#FFD95E', '#A8E6BC', '#A6DAF7'][q.kind], 8); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 8, -w * 0.42, a - 18, w * 0.22); for (let j = 0; j < 4; j++) box(x + a * (0.14 + j * 0.2), -w * 0.1, a * 0.12, w * 0.3, '#5F6E8C', 2); } box(L / 2 - z * 0.7, -w * 0.3, z * 0.35, w * 0.6, '#5F6E8C', 4); return; }
-    if (q.kind === AUTO) { put(g, `auto_${(c + k) % 6}`, 0, 0, L); return; }
-    if (q.kind === RENNER) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.beginPath(); for (const s of [-0.3, 0, 0.3]) { g.moveTo(-L / 2 - 4, w * s); g.lineTo(-L / 2 - z * 0.7, w * s); } g.stroke(); put(g, c & 1 ? 'kart_4' : 'kart_0', 0, 0, L); return; }
-    for (const s of [-1, 1]) for (const x of [-0.32, 0.3]) box(x * L - 6, s * w * 0.48 - 4, 14, 8, '#4B4458', 3);
-    if (q.kind === LASTER) { box(-L / 2, -w / 2, L * 0.66, w, hell, 5); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.moveTo(-L / 2 + 3, -w / 2 + 3); g.lineTo(L * 0.14, -w / 2 + 3); g.lineTo(-L / 2 + 3, w * 0.35); g.closePath(); g.fill(); g.strokeStyle = dunkel; g.beginPath(); for (const s of [-0.3, -0.12, 0.06]) { g.moveTo(L * s, -w / 2 + 4); g.lineTo(L * s, w / 2 - 4); } g.stroke(); g.strokeStyle = INK; box(L * 0.19, -w * 0.44, L * 0.29, w * 0.88, CREAM, 7); box(L * 0.34, -w * 0.34, L * 0.08, w * 0.68, '#5F6E8C', 3); }
-    else if (q.kind === BUS) { box(-L / 2, -w / 2, L, w, '#FFD95E', 8); box(-L * 0.42, -w * 0.3, L * 0.66, w * 0.6, '#FFEFB0', 5); g.fillStyle = '#F5C242'; for (let i = 0; i < 3; i++) g.fillRect(-L * 0.36 + i * L * 0.2, -w * 0.18, L * 0.12, w * 0.36); box(L * 0.31, -w * 0.4, L * 0.1, w * 0.8, '#5F6E8C', 4); }
-    else { box(-L * 0.42, -w * 0.62, L * 0.36, w * 0.24, '#4B4458', 4); box(-L * 0.42, w * 0.38, L * 0.36, w * 0.24, '#4B4458', 4); box(-L * 0.1, -w * 0.22, L * 0.55, w * 0.44, '#A8E6BC', 6); box(-L * 0.42, -w * 0.38, L * 0.42, w * 0.76, '#5FB57C', 6); box(-L * 0.32, -w * 0.24, L * 0.22, w * 0.48, '#5F6E8C', 4); box(L * 0.2, -4, 8, 8, INK, 4); }
+    const L = q.len * z, dir = q.v < 0 ? 'auf' : 'ab', back = q.v < 0 ? 1 : -1;
+    if (q.t === RIVER) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-L / 2 - 3, -z * 0.3); g.lineTo(-L / 2 - z * 0.32, -z * 0.36); g.moveTo(-L / 2 - 3, z * 0.3); g.lineTo(-L / 2 - z * 0.32, z * 0.36); g.stroke(); g.fillStyle = 'rgba(40,80,120,.25)'; g.beginPath(); g.roundRect(-L / 2 + 3, -z * 0.35, L, z * 0.78, 8); g.fill(); put(g, 'pa_stamm', 0, 0, L * 1.02, z * 0.9); return; }
+    // the pictures are 2.1 units wide, `u` = px per unit, so that the wheels stand on exactly q.len
+    const show = (name: string, units: number) => { const u = L / units; g.fillStyle = 'rgba(50,35,60,.24)'; g.beginPath(); g.roundRect(-0.74 * u + 3, -L / 2 + 3, 1.56 * u, L, 8); g.fill(); return put(g, name, 0, 0, 2.1 * u); };
+    if (q.t === RAIL) { const a = L / 6; for (let j = 0; j < 6; j++) { const i = q.v < 0 ? 5 - j : j; g.save(); g.translate(0, (-back) * (-L / 2 + (i + 0.5) * a)); put(g, i === 5 ? `pb_lok_${dir}` : `pb_wagen${(q.kind + i) % 3}`, 0, 0, (2.1 * a) / 4.05); g.restore(); } return; }
+    // every vehicle rocks a little; the fast ones pull lines behind them, the tractor puffs
+    const wob = this.reduced ? 0 : Math.sin(this.time * 11 + k * 2 + c); g.translate(0, wob * 0.7); g.rotate(wob * 0.008);
+    if (q.kind === RENNER) { g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3; g.beginPath(); for (const s of [-0.26, 0, 0.26]) { const e = this.reduced ? 0 : ((this.time * 3 + s * 2 + 1) % 1) * 0.35; g.moveTo(z * s, back * (L / 2 + 4)); g.lineTo(z * s, back * (L / 2 + z * (0.4 + e))); } g.stroke(); show(`pb_renner${(c + k) % 3}_${dir}`, 3.35); return; }
+    if (q.kind === LASTER) { show(`pb_laster${c}_${dir}`, 5.1); return; }
+    if (q.kind === BUS) { show(`pb_bus_${dir}`, 5.2); return; }
+    if (q.kind === AUTO) { show(`pb_auto${(c + k) % 5}_${dir}`, 3.35); return; }
+    show(`pb_traktor_${dir}`, 3.3); if (!this.reduced) for (let i = 0; i < 3; i++) { const e = (this.time * 1.1 + i / 3) % 1; g.fillStyle = `rgba(255,249,238,${0.75 * (1 - e)})`; g.beginPath(); g.arc(z * 0.08 + Math.sin(e * 5 + i) * z * 0.05, -back * L * 0.2 - z * 0.3 - e * z * 0.6, z * (0.06 + e * 0.12), 0, 6.2832); g.fill(); }
   }
 }

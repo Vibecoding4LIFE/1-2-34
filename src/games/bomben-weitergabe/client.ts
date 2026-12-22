@@ -5,7 +5,7 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createSwipe } from '../../input';
 import { DIRS, SYMBOLS } from './logic';
 import { drawFigure } from '../../core/figure-canvas';
-import { sprite, put } from '../../ui/floors';
+import { put, strip } from '../../ui/floors';
 
 interface Snap { st: 0 | 1 | 2 | 3; h: number; e: number; n: number; tk: number[]; o: number[]; lk: 0 | 1; b: number; tl: number }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number }
@@ -257,7 +257,7 @@ export class BombClient implements ClientGame {
       const bx = this.w / 2 - (this.w < 500 ? 36 : 0);
       fitText(g, this.banner, bx, this.h / 2 + 46, Math.max(80, this.w - 110), 22, { stroke: '#FFF1DC', lineWidth: 5, family: 'system-ui,sans-serif', minPx: 12 }); g.globalAlpha = 1;
     }
-    if (this.boomFx) { const ex = sprite('bom_02_explosion'); if (ex) { const k = this.boomFx.t / 0.8, sz = r * (2 + 4 * k); g.globalAlpha = Math.max(0, 1 - k * k); g.drawImage(ex, this.boomFx.x - sz / 2, this.boomFx.y - sz / 2, sz, sz); g.globalAlpha = 1; } }
+    if (this.boomFx) { strip(g, 'pa_knall', 7, Math.min(6, this.boomFx.t * 12), this.boomFx.x, this.boomFx.y, r * 6); }
     for (const p of this.parts) { g.globalAlpha = Math.max(0, Math.min(1, p.life)); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
     g.globalAlpha = 1;
     g.restore();

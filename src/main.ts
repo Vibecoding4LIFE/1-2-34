@@ -10,6 +10,7 @@ import { mascot } from './ui/mascot';
 import { initReactionLayer } from './ui/reactions';
 import { Router } from './ui/router';
 import { openSettings } from './ui/settings-modal';
+import { initTouch } from './ui/touch';
 import { initToasts } from './ui/toast';
 import { initDebugMenu } from './ui/debug';
 import { t } from './i18n';
@@ -29,6 +30,7 @@ root.append(screens, wipe, overlay, modal);
 
 const app = new App(new Router(screens, wipe));
 initToasts(overlay);
+initTouch(overlay);
 initReactionLayer(overlay);
 mascot.init(overlay);
 const gear = h('button', { class: 'gear', type: 'button', 'aria-label': t('set.title'), title: t('set.title') }, svgIcon(ICONS.gear));
@@ -40,6 +42,8 @@ window.addEventListener('contextmenu', (e) => { if ((e.target as HTMLElement).cl
 patchCanvasEmoji();
 startIconify();
 void app.boot();
+// the loading page (index.html) leaves once the first screen stands
+{ const l = document.getElementById('laden'), t0 = performance.now(); const weg = () => { if (!l) return; if (!screens.firstElementChild && performance.now() - t0 < 8000) { setTimeout(weg, 60); return; } l.classList.add('weg'); setTimeout(() => l.remove(), 420); }; setTimeout(weg, 120); }
 registerServiceWorker();
 
 // Zoom komplett sperren (iOS Safari ignoriert user-scalable=no): Pinch, Doppeltipp, Strg+Mausrad.

@@ -1,4 +1,5 @@
 // Lasertanz client: folded stage at dusk, thin glowing beams computed from the shared beam functions.
+import { put } from '../../ui/floors';
 import type { ControlLayout } from '../../core/game-api';
 import { edges } from '../../ui/device';
 import { BODY, GHOST, type LaufSnap } from '../_arena/lauf';
@@ -37,11 +38,11 @@ export class LaserClient extends LaufClient {
     const tri = (c: string, ...q: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); g.closePath(); g.fill(); };
     tri('#54447A', 0, 0, W * 0.34, 0, 0, H * 0.8); tri('#443560', W, H, W * 0.62, H, W, H * 0.15); tri('#584980', W, 0, W * 0.7, 0, W, H * 0.4);
     // light towers at both sides
-    for (const q of [-1, 1]) { const x = cx + q * Math.min(W * 0.42, (R0 + 7) * s), pulse = this.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 4 + q); tri('#2F2446', x - 20, H, x - 9, H * 0.32, x + 9, H * 0.32, x + 20, H); g.fillStyle = `rgba(255,217,94,${0.12 + 0.12 * pulse})`; g.beginPath(); g.arc(x, H * 0.28, 44, 0, 6.2832); g.fill(); g.fillStyle = '#FFD95E'; g.strokeStyle = '#2B211C'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, H * 0.28, 17, 0, 6.2832); g.fill(); g.stroke(); }
+    for (const q of [-1, 1]) { const x = cx + q * Math.min(W * 0.42, (R0 + 7) * s), pulse = this.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 4 + q); { g.save(); g.translate(x, H * 0.3); const sw = this.reduced ? 0 : Math.sin(this.time * 1.3 + q) * 0.4; g.fillStyle = `rgba(255,225,130,${0.1 + 0.1 * pulse})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(-q * W * 0.5, H * (0.5 + sw)); g.lineTo(-q * W * 0.42, H * (0.8 + sw)); g.closePath(); g.fill(); g.restore(); put(g, 'pd_lampe', x, H * 0.42, 74); g.fillStyle = `rgba(255,217,94,${0.16 + 0.16 * pulse})`; g.beginPath(); g.arc(x, H * 0.33, 40, 0, 6.2832); g.fill(); } }
+    if (!this.reduced) for (let k = 0; k < 9; k++) { const u = 0.5 + 0.5 * Math.sin(this.time * 1.7 + k * 1.9); g.globalAlpha = 0.25 + 0.6 * u; put(g, 'obj_08_stern', W * (((k * 37) % 100) / 100), H * (0.16 + ((k * 23) % 62) / 100), 9 + 7 * u); g.globalAlpha = 1; }
     g.strokeStyle = 'rgba(255,249,238,.25)'; g.lineWidth = 2; g.setLineDash([6, 9]); g.beginPath(); g.arc(cx, cy, R0 * s, 0, 6.2832); g.stroke(); g.setLineDash([]);
     // stage: 14 folded segments with a cardboard edge
-    g.fillStyle = '#2F2446'; g.beginPath(); g.arc(cx, cy + 9, (R + 0.35) * s, 0, 6.2832); g.fill();
-    for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.28319, b = a + 6.28319 / 14 + 0.01; g.fillStyle = i & 1 ? '#8B78BD' : '#7F6CB2'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R * s, a, b); g.closePath(); g.fill(); }
+    g.fillStyle = '#2F2446'; g.beginPath(); g.arc(cx, cy + 9, (R + 0.35) * s, 0, 6.2832); g.fill(); put(g, 'pd_buehne', cx, cy + R * s * 0.03, R * s * 2.3);
     g.strokeStyle = '#D9C4F5'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, R * s, 0, 6.2832); g.stroke(); g.strokeStyle = 'rgba(255,249,238,.2)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R * s * 0.5, 0, 6.2832); g.stroke();
   }
   private beam(g: CanvasRenderingContext2D, b: Beam, u: number, R: number, s: number, on: boolean): void {

@@ -1,7 +1,7 @@
 // Was faltet sich da? client. The picture lies on a sheet of 4 x 4 fields that opens by flaps: 1 field, 2, 4, 8, 16.
 import { edges } from '../../ui/device';
 import { preload, sprite } from '../../ui/floors';
-import { BlattClient, CREAM, INK } from '../_arena/blatt';
+import { LINE, BlattClient, CREAM, INK } from '../_arena/blatt';
 import { OPEN, openTime, plan, SHOW, STEPS, type Bild } from './logic';
 import { THINGS } from './things';
 
@@ -32,10 +32,10 @@ export class FaltClient extends BlattClient {
     g.fillStyle = 'rgba(120,80,40,.12)'; g.strokeStyle = 'rgba(120,80,40,.4)'; g.lineWidth = 2; g.setLineDash([6, 7]); g.beginPath(); g.roundRect(X, Y, S, S, 6); g.fill(); g.stroke(); g.setLineDash([]);
     this.part(g, b, X, Y, z, k === 0 || u >= 1 ? now : old); if (k > 0 && u < 1) {
       const e = 1 - (1 - u) ** 2, f = Math.cos((1 - e) * Math.PI), side = now[4], hor = side < 2, nx = side === 0 ? now[0] : side === 1 ? old[0] + old[2] : now[0], ny = side === 2 ? now[1] : side === 3 ? old[1] + old[3] : now[1], flap: [number, number, number, number, number] = [nx, ny, old[2], old[3], 0], ax = X + (side === 1 ? nx * z : (nx + old[2]) * z), ay = Y + (side === 3 ? ny * z : (ny + old[3]) * z);
-      g.save(); g.translate(hor ? ax : 0, hor ? 0 : ay); g.scale(hor ? f : 1, hor ? 1 : f); g.translate(hor ? -ax : 0, hor ? 0 : -ay); if (f > 0) this.part(g, b, X, Y, z, flap); else { g.fillStyle = '#EBC993'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.rect(X + flap[0] * z, Y + flap[1] * z, flap[2] * z, flap[3] * z); g.fill(); g.stroke(); } g.restore(); }
+      g.save(); g.translate(hor ? ax : 0, hor ? 0 : ay); g.scale(hor ? f : 1, hor ? 1 : f); g.translate(hor ? -ax : 0, hor ? 0 : -ay); if (f > 0) this.part(g, b, X, Y, z, flap); else { g.fillStyle = '#EBC993'; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.rect(X + flap[0] * z, Y + flap[1] * z, flap[2] * z, flap[3] * z); g.fill(); g.stroke(); } g.restore(); }
   }
   private part(g: CanvasRenderingContext2D, b: Bild, X: number, Y: number, z: number, q: [number, number, number, number, number]): void {
     const x = X + q[0] * z, y = Y + q[1] * z, w = q[2] * z, h = q[3] * z, S = z * 4, im = sprite(THINGS[b.thing][0]); g.save(); g.fillStyle = 'rgba(80,50,30,.25)'; g.fillRect(x + 2, y + 6, w, h); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = BG[b.thing % 5]; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + S, Y); g.lineTo(X, Y + S); g.closePath(); g.fill();
-    if (im) { const f = (S * 0.88) / Math.max(im.width, im.height); g.drawImage(im, X + S / 2 - (im.width * f) / 2, Y + S / 2 - (im.height * f) / 2, im.width * f, im.height * f); } g.strokeStyle = 'rgba(80,50,30,.2)'; g.lineWidth = 1.5; g.beginPath(); for (let i = 1; i < 4; i++) { g.moveTo(X + i * z, Y); g.lineTo(X + i * z, Y + S); g.moveTo(X, Y + i * z); g.lineTo(X + S, Y + i * z); } g.stroke(); g.restore(); g.strokeStyle = INK; g.lineWidth = 2.5; g.strokeRect(x, y, w, h);
+    if (im) { const f = (S * 0.88) / Math.max(im.width, im.height); g.drawImage(im, X + S / 2 - (im.width * f) / 2, Y + S / 2 - (im.height * f) / 2, im.width * f, im.height * f); } g.strokeStyle = 'rgba(80,50,30,.2)'; g.lineWidth = 1.5; g.beginPath(); for (let i = 1; i < 4; i++) { g.moveTo(X + i * z, Y); g.lineTo(X + i * z, Y + S); g.moveTo(X, Y + i * z); g.lineTo(X + S, Y + i * z); } g.stroke(); g.restore(); g.strokeStyle = LINE; g.lineWidth = 2.5; g.strokeRect(x, y, w, h);
   }
 }

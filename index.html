@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FBEBD3" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="light" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,6 +18,12 @@
 </head>
 <body>
   <noscript>1-2-34 braucht JavaScript.</noscript>
+  <div id="laden" aria-hidden="true"><style>
+    #laden{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:20px;background:#CFEAF9;color:#2B211C;font:900 17px system-ui,sans-serif;transition:opacity .35s,transform .35s cubic-bezier(.23,1,.32,1)}
+    #laden.weg{opacity:0;transform:scale(1.06)}#laden div{display:flex;gap:10px;perspective:500px}
+    #laden i{width:54px;height:66px;font:900 40px/66px system-ui,sans-serif;text-align:center;font-style:normal;border-bottom:7px solid rgba(43,33,28,.18);background:linear-gradient(135deg,rgba(255,255,255,.55) 0 28%,transparent 28.5%),var(--c);clip-path:polygon(14% 0,86% 0,100% 12%,100% 88%,86% 100%,14% 100%,0 88%,0 12%);animation:lad 1.5s cubic-bezier(.77,0,.175,1) infinite;animation-delay:calc(var(--n)*.13s)}
+    @keyframes lad{0%,45%{transform:rotateX(0)}70%,100%{transform:rotateX(360deg)}}@media(prefers-reduced-motion:reduce){#laden i{animation:none}}
+  </style><div><i style="--c:#F285A8;--n:0">1</i><i style="--c:#FFD95E;--n:1">2</i><i style="--c:#A8E6BC;--n:2">3</i><i style="--c:#B79BEA;--n:3">4</i></div>Papier wird gefaltet …</div>
   <div id="app"></div>
   <script type="module" src="/src/main.ts"></script>
 </body>

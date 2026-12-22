@@ -1,6 +1,7 @@
 // Keksritzer client: a big cookie in a tin, the needle follows the finger with its offset, so the finger never hides the line.
+import { put } from '../../ui/floors';
 import { edges } from '../../ui/device';
-import { BlattClient, CREAM, GOLD, INK } from '../_arena/blatt';
+import { LINE, BlattClient, CREAM, GOLD, INK } from '../_arena/blatt';
 import { forkRng } from '../../core/rng';
 import { LIVES, Ritzer, TOL } from './logic';
 import { plan, SAMPLES, SHAPES } from './shapes';
@@ -33,34 +34,33 @@ export class KeksClient extends BlattClient {
     if (this.dirty) this.push(); if (this.pause > 0) { this.pause -= dt; if (this.pause <= 0) { if (this.z.done) { this.k++; this.broken = 0; } if (this.k < this.plan.length) this.fresh(); } }
     this.folds(W, H, '#F9D9E2', '#F6CDD9', 78); const top = edges.t + 6, R = this.R = Math.min((H - top - edges.b - 14) / 2 / 1.24, W * 0.2), cx = this.cx = W / 2, cy = this.cy = top + (H - top - edges.b) / 2;
     // tin
-    g.fillStyle = 'rgba(80,40,50,.2)'; g.beginPath(); g.arc(cx, cy + 7, R * 1.24, 0, 6.2832); g.fill(); g.fillStyle = '#A6DAF7'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, R * 1.24, 0, 6.2832); g.fill(); g.stroke(); g.fillStyle = '#DDF1FB'; g.beginPath(); g.arc(cx, cy, R * 1.15, 0, 6.2832); g.fill();
+    g.fillStyle = 'rgba(80,40,50,.2)'; g.beginPath(); g.arc(cx, cy + 7, R * 1.24, 0, 6.2832); g.fill(); put(g, 'pa_teller', cx, cy, R * 2.59);
     if (this.k >= this.plan.length) { this.text('Alle Kekse!', cx, cy - 12, 34); this.plain('Schau den anderen zu', cx, cy + 24, 18); } else { const s = this.pause > 0 && z.broken ? Math.max(0, this.pause) : 1; g.save(); g.translate(cx, cy); g.scale(0.6 + 0.4 * s, 0.6 + 0.4 * s); g.globalAlpha = z.broken ? s : 1; this.cookie(g, R, z, me >= 0); g.restore(); g.globalAlpha = 1; }
     if (me >= 0 && this.pause <= 0 && this.k < this.plan.length) this.needle(g, cx + z.x * R, cy + z.y * R, R, z);
     this.others(g, W, H, top, R); if (me >= 0 && this.time < 7 && z.p < 12 && this.pause <= 0) this.label('Zieh irgendwo: Die Nadel folgt', cx, H - edges.b - 22);
   }
   private path(g: CanvasRenderingContext2D, k: number, R: number, a: number, b: number): void { const q = SHAPES[k].pts; g.beginPath(); for (let i = a; i <= b; i++) g.lineTo(q[i * 2] * R, q[i * 2 + 1] * R); }
   private cookie(g: CanvasRenderingContext2D, R: number, z: Ritzer, own: boolean): void {
-    const edge = (r: number) => { g.beginPath(); for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.2832, q = r * (1 + (i % 2 ? 0.018 : -0.012)); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); };
-    g.fillStyle = '#B87B42'; edge(R * 1.1); g.save(); g.translate(0, 5); g.fill(); g.restore(); g.fillStyle = '#E3B778'; g.strokeStyle = INK; g.lineWidth = 2.5; edge(R * 1.1); g.fill(); g.stroke(); const bake = g.createRadialGradient(0, 0, R * 0.7, 0, 0, R * 1.1); bake.addColorStop(0, 'rgba(184,115,51,0)'); bake.addColorStop(1, 'rgba(168,98,40,.6)'); g.fillStyle = bake; edge(R * 1.08); g.fill(); g.fillStyle = 'rgba(255,240,208,.5)'; g.beginPath(); g.moveTo(-R * 0.8, -R * 0.65); g.lineTo(R * 0.35, -R * 0.98); g.lineTo(-R * 0.9, R * 0.4); g.closePath(); g.fill();
+    put(g, 'pa_keks', 0, 0, R * 2.27);
     for (let i = 0; i < 26; i++) { const a = i * 2.4, r = R * 1.02 * Math.sqrt((i + 0.6) / 26); g.fillStyle = i % 3 ? '#D09A5B' : '#F6DDB2'; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, i % 3 ? 2.6 : 2, 0, 6.2832); g.fill(); }
-    if (this.out > 0) { this.out = Math.min(1, this.out + 0.05); const s = 1 + this.out * 0.12; this.path(g, z.shape, R, 0, SAMPLES); g.fillStyle = '#A86B35'; g.fill(); g.save(); g.translate(0, -this.out * 10); g.scale(s, s); this.path(g, z.shape, R, 0, SAMPLES); g.closePath(); g.fillStyle = '#F6D79F'; g.strokeStyle = INK; g.lineWidth = 3; g.fill(); g.stroke(); g.save(); g.clip(); // icing and sprinkles as a reward
+    if (this.out > 0) { this.out = Math.min(1, this.out + 0.05); const s = 1 + this.out * 0.12; this.path(g, z.shape, R, 0, SAMPLES); g.fillStyle = '#A86B35'; g.fill(); g.save(); g.translate(0, -this.out * 10); g.scale(s, s); this.path(g, z.shape, R, 0, SAMPLES); g.closePath(); g.fillStyle = '#F6D79F'; g.strokeStyle = LINE; g.lineWidth = 3; g.fill(); g.stroke(); g.save(); g.clip(); // icing and sprinkles as a reward
       const ice = ['#F9BDD0', '#CDEFD8', '#DDF1FB', '#E6DBF8', '#FFEFB0'][z.shape % 5]; g.scale(0.84, 0.84); this.path(g, z.shape, R, 0, SAMPLES); g.closePath(); g.fillStyle = ice; g.fill(); g.lineWidth = 1.5; g.stroke(); g.clip(); for (let i = 0; i < 46; i++) { const a = i * 2.4, r = R * Math.sqrt(i / 46); g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r); g.rotate(i * 1.7); g.fillStyle = ['#F2685A', '#B79BEA', '#FFB46E', '#4E92C9'][i % 4]; g.beginPath(); g.roundRect(-5, -2, 10, 4, 2); g.fill(); g.restore(); } g.restore(); g.restore(); return; }
     // allowed strip, line, scratched groove
     g.lineCap = g.lineJoin = 'round'; this.path(g, z.shape, R, 0, SAMPLES); if (own) { g.strokeStyle = 'rgba(255,249,238,.42)'; g.lineWidth = TOL[this.diff - 1] * R * 1.7; g.stroke(); } g.strokeStyle = '#8D5A2B'; g.lineWidth = 3; g.setLineDash([7, 8]); g.stroke(); g.setLineDash([]);
     if (own && z.p > 0) { this.path(g, z.shape, R, 0, z.p); g.strokeStyle = '#7A4A20'; g.lineWidth = 9; g.stroke(); g.strokeStyle = '#4E2E12'; g.lineWidth = 4; g.stroke(); }
-    const q = SHAPES[z.shape].pts; g.fillStyle = '#7FCF97'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(q[0] * R, q[1] * R, 8, 0, 6.2832); g.fill(); g.stroke();
+    const q = SHAPES[z.shape].pts; g.fillStyle = '#7FCF97'; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.arc(q[0] * R, q[1] * R, 8, 0, 6.2832); g.fill(); g.stroke();
     if (own && z.p < SAMPLES - 14) { const i = Math.min(SAMPLES - 1, z.p + 12), a = Math.atan2(q[i * 2 + 3] - q[i * 2 - 1], q[i * 2 + 2] - q[i * 2 - 2]); g.save(); g.translate(q[i * 2] * R, q[i * 2 + 1] * R); g.rotate(a); g.fillStyle = CREAM; g.beginPath(); g.moveTo(9, 0); g.lineTo(-6, -8); g.lineTo(-6, 8); g.closePath(); g.fill(); g.stroke(); g.restore(); }
     for (const c of this.cracks) for (const [col, w] of [['#F6DDB2', 6], [INK, 3]] as const) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let i = 0; i < c.length; i += 2) g.lineTo(c[i] * R, c[i + 1] * R); g.stroke(); }
   }
   private needle(g: CanvasRenderingContext2D, x: number, y: number, R: number, z: Ritzer): void {
     const h = z.heat; if (h > 0.02) { g.strokeStyle = 'rgba(43,33,28,.35)'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, 25, 0, 6.2832); g.stroke(); g.strokeStyle = h > 0.65 ? '#F2685A' : GOLD; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 25, -1.571, -1.571 + h * 6.2832); g.stroke(); if (h > 0.6) this.text('Langsam!', x, y - 44, 18, CREAM, '#B3372B'); }
-    const l = R * 0.72, d = this.hold ? 0 : 7; g.save(); g.translate(x + d, y - d); g.rotate(0.72); g.fillStyle = '#DCD7E4'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(-4, -l * 0.5); g.lineTo(4, -l * 0.5); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#F285A8'; g.beginPath(); g.roundRect(-8, -l, 16, l * 0.52, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(-4, -l + 6, 4, l * 0.36); g.restore();
+    const l = R * 0.72, d = this.hold ? 0 : 7; g.save(); g.translate(x + d, y - d); g.rotate(0.72); g.fillStyle = '#DCD7E4'; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(-4, -l * 0.5); g.lineTo(4, -l * 0.5); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#F285A8'; g.beginPath(); g.roundRect(-8, -l, 16, l * 0.52, 7); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(-4, -l + 6, 4, l * 0.36); g.restore();
   }
   /** What the others are doing: small cookies at both sides, live. */
   private others(g: CanvasRenderingContext2D, W: number, H: number, top: number, R: number): void {
     const L = this.ctx.players.map((_, i) => i).filter((i) => i !== this.me).sort((a, b) => (this.e[b * 5 + 4] ?? 0) - (this.e[a * 5 + 4] ?? 0)), room = W / 2 - R * 1.3 - edges.l, per = Math.ceil(L.length / 2), cols = per > 3 ? 2 : 1, rows = Math.ceil(per / cols), cw = Math.min(room / cols, 150), rh = Math.min(96, (H - top - edges.b - 6) / rows), r = Math.min(cw * 0.3, rh * 0.36);
     L.forEach((i, q) => { const side = q % 2, j = q >> 1, col = j % cols, row = Math.floor(j / cols), x = side ? W - edges.r - cw * (col + 0.5) - 4 : edges.l + cw * (col + 0.5) + 4, y = top + (H - top - edges.b) / 2 + (row - (rows - 1) / 2) * rh, k = this.e[i * 5] ?? 0, p = this.e[i * 5 + 1] ?? 0, c = this.e[i * 5 + 2] ?? 0; const s = this.plan[Math.min(k, this.plan.length - 1)];
-      g.save(); g.translate(x + r * 0.25, y); g.fillStyle = '#E3B778'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fill(); g.stroke(); if (k < this.plan.length) { this.path(g, s, r * 0.82, 0, SAMPLES); g.strokeStyle = '#B87B42'; g.lineWidth = 1.5; g.stroke(); if (p > 0) { this.path(g, s, r * 0.82, 0, Math.min(SAMPLES, p)); g.strokeStyle = '#4E2E12'; g.lineWidth = 4; g.stroke(); } } g.restore(); if (k >= this.plan.length) this.tick(x + r * 0.25, y, r * 0.5);
+      g.save(); g.translate(x + r * 0.25, y); g.fillStyle = '#E3B778'; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fill(); g.stroke(); if (k < this.plan.length) { this.path(g, s, r * 0.82, 0, SAMPLES); g.strokeStyle = '#B87B42'; g.lineWidth = 1.5; g.stroke(); if (p > 0) { this.path(g, s, r * 0.82, 0, Math.min(SAMPLES, p)); g.strokeStyle = '#4E2E12'; g.lineWidth = 4; g.stroke(); } } g.restore(); if (k >= this.plan.length) this.tick(x + r * 0.25, y, r * 0.5);
       for (let q = 0; q < c; q++) this.tick(x + r * 0.25 + (q - 0.5) * 12, y + r * 0.9, 5, false); this.face(i, x - r * 1.0, y - r * 0.55, r * 0.95); this.plain(`${k + 1 > this.plan.length ? this.plan.length : k + 1}/${this.plan.length}`, x - r * 1.05, y + r * 0.5, 16); });
   }
 }

@@ -6,6 +6,8 @@ import { drawFace } from '../../core/figure-canvas';
 import { edges } from '../../ui/device';
 import { DISPLAY, Floats, outlinedText, PARTY, Scraps } from './draw';
 
+/** Soft fold edge instead of a black outline: darkens whatever colour lies underneath. */
+export const LINE = 'rgba(96,58,70,.42)';
 export const INK = '#2B211C', CREAM = '#FFF9EE', INK2 = '#75595F', GOOD = '#7FCF97', BAD = '#F58E84', GOLD = '#F5C242';
 export type Lvl = 1 | 2 | 3;
 export interface BlattLogic {
@@ -84,8 +86,8 @@ export abstract class BlattClient implements ClientGame {
   protected plain(t: string, x: number, y: number, size: number, col = INK, max = 0, align: CanvasTextAlign = 'center'): void { const g = this.g; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; g.font = `400 ${size}px ${DISPLAY}`; if (max) { const w = g.measureText(t).width; if (w > max) g.font = `400 ${Math.max(12, (size * max) / w)}px ${DISPLAY}`; } g.fillText(t, x, y + size * 0.04); }
   /** A sheet with a dark contour, a folded corner and a cardboard edge below. */
   protected paper(x: number, y: number, w: number, h: number, bg = CREAM, r = 12, edge = 5, side = '#EBC993'): void {
-    const g = this.g; if (edge) { g.fillStyle = side; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x, y + edge, w, h, r); g.fill(); g.stroke(); }
-    g.fillStyle = bg; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * 0.62, y); g.lineTo(x, y + h * 0.9); g.closePath(); g.fill(); g.restore(); g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke();
+    const g = this.g; if (edge) { g.fillStyle = side; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x, y + edge, w, h, r); g.fill(); g.stroke(); }
+    g.fillStyle = bg; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * 0.62, y); g.lineTo(x, y + h * 0.9); g.closePath(); g.fill(); g.restore(); g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke();
   }
   protected label(text: string, x = this.cw() / 2, y = this.ch() - edges.b - 24, bg = CREAM, size = 17): void { const g = this.g; g.font = `400 ${size}px ${DISPLAY}`; const w = Math.min(this.cw() - 20, g.measureText(text).width + 32); this.paper(x - w / 2, y - size, w, size * 2, bg, 14, 0); this.plain(text, x, y, size, INK, w - 20); }
   // --- paper buttons: drawn every frame, the rectangles of the last frame are what the finger hits
@@ -95,8 +97,8 @@ export abstract class BlattClient implements ClientGame {
     this.paper(x, y + d, w, h, bg, 14, 6 - d, side); if (text) this.plain(text, x + w / 2, y + d + h / 2, size, INK, w - 18); g.globalAlpha = a;
   }
   protected clearButtons(): void { this.btns.length = 0; }
-  protected hitBtn(x: number, y: number): string { let best = '', bd = 14; for (const b of this.btns) { const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = b.id; } } if (best) { this.pressed = best; this.pressT = this.time; } return best; }
-  protected face(i: number, x: number, y: number, size: number, ring = ''): void { const p = this.ctx.players[i]; if (!p) return; const g = this.g; if (ring) { g.fillStyle = ring; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(x, y, size * 0.66, 0, 6.2832); g.fill(); g.stroke(); } drawFace(g, p, x, y, size); }
+  protected hitBtn(x: number, y: number): string { let best = '', bd = 14; for (const b of this.btns) { const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = b.id; } } if (best) { this.pressed = best; this.pressT = this.time; } if (best) { this.ctx.haptics(12); this.scraps.burst(x, y, this.reduced ? 0 : 6, PARTY, 150); } return best; }
+  protected face(i: number, x: number, y: number, size: number, ring = ''): void { const p = this.ctx.players[i]; if (!p) return; const g = this.g; if (ring) { g.fillStyle = ring; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.arc(x, y, size * 0.66, 0, 6.2832); g.fill(); g.stroke(); } drawFace(g, p, x, y, size); }
   protected tick(x: number, y: number, s: number, ok = true): void { const g = this.g; for (const [c, w] of [[INK, 7], [ok ? '#7FCF97' : '#F58E84', 4]] as const) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); if (ok) { g.moveTo(x - s, y); g.lineTo(x - s * 0.2, y + s * 0.7); g.lineTo(x + s, y - s * 0.8); } else { g.moveTo(x - s * 0.7, y - s * 0.7); g.lineTo(x + s * 0.7, y + s * 0.7); g.moveTo(x + s * 0.7, y - s * 0.7); g.lineTo(x - s * 0.7, y + s * 0.7); } g.stroke(); } }
   protected party(x: number, y: number): void { this.scraps.burst(x, y, this.reduced ? 8 : 40, PARTY, 300); }
   /** Checker of folded triangles as table or floor. */

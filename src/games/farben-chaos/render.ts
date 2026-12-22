@@ -18,7 +18,7 @@ const CSS = `
 .fc-cue.word{background:#fff;color:#1c1038}
 .fc-word{font-weight:900;font-size:min(22vw,22vh,120px);font-size:min(22vh,120px,27cqw);max-width:100%;line-height:1.2;letter-spacing:.02em;text-shadow:0 4px 0 rgba(0,0,0,.45)}
 .fc-mark{font-size:34px;line-height:1;height:34px;color:#fff;opacity:.95}
-.fc-pop{position:absolute;right:16px;top:10px;font-weight:900;font-size:22px;animation:fcpop .6s forwards;pointer-events:none}
+.fc-pop{position:absolute;right:42px;top:10px;font-weight:900;font-size:22px;animation:fcpop .6s forwards;pointer-events:none}
 @keyframes fcpop{to{transform:translateY(-22px);opacity:0}}
 .fc-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
 .fc-btn{border:4px solid rgba(0,0,0,.35);border-radius:22px;color:#14102a;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.4);touch-action:manipulation;padding:4px}

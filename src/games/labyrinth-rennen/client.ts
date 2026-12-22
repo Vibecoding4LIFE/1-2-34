@@ -1,6 +1,7 @@
 // Labyrinth client: the maze is fitted (and rotated 90° if that gives bigger cells) into the screen. One swipe
 // (or arrow key) = one cell, nothing runs by itself; quick swipes are remembered (QUEUE) and walked one after the other. Other players are small shaped dots.
 
+import { flag } from '../../ui/floors';
 import { paperContext } from '../../ui/paperize';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { mountControls, type Controls } from '../../input';
@@ -252,7 +253,7 @@ const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16
     const [gx, gy] = this.pos(m.goal), pulse = 1 + Math.sin(this.time * 5) * 0.08;
     g.fillStyle = 'rgba(245,194,66,.35)'; g.beginPath(); g.arc(gx, gy, 0.62 * pulse, 0, 7); g.fill();
     g.strokeStyle = '#F285A8'; g.lineWidth = 0.1; g.beginPath(); g.arc(gx, gy, 0.4 * pulse, 0, 7); g.stroke();
-    g.font = `${0.62}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; this.upright(g, gx, gy, () => g.fillText('🏁', 0, 0.04));
+    g.font = `${0.62}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; this.upright(g, gx, gy, () => { flag(g, 'ziel', -0.36, 0.42, 1.05, this.time); });
     // exits hint while standing still at a junction
     if (this.to < 0 && !this.finishedAt && !this.ctx.isSpectator) {
       const [cx, cy] = this.pos(this.cell); g.fillStyle = `rgba(43,33,28,${0.5 + 0.25 * Math.sin(this.time * 6)})`;

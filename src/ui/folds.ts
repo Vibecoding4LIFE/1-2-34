@@ -3,7 +3,7 @@
 import type { SfxName } from '../core/game-api';
 import { h } from './dom';
 
-export const FOLD_NAMES = ['bluete', 'ecken', 'schraeg', 'quadrate', 'treppe'] as const;
+export const FOLD_NAMES = ['bluete', 'ecken', 'schraeg', 'quadrate', 'treppe', 'faecher', 'lamellen', 'stern'] as const;
 export type FoldName = (typeof FOLD_NAMES)[number];
 export interface Fold { name: FoldName; sound: SfxName; shut(): number; open(): number }
 
@@ -80,8 +80,39 @@ const MAKE: Record<FoldName, Make> = {
       open: () => longest(el.map((e, i) => run(e, [{ transform: flat }, { transform: up }], 210, (N - 1 - i) * 48, 'ease-in-out'))),
     };
   },
+  // a paper fan spreads out from the lower left corner and closes on the other side
+  faecher(box, [a, b, c]) {
+    const N = 7, W = box.clientWidth, H = box.clientHeight, R = Math.hypot(W, H) * 1.08, s = 90 / N;
+    const pt = (deg: number): string => `${(Math.cos(deg * rad) * 100).toFixed(2)}% ${(100 - Math.sin(deg * rad) * 100).toFixed(2)}%`;
+    const el = Array.from({ length: N }, (_, i) => h('i', { style: `left:0;bottom:0;width:${R}px;height:${R}px;transform-origin:0 100%;clip-path:polygon(0 100%,${pt(i * s - 0.6)},${pt((i + 0.5) * s)},${pt((i + 1) * s + 0.6)});background:${[a, b, c][i % 3]}` })); box.append(...el);
+    return {
+      shut: () => longest(el.map((e, i) => run(e, [{ transform: `rotate(${(i + 1.4) * s}deg)` }, { transform: 'none' }], 250 + i * 26, 0, OUT))),
+      open: () => longest(el.map((e, i) => run(e, [{ transform: 'none' }, { transform: `rotate(${-(N - i + 0.4) * s}deg)` }], 230 + (N - i) * 26, 0, 'cubic-bezier(.5,0,.4,1)'))),
+    };
+  },
+  // folded strips with jagged ends come from above and below like fingers of two hands
+  lamellen(box, [a, b]) {
+    const N = 8, el = Array.from({ length: N }, (_, i) => h('i', { style: `left:${(i * 100) / N}%;width:${100 / N + 0.3}%;top:-12%;height:124%;background:${i % 2 ? b : a};clip-path:polygon(0 4%,50% 0,100% 4%,100% 96%,50% 100%,0 96%)` })); box.append(...el);
+    const far = (i: number): string => `translateY(${i % 2 ? 101 : -101}%)`, back = (i: number): string => `translateY(${i % 2 ? -101 : 101}%)`;
+    return {
+      shut: () => longest(el.map((e, i) => run(e, [{ transform: far(i) }, { transform: 'none' }], 270, Math.min(i, N - 1 - i) * 34, OUT))),
+      open: () => longest(el.map((e, i) => run(e, [{ transform: 'none' }, { transform: back(i) }], 290, Math.min(i, N - 1 - i) * 34, 'cubic-bezier(.5,0,.4,1)'))),
+    };
+  },
+  // a turning star grows, then a star shaped window opens onto the next screen
+  stern(box, [a, b, c], x, y) {
+    const W = box.clientWidth, H = box.clientHeight;
+    const ring = (r: number, turn: number, cx: number, cy: number): string => Array.from({ length: 11 }, (_, i) => { const w = (i * 36 + turn - 90) * rad, q = i % 2 ? r * 0.52 : r; return `${(cx + Math.cos(w) * q).toFixed(1)}px ${(cy + Math.sin(w) * q).toFixed(1)}px`; }).join(',');
+    const far = (cx: number, cy: number): number => Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) * 2.35;
+    const hole = (r: number, turn: number): string => `polygon(evenodd,0 0,${W}px 0,${W}px ${H}px,0 ${H}px,0 0,${ring(r, turn, W / 2, H / 2)},0 0)`;
+    const el = [c, b, a].map((bg) => h('i', { style: `inset:0;background:${bg}` })); box.append(...el);
+    return {
+      shut: () => longest(el.map((e, i) => run(e, [{ clipPath: `polygon(${ring(0, -90, x, y)})` }, { clipPath: `polygon(${ring(far(x, y), 0, x, y)})` }], 330, i * 60, 'cubic-bezier(.6,0,.4,1)'))),
+      open: () => longest(el.map((e, i) => run(e, [{ clipPath: hole(0, 0) }, { clipPath: hole(far(W / 2, H / 2), 90) }], 380, (2 - i) * 60, 'cubic-bezier(.6,0,.4,1)'))),
+    };
+  },
 };
-const SOUND: Record<FoldName, SfxName> = { bluete: 'paper', ecken: 'fold', schraeg: 'fold', quadrate: 'flip', treppe: 'unfold' };
+const SOUND: Record<FoldName, SfxName> = { bluete: 'paper', ecken: 'fold', schraeg: 'fold', quadrate: 'flip', treppe: 'unfold', faecher: 'flip', lamellen: 'paper', stern: 'unfold' };
 
 // one random order per visit, then round and round: a fold only comes back after all the others
 const order = [...FOLD_NAMES].map((n) => [Math.random(), n] as const).sort((a, b) => a[0] - b[0]).map(([, n]) => n);

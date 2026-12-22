@@ -1,7 +1,7 @@
 // Client base for the two team games: team-oriented view (own goal at the bottom on portrait / left on landscape),
 // score header, goal celebration. Subclasses draw the pitch and the entities.
 import { ArenaClient } from './client-base';
-import { put } from '../../ui/floors';
+import { put, flag } from '../../ui/floors';
 import { DISPLAY, PARTY, Scraps, outlinedText, teamBadge } from './draw';
 import { PAUSE, rinkFor, TEAM_COLORS, TEAM_NAMES, type RinkSpec } from './team-match';
 
@@ -71,6 +71,8 @@ export abstract class TeamArenaClient extends ArenaClient {
   protected drawGoalSigns(): void {
     const r = this.rink;
     for (let t = 0; t < 2; t++) { const x = (t === 0 ? -1 : 1) * (r.L + r.pocket * 0.5), y = r.goalW / 2 + 2.6; teamBadge(this.g, this.px(x, -y), this.py(x, -y), Math.max(6, this.vs * 0.95), t, TEAM_COLORS[t]); }
+    // a flag in the team colour behind each goal; it flutters harder right after a goal
+    for (let t = 0; t < 2; t++) { const x = (t === 0 ? -1 : 1) * (r.L + r.pocket * 0.5), y = r.goalW / 2 + 1.4; flag(this.g, t === 0 ? 'blau' : 'rot', this.px(x, y) - this.vs, this.py(x, y) + this.vs * 3.4, this.vs * 3.4, this.reduced ? 0 : this.time * (this.banner > 0 && t === this.lastTeam ? 2 : 1)); }
   }
 
   /** Goal banner, paper scraps and the last seconds. The score itself is in the HUD strip. */
@@ -79,6 +81,7 @@ export abstract class TeamArenaClient extends ArenaClient {
     if (this.party) {
       this.party = false;
       const x = (this.lastTeam === 0 ? 1 : -1) * this.rink.L;
+      this.scraps.bang(this.px(x, 0), this.py(x, 0), Math.min(this.cw(), this.ch()) * 0.55);
       if (!this.reduced) this.scraps.burst(this.px(x, 0), this.py(x, 0), 60, PARTY, 300, 120);
     }
     this.scraps.draw(g, dt);

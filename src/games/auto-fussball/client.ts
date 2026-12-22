@@ -1,6 +1,6 @@
 // Autofußball client: team-oriented pitch, interpolated cars (with heading) and ball, light prediction of the own car.
 import type { ControlLayout } from '../../core/game-api';
-import { floor, preload, put } from '../../ui/floors';
+import { floor, preload, put, flag } from '../../ui/floors';
 import { dq, dqAngle, POS_Q, VEL_Q } from '../_arena/codec';
 import { cooldownRing, shadow, teamBadge } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
@@ -26,7 +26,7 @@ export class FussballClient extends TeamArenaClient {
     const n = this.ctx.players.length;
     this.setupTeams(assignTeams(this.ctx.players, !!this.ctx.settings?.teamMode), 'football');
     this.boosting = new Array(n).fill(0);
-    preload('auto_4', 'auto_rot', 'ball', 'tor_blau', 'tor_rot', 'eckfahne', 'flamme_s');
+    preload('auto_4', 'auto_rot', 'ball', 'tor_blau', 'tor_rot', 'flamme_s');
     const b = new InterpBuffer(n + 1, STRIDE);
     b.angle = [4];
     return b;
@@ -96,7 +96,7 @@ export class FussballClient extends TeamArenaClient {
     this.drawGoals();
     this.endWorld();
     this.drawGoalSigns();
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const x = sx * (L - c * 0.42), y = sy * (Hh - c * 0.42); put(g, 'eckfahne', this.px(x, y), this.py(x, y) - s * 1.1, s * 2.2); }
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const x = sx * (L - c * 0.42), y = sy * (Hh - c * 0.42); flag(g, sx < 0 ? 'blau' : 'rot', this.px(x, y), this.py(x, y) + s * 0.3, s * 2.3, this.reduced ? 0 : this.time + sx + sy * 0.3); }
 
     // ball (under the cars' heads, above the floor)
     const bo = n * STRIDE, bx = this.px(f[bo], f[bo + 1]), by = this.py(f[bo], f[bo + 1]), br = R_BALL * s;

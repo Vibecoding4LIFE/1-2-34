@@ -25,7 +25,7 @@ export class Street {
     const r = this.rng, far = Math.min(1, this.lanes.length / 70), d = [0.72, 0.95, 1.2][this.diff - 1] * [0.88, 1, 1.14][this.speed - 1] * (1 + far * 0.35), q = r.next(), dir = () => (r.next() < 0.5 ? -1 : 1);
     if (q < 0.6) {
       const c = 1 + r.int(0, this.diff === 1 ? 1 : 2) + (far > 0.5 ? 1 : 0); let s = dir();
-      for (let i = 0; i < c; i++) { const kind = r.int(0, 4), len = LEN[kind], v = VEL[kind] * d * (0.9 + r.next() * 0.25), gap = len + Math.max(3.2, v * [1.9, 1.6, 1.35][this.diff - 1]) + r.next() * 2, m = Math.max(2, Math.round((ROWS + 2 * PAD) / gap)), [item, row] = this.item(true); this.lanes.push({ t: ROAD, v: v * s, kind, len, gap, off: r.next() * 20, loop: Math.max(m * gap, ROWS + 2 * PAD), block: 0, item, row }); s = r.next() < 0.7 ? -s : s; }
+      for (let i = 0; i < c; i++) { const kind = r.int(0, 4), len = LEN[kind], v = VEL[kind] * d * (0.9 + r.next() * 0.25), gap = len + Math.max(3.2, v * [1.9, 1.6, 1.35][this.diff - 1]) + r.next() * 2, m = Math.max(2, Math.floor((ROWS + 2 * PAD) / gap)), loop = Math.max(m * gap, ROWS + 2 * PAD), [item, row] = this.item(true); this.lanes.push({ t: ROAD, v: v * s, kind, len, gap: loop / m, off: r.next() * 20, loop, block: 0, item, row }); s = r.next() < 0.7 ? -s : s; }
     } else if (q < 0.85) {
       const c = 1 + r.int(0, this.diff - 1); let s = dir();
       for (let i = 0; i < c; i++) { const len = 2.6 + r.int(0, 2) * 0.5, v = (0.9 + r.next() * 0.6) * d, gap = len + 1.5 + r.next() * (0.5 + 0.4 * this.diff), m = Math.max(2, Math.ceil((ROWS + 2 * PAD) / gap)); this.lanes.push({ t: RIVER, v: v * s, kind: 0, len, gap, off: r.next() * 20, loop: m * gap, block: 0, item: 0, row: 0 }); s = -s; }

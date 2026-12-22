@@ -2,7 +2,7 @@
 import { edges } from '../../ui/device';
 import type { ControlLayout } from '../../core/game-api';
 import { drawIcon } from '../../ui/icons';
-import { floor, put } from '../../ui/floors';
+import { floor, put, strip } from '../../ui/floors';
 import { OVERLAY } from '../../core/ranking';
 import { ArenaClient } from '../_arena/client-base';
 import { dq, POS_Q, VEL_Q } from '../_arena/codec';
@@ -147,7 +147,7 @@ export class MuenzenClient extends ArenaClient {
         if (fl & F_DASH) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * 0.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - this.svx(f[o + 2], f[o + 3]) * 0.07, y - this.svy(f[o + 2], f[o + 3]) * 0.07); g.stroke(); }
         avatar(g, x, y, r, p.color, i % 4, p, i === this.myIdx, this.time, fl & F_IMMUNE ? 0.5 + 0.3 * Math.sin(this.time * 20) : 1);
         if (fl & F_IMMUNE) { g.setLineDash([4, 4]); g.strokeStyle = '#A6DAF7'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 1.2, 0, 6.2832); g.stroke(); g.setLineDash([]); }
-        if (fl & F_CROWN) { const cy = y - r * 1.05 + (this.reduced ? 0 : Math.sin(this.time * 5) * 2); g.strokeStyle = 'rgba(245,194,66,.8)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r * 1.35, 0, 6.2832); g.stroke(); drawIcon(g, '👑', x, cy, r * 1.35); }
+        if (fl & F_CROWN) { const cy = y - r * 1.05 + (this.reduced ? 0 : Math.sin(this.time * 5) * 2); g.strokeStyle = 'rgba(245,194,66,.8)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r * 1.35, 0, 6.2832); g.stroke(); if (!put(g, 'pa_krone', x, cy, r * 1.35)) drawIcon(g, '👑', x, cy, r * 1.35); }
         // coin count badge
         const cnt = f[o + 4];
         if (cnt > 0) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, String(cnt), x, y - r * (fl & F_CROWN ? 2.15 : 1.55), Math.max(11, Math.min(18, r * 0.95)), '#FFD95E'); }
@@ -162,13 +162,13 @@ export class MuenzenClient extends ArenaClient {
 
   private drawCoin(x: number, y: number, r: number, type: number): void {
     const g = this.g;
-    if (type === COIN_CROWN) { g.fillStyle = 'rgba(255,217,94,.35)'; g.beginPath(); g.arc(x, y, r * 1.6, 0, 6.2832); g.fill(); drawIcon(g, '👑', x, y, r * 2.6); return; }
+    if (type === COIN_CROWN) { g.fillStyle = 'rgba(255,217,94,.35)'; g.beginPath(); g.arc(x, y, r * 1.6, 0, 6.2832); g.fill(); if (!put(g, 'pa_krone', x, y, r * 2.5)) drawIcon(g, '👑', x, y, r * 2.6); return; }
     if (type === COIN_MAGNET) {
       g.fillStyle = 'rgba(255,90,120,.3)'; g.beginPath(); g.arc(x, y, r * 1.5, 0, 6.2832); g.fill();
       g.font = `${Math.round(r * 2.2)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('🧲', x, y);
       return;
     }
-    if (put(g, 'obj_03_muenze', x, y, r * 2.15)) { if (type === COIN_BIG) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '5', x, y, Math.max(12, r * 1.15), '#2B211C', '#FFF9EE'); } return; }
+    if (type === COIN_BIG ? put(g, 'obj_03_muenze', x, y, r * 2.15) : strip(g, 'pa_muenze', 8, this.reduced ? 0 : this.time * 9 + x * 0.05, x, y, r * 2.4)) { if (type === COIN_BIG) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '5', x, y, Math.max(12, r * 1.15), '#2B211C', '#FFF9EE'); } return; }
     g.fillStyle = type === COIN_BIG ? '#FFD95E' : '#FFD95E'; g.strokeStyle = '#7a4b00'; g.lineWidth = Math.max(2, r * 0.22);
     g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = Math.max(1.5, r * 0.14); g.beginPath(); g.arc(x, y, r * 0.62, 0, 6.2832); g.stroke();

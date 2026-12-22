@@ -6,7 +6,7 @@ import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
 import { drawFigure } from '../../core/figure-canvas';
-import { sprite, put, stand } from '../../ui/floors';
+import { sprite, put, stand, flag, strip } from '../../ui/floors';
 import {
   A_MAX, A_MIN, HW, P_MAX, P_MIN, RH, ROWS, VMAX, groundTime, shellAt, towerX, windFor, wrap, ringLength, type DuelSnapshot,
 } from './logic';
@@ -136,6 +136,7 @@ export class DuelClient implements ClientGame {
     if (sn.ph >= 1) this.windSeen = sn.w;
   }
 
+  private bangs: { x: number; y: number; t: number; s: number }[] = [];
   private burst(x: number, y: number, n: number, col: string, spd = 90): void {
     const k = this.low ? Math.ceil(n / 3) : n;
     for (let i = 0; i < k; i++) { const a = Math.random() * 6.28, v = spd * (0.3 + Math.random()); this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 30, life: 0, max: 0.5 + Math.random() * 0.5, c: col, r: 1.5 + Math.random() * 2.5 }); }
@@ -155,6 +156,7 @@ export class DuelClient implements ClientGame {
       const hit = sh[4];
       const ix = pos.x, iy = Math.max(0, pos.y);
       this.burst(ix, iy, hit >= 0 ? 16 : 9, hit >= 0 ? '#FFB46E' : '#a0764a');
+      this.bangs.push({ x: ix, y: iy, t: 0, s: hit >= 0 ? 120 : 64 });
       if (hit >= 0) {
         this.dispHp[hit] = Math.max(0, this.dispHp[hit] - 1);
         this.pops.push({ x: ix, y: iy + 30, t: 0, text: '−1' });
@@ -244,6 +246,7 @@ export class DuelClient implements ClientGame {
       });
     }
     // particles + popups
+    this.bangs = this.bangs.filter((q) => q.t < 0.46); for (const q of this.bangs) { strip(g, 'pa_knall', 7, q.t * 15, sx(q.x), sy(q.y), q.s); q.t += dt; }
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i]; p.life += dt; if (p.life > p.max) { this.parts.splice(i, 1); continue; }
       p.vy -= 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -281,6 +284,7 @@ export class DuelClient implements ClientGame {
       const rad = (ang * Math.PI) / 180, bl = Math.max(11, 24 * s);
       put(g, 'rohr', x + Math.cos(rad) * bl * 0.4, top - 4 * s - Math.sin(rad) * bl * 0.4, bl * 1.9, 0, -rad + 0.09, pl.color);
       g.fillStyle = '#75595F'; g.beginPath(); g.arc(x, top + 1, Math.max(6, 10 * s), Math.PI, 0); g.fill();
+      flag(g, i & 1 ? 'gelb' : i & 2 ? 'blau' : 'rot', x + w * 0.42, top + 4, Math.max(20, w * 0.8), this.rm ? 0 : time * (0.7 + Math.abs(sn.w) * 0.02) + i);
       // avatar + marks
       const ar = Math.max(11, 15 * s * 1.1), ay = top - bl - ar - 6;
       drawFigure(g, pl, x, ay, ar * 0.95);
@@ -356,6 +360,7 @@ export class DuelClient implements ClientGame {
     const wb = sprite('kan_05_windband');
     if (wb) g.drawImage(wb, x - 30, y - 15, 164, 32); else { g.fillStyle = '#FBE2BEcc'; g.beginPath(); g.roundRect(x - 30, y - 14, 164, 30, 10); g.fill(); }
     g.fillStyle = '#2B211C'; g.font = `900 16px ${FONT}`; g.textAlign = 'left'; g.fillText(sn.r ? `R${sn.r} Wind` : 'Wind', x - 22, y + 6);
+    { g.save(); g.translate(x + (w >= 0 ? 144 : 192), y + 20); g.scale(w >= 0 ? 1 : -1, 1); flag(g, 'windsack', 0, 0, 46, this.rm ? 0 : time * (0.4 + Math.abs(w) * 0.05)); g.restore(); }
     const dir = w >= 0 ? 1 : -1, L = Math.min(30, 6 + Math.abs(w) * 0.7);
     const sway = this.rm ? 0 : Math.sin(time * 4) * 1.5;
     g.strokeStyle = '#2B211C'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 82 - dir * L / 2, y + sway * 0); g.lineTo(x + 82 + dir * L / 2, y); g.stroke();

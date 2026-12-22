@@ -8,7 +8,7 @@ import { mountControls, type Controls } from '../../input';
 import { layout } from './controls';
 import { arenaSize, baseSpeed, BOOST, decode, NODE, START_LEN, steer, wrap, type WormView } from './logic';
 import { drawFigure } from '../../core/figure-canvas';
-import { preload, put } from '../../ui/floors';
+import { preload, put, strip } from '../../ui/floors';
 import { DISPLAY } from '../_arena/draw';
 
 interface CS {
@@ -161,11 +161,12 @@ export class SchleimClient implements ClientGame {
     const me = this.sn[this.myIdx]; if (me) this.splat(me.px, me.py, POWERS[k].col, this.reduced ? 5 : 18);
   }
 
+  private bangs: { x: number; y: number; t: number }[] = [];
   private lastScore = 0;
 
   private onDeath(i: number, c: CS): void {
     const col = this.ctx.players[i]?.color ?? '#A8E6BC';
-    this.splat(c.px, c.py, col, this.reduced ? 6 : 26);
+    this.splat(c.px, c.py, col, this.reduced ? 6 : 26); this.bangs.push({ x: c.px, y: c.py, t: 0 });
     if (i === this.myIdx) { this.ctx.audio.sfx('explode', { volume: 0.8 }); this.ctx.haptics([60, 30, 120]); this.shake = this.reduced ? 0 : 0.4; this.floatAt(c.px, c.py - 1, '-5', '#F58E84'); }
     else if (this.visible(c.px, c.py)) this.ctx.audio.sfx('pop', { volume: 0.2, pitch: 0.8 });
   }
@@ -225,10 +226,7 @@ export class SchleimClient implements ClientGame {
       if (!this.visible(cx, cy)) continue;
       const x = (cx + 0.5) * cp, y = (cy + 0.5) * cp, r = cp * (0.52 + (this.reduced ? 0 : 0.04 * Math.sin(this.time * 5 + p)));
       g.fillStyle = 'rgba(117,89,95,.16)'; g.beginPath(); g.ellipse(x, y + r * 1.05, r * 0.8, r * 0.28, 0, 0, 7); g.fill();
-      g.strokeStyle = '#75595F'; g.lineWidth = Math.max(2.5, r * 0.3); g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * 0.8, y); g.lineTo(x, y + r); g.lineTo(x + r * 0.8, y); g.closePath(); g.stroke();
-      g.fillStyle = '#FFD95E'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * 0.8, y); g.lineTo(x, y + r); g.closePath(); g.fill();
-      g.fillStyle = '#F5C242'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.8, y); g.lineTo(x, y + r); g.closePath(); g.fill();
-      g.fillStyle = '#FFF9EE'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x - r * 0.8, y); g.lineTo(x, y - r * 0.15); g.closePath(); g.fill();
+      strip(g, 'pa_stern', 8, this.reduced ? 0 : this.time * 8 + p, x, y, r * 2.5);
     }
     // power-ups: a coloured paper badge with an icon
     for (let q = 0; q + 1 < this.items.length; q += 2) {
@@ -247,6 +245,7 @@ export class SchleimClient implements ClientGame {
     for (const i of order) if (this.sn[i].alive) this.drawBody(i, cp);
     for (const i of order) if (this.sn[i].alive) this.drawHead(i, cp);
 
+    this.bangs = this.bangs.filter((q) => q.t < 0.46); for (const q of this.bangs) { strip(g, 'pa_knall', 7, q.t * 15, (q.x + 0.5) * cp, (q.y + 0.5) * cp, cp * 7); q.t += dt; }
     // particles + floats (world space)
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i]; p.life -= dt;

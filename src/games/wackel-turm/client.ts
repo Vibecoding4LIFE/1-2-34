@@ -3,7 +3,7 @@
 
 import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
-import { floor, put, stand } from '../../ui/floors';
+import { floor, put, stand, flag } from '../../ui/floors';
 import { OVERLAY } from '../../core/ranking';
 import { fitText } from '../../core/text-fit';
 import { FONT, Floats, avatar, outlinedText } from '../_arena/draw';
@@ -216,7 +216,9 @@ export class TowerClient implements ClientGame {
       const fall = Math.max(0, 1 - (this.time - b.landT) / 0.14);
       const top = this.screenY((i + 1) * BLOCK_H) - fall * bh * 3;
       const off = n > 4 ? Math.sin(this.time * 2.2 + i * 0.12) * sway * Math.pow(i / n, 2) * s * 0.35 : 0;
-      this.drawBlock(g, this.worldX(b.cx) + off, top, b.w * s, bh, b.type);
+      const sq = fall > 0 || this.reduced ? 0 : Math.max(0, 1 - (this.time - b.landT - 0.14) / 0.16) * 0.16; // lands, squashes, stands
+      this.drawBlock(g, this.worldX(b.cx) + off, top + bh * sq, b.w * s * (1 + sq * 0.5), bh * (1 - sq), b.type);
+      if (i === n - 1 && n > 2 && fall === 0) flag(g, 'gelb', this.worldX(b.cx) + off - b.w * s * 0.3, top + 3, Math.max(22, bh * 1.3), this.reduced ? 0 : this.time);
     }
   }
 

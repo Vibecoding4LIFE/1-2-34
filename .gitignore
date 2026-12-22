@@ -3,3 +3,4 @@ dist
 test-results
 *.log
 dist-offline
+__pycache__/

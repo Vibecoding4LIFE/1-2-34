@@ -1,6 +1,7 @@
 // Rhythmusparty client (canvas). Lanes use colour + shape + key label. The backing track is generated with WebAudio in a
 // game-local AudioContext, scheduled against the shared clock (ctx.now()); the stage's own background music is switched off
 // while the song plays. Each hit plays the melody note of that chart note, so only hit notes make the tune audible.
+import { gem } from '../_arena/draw';
 import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { getSettings, onSettings } from '../../core/app-settings';
@@ -223,7 +224,7 @@ export class RhythmClient implements ClientGame {
     for (let l = 0; l < L; l++) {
       const cx = x0 + l * lw + lw / 2, r = Math.min(lw * 0.36, 44, H * 0.12) * (1 + this.laneFlash[l] * 0.18);
       g.fillStyle = this.laneFlash[l] > 0.1 ? COL[l] : '#FFF9EE'; g.strokeStyle = COL[l]; g.lineWidth = 4;
-      g.beginPath(); g.arc(cx, hitY, r, 0, 6.2832); g.fill(); g.stroke();
+      gem(g, cx, hitY + 4, r + 5, 'rgba(120,70,60,.28)'); gem(g, cx, hitY, r + 4, COL[l]); gem(g, cx, hitY + this.laneFlash[l] * 2, r * 0.8, this.laneFlash[l] > 0.1 ? COL[l] : '#FFF9EE'); if (this.laneFlash[l] > 0.02) { g.globalAlpha = this.laneFlash[l]; g.strokeStyle = COL[l]; g.lineWidth = 5; g.beginPath(); g.arc(cx, hitY, r + 8 + (1 - this.laneFlash[l]) * 34, 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
       g.fillStyle = this.laneFlash[l] > 0.1 ? '#2B211C' : '#75595F'; g.font = `900 ${Math.round(r * 0.9)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SHAPE[l], cx, hitY + 1);
       g.fillStyle = '#ffffffcc'; g.font = `800 14px ${FONT}`; g.fillText(this.keys[l] === ' ' ? '␣' : this.keys[l].toUpperCase(), cx, hitY + r + 16); g.textBaseline = 'alphabetic';
     }
@@ -239,7 +240,7 @@ export class RhythmClient implements ClientGame {
         const y = hitY - (dtn / fall) * span, cx = x0 + l * lw + lw / 2, r = Math.min(lw * 0.34, 36, H * 0.08);
         if (y < -r) continue;
         g.globalAlpha = this.res[i] < 0 ? 0.3 : 1;
-        g.fillStyle = COL[l]; g.strokeStyle = '#FFF9EE'; g.lineWidth = 5; g.beginPath(); g.arc(cx, y, r, 0, 6.2832); g.fill(); g.stroke();
+        g.fillStyle = COL[l]; g.strokeStyle = '#FFF9EE'; g.lineWidth = 5; gem(g, cx, y + 3, r + 4, 'rgba(120,70,60,.25)'); gem(g, cx, y, r + 3, '#FFF9EE'); gem(g, cx, y, r, COL[l]);
         g.fillStyle = '#0b0320'; g.font = `900 ${Math.round(r * 1.05)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SHAPE[l], cx, y + 1); g.textBaseline = 'alphabetic';
         g.globalAlpha = 1;
       }

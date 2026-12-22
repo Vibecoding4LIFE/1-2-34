@@ -18,6 +18,16 @@ export function sceneIdx(key: string): number {
   const bright = [1, 3, 4, 6, 7, 8, 9, 10]; // Nacht-Szenen (2, 5) sind zu dunkel für Spieltext
   return bright[h % bright.length];
 }
+/** What moves in front of each picture: k crane, f butterfly, b balloon, w pinwheel, l leaf, s snow, m fish, t twinkling star. */
+const LIFE: Record<number, string> = { 1: 'kbwff', 2: 'ttttk', 3: 'fft', 4: 'kkf', 5: 'tttt', 6: 'llllk', 7: 'sssssss', 8: 'mmmm', 9: 'wfb', 10: 'bttf', 11: 'kkb', 12: 'ssssss', 13: 'kfwb', 14: 'kbf', 15: 'ttk', 16: 'fffl', 17: 'tttt', 18: 'ffl', 19: 'kfw' };
+/** Rooms and water: no clouds here. */
+const INDOOR = new Set([3, 8, 9, 10, 17, 18, 19]);
+const KIND: Record<string, string> = { k: 'kranich', f: 'falter', b: 'ballon', w: 'windrad', l: 'blatt', s: 'flocke', m: 'fisch', t: 'stern' };
+function life(n: number): HTMLElement {
+  const box = document.createElement('div'); box.className = 'leben';
+  [...(LIFE[n] ?? '')].forEach((c, i) => { const e = document.createElement('i'), p = document.createElement('b'); e.className = `lb ${KIND[c]}`; e.style.cssText = `--i:${i};--x:${(i * 37 + n * 11) % 92}%;--y:${8 + ((i * 23 + n * 7) % 44)}%;--d:${(i * 2.7 + (n % 3)).toFixed(1)}s`; e.append(p); box.append(e); });
+  return box;
+}
 function ensure(): HTMLElement {
   if (layer) return layer;
   const app = document.getElementById('app')!;
@@ -38,6 +48,7 @@ export function setScene(n: number): void {
   if (n === cur) return;
   cur = n;
   l.querySelectorAll('.os').forEach((e, i) => e.classList.toggle('on', i + 1 === n));
+  l.classList.toggle('innen', INDOOR.has(n)); l.querySelector('.leben')?.remove(); l.append(life(n));
 }
 /** Fixed scenes per screen kind (1 meadow, 10 candyland, 2 starry camp, 7 winter, 3 bakery). */
 const BY_CLASS: [string, number][] = [['.start, .lobby, .page', 1], ['.results', 10], ['.final', 10], ['.countdown', 3]];

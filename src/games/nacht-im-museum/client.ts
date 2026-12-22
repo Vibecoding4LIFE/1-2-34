@@ -1,8 +1,9 @@
 // Nacht im Museum client: camera follows you through the dark museum; the torch is a real light cone cut out of the dark.
+import { LINE } from '../_arena/blatt';
 import type { ControlLayout } from '../../core/game-api';
 import { drawContoured } from '../../core/contour';
 import { edges } from '../../ui/device';
-import { put, sprite } from '../../ui/floors';
+import { put, sprite, strip } from '../../ui/floors';
 import { outlinedText } from '../_arena/draw';
 import { LAUF_STRIDE, MAXV, type LaufSnap } from '../_arena/lauf';
 import { CREAM, INK, LaufClient } from '../_arena/lauf-client';
@@ -50,11 +51,11 @@ export class MuseumClient extends LaufClient {
     const gx = gu >= 0 ? f[gu * S] : 0, gy = gu >= 0 ? f[gu * S + 1] : 0, light = this.phase !== PLAY;
     for (let i = 0; i < n; i++) { const x = f[i * S], y = f[i * S + 1]; this.seen[i] = light || i === gu || i === me || me < 0 || !!this.jail[i] || (this.isGuard ? lit(gx, gy, this.ang, x, y, this.ctx.difficulty) || Math.hypot(x - gx, y - gy) < 3 : lit(gx, gy, this.ang, x, y, this.ctx.difficulty) || Math.hypot(x - f[foc * S], y - f[foc * S + 1]) < 11); }
     this.beginShake(dt); this.rooms(g, s, W, H);
-    this.gold.forEach((c, i) => { if (this.taken & (1 << i)) return; const x = this.px(c.x, c.y), y = this.py(c.x, c.y) + (this.reduced ? 0 : Math.sin(this.time * 3 + i) * 2.5); g.fillStyle = 'rgba(255,217,94,.28)'; g.beginPath(); g.arc(x, y, s * 1.5, 0, 6.2832); g.fill(); put(g, c.k ? 'obj_10_krone' : 'obj_03_muenze', x, y, s * (c.k ? 2.6 : 1.9)); });
+    this.gold.forEach((c, i) => { if (this.taken & (1 << i)) return; const x = this.px(c.x, c.y), y = this.py(c.x, c.y) + (this.reduced ? 0 : Math.sin(this.time * 3 + i) * 2.5); g.fillStyle = 'rgba(255,217,94,.28)'; g.beginPath(); g.arc(x, y, s * 1.5, 0, 6.2832); g.fill(); if (c.k) put(g, 'pa_krone', x, y, s * 2.7); else strip(g, 'pa_muenze', 8, this.reduced ? 0 : this.time * 8 + i * 3, x, y, s * 2.1); });
     for (const t of this.things) this.exhibit(g, t.k, this.px(t.x, t.y), this.py(t.x, t.y), BODY * s * 2.05);
     this.people(dt, f, false); this.cage(g, s);
     if (!light) this.night(g, W, H, s, gx, gy, me >= 0 ? f[me * S] : gx, me >= 0 ? f[me * S + 1] : gy);
-    if (gu >= 0 && (this.isGuard || !light)) { const x = this.px(gx, gy) + Math.cos(this.ang) * s * 1.6, y = this.py(gx, gy) + Math.sin(this.ang) * s * 1.1 - s; g.save(); g.translate(x, y); g.rotate(this.ang); g.fillStyle = '#75595F'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(-9, -4); g.lineTo(5, -4); g.lineTo(11, -8); g.lineTo(11, 8); g.lineTo(5, 4); g.lineTo(-9, 4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#FFD95E'; g.fillRect(10, -7, 4, 14); g.restore(); }
+    if (gu >= 0 && (this.isGuard || !light)) { const x = this.px(gx, gy) + Math.cos(this.ang) * s * 1.6, y = this.py(gx, gy) + Math.sin(this.ang) * s * 1.1 - s; g.save(); g.translate(x, y); g.rotate(this.ang); g.fillStyle = '#75595F'; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.moveTo(-9, -4); g.lineTo(5, -4); g.lineTo(11, -8); g.lineTo(11, 8); g.lineTo(5, 4); g.lineTo(-9, 4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#FFD95E'; g.fillRect(10, -7, 4, 14); g.restore(); }
     g.restore();
     if (gu >= 0 && gu !== me && !light) this.arrow(g, W, H, gx, gy);
     this.info(g, dt, W, H); this.drawNote(dt);
@@ -64,11 +65,11 @@ export class MuseumClient extends LaufClient {
     for (let y = 0; y < 10; y++) for (let x = 0; x < 17; x++) { const px = x0 + x * z, py = y0 + y * z; if (px > W || py > H || px < -z || py < -z) continue; const w = Math.min(z, this.px(HX, 0) - px); g.fillStyle = (x + y) & 1 ? '#E9CFA6' : '#F3DFBD'; g.fillRect(px, py, w + 0.6, z + 0.6); g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(px, py); g.lineTo(px + w, py); g.lineTo(px, py + z); g.closePath(); g.fill(); }
     const rug = (x: number, y: number, w: number, h: number, c: string, d: string) => { g.fillStyle = d; g.beginPath(); g.roundRect(this.px(x - w, 0), this.py(0, y - h), 2 * w * s, 2 * h * s, 8); g.fill(); g.fillStyle = c; g.beginPath(); g.roundRect(this.px(x - w, 0) + 6, this.py(0, y - h) + 6, 2 * w * s - 12, 2 * h * s - 12, 6); g.fill(); };
     rug(0, 0, 9, 7, '#F2A9BF', '#C95E82'); rug(-22.5, -10, 7, 5.5, '#B9DFF5', '#4E92C9'); rug(22.5, -10, 7, 5.5, '#C9ECD5', '#5FB57C'); rug(-22.5, 10, 7, 5.5, '#D7C6F2', '#8A6CC4'); rug(22.5, 10, 7, 5.5, '#FFE9A6', '#D9AE2E');
-    const bar = (a: number, b: number, c: number, d: number) => { const t = 0.55 * s, x = this.px(Math.min(a, c), 0) - t, y = this.py(0, Math.min(b, d)) - t, w = Math.abs(c - a) * s + 2 * t, h = Math.abs(d - b) * s + 2 * t; g.fillStyle = '#8D5F45'; g.fillRect(x, y + 5, w, h); g.fillStyle = '#C48B64'; g.fillRect(x, y, w, h); g.fillStyle = '#DDAA82'; g.fillRect(x, y, w, Math.min(h, t * 0.8)); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(x, y, w, h); };
+    const bar = (a: number, b: number, c: number, d: number) => { const t = 0.55 * s, x = this.px(Math.min(a, c), 0) - t, y = this.py(0, Math.min(b, d)) - t, w = Math.abs(c - a) * s + 2 * t, h = Math.abs(d - b) * s + 2 * t; g.fillStyle = '#8D5F45'; g.fillRect(x, y + 5, w, h); g.fillStyle = '#C48B64'; g.fillRect(x, y, w, h); g.fillStyle = '#DDAA82'; g.fillRect(x, y, w, Math.min(h, t * 0.8)); g.strokeStyle = LINE; g.lineWidth = 2; g.strokeRect(x, y, w, h); };
     bar(-HX, -HY - 0.5, HX, -HY - 0.5); bar(-HX - 0.5, -HY, -HX - 0.5, HY); bar(HX + 0.5, -HY, HX + 0.5, HY); bar(-HX, HY + 0.5, HX, HY + 0.5); for (const q of WALLS) bar(q[0], q[1], q[2], q[3]);
   }
   private cage(g: CanvasRenderingContext2D, s: number): void {
-    const x = this.px(0, 0), y = this.py(0, 0), r = CAGE * s, full = this.jail.some(Boolean); g.strokeStyle = INK; g.lineJoin = 'round'; g.fillStyle = 'rgba(117,89,95,.16)'; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    const x = this.px(0, 0), y = this.py(0, 0), r = CAGE * s, full = this.jail.some(Boolean); g.strokeStyle = LINE; g.lineJoin = 'round'; g.fillStyle = 'rgba(117,89,95,.16)'; g.fillRect(x - r, y - r, 2 * r, 2 * r);
     for (let i = 0; i <= 5; i++) { const q = x - r + (i * 2 * r) / 5; g.fillStyle = '#A6A3B5'; g.fillRect(q - 2.5, y - r, 5, 2 * r); g.lineWidth = 1.2; g.strokeRect(q - 2.5, y - r, 5, 2 * r); }
     for (const q of [-r, r]) { g.fillStyle = '#75708A'; g.fillRect(x - r - 5, y + q - 5, 2 * r + 10, 10); g.lineWidth = 2; g.strokeRect(x - r - 5, y + q - 5, 2 * r + 10, 10); }
     g.textAlign = 'center'; g.textBaseline = 'middle'; if (full && !this.isGuard && this.phase === PLAY && !this.jail[this.myIdx]) outlinedText(g, 'Käfig berühren!', x, y - r - 17, 16, INK, CREAM);
@@ -86,7 +87,7 @@ export class MuseumClient extends LaufClient {
   /** Thieves feel where the guard is when he is outside the picture. */
   private arrow(g: CanvasRenderingContext2D, W: number, H: number, gx: number, gy: number): void {
     const x = this.px(gx, gy), y = this.py(gx, gy); if (x > 20 && x < W - 20 && y > edges.t + 10 && y < H - 10) return; const cx = W / 2, cy = (H + edges.t) / 2, a = Math.atan2(y - cy, x - cx), k = Math.min((W / 2 - 46) / Math.abs(Math.cos(a) || 1e-6), ((H - edges.t) / 2 - 34) / Math.abs(Math.sin(a) || 1e-6)), px = cx + Math.cos(a) * k, py = cy + Math.sin(a) * k;
-    g.save(); g.translate(px, py); g.rotate(a); g.fillStyle = '#FFD95E'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(17, 0); g.lineTo(-9, -13); g.lineTo(-3, 0); g.lineTo(-9, 13); g.closePath(); g.fill(); g.stroke(); g.restore();
+    g.save(); g.translate(px, py); g.rotate(a); g.fillStyle = '#FFD95E'; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.moveTo(17, 0); g.lineTo(-9, -13); g.lineTo(-3, 0); g.lineTo(-9, 13); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
   private info(g: CanvasRenderingContext2D, dt: number, W: number, H: number): void {
     const me = this.myIdx, left = this.gold.filter((_, k) => !(this.taken & (1 << k))).length; this.label2 = `Runde ${this.round + 1}/${roundsFor(this.ctx.players.length, this.ctx.durationSec)} · ${left} Gold`;

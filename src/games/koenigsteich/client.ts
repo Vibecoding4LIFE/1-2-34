@@ -1,4 +1,5 @@
 // Königsteich client: interpolated bodies, light prediction of the own body, zoom camera that follows the shrinking floe.
+import { put, strip } from '../../ui/floors';
 import { edges } from '../../ui/device';
 import type { ControlLayout } from '../../core/game-api';
 import { ArenaClient } from '../_arena/client-base';
@@ -104,19 +105,22 @@ export class KoenigClient extends ArenaClient {
     // camera: zoom to the floe, keep a margin for ghosts
     const wantR = Math.max(this.R + 2.8, 8);
     this.viewR += (wantR - this.viewR) * Math.min(1, dt * 2.5);
-    const s = Math.min(26, Math.min(W, H - edges.t) / (2 * this.viewR));
+    const s = Math.max(1, Math.min(26, Math.min(W, H - edges.t) / (2 * this.viewR))); // never negative while the page is still being laid out
     this.setView(0, 0, s, 0, W / 2, edges.t + (H - edges.t) / 2);
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt);
 
     // water
     const wg = g.createLinearGradient(0, 0, 0, H);
-    wg.addColorStop(0, '#0c3866'); wg.addColorStop(1, '#06172f');
+    wg.addColorStop(0, '#8CCBEE'); wg.addColorStop(1, '#6FB4DE');
     g.fillStyle = wg; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.1)'; for (let yy = 0; yy * 84 < H; yy++) for (let xx = 0; xx * 84 < W; xx++) if ((xx + yy) & 1) { g.beginPath(); g.moveTo(xx * 84, yy * 84); g.lineTo(xx * 84 + 84, yy * 84); g.lineTo(xx * 84, yy * 84 + 84); g.closePath(); g.fill(); }
+    // fish swim past in the cold water
+    if (!this.reduced) for (let k = 0; k < 5; k++) { const v = 26 + k * 7, L = W + 160, u = (this.time * v + k * 211) % L, back = k & 1, fx = back ? W + 80 - u : u - 80, fy = H * (0.2 + 0.17 * k) + Math.sin(this.time * 1.1 + k) * 12; g.save(); g.globalAlpha = 0.85; g.translate(fx, fy); g.scale(back ? -1 : 1, 1); strip(g, 'pc_fisch', 6, this.time * 8 + k, 0, 0, 40 + k * 4); g.restore(); }
     g.save();
     if (this.shake > 0) g.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     const cx = this.px(0, 0), cy = this.py(0, 0), R = this.R * s;
     if (!document.documentElement.classList.contains('q-low')) {
-      g.strokeStyle = 'rgba(160,220,255,.12)'; g.lineWidth = 2;
+      g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2;
       for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(cx, cy, R + (6 + ((this.time * 8 + k * 14) % 42)) * s * 0.35, 0, 6.2832); g.stroke(); }
     }
     // floe
@@ -128,6 +132,7 @@ export class KoenigClient extends ArenaClient {
     g.strokeStyle = 'rgba(90,150,190,.35)'; g.lineWidth = 1.5; g.beginPath();
     for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.3; g.moveTo(cx + Math.cos(a) * R * 0.15, cy + Math.sin(a) * R * 0.15); g.lineTo(cx + Math.cos(a + 0.2) * R * 0.55, cy + Math.sin(a + 0.2) * R * 0.55); g.lineTo(cx + Math.cos(a - 0.1) * R * 0.92, cy + Math.sin(a - 0.1) * R * 0.92); }
     g.stroke();
+    if (!document.documentElement.classList.contains('hc')) { g.fillStyle = 'rgba(40,90,130,.25)'; g.beginPath(); g.ellipse(cx, cy + R * 0.1, R * 1.05, R * 1.03, 0, 0, 6.2832); g.fill(); put(g, 'pd_scholle', cx, cy + R * 0.02, R * 2.3 * 1.0); }
     // danger rim (dashed, not colour only)
     g.setLineDash([s * 0.9, s * 0.7]); g.strokeStyle = 'rgba(255,90,90,.75)'; g.lineWidth = Math.max(2, s * 0.22);
     g.beginPath(); g.arc(cx, cy, Math.max(2, R - s * 1.1), 0, 6.2832); g.stroke(); g.setLineDash([]);
@@ -173,7 +178,7 @@ export class KoenigClient extends ArenaClient {
     const me = this.myIdx;
     if (me >= 0) {
       const st = this.prevSt[me] & 3;
-      if (st === GHOST) outlinedText(g, 'Eisgeist: 💨 pustet Gegner weg', (W - OVERLAY.right) / 2, edges.t + 18, 16, '#e7dcff', '#0b0320', W - OVERLAY.right - 24);
+      if (st === GHOST) outlinedText(g, 'Eisgeist: 💨 pustet Gegner weg', (W - OVERLAY.right) / 2, edges.t + 18, 16, '#2B211C', '#FFF9EE', W - OVERLAY.right - 24);
       else if (st === FALLING) outlinedText(g, 'Platsch!', W / 2, H * 0.3, 40, '#FFD95E');
     }
     g.font = `16px ${FONT}`;

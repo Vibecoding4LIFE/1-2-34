@@ -1,7 +1,8 @@
 // Falsche Türen client: a long paper corridor seen from above, the camera follows you to the right.
+import { LINE } from '../_arena/blatt';
 import type { ControlLayout } from '../../core/game-api';
 import { edges } from '../../ui/device';
-import { stand } from '../../ui/floors';
+import { stand, put, sprite, flag } from '../../ui/floors';
 import { drawFace } from '../../core/figure-canvas';
 import { BODY, F_STUN, LAUF_STRIDE, tempo, type LaufSnap } from '../_arena/lauf';
 import { CREAM, INK, LaufClient } from '../_arena/lauf-client';
@@ -9,7 +10,7 @@ import type { World } from '../_arena/physics';
 import { doorsFor, halfH, laneH, OPEN_HALF, wallsFor, wallX } from './logic';
 import { meta } from './meta';
 
-const DOOR = ['#F285A8', '#7DBDF0', '#FFD95E', '#8FDCA8', '#B79BEA'], DARK = ['#C95E82', '#4E92C9', '#D9AE2E', '#5FB57C', '#8A6CC4'];
+const DOOR = ['#F285A8', '#7DBDF0', '#FFD95E', '#8FDCA8', '#B79BEA'];
 export class TuerenClient extends LaufClient {
   private D = 4; private HH = 12; private K = 10; private open: number[] = []; private bad: number[] = []; private peek = -1; private done: number[] = []; private cam = 0; private swing = new Map<number, number>(); private wasStun = false; private place = 0;
   protected layout(): ControlLayout { return meta.controls; }
@@ -45,27 +46,27 @@ export class TuerenClient extends LaufClient {
     const sx = this.px(8, 0); g.strokeStyle = CREAM; g.lineWidth = 6; g.setLineDash([13, 9]); g.beginPath(); g.moveTo(sx, y0); g.lineTo(sx, y1); g.stroke(); g.setLineDash([]);
   }
   private wall(g: CanvasRenderingContext2D, k: number, s: number, dt: number): void {
-    const x = this.px(wallX(k), 0), t = 1.5 * s, y0 = this.py(0, -this.HH), y1 = this.py(0, this.HH); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 2.5;
+    const x = this.px(wallX(k), 0), t = 1.5 * s, y0 = this.py(0, -this.HH), y1 = this.py(0, this.HH); g.lineJoin = 'round'; g.strokeStyle = LINE; g.lineWidth = 2.5;
     g.fillStyle = 'rgba(80,50,30,.18)'; g.fillRect(x + t * 0.5, y0, 7, y1 - y0);
-    for (let j = 0; j <= this.D; j++) { const a = j === 0 ? y0 : this.py(0, this.y(j - 1) + OPEN_HALF), b = j === this.D ? y1 : this.py(0, this.y(j) - OPEN_HALF); g.fillStyle = '#B9825A'; g.fillRect(x - t / 2, a, t, b - a); g.fillStyle = '#D9B27C'; g.fillRect(x - t / 2, a, t * 0.45, b - a); g.strokeRect(x - t / 2, a, t, b - a); }
+    for (let j = 0; j <= this.D; j++) { const a = j === 0 ? y0 : this.py(0, this.y(j - 1) + OPEN_HALF), b = j === this.D ? y1 : this.py(0, this.y(j) - OPEN_HALF); g.fillStyle = 'rgba(90,55,40,.18)'; g.fillRect(x - t / 2 + 5, a + 4, t, b - a); if (!put(g, 'pa_wand', x, (a + b) / 2, t * 1.05, (b - a) * 1.02)) { g.fillStyle = '#D9B27C'; g.fillRect(x - t / 2, a, t, b - a); } }
     for (let j = 0; j < this.D; j++) {
       const bit = 1 << j, a = this.py(0, this.y(j) - OPEN_HALF), h = 2 * OPEN_HALF * s, c = (j + k * 2) % 5, op = (this.open[k] ?? 0) & bit, key = k * 8 + j;
       if (op) { const w = Math.min(1, (this.swing.get(key) ?? 0) + dt * (this.reduced ? 20 : 5)); this.swing.set(key, w); const e = 1 - (1 - w) * (1 - w); g.fillStyle = 'rgba(255,217,94,.32)'; g.beginPath(); g.moveTo(x - t, a); g.lineTo(x + 3.4 * s, a - 6); g.lineTo(x + 3.4 * s, a + h + 6); g.lineTo(x - t, a + h); g.closePath(); g.fill();
-        for (const [py, q] of [[a, 1], [a + h, -1]] as const) { g.save(); g.translate(x, py); g.rotate(-q * e * 1.5); g.fillStyle = DARK[c]; g.fillRect(-t * 0.25, q > 0 ? 0 : -h / 2, t * 0.5, h / 2); g.strokeRect(-t * 0.25, q > 0 ? 0 : -h / 2, t * 0.5, h / 2); g.restore(); } continue; }
+        for (const [py, q] of [[a, 1], [a + h, -1]] as const) { g.save(); g.translate(x, py); g.rotate(-q * e * 1.5); g.fillStyle = 'rgba(90,55,40,.2)'; g.fillRect(-t * 0.3 + 4, q > 0 ? 3 : -h / 2 + 3, t * 0.6, h / 2); const im = sprite(`pa_tuer_${c}`); if (im) g.drawImage(im, 0, q > 0 ? 0 : im.naturalHeight / 2, im.naturalWidth, im.naturalHeight / 2, -t * 0.42, q > 0 ? 0 : -h / 2, t * 0.84, h / 2); g.restore(); } continue; }
       const bad = (this.bad[k] ?? 0) & bit, shine = this.peek === key; if (shine) { g.fillStyle = 'rgba(255,217,94,.75)'; g.beginPath(); g.moveTo(x - t * 0.4, a + 2); g.lineTo(x - 2.6 * s, a - 5); g.lineTo(x - 2.6 * s, a + h + 5); g.lineTo(x - t * 0.4, a + h - 2); g.closePath(); g.fill(); }
-      g.fillStyle = DOOR[c]; g.fillRect(x - t * 0.62, a, t * 1.24, h); g.fillStyle = DARK[c]; g.beginPath(); g.moveTo(x + t * 0.62, a); g.lineTo(x + t * 0.62, a + h); g.lineTo(x - t * 0.62, a + h); g.closePath(); g.fill(); g.strokeRect(x - t * 0.62, a, t * 1.24, h);
-      if (bad) { g.strokeStyle = CREAM; g.lineWidth = 7; g.beginPath(); g.moveTo(x - t * 0.42, a + h * 0.3); g.lineTo(x + t * 0.42, a + h * 0.7); g.moveTo(x + t * 0.42, a + h * 0.3); g.lineTo(x - t * 0.42, a + h * 0.7); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); g.lineWidth = 2.5; }
-      else { g.fillStyle = CREAM; g.beginPath(); g.arc(x - t * 0.18, a + h * 0.76, Math.max(3.5, s * 0.3), 0, 6.2832); g.fill(); g.stroke(); }
+      g.fillStyle = 'rgba(90,55,40,.2)'; g.fillRect(x - t * 0.62 + 5, a + 4, t * 1.24, h); if (!put(g, `pa_tuer_${c}`, x, a + h / 2, t * 1.38, h * 1.02)) { g.fillStyle = DOOR[c]; g.fillRect(x - t * 0.62, a, t * 1.24, h); }
+      if (bad) { g.strokeStyle = CREAM; g.lineWidth = 7; g.beginPath(); g.moveTo(x - t * 0.42, a + h * 0.3); g.lineTo(x + t * 0.42, a + h * 0.7); g.moveTo(x + t * 0.42, a + h * 0.3); g.lineTo(x - t * 0.42, a + h * 0.7); g.stroke(); g.strokeStyle = LINE; g.lineWidth = 3; g.stroke(); g.lineWidth = 2.5; }
     }
   }
   private goal(g: CanvasRenderingContext2D, s: number): void {
+    { const fx = this.px(wallX(this.K) + 2, 0); if (fx < this.cw() + 40) for (const q of [-1, 1]) flag(g, 'ziel', fx + 6, this.py(0, q * this.HH * 0.72) + 20, 58, this.reduced ? 0 : this.time + q); }
     const x = this.px(wallX(this.K) + 2, 0); if (x > this.cw() + 40) return; const y0 = this.py(0, -this.HH), h = 2 * this.HH * s, q = h / Math.round(h / 16);
     for (let i = 0; i < h / q - 0.01; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) & 1 ? INK : CREAM; g.fillRect(x + j * q, y0 + i * q, q, q); }
     for (let i = 0; i < 4; i++) stand(g, i & 1 ? 'blume' : 'busch_l', x + 4 * s + (i % 2) * 3.5 * s, y0 + (i + 0.8) * h / 4, 2.4 * s);
   }
   /** Everybody's way as heads on a thin strip. */
   private bar(g: CanvasRenderingContext2D, W: number, f: Float64Array): void {
-    const x0 = edges.l + 120, w = W - edges.r - 230 - edges.l, y = edges.t + 9, L = wallX(this.K) + 2; g.fillStyle = CREAM; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.roundRect(x0, y - 5, w, 10, 5); g.fill(); g.stroke();
+    const x0 = edges.l + 120, w = W - edges.r - 230 - edges.l, y = edges.t + 9, L = wallX(this.K) + 2; g.fillStyle = CREAM; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.roundRect(x0, y - 5, w, 10, 5); g.fill(); g.stroke();
     for (let i = 0; i < this.buf.count; i++) if (i !== this.myIdx) drawFace(g, this.ctx.players[i], x0 + w * Math.min(1, f[i * LAUF_STRIDE] / L), y, 17); if (this.myIdx >= 0) drawFace(g, this.ctx.players[this.myIdx], x0 + w * Math.min(1, f[this.myIdx * LAUF_STRIDE] / L), y, 24);
   }
 }

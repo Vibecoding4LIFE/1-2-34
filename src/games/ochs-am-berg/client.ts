@@ -1,8 +1,9 @@
 // Ochs am Berg client: one meadow seen from the side, everybody on an own lane, the ox stands on the hill at the right.
+import { LINE } from '../_arena/blatt';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { drawFace } from '../../core/figure-canvas';
 import { edges } from '../../ui/device';
-import { stand } from '../../ui/floors';
+import { stand, put, strip, flag } from '../../ui/floors';
 import { drawRunner, preloadRunner } from '../../ui/runner';
 import { DISPLAY, outlinedText, Scraps } from '../_arena/draw';
 import { AWAY, COUNT, COUNT_S, CPU, GOAL, PAUSE, WATCH } from './logic';
@@ -96,7 +97,7 @@ export class OchsClient implements ClientGame {
       const d = this.tx[i] - this.x[i]; this.x[i] += d * Math.min(1, dt * (d < 0 ? 7 : 12));
       const run = this.f[i] === 1 || (i === this.me && this.holding && p === AWAY && this.f[i] !== 2); if (run) this.cyc[i] += dt * 1.9;
       const y = order.length > 1 ? laneTop + (laneBot - laneTop) * k / (order.length - 1) : (laneTop + laneBot) / 2, x = x0 + (x1 - x0) * this.x[i] / GOAL, wob = this.jolt[i] > 0 && !this.reduced ? Math.sin(this.time * 45) * this.jolt[i] * 5 : 0;
-      if (i === this.me) { g.fillStyle = 'rgba(255,249,238,.85)'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y, u * 0.62, u * 0.2, 0, 0, 6.2832); g.fill(); g.stroke(); }
+      if (i === this.me) { g.fillStyle = 'rgba(255,249,238,.85)'; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y, u * 0.62, u * 0.2, 0, 0, 6.2832); g.fill(); g.stroke(); }
       else { g.fillStyle = 'rgba(80,50,30,.2)'; g.beginPath(); g.ellipse(x, y, u * 0.45, u * 0.14, 0, 0, 6.2832); g.fill(); }
       drawRunner(g, this.ctx.players[i], x + wob, y, u * 0.8, this.jolt[i] > 0 ? 'sit' : run ? 'run' : 'stand', this.cyc[i]);
       if (this.jolt[i] > 0) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '!', x + u * 0.5, y - u * 1.2, u * 0.6, '#F58E84', INK); }
@@ -114,6 +115,8 @@ export class OchsClient implements ClientGame {
     for (let i = 0; i < 7; i++) stand(g, i % 3 === 0 ? 'busch_l' : i % 3 === 1 ? 'farn' : 'blume', W * (0.04 + i * 0.115), sky + 7, 44);
     // the hill
     tri('#A9D6A4', x1 - 34, H, x1 + 26, sky - 6, W, sky - 26, W, H); tri('#93C78F', x1 + 26, sky - 6, W, sky - 26, W, H * 0.7); tri('#BFE3B7', x1 - 34, H, x1 + 26, sky - 6, x1 + 60, H);
+    if (!this.reduced) for (let k = 0; k < 3; k++) { const q = this.time * 0.35 + k * 2.1; strip(g, 'pc_falter', 6, this.time * 12 + k * 2, W * (0.2 + k * 0.2) + Math.sin(q * 1.7) * 60, sky + 34 + k * 16 + Math.sin(q * 3.1) * 18, 24, Math.sin(q * 2) * 0.5); }
+    flag(g, 'ziel', x1 - 6, sky + 26, 46, this.reduced ? 0 : this.time);
     // start line
     g.strokeStyle = CREAM; g.lineWidth = 6; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(x0, laneTop - 6); g.lineTo(x0, laneBot + 8); g.stroke(); g.setLineDash([]);
   }
@@ -121,21 +124,14 @@ export class OchsClient implements ClientGame {
   /** The ox: from behind (tail) while it looks away, face with eyes when it watches. A player as ox keeps the own animal. */
   private ox(g: CanvasRenderingContext2D, x: number, y: number, r: number, who: number): void {
     const f = this.face, look = f < 0, k = Math.max(0.12, Math.abs(f)), pl = who >= 0 ? this.ctx.players[who] : null;
-    const poly = (c: string, ...q: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < q.length; i += 2) g.lineTo(q[i] * r, q[i + 1] * r); g.closePath(); g.fill(); g.stroke(); };
     g.fillStyle = 'rgba(80,50,30,.22)'; g.beginPath(); g.ellipse(x, y + r * 1.42, r * 1.15, r * 0.22, 0, 0, 6.2832); g.fill();
-    g.save(); g.translate(x, y); g.scale(k, 1); g.strokeStyle = '#5A4038'; g.lineWidth = 2.5; g.lineJoin = 'round';
-    poly('#B9825A', -0.85, 0.2, 0.85, 0.2, 1.05, 1.4, -1.05, 1.4); poly('#CD9A70', -0.85, 0.2, 0, 0.2, -0.2, 1.4, -1.05, 1.4);
-    if (!look) { g.lineWidth = r * 0.12; g.beginPath(); g.moveTo(0, r * 0.5); g.quadraticCurveTo(r * 0.5 * Math.sin(this.reduced ? 1 : this.time * 3), r * 0.9, r * 0.35 * Math.sin(this.reduced ? 1 : this.time * 3), r * 1.25); g.stroke(); g.lineWidth = 2.5; }
-    poly('#FFF9EE', -0.5, -0.75, -1.15, -1.25, -0.95, -0.55); poly('#FFF9EE', 0.5, -0.75, 1.15, -1.25, 0.95, -0.55); // horns
-    if (pl && look) { g.restore(); drawFace(g, pl, x, y - r * 0.15, r * 1.75 * k); return; }
-    const main = pl ? pl.color : '#CD9A70';
-    poly(main, -0.75, -0.8, 0.75, -0.8, 0.88, 0.05, 0.45, 0.6, -0.45, 0.6, -0.88, 0.05); g.save(); g.globalAlpha = 0.35; poly('#FFF9EE', -0.75, -0.8, 0, -0.8, -0.25, 0.6, -0.45, 0.6, -0.88, 0.05); g.restore();
-    if (look) {
-      poly('#F3CDB0', -0.45, 0.08, 0.45, 0.08, 0.4, 0.6, -0.4, 0.6);
-      g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * 0.17, r * 0.34, r * 0.07, 0, 6.2832); g.fill(); }
-      for (const s of [-1, 1]) { g.fillStyle = CREAM; g.beginPath(); g.arc(s * r * 0.36, -r * 0.26, r * 0.22, 0, 6.2832); g.fill(); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(s * r * 0.36 - r * 0.07, -r * 0.24, r * 0.11, 0, 6.2832); g.fill(); g.lineWidth = r * 0.1; g.beginPath(); g.moveTo(s * r * 0.62, -r * 0.62); g.lineTo(s * r * 0.14, -r * 0.46); g.stroke(); g.lineWidth = 2.5; }
-    }
+    const t = this.reduced ? 0 : this.time, snort = look && !this.reduced ? Math.abs(Math.sin(t * 7)) * 0.02 : 0, breath = 1 + Math.sin(t * 2.4) * 0.012 + snort;
+    g.save(); g.translate(x, y + r * 1.45); g.scale(k, breath); const w = r * 2.75, h = (w * 300) / 260;
+    put(g, look && !pl ? 'pd_ochse_vorn' : 'pd_ochse_hinten', 0, -h * 0.49, w, 0, 0, pl ? pl.color : '');
+    if (!look) { g.strokeStyle = '#8A5A3A'; g.lineWidth = r * 0.1; g.lineCap = 'round'; const q = Math.sin(t * 3); g.beginPath(); g.moveTo(0, -r * 1.5); g.quadraticCurveTo(r * 0.4 * q, -r * 1.1, r * 0.34 * q, -r * 0.72); g.stroke(); g.fillStyle = '#4A3F48'; g.beginPath(); g.moveTo(r * 0.34 * q - r * 0.1, -r * 0.76); g.lineTo(r * 0.34 * q + r * 0.1, -r * 0.76); g.lineTo(r * 0.4 * q, -r * 0.45); g.closePath(); g.fill(); }
     g.restore();
+    if (pl && look) drawFace(g, pl, x, y - r * 0.3, r * 1.75 * k);
+    if (look && !pl && !this.reduced) for (let i = 0; i < 4; i++) { const e = (t * 1.6 + i / 4) % 1, d = i & 1 ? 1 : -1; g.fillStyle = `rgba(255,249,238,${0.8 * (1 - e)})`; g.beginPath(); g.arc(x + d * r * (0.25 + e * 0.8), y + r * (0.18 + e * 0.2), r * (0.05 + e * 0.13), 0, 6.2832); g.fill(); } // steam from the nose
   }
 
   /** Every text sits in the strip above the meadow, so that it never covers a runner. */
@@ -143,7 +139,7 @@ export class OchsClient implements ClientGame {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (p === COUNT || p === WATCH) { // speech bubble
       const word = p === WATCH ? '34!' : this.called === 2 ? '1 · 2 ·' : '1 ·', big = p === WATCH ? 40 : 28, bw = p === WATCH ? 110 : 96, bx = x1 - bw * 0.35, by = Math.max(edges.t + 32, sky - 14);
-      g.fillStyle = p === WATCH ? '#FFD95E' : CREAM; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.roundRect(bx - bw / 2, by - 26, bw, 52, 14); g.fill(); g.stroke();
+      g.fillStyle = p === WATCH ? '#FFD95E' : CREAM; g.strokeStyle = LINE; g.lineWidth = 3; g.beginPath(); g.roundRect(bx - bw / 2, by - 26, bw, 52, 14); g.fill(); g.stroke();
       g.fillStyle = INK; g.font = `400 ${big}px ${DISPLAY}`; g.fillText(word, bx, by + 2);
     }
     const cx = (edges.l + x1) / 2 - 30, ty = (edges.t + sky) / 2 + 4, mine = o === this.me && this.me >= 0;
@@ -153,7 +149,7 @@ export class OchsClient implements ClientGame {
     const tip = mine ? (p === AWAY ? 'Tippen = umdrehen!' : p === COUNT ? 'Nochmal tippen = antäuschen' : '') : p === AWAY ? (this.holding ? '' : 'Halten = schleichen') : 'Loslassen!';
     if (!tip) return;
     g.font = `400 18px ${DISPLAY}`; const tw = g.measureText(tip).width + 36;
-    g.fillStyle = tip === 'Loslassen!' ? '#F58E84' : CREAM; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(cx - tw / 2, ty - 16, tw, 32, 16); g.fill(); g.stroke(); g.fillStyle = INK; g.fillText(tip, cx, ty + 1);
+    g.fillStyle = tip === 'Loslassen!' ? '#F58E84' : CREAM; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.roundRect(cx - tw / 2, ty - 16, tw, 32, 16); g.fill(); g.stroke(); g.fillStyle = INK; g.fillText(tip, cx, ty + 1);
   }
   hud(): string { return this.me < 0 || !this.got ? '' : this.turn.o === this.me ? 'Du bist der Ochse' : `${this.s[this.me]} Punkte`; }
   end(): void { this.alive = false; this.timers.forEach(clearTimeout); this.offs.forEach((f) => f()); this.ctx.onEvent = undefined; this.root.remove(); }

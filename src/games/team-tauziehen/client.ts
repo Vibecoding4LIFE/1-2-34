@@ -9,7 +9,7 @@ import { TEAM_COLORS, TEAM_NAMES } from '../_arena/team-match';
 import { assign, beatMsFor, gradeTap, pmPlan, comboMult, PM_SYMBOLS, type PmPlan } from './logic';
 import { drawRunner, preloadRunner } from '../../ui/runner';
 import { shadow, teamBadge } from '../_arena/draw';
-import { sprite } from '../../ui/floors';
+import { sprite, flag } from '../../ui/floors';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const SYM = ['▲', '●', '■', '★'];
@@ -165,7 +165,9 @@ export class TugClient implements ClientGame {
     this.draw(dt, now);
   }
 
+  private t2 = 0;
   private draw(dt: number, now: number): void {
+    this.t2 += dt;
     const g = this.g, W = this.W(), H = this.H(), Wu = W - OVERLAY.right;
     g.save();
     if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate((Math.random() - 0.5) * 8 * this.shake, 0); }
@@ -189,7 +191,7 @@ export class TugClient implements ClientGame {
     g.strokeStyle = '#ffffffaa'; g.setLineDash([5, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(Wu / 2, ry - 44); g.lineTo(Wu / 2, ry + 50); g.stroke(); g.setLineDash([]);
     // rope
     const rope = sprite('tau_02_seil');
-    if (rope) g.drawImage(rope, 10, ry - 7, Wu - 20, 14);
+    if (rope) g.drawImage(rope, 10, ry - 7 + (this.rm ? 0 : Math.sin(now / 34) * 0.9), Wu - 20, 14);
     else { g.strokeStyle = '#FFB46E'; g.lineWidth = 7; g.beginPath(); g.moveTo(10, ry); g.lineTo(Wu - 10, ry); g.stroke(); }
     // crowds
     const per = [0, 0], gap = Math.min(54, (Wu / 2 - 74) / Math.max(1, Math.ceil(this.n / 2))), u = Math.max(26, gap * 0.95), foot = ry + u * 0.62;
@@ -205,8 +207,9 @@ export class TugClient implements ClientGame {
       if (this.snap && this.snap.k[i] >= 8) { g.font = `14px ${FONT}`; g.fillText('🔥', x + u * 0.5, y - u * 1.1); }
     }
     // knot / flag
-    g.fillStyle = '#F58E84'; g.strokeStyle = '#0b0320'; g.lineWidth = 3; g.beginPath(); g.moveTo(kx - 10, ry - 4); g.lineTo(kx + 10, ry - 4); g.lineTo(kx, ry + 16); g.closePath(); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(kx, ry - 4); g.lineTo(kx, ry - 30); g.stroke(); g.fillStyle = '#FFD95E'; g.fillRect(kx, ry - 30, 18, 11); g.strokeRect(kx, ry - 30, 18, 11);
+    g.fillStyle = '#F58E84'; g.strokeStyle = 'rgba(96,58,70,.42)'; g.lineWidth = 2; g.beginPath(); g.moveTo(kx - 10, ry - 4); g.lineTo(kx + 10, ry - 4); g.lineTo(kx, ry + 16); g.closePath(); g.fill(); g.stroke();
+    flag(g, 'gelb', kx, ry - 2, 34, this.rm ? 0 : this.t2);
+    flag(g, 'blau', 16, ry + 44, 40, this.rm ? 0 : this.t2); flag(g, 'rot', Wu - 48, ry + 44, 40, this.rm ? 0 : this.t2 + 0.4);
     // team bars
     this.drawBars(g, Wu);
     // lower zone

@@ -3,9 +3,19 @@ import { paperContext } from './paperize';
 import { getSettings, onSettings } from '../core/app-settings';
 import { h } from './dom';
 
+/** iPhones do not know navigator.vibrate. Up to iOS 26.4 a click on the label of a switch gives a light tap; later versions ignore it. */
+let tapper: HTMLLabelElement | null = null, tapped = 0;
+function iosTap(): void {
+  const now = performance.now(), a = document.activeElement; if (now - tapped < 70 || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) return; tapped = now;
+  if (!tapper) { const sw = h('input', { type: 'checkbox', switch: '', tabindex: '-1' }); tapper = h('label', { class: 'ios-tap', 'aria-hidden': 'true' }, sw); tapper.addEventListener('click', (e) => e.stopPropagation()); document.body.append(tapper); }
+  tapper.click();
+}
+const IOS = typeof navigator !== 'undefined' && !(navigator as { vibrate?: unknown }).vibrate && navigator.maxTouchPoints > 1;
 export function vibrate(pattern: number | number[]): void {
   const s = getSettings();
-  if (!s.haptics || !('vibrate' in navigator) || navigator.userActivation?.hasBeenActive === false) return;
+  if (!s.haptics) return;
+  if (IOS) { iosTap(); return; }
+  if (!('vibrate' in navigator) || navigator.userActivation?.hasBeenActive === false) return;
   const k = s.hapticStrength;
   const p = Array.isArray(pattern) ? pattern.map((x, i) => (i % 2 === 0 ? Math.round(x * k) : x)) : Math.round(pattern * k);
   try { navigator.vibrate(p); } catch { /* unsupported */ }

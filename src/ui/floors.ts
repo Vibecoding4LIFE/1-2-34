@@ -56,6 +56,26 @@ export function put(g: CanvasRenderingContext2D, name: string, x: number, y: num
   if (rot) { g.save(); g.translate(x, y); g.rotate(rot); paint(g, name, im, -w / 2, -hh / 2, w, hh); g.restore(); } else paint(g, name, im, x - w / 2, y - hh / 2, w, hh);
   return true;
 }
+/** One picture of a strip, already scaled to about the size it is shown at (sizes in steps of a quarter), so a frame is only a small copy. */
+const cells = new Map<string, HTMLCanvasElement>();
+function cell(g: CanvasRenderingContext2D, im: HTMLImageElement, name: string, n: number, k: number, w: number): HTMLCanvasElement {
+  const fw = im.naturalWidth / n, m = g.getTransform(), q = Math.min(fw, Math.ceil(1.25 ** Math.ceil(Math.log(Math.max(8, w * Math.hypot(m.a, m.b))) / Math.log(1.25)))), key = `${name}|${k}|${q}`;
+  let c = cells.get(key); if (c) return c;
+  if (cells.size > 260) cells.clear();
+  c = document.createElement('canvas'); c.width = Math.round(q); c.height = Math.max(1, Math.round((q * im.naturalHeight) / fw));
+  const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(im, k * fw, 0, fw, im.naturalHeight, 0, 0, c.width, c.height); cells.set(key, c); return c;
+}
+/** Animation strip: `n` pictures side by side in one file, picture `f` (any number, wraps around). */
+export function strip(g: CanvasRenderingContext2D, name: string, n: number, f: number, x: number, y: number, w: number, rot = 0): boolean {
+  const im = sprite(name); if (!im) return false; const k = ((Math.floor(f) % n) + n) % n, h = (w * im.naturalHeight * n) / im.naturalWidth, c = cell(g, im, name, n, k, w);
+  if (rot) { g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(c, -w / 2, -h / 2, w, h); g.restore(); } else g.drawImage(c, x - w / 2, y - h / 2, w, h);
+  return true;
+}
+/** Waving paper flag; the foot of the pole stands exactly on x/y. `w` = width of the picture. */
+export function flag(g: CanvasRenderingContext2D, kind: 'rot' | 'blau' | 'gelb' | 'ziel' | 'windsack', x: number, y: number, w: number, time: number): boolean {
+  const small = kind === 'rot' || kind === 'blau' || kind === 'gelb', dx = small ? 0.4 : kind === 'ziel' ? 0.448 : 0.397, k = small ? 1.375 : kind === 'ziel' ? 1.106 : 1, foot = small ? 0.473 : kind === 'ziel' ? 0.468 : 0.517;
+  return strip(g, small ? `pc_wimpel_${kind}` : `pc_${kind}`, 8, time * 10, x + w * dx, y - w * k * foot, w);
+}
 /** Same, but standing with its bottom edge on y. */
 export function stand(g: CanvasRenderingContext2D, name: string, x: number, y: number, w: number, h = 0, color = ''): boolean {
   const im = color ? tinted(name, color) : sprite(name); if (!im) return false;

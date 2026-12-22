@@ -1,9 +1,11 @@
 // Völkerball client: gym floor with two halves, crumpled paper balls with a trail, team disc under every figure.
+import { put, flag } from '../../ui/floors';
+import { LINE } from '../_arena/blatt';
 import type { ControlLayout } from '../../core/game-api';
 import { edges } from '../../ui/device';
 import { outlinedText } from '../_arena/draw';
 import { BODY, DOWN, LAUF_STRIDE, type LaufSnap } from '../_arena/lauf';
-import { CREAM, INK, LaufClient } from '../_arena/lauf-client';
+import { CREAM, LaufClient } from '../_arena/lauf-client';
 import type { World } from '../_arena/physics';
 import { CATCH_CD, FX, FY } from './logic';
 import { meta } from './meta';
@@ -42,13 +44,13 @@ export class VoelkerClient extends LaufClient {
   private ball(g: CanvasRenderingContext2D, b: BV, k: number, s: number, up: number): void {
     const x = this.px(b.x, 0), y = this.py(0, b.y) - up * s, r = s * 0.92; g.fillStyle = 'rgba(60,40,30,.22)'; g.beginPath(); g.ellipse(x, this.py(0, b.y) + r * 0.6, r * 0.9, r * 0.4, 0, 0, 6.2832); g.fill();
     if (b.f) { g.strokeStyle = k === 0 ? 'rgba(245,194,66,.6)' : 'rgba(255,255,255,.75)'; g.lineWidth = r * 1.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - b.vx * s * 0.09, y - b.vy * s * 0.09); g.stroke(); }
-    g.save(); g.translate(x, y); g.rotate(b.rot); g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 2; g.fillStyle = k === 0 ? '#F5C242' : '#FFF9EE'; g.beginPath(); for (let i = 0; i < 9; i++) { const a = (i * 6.2832) / 9, q = r * (i % 2 ? 0.86 : 1.06); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = k === 0 ? '#FFE48C' : '#E9D8BC'; g.beginPath(); g.moveTo(0, 0); g.lineTo(r * 0.8, -r * 0.3); g.lineTo(r * 0.45, r * 0.65); g.closePath(); g.fill(); g.strokeStyle = 'rgba(90,64,56,.6)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-r * 0.7, -r * 0.2); g.lineTo(0, 0); g.lineTo(-r * 0.2, r * 0.7); g.moveTo(0, 0); g.lineTo(r * 0.2, -r * 0.8); g.stroke(); g.restore();
+    put(g, k === 0 ? 'pd_ball_gold' : 'pd_ball_weiss', x, y, r * 2.6, 0, b.rot);
   }
   private gym(g: CanvasRenderingContext2D, W: number, H: number, s: number): void {
     g.fillStyle = '#D9B27C'; g.fillRect(-20, -20, W + 40, H + 40); g.fillStyle = '#CFA56C'; for (let i = 0; i < W / 60 + 1; i++) { g.beginPath(); g.moveTo(i * 60, 0); g.lineTo(i * 60 + 60, 0); g.lineTo(i * 60, H); g.closePath(); g.fill(); }
     const x0 = this.px(-FX, 0), x1 = this.px(FX, 0), m = this.px(0, 0), y0 = this.py(0, -FY), y1 = this.py(0, FY), z = 4.5 * s; g.fillStyle = 'rgba(80,50,30,.25)'; g.fillRect(x0 - 2, y0 + 6, x1 - x0 + 4, y1 - y0 + 2);
     for (const [a, b, c, d] of [[x0, m, '#BFE2F8', '#AED7F2'], [m, x1, '#FBD0C6', '#F6BFB4']] as const) { g.save(); g.beginPath(); g.rect(a, y0, b - a, y1 - y0); g.clip(); g.fillStyle = c; g.fillRect(a, y0, b - a, y1 - y0); g.fillStyle = d; for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if ((i + j) & 1) { g.beginPath(); g.moveTo(a + i * z, y0 + j * z); g.lineTo(a + (i + 1) * z, y0 + j * z); g.lineTo(a + i * z, y0 + (j + 1) * z); g.closePath(); g.fill(); } g.restore(); }
-    g.strokeStyle = CREAM; g.lineWidth = 5; g.strokeRect(x0 + 5, y0 + 5, x1 - x0 - 10, y1 - y0 - 10); g.beginPath(); g.moveTo(m, y0); g.lineTo(m, y1); g.stroke(); g.beginPath(); g.arc(m, (y0 + y1) / 2, 4 * s, 0, 6.2832); g.stroke(); g.strokeStyle = INK; g.lineWidth = 2.5; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    g.strokeStyle = CREAM; g.lineWidth = 5; g.strokeRect(x0 + 5, y0 + 5, x1 - x0 - 10, y1 - y0 - 10); g.beginPath(); g.moveTo(m, y0); g.lineTo(m, y1); g.stroke(); g.beginPath(); g.arc(m, (y0 + y1) / 2, 4 * s, 0, 6.2832); g.stroke(); g.strokeStyle = LINE; g.lineWidth = 2.5; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    for (const q of [0, 1]) flag(g, q ? 'rot' : 'blau', q ? x1 + 7 : x0 - 34, y0 + 46, 34, this.reduced ? 0 : this.time + q);
   }
 }

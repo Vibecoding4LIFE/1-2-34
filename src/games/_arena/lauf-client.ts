@@ -1,4 +1,5 @@
 // Client side of the "run around together" games: prediction, paper figures sorted by depth, hearts, signs and scraps.
+import { LINE } from './blatt';
 import { edges } from '../../ui/device';
 import { put } from '../../ui/floors';
 import { drawRunner, preloadRunner } from '../../ui/runner';
@@ -82,7 +83,7 @@ export abstract class LaufClient extends ArenaClient {
       const sk = this.sink[i]; if (sk >= 1 || this.look(i, x, y, r)) continue;
       if (kind === GHOST) { g.globalAlpha = 0.62; const by = y - r * 0.8 - (this.reduced ? 0 : Math.sin(this.time * 3 + i) * 4); this.ghost(g, x, by, r * 1.25, p.color, i); g.globalAlpha = 1; if (i === me) { cooldownRing(g, x, by, r * 1.7, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / this.cdMax); } continue; }
       const hop = st & F_AIR ? r * 1.3 : 0;
-      const team = this.disc(i); if (team && kind === OK) { g.fillStyle = team; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, r * 1.12, r * 0.62, 0, 0, 6.2832); g.fill(); g.stroke(); }
+      const team = this.disc(i); if (team && kind === OK) { g.fillStyle = team; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, r * 1.12, r * 0.62, 0, 0, 6.2832); g.fill(); g.stroke(); }
       if (i === me) { cooldownRing(g, x, y, r * 1.22, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / this.cdMax); }
       else { g.fillStyle = 'rgba(40,25,30,.24)'; g.beginPath(); g.ellipse(x, y, r * 0.95, r * 0.42, 0, 0, 6.2832); g.fill(); }
       const blink = (st & F_SAFE) && !(st & F_AIR) ? 0.55 + 0.3 * Math.sin(this.time * 18) : 1;
@@ -98,7 +99,7 @@ export abstract class LaufClient extends ArenaClient {
   /** Folded paper ghost in the colour of the player. */
   protected ghost(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, i: number): void {
     const w = this.reduced ? 0 : Math.sin(this.time * 5 + i) * r * 0.12;
-    g.lineWidth = 2; g.lineJoin = 'round'; g.strokeStyle = INK; g.fillStyle = CREAM; g.beginPath(); g.moveTo(x - r * 0.8, y - r * 0.2); g.lineTo(x, y - r); g.lineTo(x + r * 0.8, y - r * 0.2); g.lineTo(x + r * 0.75 + w, y + r); g.lineTo(x + r * 0.3, y + r * 0.62); g.lineTo(x + w, y + r); g.lineTo(x - r * 0.3, y + r * 0.62); g.lineTo(x - r * 0.75 + w, y + r); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 2; g.lineJoin = 'round'; g.strokeStyle = LINE; g.fillStyle = CREAM; g.beginPath(); g.moveTo(x - r * 0.8, y - r * 0.2); g.lineTo(x, y - r); g.lineTo(x + r * 0.8, y - r * 0.2); g.lineTo(x + r * 0.75 + w, y + r); g.lineTo(x + r * 0.3, y + r * 0.62); g.lineTo(x + w, y + r); g.lineTo(x - r * 0.3, y + r * 0.62); g.lineTo(x - r * 0.75 + w, y + r); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = color; g.beginPath(); g.moveTo(x - r * 0.8, y - r * 0.2); g.lineTo(x, y - r); g.lineTo(x, y - r * 0.2); g.closePath(); g.fill();
     g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.arc(x + s * r * 0.28, y + r * 0.05, r * 0.12, 0, 6.2832); g.fill(); }
   }
@@ -110,7 +111,7 @@ export abstract class LaufClient extends ArenaClient {
   /** A tip in a paper label at the lower edge. */
   protected label(text: string, y = this.ch() - edges.b - 24, bg = CREAM): void {
     const g = this.g, x = this.cw() / 2; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 17px "Titan One", system-ui, sans-serif'; const w = g.measureText(text).width + 32;
-    g.fillStyle = bg; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x - w / 2, y - 16, w, 32, 14); g.fill(); g.stroke(); g.fillStyle = INK; g.fillText(text, x, y + 1);
+    g.fillStyle = bg; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x - w / 2, y - 16, w, 32, 14); g.fill(); g.stroke(); g.fillStyle = INK; g.fillText(text, x, y + 1);
   }
   protected party(x: number, y: number): void { this.scraps.burst(x, y, this.reduced ? 8 : 40, PARTY, 300); }
 }

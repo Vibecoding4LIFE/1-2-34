@@ -18,8 +18,8 @@ export function createCountdownScreen(session: Session): Screen {
     if (n !== last) {
       last = n;
       num.textContent = n > 0 ? String(n) : t('cd.go');
-      num.className = `cd-num ${n > 0 ? 'n' + n : 'go'}`;
-      void num.offsetWidth; num.classList.add('pop');
+      num.className = `cd-num ${n > 0 ? `falt f${n}` : 'go'}`;
+      void num.offsetWidth; if (n <= 0) num.classList.add('pop');
       if (n > 0) { audio.sfx('countdown', { pitch: 1 + (3 - n) * 0.12 }); vibrate(30); } else { audio.sfx('go'); vibrate([60, 40, 120]); }
     }
     raf = requestAnimationFrame(tick);

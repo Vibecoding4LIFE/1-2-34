@@ -25,7 +25,7 @@ export class AmpelView {
   private mine: { ms: number; fs: boolean; miss: boolean } | null = null;
   private snap: AmpelSnap | null = null;
   private revealShown = false;
-  private flash = 0;
+  private flash = 0; private glow = 0;
   private shake = 0;
   private myIdx: number;
   private off: (() => void)[] = [];
@@ -94,7 +94,7 @@ export class AmpelView {
     if (w < 80 || h < 80) return;
     g.save(); g.translate(0, edges.t);
     const now = this.ctx.now();
-    this.flash = Math.max(0, this.flash - dt); this.shake = Math.max(0, this.shake - dt);
+    this.glow += dt; this.flash = Math.max(0, this.flash - dt); this.shake = Math.max(0, this.shake - dt);
     const done = this.snap?.ph === 3 && this.snap.r === this.r;
     const revealing = !!this.snap && this.snap.ph >= 2 && this.snap.r === this.r;
     const live = this.r >= 0 && !!this.greenAt && now >= this.greenAt && !revealing;
@@ -140,6 +140,7 @@ export class AmpelView {
       const cy = wide ? hy + hh / 2 : hy + hh / 2 + (i - 1) * d * 1.15;
       const on = c === COL.red || c === COL.green || c === COL.yellow;
       const lampImg = sprite(`amp_0${(on ? 5 : 2) + i}_${['rot', 'gelb', 'gruen'][i]}_${on ? 'an' : 'aus'}`);
+      if (on || c === COL.blue) { const u = 1 + 0.05 * Math.sin(this.glow * 5), gl = g.createRadialGradient(cx, cy, d * 0.3, cx, cy, d * 0.82 * u); gl.addColorStop(0, i === 0 ? 'rgba(242,90,80,.55)' : i === 1 ? 'rgba(255,205,70,.6)' : 'rgba(90,205,120,.6)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, d * 0.82 * u, 0, 6.2832); g.fill(); } // the lit lamp glows onto the paper
       if (lampImg && c !== COL.blue) g.drawImage(lampImg, cx - d * 0.5, cy - d * 0.5, d, d);
       else { g.beginPath(); g.arc(cx, cy, d * 0.44, 0, Math.PI * 2); g.fillStyle = c === COL.off ? '#EBC993' : c; g.fill(); }
       if (c !== COL.off) this.symbol(g, i, c, cx, cy, d * 0.44, redSym);

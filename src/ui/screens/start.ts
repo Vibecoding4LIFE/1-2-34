@@ -9,7 +9,7 @@ import { avatar } from '../kit';
 export function logo(): HTMLElement {
   const parts: [string, string][] = [['1', 'c1'], ['-', 'dash'], ['2', 'c2'], ['-', 'dash'], ['3', 'c3'], ['4', 'c4']];
   return h('div', { class: 'logo', role: 'img', 'aria-label': '1-2-34' },
-    parts.map(([ch, cls], i) => h('span', { class: `lg ${cls}`, style: `--i:${i}`, 'aria-hidden': 'true' }, ch)));
+    parts.map(([ch, cls], i) => h('span', { class: `lg ${cls}${ch === '-' ? '' : ` falt f${ch}`}`, style: `--i:${i}`, 'aria-hidden': 'true' })));
 }
 
 export interface DailyInfo { emoji: string; game: string; goal: string; accent: string; done: boolean; streak: number }

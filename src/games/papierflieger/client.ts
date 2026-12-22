@@ -1,9 +1,10 @@
 // Papierflieger client: local 60 Hz simulation (same code as the host), hold anywhere = climb, let go = dive. The others fly as see-through planes.
+import { LINE } from '../_arena/blatt';
 import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { drawFigure } from '../../core/figure-canvas';
 import { DISPLAY, Floats, outlinedText, PARTY, Scraps } from '../_arena/draw';
-import { preload, put } from '../../ui/floors';
+import { preload, put, strip, flag } from '../../ui/floors';
 import { cfgFor, DT, EV_GROUND, EV_LIFT, EV_RING, EV_STAR, EV_STORM, HZ, INVULN_T, makeCourse, MAX_ACTIONS, MIN_GAP, newSim, stepSim, STORM_R, TOP, V_MAX, type Cfg, type Item, type Sim } from './logic';
 
 interface Other { x: number; y: number; tx: number; ty: number; f: number; tilt: number; init: boolean }
@@ -67,7 +68,7 @@ export class FlyClient implements ClientGame {
     const a = this.ctx.audio, s = this.sim, few = this.reduced;
     if (ev & EV_STAR) { this.combo++; a.sfx('coin', { volume: 0.5, pitch: 1 + Math.min(8, this.combo) * 0.06 }); this.ctx.haptics(8); this.chips.burst(this.sx, this.sy, few ? 2 : 6, ['#FFD95E', CREAM], 110); }
     if (ev & EV_RING) { a.sfx('powerup', { volume: 0.7 }); a.sfx('whoosh', { volume: 0.7, pitch: 1.2 }); this.ctx.haptics([15, 20, 40]); this.chips.burst(this.sx, this.sy, few ? 4 : 18, PARTY, 220); this.floats.add(this.sx + 20, this.sy - 34, 'Schub!', '#FFD95E'); }
-    if (ev & EV_STORM) { this.combo = 0; a.sfx('hit', { volume: 0.8 }); a.sfx('buzz', { volume: 0.5, pitch: 0.8 }); this.ctx.haptics([50, 30, 80]); this.shake = few ? 0 : 0.4; this.note = { text: 'Durchgerüttelt!', t: 1 }; this.chips.burst(this.sx, this.sy, few ? 3 : 14, ['#B79BEA', '#FFD95E'], 200); }
+    if (ev & EV_STORM) { this.combo = 0; a.sfx('hit', { volume: 0.8 }); a.sfx('buzz', { volume: 0.5, pitch: 0.8 }); this.ctx.haptics([50, 30, 80]); this.shake = few ? 0 : 0.4; this.note = { text: 'Durchgerüttelt!', t: 1 }; this.chips.bang(this.sx, this.sy, 110); this.chips.burst(this.sx, this.sy, few ? 3 : 14, ['#B79BEA', '#FFD95E'], 200); }
     if (ev & EV_GROUND) { this.combo = 0; a.sfx('stamp', { volume: 0.7 }); this.ctx.haptics([30, 20, 30]); this.shake = few ? 0 : 0.2; this.chips.burst(this.sx, this.sy, few ? 2 : 8, ['#C9E3A0', CREAM], 130); if (s.bumps === 1) this.note = { text: 'Nicht zu tief!', t: 1.2 }; }
     if (ev & EV_LIFT && this.time > this.liftSnd) { this.liftSnd = this.time + 0.9; a.sfx('unfold', { volume: 0.6, pitch: 1.3 }); }
   }
@@ -106,11 +107,14 @@ export class FlyClient implements ClientGame {
     if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 80) * this.shake * 16, Math.cos(this.time * 67) * this.shake * 12); }
     this.sky(g, W, H, gy, u, cam);
     this.hills(g, W, H, gy, u, cam);
+    // far away: balloons drift slowly, wind socks stand on the hills
+    for (let k = 0; k < 3; k++) { const L = W + 220, q = ((k * 331 - cam * u * 0.12 * (1 + k * 0.2)) % L + L) % L - 110; g.globalAlpha = 0.85; put(g, 'pc_ballon', q, H * (0.24 + k * 0.1) + (this.reduced ? 0 : Math.sin(this.time * 0.8 + k * 2) * 8), 30 + k * 8); g.globalAlpha = 1; }
+    for (let k = 0; k < 2; k++) { const L = W + 260, q = ((k * 610 + 300 - cam * u * 0.6) % L + L) % L - 130; flag(g, 'windsack', q, gy + 4, 62, this.reduced ? 0 : this.time + k); }
     const x0 = cam - (px / u) - 9, x1 = cam + (W - px) / u + 3;
     for (let i = 0; i < this.items.length; i++) { const it = this.items[i]; if (it.x < x0) continue; if (it.x > x1) break; if (it.k === 3) this.updraft(g, X(it.x), it.w * u, gy, u); }
     for (let i = 0; i < this.items.length; i++) {
       const it = this.items[i]; if (it.x < x0) continue; if (it.x > x1) break;
-      if (it.k === 0 && !this.used.has(i)) { const r = u * 0.95 * (this.reduced ? 1 : 1 + Math.sin(this.time * 5 + i) * 0.06); if (!put(g, 'obj_08_stern', X(it.x), Y(it.y), r * 1.7)) { g.fillStyle = '#FFD95E'; g.beginPath(); g.arc(X(it.x), Y(it.y), r * 0.6, 0, 7); g.fill(); } }
+      if (it.k === 0 && !this.used.has(i)) { const r = u * 0.95 * (this.reduced ? 1 : 1 + Math.sin(this.time * 5 + i) * 0.06); if (!strip(g, 'pa_stern', 8, this.reduced ? 0 : this.time * 9 + i * 3, X(it.x), Y(it.y), r * 1.9)) { g.fillStyle = '#FFD95E'; g.beginPath(); g.arc(X(it.x), Y(it.y), r * 0.6, 0, 7); g.fill(); } }
       else if (it.k === 1) this.ring(g, X(it.x), Y(it.y), u, false, this.used.has(i));
       else if (it.k === 2) this.storm(g, X(it.x), Y(it.y), u * (STORM_R + 0.15), i);
     }
@@ -188,7 +192,7 @@ export class FlyClient implements ClientGame {
     poly('#B79BEA', -0.85, -0.5, -0.3, -0.95, 0.4, -0.9, 0.1, -0.15, -0.5, 0); poly('#A389DB', 0.4, -0.9, 0.95, -0.45, 1.2, 0.12, 0.1, -0.15); poly('#CDB9F2', -0.85, -0.5, -0.3, -0.95, -0.15, -0.45);
     poly('#7D67B3', -1.15, 0.1, -0.5, 0, 0.1, -0.15, 0.85, 0.6, -0.8, 0.6);
     g.fillStyle = INK; for (const e of [-0.32, 0.28]) { g.beginPath(); g.ellipse(e * r, 0.12 * r, 0.09 * r, 0.12 * r, 0, 0, 7); g.fill(); }
-    g.strokeStyle = INK; g.lineWidth = Math.max(2, r * 0.07); g.lineCap = 'round'; g.beginPath(); g.moveTo(-0.5 * r, -0.12 * r); g.lineTo(-0.2 * r, 0); g.moveTo(0.46 * r, -0.12 * r); g.lineTo(0.16 * r, 0); g.stroke();
+    g.strokeStyle = LINE; g.lineWidth = Math.max(2, r * 0.07); g.lineCap = 'round'; g.beginPath(); g.moveTo(-0.5 * r, -0.12 * r); g.lineTo(-0.2 * r, 0); g.moveTo(0.46 * r, -0.12 * r); g.lineTo(0.16 * r, 0); g.stroke();
     g.restore();
   }
   /** Updraft: pale column with arrows that wander upwards. */

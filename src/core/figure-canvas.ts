@@ -1,6 +1,7 @@
 // Canvas drawing of the head-sticker figures. The heads are small images, preloaded once.
 import { figureOf, type FigureLike } from './figure';
 import { AVATAR_COLORS } from './defaults';
+import { reducedMotion } from './app-settings';
 import { animalUrl } from './animal-assets';
 import { drawContoured } from './contour';
 
@@ -30,5 +31,8 @@ export function drawFigure(g: CanvasRenderingContext2D, p: FigureLike, x: number
   const im = img(animalUrl(figureOf(p).shape, color)); const box = r * 2.5;
   if (!im || r <= 0) return;
   g.fillStyle = 'rgba(80,50,30,.16)'; g.beginPath(); g.ellipse(x, y + r * 1.02, r * 0.85, r * 0.24, 0, 0, 6.2832); g.fill(); // soft contact shadow (much cheaper than shadowBlur)
-  drawContoured(g, im, x - box / 2, y - box / 2, box, box);
+  if (reducedMotion()) { drawContoured(g, im, x - box / 2, y - box / 2, box, box); return; }
+  // breathes and rocks a little, everybody in an own rhythm
+  const t = performance.now() / 1000 * 3 + (color.charCodeAt(2) % 9) + (color.charCodeAt(5) % 7), b = Math.sin(t) * 0.028;
+  g.save(); g.translate(x, y + r); g.rotate(Math.sin(t * 0.63) * 0.07); g.scale(1 - b, 1 + b); drawContoured(g, im, -box / 2, -r - box / 2, box, box); g.restore();
 }

@@ -1,6 +1,6 @@
 // Auf einer Wellenlänge client: a half round dial, the pointer follows the finger from left to right anywhere on the screen.
 import { edges } from '../../ui/device';
-import { BlattClient, CREAM, INK } from '../_arena/blatt';
+import { LINE, BlattClient, CREAM, INK } from '../_arena/blatt';
 import { BANDS, CLUE, GUESS, roundsFor, SHOW } from './logic';
 import { SCALES } from './scales';
 
@@ -27,14 +27,14 @@ export class WelleClient extends BlattClient {
     if (this.can() && this.time > this.sent && this.p === GUESS) { this.sent = this.time + 0.4; this.ctx.send({ r: this.r, x: Math.round(this.x * 10) / 10 }); }
     this.folds(W, H, '#CFEAF9', '#BFE2F6', 86); const R = Math.min(W * 0.31, (bot - top) * 0.66, (bot - top) * 0.94 - 100), cx = W / 2, cy = top + (bot - top) * 0.06 + R + 16, ang = (v: number) => Math.PI + (v / 100) * Math.PI, z = this.p === SHOW ? this.z : known ? this.secret.z : -1; this.open = z >= 0 ? Math.min(1, this.open + dt * 1.6) : 0;
     const wedge = (a: number, b: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a, b); g.closePath(); g.fill(); };
-    g.fillStyle = 'rgba(40,60,90,.2)'; g.beginPath(); g.arc(cx, cy + 7, R + 12, Math.PI, 0); g.closePath(); g.fill(); g.fillStyle = '#B79BEA'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, R + 12, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); wedge(Math.PI, 2 * Math.PI, R, CREAM);
+    g.fillStyle = 'rgba(40,60,90,.2)'; g.beginPath(); g.arc(cx, cy + 7, R + 12, Math.PI, 0); g.closePath(); g.fill(); g.fillStyle = '#B79BEA'; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, R + 12, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); wedge(Math.PI, 2 * Math.PI, R, CREAM);
     for (let k = 0; k < 10; k++) if (k & 1) wedge(ang(k * 10), ang(k * 10 + 10), R, '#FBEFDC');
     if (z >= 0) { const B = BANDS[this.diff]; for (let k = 3; k >= 0; k--) { const w = B[k] * this.open; g.save(); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, Math.PI, 0); g.closePath(); g.clip(); wedge(ang(z - w), ang(z + w), R, RING[k]); g.restore(); } if (this.open > 0.7) [0, 1, 2, 3].forEach((k) => { for (const s of k ? [-1, 1] : [1]) { const v = z + (s * (B[k] + (k ? B[k - 1] : -B[0]))) / 2; if (v > 1 && v < 99) this.plain(String([5, 3, 2, 1][k]), cx + Math.cos(ang(v)) * R * 0.87, cy + Math.sin(ang(v)) * R * 0.87, k ? 16 : 18); } }); }
-    g.strokeStyle = INK; g.lineWidth = 2; for (let k = 0; k <= 20; k++) { const a = ang(k * 5), q = k % 5 ? 0.96 : 0.92; g.beginPath(); g.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.lineTo(cx + Math.cos(a) * R * q, cy + Math.sin(a) * R * q); g.stroke(); }
+    g.strokeStyle = LINE; g.lineWidth = 2; for (let k = 0; k <= 20; k++) { const a = ang(k * 5), q = k % 5 ? 0.96 : 0.92; g.beginPath(); g.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.lineTo(cx + Math.cos(a) * R * q, cy + Math.sin(a) * R * q); g.stroke(); }
     // names of both ends
     const lw = Math.max(110, W / 2 - R - 24 - edges.l), ly = cy - 52; this.paper(edges.l + 8, ly, lw - 6, 46, '#A6DAF7', 12, 5, '#4E92C9'); this.plain(`◀ ${S.l}`, edges.l + 5 + lw / 2, ly + 23, 21, INK, lw - 22); this.paper(W - edges.r - lw - 2, ly, lw - 6, 46, '#F9BDB6', 12, 5, '#D0695E'); this.plain(`${S.r} ▶`, W - edges.r - 5 - lw / 2, ly + 23, 21, INK, lw - 22);
     this.shown += (this.x - this.shown) * Math.min(1, dt * 18);
-    const hand = (v: number, c: string, r: number, w: number) => { const a = ang(v); g.save(); g.translate(cx, cy); g.rotate(a); g.fillStyle = c; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -w); g.lineTo(r - 12, -w * 0.5); g.lineTo(r, 0); g.lineTo(r - 12, w * 0.5); g.lineTo(0, w); g.closePath(); g.fill(); g.stroke(); g.restore(); };
+    const hand = (v: number, c: string, r: number, w: number) => { const a = ang(v); g.save(); g.translate(cx, cy); g.rotate(a); g.fillStyle = c; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -w); g.lineTo(r - 12, -w * 0.5); g.lineTo(r, 0); g.lineTo(r - 12, w * 0.5); g.lineTo(0, w); g.closePath(); g.fill(); g.stroke(); g.restore(); };
     if (this.p === SHOW) { const o = this.others.map((_, i) => i).filter((i) => i !== this.giver).sort((a, b) => this.others[a] - this.others[b]); let l = -99, lv = 0; o.forEach((i) => { const v = this.others[i]; lv = v - l < 9 ? lv + 1 : 0; l = v; const r = R * (0.72 - 0.17 * (lv % 4)); hand(v, this.ctx.players[i].color, r - 14, 3); this.face(i, cx + Math.cos(ang(v)) * r, cy + Math.sin(ang(v)) * r, 28, i === this.me ? '#FFD95E' : CREAM); }); }
     else if (!give && this.me >= 0) hand(this.shown, this.mine ? '#7FCF97' : '#F2685A', R * 0.95, 8);
     g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, 15, Math.PI, 0); g.closePath(); g.fill();

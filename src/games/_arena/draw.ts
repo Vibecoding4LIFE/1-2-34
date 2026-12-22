@@ -1,4 +1,5 @@
 // Small canvas helpers shared by the arena games. Everything is plain shapes + emoji; no per-frame allocations.
+import { strip } from '../../ui/floors';
 import { fitFont } from '../../core/text-fit';
 import { drawFigure } from '../../core/figure-canvas';
 import type { FigureLike } from '../../core/figure';
@@ -80,9 +81,13 @@ export class Scraps {
       this.c[this.k] = colors[i % colors.length]; this.k = (this.k + 1) % 120;
     }
   }
+  private b = new Float32Array(6 * 4); private bk = 0;
+  /** Paper bang: a rendered star that bursts into scraps. `size` = width in px. */
+  bang(x: number, y: number, size: number): void { this.b.set([x, y, size, 0.0001], this.bk * 4); this.bk = (this.bk + 1) % 6; }
   /** Positions are in screen space; gravity in px/s². */
   draw(g: CanvasRenderingContext2D, dt: number, gravity = 220): void {
-    const d = this.d;
+    const d = this.d, b = this.b;
+    for (let i = 0; i < 24; i += 4) if (b[i + 3] > 0) { strip(g, 'pa_knall', 7, Math.min(6, b[i + 3] * 15), b[i], b[i + 1], b[i + 2]); b[i + 3] += dt; if (b[i + 3] > 0.47) b[i + 3] = 0; }
     for (let i = 0, o = 0; i < 120; i++, o += 7) {
       if (d[o + 4] <= 0) continue;
       d[o + 4] -= dt; d[o + 3] += gravity * dt; d[o] += d[o + 2] * dt; d[o + 1] += d[o + 3] * dt; d[o + 5] += dt * 7;
@@ -97,4 +102,19 @@ export const PARTY = ['#F285A8', '#FFB46E', '#A8E6BC', '#B79BEA', '#A6DAF7', '#F
 /** Soft flat shadow under a thing standing on the floor. */
 export function shadow(g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {
   g.fillStyle = 'rgba(80,50,30,.18)'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fill();
+}
+
+/** Folded paper disc: `n` facets, lit from the top left. */
+const gems = new Map<string, HTMLCanvasElement>();
+export function gem(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, n = 10): void {
+  const q = Math.max(4, Math.ceil(r / 4) * 4), key = `${color}|${q}|${n}`; let c = gems.get(key);
+  if (!c) { if (gems.size > 80) gems.clear(); c = document.createElement('canvas'); c.width = c.height = q * 4; const k = c.getContext('2d')!; k.scale(2, 2); paintGem(k, q, q, q, color, n); gems.set(key, c); }
+  g.drawImage(c, x - r, y - r, r * 2, r * 2);
+}
+function paintGem(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, n: number): void {
+  const st = (Math.PI * 2) / n; g.fillStyle = color; g.beginPath(); for (let i = 0; i < n; i++) g.lineTo(x + Math.cos(i * st) * r, y + Math.sin(i * st) * r); g.closePath(); g.fill();
+  for (let i = 0; i < n; i++) {
+    const a = i * st, b = a + st, m = Math.cos(a + st / 2 + 2.2), q = r * 0.66; g.fillStyle = m > 0 ? `rgba(255,255,255,${(0.42 * m).toFixed(2)})` : `rgba(90,45,60,${(-0.26 * m).toFixed(2)})`;
+    g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r); g.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); g.closePath(); g.fill();
+  }
 }

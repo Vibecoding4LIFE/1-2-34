@@ -32,7 +32,7 @@ export function createFinalScreen(session: Session, a: { leave(): void }): Scree
     const delay = r.place === 1 ? 2.4 : r.place === 2 ? 1.4 : 0.6;
     const size = cols.length > 5 ? 36 : dense ? 46 : r.place === 1 ? 76 : 56;
     return h('div', { class: `pod ${cls} p${r.place}`, style: `--d:${rm ? 0 : delay}s;--c:${p.color}` },
-      h('div', { class: 'pod-who' }, r.place === 1 ? h('div', { class: 'trophy', 'aria-hidden': 'true' }, '🏆') : null, avatar(p, size), h('b', null, p.name), h('small', null, t('final.pts', { n: r.points }))),
+      h('div', { class: 'pod-who' }, r.place === 1 ? h('div', { class: 'trophy pokal', 'aria-hidden': 'true' }) : null, avatar(p, size), h('b', null, p.name), h('small', null, t('final.pts', { n: r.points }))),
       h('div', { class: 'pod-block' }, h('span', { class: 'pod-n' }, String(r.place)), h('i', { class: 'sym' }, placeSymbol(r.place))));
   };
   const podium = h('div', { class: `podium big${dense ? ' dense' : ''}${cols.length > 5 ? ' crowd' : ''}` }, cols.map(slot));
