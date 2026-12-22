@@ -49,4 +49,4 @@ ALLG = [('Logo, Countdown, Pokal','pa_ziffer_1 pa_ziffer_2 pa_ziffer_3 pa_ziffer
 ('Leben im Hintergrund','pc_kranich*8 pc_falter*6 pc_fisch*6 pc_windrad pc_ballon pc_flocke pc_blatt pc_stern','Kraniche, Schmetterlinge, Fische, Windräder, Ballons, Schnee und Blätter, passend zum Ort.'),
 ('Belohnung und Treffer','pa_muenze*8 pa_stern*8 pa_krone pa_knall*7','Münzen und Sterne drehen sich. Der Papierknall ersetzt alle alten Explosionen.')]
 ALLG += [('Moderator','moderator*22','Ein Kranich mit Mikrofon führt durch die Party: Er redet, wartet und jubelt.'),('Siegertreppe','po_1 po_2 po_3','Drei Podeste mit eingebauter Zahl. Sie fahren aus dem Bühnenboden hoch.')]
-FIG = [('k%d_%d' % (a, c)) for a, c in ((0,2),(1,5),(2,1),(3,0),(4,3),(5,4))]
+FIG = ['tier_%d' % i for i in range(12)]

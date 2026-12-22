@@ -22,7 +22,7 @@ IDEEN = [
  (0, 'Zeitlupe', 'Das entscheidende Tor läuft kurz langsamer.')]),
 ('Formate', [
  (1, 'Kleine und flache Handys', 'Alles ist von 667 mal 300 bis 932 mal 430 Punkten geprüft.'),
- (0, 'Fernseher', 'Große Ansicht für alle, das Handy ist dann nur noch Steuerung.'),
+ (0, 'Fernseher', 'Eine Ansicht für den Fernseher gibt es schon. Sie bekommt denselben Feinschliff und wird an einem echten Gerät geprüft.'),
  (0, 'Tablet', 'Breitere Ränder werden für Publikum und Kulisse genutzt.')]),
 ]
 SPIEL_IDEE = {
