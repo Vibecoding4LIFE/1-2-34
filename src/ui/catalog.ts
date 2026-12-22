@@ -21,6 +21,8 @@ const STUBS: Stub[] = [
   ['farbinsel', 'Farbinsel', '🏝️', 'arena', 2, 12, 'Die Fahne ruft eine Farbe, alle anderen Inseln versinken!', 'Joystick läuft, Knopf schubst', '#A6DAF7', '#F285A8'],
   ['nacht-im-museum', 'Nacht im Museum', '🔦', 'arena', 3, 12, 'Klaut das Gold und verkleidet euch, bevor der Wächter leuchtet.', 'Joystick läuft, Knopf verkleidet', '#B79BEA', '#FFD95E'],
   ['papier-voelkerball', 'Papierball-Völkerball', '🏐', 'arena', 2, 12, 'Abwerfen, ausweichen, fangen. Wer getroffen wird, wechselt die Seite.', 'Joystick läuft, Knopf wirft und fängt', '#FBE2BE', '#F58E84'],
+  ['strasse-frei', 'Straße frei!', '🚦', 'race', 2, 12, 'Hüpf über Straßen, Flüsse und Gleise, bevor die Walze kommt.', 'Ein Wisch = ein Schritt', '#BFE8C4', '#8F88A3'],
+  ['minigolf', 'Minigolf für alle', '⛳', 'action', 2, 12, 'Alle Bälle rollen gleichzeitig. Wer ist zuerst im Loch?', 'Zurückziehen und loslassen', '#A8E6BC', '#F58E84'],
   ['labyrinth-rennen', 'Labyrinth-Rennen', '🌀', 'race', 2, 12, 'Gleiches Labyrinth für alle. Wer zuerst am Ziel ist, gewinnt.', 'Ein Wisch = ein Schritt', '#2a1a6e', '#9b6bff'],
   ['eis-hockey', 'Eis-Hockey', '🏒', 'arena', 2, 4, 'Rutschiges Mini-Hockey als Turnier.', 'Joystick bewegt den Schläger', '#0f3a5c', '#35c8ff'],
   ['auto-fussball', 'Auto-Fußball', '⚽', 'arena', 2, 12, 'Kleine Autos schießen den Ball ins Tor.', 'Joystick lenkt, Knopf boostet', '#0f4a2f', '#22e3a0'],
