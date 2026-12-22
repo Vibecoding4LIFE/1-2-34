@@ -29,9 +29,11 @@ export function buildPlaylist(
   rng: Rng,
   games: readonly GameModule[] = GAMES,
 ): string[] {
-  const explicit = settings.gameIds.length > 0;
+  // Saved selections may name games that no longer exist; when none is left, everything counts as selected.
+  const chosen = settings.gameIds.map((id) => games.find((g) => g.meta.id === id)).filter((g): g is GameModule => !!g);
+  const explicit = chosen.length > 0;
   const base = explicit
-    ? settings.gameIds.map((id) => games.find((g) => g.meta.id === id)).filter((g): g is GameModule => !!g)
+    ? chosen
     : games.filter((g) => !g.meta.hidden && settings.categories[g.meta.category]);
   const pool = base.filter(
     (g) =>

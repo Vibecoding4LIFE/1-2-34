@@ -1,16 +1,16 @@
-// Labyrinth-Rennen client: the maze is fitted (and rotated 90° if that gives bigger cells) into the screen. Swipe / drag, arrows or a stick
-// set a direction; the runner then auto-runs along corridors and bends and stops at junctions. Other players are small shaped dots.
+// Labyrinth-Rennen client: the maze is fitted (and rotated 90° if that gives bigger cells) into the screen. One swipe
+// (or arrow key) = one cell, nothing runs by itself; quick swipes are remembered (QUEUE) and walked one after the other. Other players are small shaped dots.
 
 import { paperContext } from '../../ui/paperize';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { mountControls, type Controls } from '../../input';
 import { FONT, outlinedText } from '../_arena/draw';
-import { DX, DY, cellAt, cellsPerSec, encodePath, generateMaze, mazeDims, opposite, route, type Maze } from './logic';
+import { DX, DY, cellAt, cellsPerSec, encodePath, generateMaze, mazeDims, route, type Maze } from './logic';
 import { drawFigure } from '../../core/figure-canvas';
 
 interface Ghost { route: number[]; f: number; cell: number }
 const ROT1 = [3, 0, 1, 2];       // screen direction -> maze direction when the maze is rotated 90° clockwise
-const SEND_MS = 350;
+const SEND_MS = 350, QUEUE = 3;
 
 export class MazeClient implements ClientGame {
   private ctx!: ClientCtx;
@@ -30,9 +30,8 @@ export class MazeClient implements ClientGame {
   private time = 0;
   private lowQ = false;
   // runner
-  private cell = 0; private from = 0; private to = -1; private dir = -1; private p = 0; private ld = -1; private want = -1;
+  private cell = 0; private from = 0; private to = -1; private dir = -1; private p = 0; private want: number[] = [];
   private moves: number[] = [];
-  private ret = false;          // walking back to the cell we just left: arriving there records no step
   private trail: number[] = [];
   private sent = 0; private lastSend = 0;
   private finishedAt = 0;
@@ -65,16 +64,15 @@ export class MazeClient implements ClientGame {
     const cv = ctx.createCanvas(this.root);
     this.cv = cv.canvas; this.g = cv.ctx; this.cw = cv.width; this.ch = cv.height; this.resizeCanvas = cv.resize;
     if (!ctx.isSpectator) {
-      // drag anywhere = virtual stick: fires when the finger moved far enough, then re-anchors (continuous steering)
+      // one touch = one step: it counts as soon as the finger moved far enough, then the finger has to be lifted
       let id = -1, sx = 0, sy = 0;
       const c = cv.canvas;
-      const down = (e: PointerEvent) => { if (id < 0) { id = e.pointerId; sx = e.clientX; sy = e.clientY; } };
+      const down = (e: PointerEvent) => { id = e.pointerId; sx = e.clientX; sy = e.clientY; };
       const move = (e: PointerEvent) => {
         if (e.pointerId !== id) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
-        if (Math.hypot(dx, dy) < 20) return;
-        this.screenDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
-        sx = e.clientX; sy = e.clientY;
+        if (Math.hypot(dx, dy) < 16) return;
+        id = -1; this.screenDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
       };
       const up = (e: PointerEvent) => { if (e.pointerId === id) id = -1; };
       c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
@@ -104,23 +102,14 @@ export class MazeClient implements ClientGame {
   // ------------------------------------------------------------------ input / movement
   private screenDir(sd: number): void {
     if (!this.alive || this.finishedAt) return;
-    const d = this.lay.rot ? ROT1[sd] : sd;
-    this.want = d;
-    // reversing mid-corridor is allowed immediately
-    if (this.to >= 0 && d === opposite(this.dir)) { const t = this.from; this.from = this.to; this.to = t; this.dir = d; this.p = 1 - this.p; this.ret = !this.ret; this.want = -1; }
+    if (this.want.length < QUEUE) this.want.push(this.lay.rot ? ROT1[sd] : sd);
   }
 
   private canGo(c: number, d: number): boolean { return d >= 0 && !!(this.maze.open[c] & (1 << d)); }
 
   private next(): void {
-    const m = this.maze, c = this.cell;
-    if (this.want >= 0 && this.canGo(c, this.want)) { this.go(this.want); this.want = -1; return; }
-    if (this.want >= 0) { this.want = -1; this.bump = 0.15; this.ctx.haptics(8); }
-    if (this.ld < 0) return;
-    const exits: number[] = [];
-    for (let d = 0; d < 4; d++) if (this.canGo(c, d) && d !== opposite(this.ld)) exits.push(d);
-    if (exits.length === 1) this.go(exits[0]);
-    else if (exits.length === 0 && this.canGo(c, opposite(this.ld)) && c !== m.start) this.go(opposite(this.ld));
+    const d = this.want.shift(); if (d === undefined) return;
+    if (this.canGo(this.cell, d)) this.go(d); else { this.want.length = 0; this.bump = 0.15; this.ctx.haptics(8); }
   }
   private go(d: number): void {
     const m = this.maze, x = this.cell % m.cols, y = (this.cell / m.cols) | 0;
@@ -134,8 +123,7 @@ export class MazeClient implements ClientGame {
     let guard = 0;
     while (this.p >= 1 && guard++ < 4) {
       this.p -= 1;
-      this.cell = this.to; this.ld = this.dir;
-      if (this.ret) this.ret = false; else { this.moves.push(this.dir); this.trail.push(this.cell); }
+      this.cell = this.to; this.moves.push(this.dir); this.trail.push(this.cell);
       this.to = -1;
       if (this.cell === this.maze.goal) { this.finish(); return; }
       this.next();

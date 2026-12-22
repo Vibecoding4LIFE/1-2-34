@@ -47,7 +47,7 @@ export function tinted(name: string, color: string): HTMLCanvasElement | null {
 }
 /** Draws a sprite centred on x/y with the given width; the height follows the picture unless given. False while it loads. */
 /** Things that must stand out from the floor (coins, blocks, items) get a thin contour. */
-const CONTOUR = new Set(['obj_03_muenze', 'obj_08_stern', 'block_1', 'block_2', 'block_3', 'kiste', 'banane', 'stamm', 'stein', 'saeule', 'haenge', ...Array.from({ length: 12 }, (_, i) => `kart_${i}`)]);
+const CONTOUR = new Set(['obj_03_muenze', 'obj_08_stern', 'block_1', 'block_2', 'block_3', 'kiste', 'banane', 'stein', ...Array.from({ length: 12 }, (_, i) => `kart_${i}`)]);
 const paint = (g: CanvasRenderingContext2D, name: string, im: HTMLImageElement | HTMLCanvasElement, x: number, y: number, w: number, h: number): void => { if (CONTOUR.has(name)) drawContoured(g, im, x, y, w, h); else g.drawImage(im, x, y, w, h); };
 export function put(g: CanvasRenderingContext2D, name: string, x: number, y: number, w: number, h = 0, rot = 0, color = ''): boolean {
   const im = color ? tinted(name, color) : sprite(name); if (!im) return false;

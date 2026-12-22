@@ -105,11 +105,13 @@ export class BombClient implements ClientGame {
   private layout(): void {
     const n = this.ctx.players.length;
     const topPad = this.w > 500 ? 0 : 0;
-    const rr = Math.max(16, Math.min(56, Math.min(this.w, this.h) / (n > 8 ? 9 : n > 5 ? 8 : 7.8)));
+    const rr = Math.max(15, Math.min(44, Math.min(this.w, this.h) / (n > 8 ? 13 : n > 5 ? 11.5 : 10.5))) // small enough to leave clear gaps;
     this.r = rr;
     const cx = this.w / 2 - (this.w < 500 ? 36 : 0), cy = this.h / 2 + topPad;
-    const Rx = Math.max(40, this.w / 2 - (this.w < 500 ? 36 : 0) - rr - 14), Ry = Math.max(40, this.h / 2 - rr - 26);
-    this.pad = this.ctx.players.map((_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return { x: cx + Math.cos(a) * Rx, y: cy + Math.sin(a) * Ry }; });
+    const Rx = Math.max(40, this.w / 2 - (this.w < 500 ? 36 : 0) - rr - 14), Ry = Math.max(40, this.h / 2 - rr - 22);
+    // same distance along the ellipse for everybody (same angles would crowd the players at the left and right end)
+    const S = 360, arc = [0]; for (let k = 1; k <= S; k++) { const a = (k - 0.5) / S * 6.2832; arc.push(arc[k - 1] + Math.hypot(Math.cos(a) * Rx, Math.sin(a) * Ry)); }
+    this.pad = this.ctx.players.map((_, i) => { const want = i / n * arc[S]; let k = 0; while (arc[k + 1] <= want && k < S) k++; const a = -Math.PI / 2 + k / S * 6.2832; return { x: cx + Math.cos(a) * Rx, y: cy + Math.sin(a) * Ry }; });
     if (!this.bombInit && this.snap && this.snap.h >= 0) { this.bx = this.pad[this.snap.h].x; this.by = this.pad[this.snap.h].y; this.bombInit = true; }
   }
 
@@ -227,7 +229,7 @@ export class BombClient implements ClientGame {
       if (out) { g.font = `900 ${Math.round(r * 1.2)}px system-ui`; g.fillStyle = '#F58E84'; g.fillText('✖', pos.x, pos.y); }
       g.globalAlpha = out ? 0.5 : 1;
       g.fillStyle = i === this.myIdx ? '#8A4304' : '#2B211C';
-      fitText(g, i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 14, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9 });
+      fitText(g, i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 14, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9, stroke: '#FFF9EE', lineWidth: 4 });
       g.globalAlpha = 1;
     }
     // bomb

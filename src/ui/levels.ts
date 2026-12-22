@@ -12,7 +12,7 @@ export const LEVEL_NOTE: Record<string, readonly [string, string]> = {
   'kart-sprint': ['Langsamere Karts, kurzes Schleudern', 'Schnellere Karts, langes Schleudern'],
   'koenigsteich': ['Große Scholle, griffiges Eis', 'Kleine Scholle, sehr glattes Eis'],
   'labyrinth-rennen': ['Kleines Labyrinth', 'Großes Labyrinth'],
-  'lauf-dschungel': ['Weniger Hindernisse', 'Mehr und höhere Hindernisse'],
+  'ochs-am-berg': ['Ochse ruft länger, wenig Weg weg', 'Ochse täuscht an, zurück zum Start'],
   'luegen-detektiv': ['Mehr Zeit zum Überlegen', 'Kurze Zeit, falsch kostet Punkte'],
   'mal-raten': ['Leichte Wörter', 'Schwere Wörter'],
   'memory-blitz': ['Die Folge läuft langsamer', '6 Felder statt 4'],

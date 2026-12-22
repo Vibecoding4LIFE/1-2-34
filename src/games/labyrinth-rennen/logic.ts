@@ -13,7 +13,7 @@ export interface Maze { cols: number; rows: number; open: Uint8Array; start: num
 
 /** Maze size by difficulty and player count (taller than wide, the client rotates it to fit the screen). */
 export function mazeDims(difficulty: 1 | 2 | 3, players: number): { cols: number; rows: number } {
-  const base = [0, 7, 9, 11][difficulty] + (players > 6 ? 2 : 0);
+  const base = [0, 6, 8, 10][difficulty] + (players > 6 ? 2 : 0);
   return { cols: base, rows: Math.round(base * 2.3) };
 }
 /** Nominal run speed in cells per second; the host accepts at most MAX_CPS_FACTOR times this (plus a burst allowance). */
@@ -147,7 +147,7 @@ export class MazeGame {
     const s = this.st[id], m = this.maze;
     if (!s || s.finishMs > 0) return null;
     const b = (s.bot ??= { moves: [], ld: -1, nextAt: 1200 + this.botRng.next() * 600, exploring: 0, cell: m.start });
-    const perr = [0, 0.6, 0.42, 0.3][difficulty], frac = [0, 0.65, 0.8, 0.9][difficulty], hesitate = [0, 500, 260, 100][difficulty];
+    const perr = [0, 0.6, 0.42, 0.3][difficulty], frac = [0, 0.42, 0.56, 0.72][difficulty], hesitate = [0, 500, 260, 100][difficulty];
     let changed = false, cell = b.cell;
     // the bot walks on its own copy; the host then validates the resulting path like any other input
     let guard = 0;

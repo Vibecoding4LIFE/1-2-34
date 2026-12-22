@@ -44,7 +44,7 @@ Alle 27 sind **fertig**: spielbar mit Menschen und Bots, mit Unit-Tests und mit 
 | Kanonen-Duell | Arena | Ziehen, zielen, loslassen, Wind beachten, Türme treffen |
 | Team-Tauziehen | Arena | Im Takt tippen, Power-Momente |
 | Kart-Sprint | Rennen | 3 Runden, Drift-Boosts, Turbo, Bananen und Schilde |
-| Lauf-Dschungel | Rennen | Springen und rutschen, so weit wie möglich |
+| Ochs am Berg | Rennen | Zum Ochsen schleichen, aber stehen bleiben, wenn er schaut |
 | Labyrinth-Rennen | Rennen | Als Erster durch das Labyrinth |
 | Quiz-Rakete | Wissen | Quizfragen, Punkte nach Tempo (189 Fragen) |
 | Schätz-Duell | Wissen | Zahlen schätzen, wer am nächsten liegt (98 Fragen) |

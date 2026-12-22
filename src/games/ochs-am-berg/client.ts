@@ -1,0 +1,160 @@
+// Ochs am Berg client: one meadow seen from the side, everybody on an own lane, the ox stands on the hill at the right.
+import type { ClientCtx, ClientGame } from '../../core/game-api';
+import { drawFace } from '../../core/figure-canvas';
+import { edges } from '../../ui/device';
+import { stand } from '../../ui/floors';
+import { drawRunner, preloadRunner } from '../../ui/runner';
+import { DISPLAY, outlinedText, Scraps } from '../_arena/draw';
+import { AWAY, COUNT, COUNT_S, CPU, GOAL, PAUSE, WATCH } from './logic';
+
+const INK = '#2B211C', CREAM = '#FFF9EE';
+interface Snap { t: number; p: number; n: number; o: number; w: number; x: number[]; f: number[]; s: number[] }
+interface Turn { p: number; n: number; o: number; w: number }
+
+export class OchsClient implements ClientGame {
+  private ctx!: ClientCtx; private root!: HTMLElement; private g!: CanvasRenderingContext2D;
+  private cw!: () => number; private ch!: () => number; private resizeCanvas: () => void = () => {};
+  private timers: number[] = []; private offs: (() => void)[] = [];
+  private alive = true; private got = false; private reduced = false;
+  private me = -1; private time = 0;
+  private turn: Turn = { p: AWAY, n: -1, o: CPU, w: -1 }; private since = 0; private called = 0;
+  private x: number[] = []; private tx: number[] = []; private f: number[] = []; private s: number[] = []; private cyc: number[] = []; private jolt: number[] = [];
+  private holding = false; private taps = 0; private face = 1; private shake = 0;
+  private note = { text: '', t: 0 }; private chips = new Scraps();
+
+  init(ctx: ClientCtx, el: HTMLElement): void {
+    this.ctx = ctx; this.reduced = document.documentElement.classList.contains('rm'); preloadRunner();
+    this.root = document.createElement('div'); this.root.style.cssText = 'position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;'; el.appendChild(this.root);
+    const cv = ctx.createCanvas(this.root); this.g = cv.ctx; this.cw = cv.width; this.ch = cv.height; this.resizeCanvas = cv.resize;
+    this.me = ctx.isSpectator ? -1 : ctx.players.findIndex((p) => p.id === ctx.me);
+    const z = () => ctx.players.map(() => 0); this.x = z(); this.tx = z(); this.f = z(); this.s = z(); this.cyc = z(); this.jolt = z();
+    ctx.onEvent = (e) => this.onTurn(e as Turn);
+    if (this.me < 0) return;
+    const fingers = new Set<number>();
+    const on = (t: EventTarget, ev: string, fn: (e: never) => void) => { t.addEventListener(ev, fn as EventListener); this.offs.push(() => t.removeEventListener(ev, fn as EventListener)); };
+    on(cv.canvas, 'pointerdown', (e: PointerEvent) => { e.preventDefault(); fingers.add(e.pointerId); this.press(true); });
+    for (const ev of ['pointerup', 'pointercancel']) on(window, ev, (e: PointerEvent) => { if (fingers.delete(e.pointerId) && !fingers.size) this.press(false); });
+    on(window, 'blur', () => { fingers.clear(); this.press(false); });
+    on(window, 'keydown', (e: KeyboardEvent) => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); this.press(true); } });
+    on(window, 'keyup', (e: KeyboardEvent) => { if (e.code === 'Space') this.press(false); });
+  }
+  start(): void { for (const ms of [0, 250, 600, 1200]) this.timers.push(window.setTimeout(() => this.alive && this.resizeCanvas(), ms)); }
+  private press(down: boolean): void {
+    if (!this.alive || down === this.holding) return;
+    this.holding = down; if (down) { this.taps++; this.ctx.haptics(10); if (this.turn.o === this.me) this.ctx.audio.sfx('tap'); }
+    this.ctx.send({ h: down ? 1 : 0, t: this.taps });
+  }
+
+  /** Phase changes come as an event (at once) and in every snapshot (never lost); the higher number wins. */
+  private onTurn(m: Turn): void {
+    if (!m || typeof m.n !== 'number' || m.n <= this.turn.n) return;
+    const old = this.turn; this.turn = { p: m.p, n: m.n, o: m.o, w: m.w }; this.since = 0; this.called = 0;
+    const a = this.ctx.audio;
+    if (m.p === WATCH) { a.sfx('hit', { volume: 0.9, pitch: 0.7 }); this.ctx.haptics([50, 30, 50]); this.shake = this.reduced ? 0 : 0.25; }
+    else if (m.p === PAUSE) { const mine = m.w === this.me; a.sfx(mine ? 'win' : 'score'); if (mine) this.ctx.haptics([30, 40, 120]); this.say(mine ? 'Du hast ihn! +5' : `${this.name(m.w)} hat ihn! +5`, 1.7); this.chips.burst(this.goalX(), this.ch() * 0.45, this.reduced ? 6 : 34, ['#F285A8', '#FFD95E', '#A8E6BC', '#7DBDF0'], 260); }
+    else if (m.p === AWAY && old.p === COUNT && old.n >= 0) { this.say('Nur angetäuscht!', 0.9); a.sfx('pop', { pitch: 0.8 }); }
+    else if (m.p === AWAY && old.p === PAUSE) { this.say(m.o === this.me ? 'Du bist der Ochse!' : `${this.name(m.o)} ist der Ochse!`, 1.6); a.sfx('go', { volume: 0.7 }); }
+  }
+  private name(i: number): string { return this.ctx.players[i]?.name ?? 'Der Ochse'; }
+  private say(text: string, t: number): void { this.note = { text, t }; }
+
+  applySnapshot(raw: unknown): void {
+    const s = raw as Snap; if (!s || !Array.isArray(s.x) || s.x.length !== this.x.length) return;
+    this.onTurn(s);
+    s.x.forEach((v, i) => {
+      const nx = v / 10;
+      if (this.got && s.f[i] === 2 && this.f[i] !== 2) { // caught
+        this.jolt[i] = 0.9; if (i === this.me) { this.ctx.audio.sfx('error'); this.ctx.haptics([80, 40, 80]); this.say('Erwischt!', 0.9); } else this.ctx.audio.sfx('pop', { volume: 0.35, pitch: 0.7 });
+      }
+      this.tx[i] = nx; if (!this.got) this.x[i] = nx;
+    });
+    this.f = s.f; this.s = s.s; this.got = true;
+  }
+  private goalX(): number { return this.cw() - edges.r - Math.max(120, this.cw() * 0.17); }
+
+  render(dt: number): void {
+    if (!this.alive) return;
+    this.time += dt; this.since += dt;
+    const g = this.g, W = this.cw(), H = this.ch(), n = this.x.length, { p, o } = this.turn;
+    const top = edges.t + 6, sky = top + (H - top) * 0.2, x0 = edges.l + 46, x1 = this.goalX(), u = Math.max(30, Math.min(64, (H - sky) / (2.2 + n * 0.16)));
+    const laneTop = sky + u * 1.35, laneBot = H - edges.b - 20;
+    // "1 ... 2 ..." while counting
+    if (p === COUNT) { const k = this.since > COUNT_S[this.ctx.difficulty - 1] * 0.5 ? 2 : 1; if (k !== this.called) { this.called = k; this.ctx.audio.sfx('countdown', { pitch: k === 1 ? 1 : 1.25 }); } }
+    this.face += ((p === WATCH ? -1 : 1) - this.face) * Math.min(1, dt * (this.reduced ? 60 : 20));
+    g.clearRect(0, 0, W, H); g.save();
+    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 80) * this.shake * 16, 0); }
+    this.meadow(g, W, H, sky, x0, x1, laneTop, laneBot);
+    if (p === WATCH) { // the look: a warm cone across the meadow
+      g.fillStyle = 'rgba(245,142,132,.34)'; g.beginPath(); g.moveTo(x1 + 40, sky + u * 0.4); g.lineTo(0, laneTop - u * 1.3); g.lineTo(0, H); g.lineTo(x1 - 10, H); g.closePath(); g.fill();
+    }
+    this.ox(g, x1 + (W - edges.r - x1) * 0.52, sky + (laneBot - sky) * 0.62, Math.min((W - edges.r - x1) * 0.35, (laneBot - sky) * 0.34), o);
+    const order: number[] = [];
+    for (let i = 0; i < n; i++) if (i !== o && i !== this.me) order.push(i);
+    if (this.me >= 0 && this.me !== o) order.push(this.me);        // own lane is the front one: nobody covers you
+    order.forEach((i, k) => {
+      this.jolt[i] = Math.max(0, this.jolt[i] - dt);
+      const d = this.tx[i] - this.x[i]; this.x[i] += d * Math.min(1, dt * (d < 0 ? 7 : 12));
+      const run = this.f[i] === 1 || (i === this.me && this.holding && p === AWAY && this.f[i] !== 2); if (run) this.cyc[i] += dt * 1.9;
+      const y = order.length > 1 ? laneTop + (laneBot - laneTop) * k / (order.length - 1) : (laneTop + laneBot) / 2, x = x0 + (x1 - x0) * this.x[i] / GOAL, wob = this.jolt[i] > 0 && !this.reduced ? Math.sin(this.time * 45) * this.jolt[i] * 5 : 0;
+      if (i === this.me) { g.fillStyle = 'rgba(255,249,238,.85)'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y, u * 0.62, u * 0.2, 0, 0, 6.2832); g.fill(); g.stroke(); }
+      else { g.fillStyle = 'rgba(80,50,30,.2)'; g.beginPath(); g.ellipse(x, y, u * 0.45, u * 0.14, 0, 0, 6.2832); g.fill(); }
+      drawRunner(g, this.ctx.players[i], x + wob, y, u * 0.8, this.jolt[i] > 0 ? 'sit' : run ? 'run' : 'stand', this.cyc[i]);
+      if (this.jolt[i] > 0) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '!', x + u * 0.5, y - u * 1.2, u * 0.6, '#F58E84', INK); }
+      if (i === this.me) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, 'DU', x, y - u * 1.62, 14, INK, CREAM); }
+    });
+    this.chips.draw(g, dt); g.restore();
+    this.signs(g, dt, sky, x1, p, o);
+  }
+
+  private meadow(g: CanvasRenderingContext2D, W: number, H: number, sky: number, x0: number, x1: number, laneTop: number, laneBot: number): void {
+    const tri = (c: string, ...q: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); g.closePath(); g.fill(); };
+    g.fillStyle = '#DDEFD6'; g.fillRect(0, sky, W, H - sky);
+    const q = Math.max(60, (H - sky) / 3); // folded meadow
+    for (let yy = 0; yy * q < H - sky; yy++) for (let xx = 0; xx * q < W; xx++) { const a = xx * q, b = sky + yy * q; if ((xx + yy) & 1) tri('#CFE8C8', a, b, a + q, b, a, b + q); else tri('#D6ECCF', a + q, b, a + q, b + q, a, b + q); }
+    for (let i = 0; i < 7; i++) stand(g, i % 3 === 0 ? 'busch_l' : i % 3 === 1 ? 'farn' : 'blume', W * (0.04 + i * 0.115), sky + 7, 44);
+    // the hill
+    tri('#A9D6A4', x1 - 34, H, x1 + 26, sky - 6, W, sky - 26, W, H); tri('#93C78F', x1 + 26, sky - 6, W, sky - 26, W, H * 0.7); tri('#BFE3B7', x1 - 34, H, x1 + 26, sky - 6, x1 + 60, H);
+    // start line
+    g.strokeStyle = CREAM; g.lineWidth = 6; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(x0, laneTop - 6); g.lineTo(x0, laneBot + 8); g.stroke(); g.setLineDash([]);
+  }
+
+  /** The ox: from behind (tail) while it looks away, face with eyes when it watches. A player as ox keeps the own animal. */
+  private ox(g: CanvasRenderingContext2D, x: number, y: number, r: number, who: number): void {
+    const f = this.face, look = f < 0, k = Math.max(0.12, Math.abs(f)), pl = who >= 0 ? this.ctx.players[who] : null;
+    const poly = (c: string, ...q: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < q.length; i += 2) g.lineTo(q[i] * r, q[i + 1] * r); g.closePath(); g.fill(); g.stroke(); };
+    g.fillStyle = 'rgba(80,50,30,.22)'; g.beginPath(); g.ellipse(x, y + r * 1.42, r * 1.15, r * 0.22, 0, 0, 6.2832); g.fill();
+    g.save(); g.translate(x, y); g.scale(k, 1); g.strokeStyle = '#5A4038'; g.lineWidth = 2.5; g.lineJoin = 'round';
+    poly('#B9825A', -0.85, 0.2, 0.85, 0.2, 1.05, 1.4, -1.05, 1.4); poly('#CD9A70', -0.85, 0.2, 0, 0.2, -0.2, 1.4, -1.05, 1.4);
+    if (!look) { g.lineWidth = r * 0.12; g.beginPath(); g.moveTo(0, r * 0.5); g.quadraticCurveTo(r * 0.5 * Math.sin(this.reduced ? 1 : this.time * 3), r * 0.9, r * 0.35 * Math.sin(this.reduced ? 1 : this.time * 3), r * 1.25); g.stroke(); g.lineWidth = 2.5; }
+    poly('#FFF9EE', -0.5, -0.75, -1.15, -1.25, -0.95, -0.55); poly('#FFF9EE', 0.5, -0.75, 1.15, -1.25, 0.95, -0.55); // horns
+    if (pl && look) { g.restore(); drawFace(g, pl, x, y - r * 0.15, r * 1.75 * k); return; }
+    const main = pl ? pl.color : '#CD9A70';
+    poly(main, -0.75, -0.8, 0.75, -0.8, 0.88, 0.05, 0.45, 0.6, -0.45, 0.6, -0.88, 0.05); g.save(); g.globalAlpha = 0.35; poly('#FFF9EE', -0.75, -0.8, 0, -0.8, -0.25, 0.6, -0.45, 0.6, -0.88, 0.05); g.restore();
+    if (look) {
+      poly('#F3CDB0', -0.45, 0.08, 0.45, 0.08, 0.4, 0.6, -0.4, 0.6);
+      g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * 0.17, r * 0.34, r * 0.07, 0, 6.2832); g.fill(); }
+      for (const s of [-1, 1]) { g.fillStyle = CREAM; g.beginPath(); g.arc(s * r * 0.36, -r * 0.26, r * 0.22, 0, 6.2832); g.fill(); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(s * r * 0.36 - r * 0.07, -r * 0.24, r * 0.11, 0, 6.2832); g.fill(); g.lineWidth = r * 0.1; g.beginPath(); g.moveTo(s * r * 0.62, -r * 0.62); g.lineTo(s * r * 0.14, -r * 0.46); g.stroke(); g.lineWidth = 2.5; }
+    }
+    g.restore();
+  }
+
+  /** Every text sits in the strip above the meadow, so that it never covers a runner. */
+  private signs(g: CanvasRenderingContext2D, dt: number, sky: number, x1: number, p: number, o: number): void {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (p === COUNT || p === WATCH) { // speech bubble
+      const word = p === WATCH ? '34!' : this.called === 2 ? '1 · 2 ·' : '1 ·', big = p === WATCH ? 40 : 28, bw = p === WATCH ? 110 : 96, bx = x1 - bw * 0.35, by = Math.max(edges.t + 32, sky - 14);
+      g.fillStyle = p === WATCH ? '#FFD95E' : CREAM; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.roundRect(bx - bw / 2, by - 26, bw, 52, 14); g.fill(); g.stroke();
+      g.fillStyle = INK; g.font = `400 ${big}px ${DISPLAY}`; g.fillText(word, bx, by + 2);
+    }
+    const cx = (edges.l + x1) / 2 - 30, ty = (edges.t + sky) / 2 + 4, mine = o === this.me && this.me >= 0;
+    if (this.note.t > 0) { this.note.t -= dt; g.globalAlpha = Math.min(1, Math.max(0, this.note.t) * 4); outlinedText(g, this.note.text, cx, ty, 32, INK, CREAM, x1 - 150); g.globalAlpha = 1; return; }
+    if (p === WATCH) { outlinedText(g, mine ? 'Wer bewegt sich?' : 'STOPP!', cx, ty, mine ? 30 : 44, INK, CREAM, x1 - 150); return; }
+    if (this.me < 0 || p === PAUSE || !this.got) return;
+    const tip = mine ? (p === AWAY ? 'Tippen = umdrehen!' : p === COUNT ? 'Nochmal tippen = antäuschen' : '') : p === AWAY ? (this.holding ? '' : 'Halten = schleichen') : 'Loslassen!';
+    if (!tip) return;
+    g.font = `400 18px ${DISPLAY}`; const tw = g.measureText(tip).width + 36;
+    g.fillStyle = tip === 'Loslassen!' ? '#F58E84' : CREAM; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(cx - tw / 2, ty - 16, tw, 32, 16); g.fill(); g.stroke(); g.fillStyle = INK; g.fillText(tip, cx, ty + 1);
+  }
+  hud(): string { return this.me < 0 || !this.got ? '' : this.turn.o === this.me ? 'Du bist der Ochse' : `${this.s[this.me]} Punkte`; }
+  end(): void { this.alive = false; this.timers.forEach(clearTimeout); this.offs.forEach((f) => f()); this.ctx.onEvent = undefined; this.root.remove(); }
+}

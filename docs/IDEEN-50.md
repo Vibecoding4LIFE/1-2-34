@@ -1,7 +1,7 @@
 # Von 27 auf 50 Spiele: Ideen
 
 Regeln für jede Idee: 20 bis 45 Sekunden, in einem Satz erklärt, 2 bis 12 Spieler gleichzeitig (niemand wartet lange), jeder am
-eigenen Handy, Papier-Look, Figuren und Gegenstände mit Kontur (`src/core/contour.ts`). Noch nichts davon ist gebaut.
+eigenen Handy, Papier-Look, Figuren und Gegenstände mit Kontur (`src/core/contour.ts`). Stand: **Ochs am Berg** ist gebaut (ersetzt den gelöschten Lauf-Dschungel), also 27 Spiele; 23 fehlen bis 50.
 
 ## Nur mit vielen Handys möglich
 1. **Heißes Ei** – Alle Handys sind eine lange Strecke. Das Ei rollt aus deinem Bildschirm in das nächste Handy. Fang es und wirf es weiter, bevor es zerbricht.
@@ -11,7 +11,7 @@ eigenen Handy, Papier-Look, Figuren und Gegenstände mit Kontur (`src/core/conto
 5. **Falscher Künstler** – Alle malen am selben Bild, jeder einen Strich. Einer kennt das Wort nicht. Wer ist es?
 
 ## Einer gegen alle
-6. **Ochs am Berg** – Alle schleichen los. Ein Spieler ist der Ochse und dreht sich um, wann er will. Wer sich dann bewegt, muss zurück.
+6. ✅ **Ochs am Berg** – Alle schleichen los. Ein Spieler ist der Ochse und dreht sich um, wann er will. Wer sich dann bewegt, muss zurück.
 7. **Hau den Frosch** – Einer hat den Hammer, die anderen sind die Frösche und entscheiden selbst, wann sie aus dem Loch gucken.
 8. **Riesen-Radierer** – Einer steuert den Radiergummi, die anderen rennen über das Blatt. Wer erwischt wird, radiert mit.
 9. **Drachenjagd** – Einer ist der Drache, alle anderen jagen ihn. Wer ihn fängt, wird selbst der Drache. Punkte gibt es nur als Drache.

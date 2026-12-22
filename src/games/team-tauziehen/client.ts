@@ -170,13 +170,13 @@ export class TugClient implements ClientGame {
     g.save();
     if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate((Math.random() - 0.5) * 8 * this.shake, 0); }
     // backdrop
-    const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, this.hc ? '#000' : '#A6DAF7'); sky.addColorStop(1, this.hc ? '#111' : '#E2F1D8');
+    const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, this.hc ? '#FFF9EE' : '#A6DAF7'); sky.addColorStop(1, this.hc ? '#FFF9EE' : '#E2F1D8');
     g.fillStyle = sky; g.fillRect(-10, -10, W + 20, H * 0.5 + 10);
-    g.fillStyle = this.hc ? '#222' : '#5c3f24'; g.fillRect(-10, H * 0.5, W + 20, H * 0.5 + 10);
+    g.fillStyle = this.hc ? '#D6ECCF' : '#5c3f24'; g.fillRect(-10, H * 0.5, W + 20, H * 0.5 + 10);
     const ry = H * 0.35;
     const meadow = this.hc ? null : sprite('tau_01_boden');
     if (meadow) g.drawImage(meadow, -10, ry - 28, W + 20, H - ry + 38);
-    else { g.fillStyle = this.hc ? '#333' : '#A9D68A'; g.fillRect(-10, ry + 20, W + 20, H * 0.5 - ry - 20); }
+    else { g.fillStyle = this.hc ? '#D6ECCF' : '#A9D68A'; g.fillRect(-10, ry + 20, W + 20, H * 0.5 - ry - 20); }
     if (!this.hc) { g.fillStyle = '#ffffff10'; for (let i = 0; i < 8; i++) g.fillRect(((i * 120 + this.time * 6) % (Wu + 80)) - 60, 20 + (i % 3) * 18, 70, 12); }
     // zones
     const half = Wu / 2 - 44, kx = Wu / 2 + this.ropeVis * half;
@@ -184,7 +184,7 @@ export class TugClient implements ClientGame {
       const x0 = t === 0 ? 0 : Wu - 34, col = TEAM_COLORS[t];
       g.fillStyle = col + '55'; g.fillRect(x0, ry - 36, 34, 74);
       g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(t === 0 ? 34 : Wu - 34, ry - 40); g.lineTo(t === 0 ? 34 : Wu - 34, ry + 44); g.stroke();
-      g.fillStyle = '#fff'; g.font = `900 18px ${FONT}`; g.textAlign = 'center'; g.fillText(t === 0 ? '▲' : '■', x0 + 17, ry + 6);
+      g.fillStyle = '#fff'; g.font = `900 18px ${FONT}`; g.textAlign = 'center'; g.strokeStyle = '#FFF9EE'; g.lineWidth = 5; g.strokeText(t === 0 ? '▲' : '■', x0 + 17, ry + 6); g.fillText(t === 0 ? '▲' : '■', x0 + 17, ry + 6);
     }
     g.strokeStyle = '#ffffffaa'; g.setLineDash([5, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(Wu / 2, ry - 44); g.lineTo(Wu / 2, ry + 50); g.stroke(); g.setLineDash([]);
     // rope
@@ -201,7 +201,7 @@ export class TugClient implements ClientGame {
       g.save(); g.translate(x, y); g.scale(-dir, 1); g.rotate(-0.08 - pull * 0.12); drawRunner(g, p, 0, 0, u, 'pull'); g.restore();
       teamBadge(g, x, y + 13, 5, t, TEAM_COLORS[t]);
       g.textBaseline = 'alphabetic'; g.textAlign = 'center';
-      if (i === this.me) { g.fillStyle = '#2B211C'; g.font = `900 14px ${FONT}`; g.fillText('DU', x, y - u * 1.45); }
+      if (i === this.me) { g.fillStyle = '#2B211C'; g.font = `900 14px ${FONT}`; g.strokeStyle = '#FFF9EE'; g.lineWidth = 4; g.strokeText('DU', x, y - u * 1.45); g.fillText('DU', x, y - u * 1.45); }
       if (this.snap && this.snap.k[i] >= 8) { g.font = `14px ${FONT}`; g.fillText('🔥', x + u * 0.5, y - u * 1.1); }
     }
     // knot / flag
