@@ -73,6 +73,7 @@ export function textColor(c: unknown): string | null {
   return `hsl(${Math.round(h)},55%,28%)`;
 }
 
+const OWN_LIGHT = new Set(['#fff9ee', '#fff6e6']);
 const SKIP_FULL = Symbol('darkGradient');
 const SOLID = Symbol('opaqueGradient');
 const opaque = (c: unknown): boolean => { const p = typeof c === 'string' ? parse(c) : null; return !p || p[3] >= 0.9; };
@@ -86,6 +87,7 @@ export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number,
     g.addColorStop = (o: number, col: string) => { const q = parse(col); n++; sum += q ? hsl(q[0], q[1], q[2])[2] : 1; (g as unknown as Record<symbol, boolean>)[SKIP_FULL] = sum / n < 0.5; solid &&= opaque(col); (g as unknown as Record<symbol, boolean>)[SOLID] = solid; add(o, paper(col)); };
     return g;
   };
+  let edged = '';
   let pathArea = 0, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
   const pt = (x: number, y: number) => { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y); };
   const det = (t: CanvasRenderingContext2D) => { const m = t.getTransform(); return [Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)]; };
@@ -105,7 +107,7 @@ export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number,
           if (full(w, h) && (isDark(fill) || dg)) { // dark background: let the origami scene through under a soft cream veil
             // an opaque background starts a new frame: wipe the old one, otherwise moving things leave trails under the thin veil
             if (dg ? (fill as unknown as Record<symbol, boolean>)[SOLID] : opaque(fill)) { t.save(); t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, cw0, ch0); t.restore(); }
-            const old = t.fillStyle; t.fillStyle = 'rgba(255,241,220,.38)'; t.fillRect(x, y, w, h); t.fillStyle = old; return;
+            const old = t.fillStyle; t.fillStyle = 'rgba(255,241,220,.24)'; t.fillRect(x, y, w, h); t.fillStyle = old; return;
           }
           t.fillRect(x, y, w, h);
         };
@@ -127,12 +129,20 @@ export function paperContext(ctx: CanvasRenderingContext2D, size: () => [number,
       }
       if (k === 'fillText') {
         return (...a: [string, number, number, number?]) => {
-          const tc = textColor(fill);
+          const tc = textColor(fill), px = parseFloat(/([\d.]+)px/.exec(t.font)?.[1] ?? '0');
+          // words that stand free in the scene get a cream paper edge, unless the game has just drawn one itself
+          if (px >= 14 && edged !== a[0] && /[\p{L}\d]/u.test(a[0]) && !(typeof fill === 'string' && OWN_LIGHT.has(fill.toLowerCase()))) {
+            const os = t.strokeStyle, ow = t.lineWidth, oj = t.lineJoin, od = t.getLineDash();
+            t.strokeStyle = CREAM; t.lineWidth = Math.min(7, px * 0.24); t.lineJoin = 'round'; if (od.length) t.setLineDash([]); t.strokeText(...a);
+            t.strokeStyle = os; t.lineWidth = ow; t.lineJoin = oj; if (od.length) t.setLineDash(od);
+          }
+          edged = '';
           if (tc) { const old = t.fillStyle; t.fillStyle = tc; t.fillText(...a); t.fillStyle = old; } else t.fillText(...a);
         };
       }
       if (k === 'strokeText') {
         return (...a: [string, number, number, number?]) => {
+          edged = a[0];
           if (isDark(stroke)) { const old = t.strokeStyle; t.strokeStyle = CREAM; t.strokeText(...a); t.strokeStyle = old; } else t.strokeText(...a);
         };
       }

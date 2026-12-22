@@ -1,4 +1,5 @@
 // Canvas view of Ampelreflex (client side only).
+import { HEAD, canFold, drawFold } from '../../ui/falttext';
 import { edges } from '../../ui/device';
 import type { ClientCtx } from '../../core/game-api';
 import { fitText } from '../../core/text-fit';
@@ -121,7 +122,7 @@ export class AmpelView {
 
     const wide = w > h * 1.15;
     const padR = 0;
-    const shakeX = this.shake > 0 ? Math.sin(this.shake * 90) * 8 : 0;
+    const shakeX = this.shake > 0 ? Math.sin(this.shake * 38) * 8 : 0;
     g.save(); g.translate(shakeX, 0);
     let d: number, hx: number, hy: number, hw: number, hh: number;
     // short landscape: lamps on the left, status text and results on the right
@@ -164,7 +165,8 @@ export class AmpelView {
     const fs = Math.max(30, Math.min(56, w / 9));
     const tw = Math.max(60, (side ? w - padR - wl : w - padR) - 16);
     g.fillStyle = mc;
-    fitText(g, main, tx, ty, tw, fs, { stroke: 'rgba(255,241,220,.95)', lineWidth: 6 });
+    const word = main.replace(' …', '...').replace('’', '');
+    if (document.documentElement.classList.contains('hc') || !canFold(word) || !drawFold(g, word, tx, ty, fs * 0.82, main === 'JETZT!' || main === 'Grün?' ? HEAD.gruen : main === 'Blau?' ? HEAD.blau : main === 'Fehlstart!' || main === 'Zu langsam' ? HEAD.rot : main === 'Warten …' ? HEAD.orange : HEAD.lila, { max: tw - 14 })) fitText(g, main, tx, ty, tw, fs, { stroke: 'rgba(255,241,220,.95)', lineWidth: 6 });
     g.fillStyle = '#4A3F46'; fitText(g, sub, tx, ty + fs * 0.75, tw, 18, { weight: 700, minPx: 14 });
 
     // round results of everybody (reveal) or my own history

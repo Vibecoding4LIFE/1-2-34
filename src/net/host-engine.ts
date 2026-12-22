@@ -29,7 +29,7 @@ const LOBBY_GHOST_MS = 20_000;       // a disconnected player disappears from th
 const PLAY_GRACE_MS = 1500;          // safety net behind the game's own isOver()
 const INPUT_BURST = 30;              // host-side input limiter: burst size and refill per second
 const INPUT_PER_SEC = 60;
-const BOT_NAMES = ['Robo', 'Bleep', 'Klaus-Bot', 'Pixel', 'Turbo', 'Nuss', 'Blinki', 'Zack', 'Dosi', 'Fips', 'Bumm'];
+const BOT_NAMES = ['Robo', 'Bleep', 'Klaus', 'Pixel', 'Turbo', 'Nuss', 'Blinki', 'Zack', 'Dosi', 'Fips', 'Bumm'];
 
 export interface EngineDeps {
   me: PlayerId;

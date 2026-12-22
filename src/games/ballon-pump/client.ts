@@ -298,7 +298,7 @@ export class BalloonClient implements ClientGame {
     g.globalAlpha = 1;
 
     g.save();
-    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate((Math.random() - 0.5) * 14 * this.shake * 2, (Math.random() - 0.5) * 14 * this.shake * 2); }
+    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate(Math.sin(this.time * 39) * 0.5 * 14 * this.shake * 2, Math.cos(this.time * 32) * 0.5 * 14 * this.shake * 2); }
 
     // minis
     const leaderIdx = this.leader();
@@ -371,7 +371,7 @@ export class BalloonClient implements ClientGame {
     const frac = Math.min(1.1, n / MAX_N);
     const strain = own ? this.myStrain > 0 : this.pl[i].strain > 0;
     const rr = lay.r * (0.2 + 0.8 * Math.pow(Math.min(1, frac), 0.8)) * (1 + v.kick * 0.07);
-    const sway = Math.sin(this.time * 1.6) * 3 + (strain ? (Math.random() - 0.5) * 6 : 0);
+    const sway = Math.sin(this.time * 1.6) * 3 + (strain ? Math.sin(this.time * 21) * 2.4 : 0);
     const locked = own && this.lockT > 0.3;
     if (locked) { // after a pop: show the empty slot, new balloon follows
       g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.8)'; fitText(g, 'Neuer Ballon …', lay.cx, lay.cy, this.cw() - 40, 20, { family: FONT });
@@ -389,7 +389,7 @@ export class BalloonClient implements ClientGame {
       g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; fitText(g, 'Tippen oder halten zum Pumpen', lay.cx, Math.min(lay.cy + rr + 34, lay.btnTop - 30), this.cw() - 24, 18, { family: FONT, minPx: 13 });
     }
     if (strain) { // creak marks
-      g.strokeStyle = '#fff'; g.lineWidth = 3; g.globalAlpha = 0.5 + 0.5 * Math.sin(this.time * 30);
+      g.strokeStyle = '#fff'; g.lineWidth = 3; g.globalAlpha = 0.5 + 0.5 * Math.sin(this.time * 12);
       for (let k = 0; k < 4; k++) { const a = -0.9 + k * 0.6; const x = lay.cx + Math.cos(a - 1.57) * rr * 1.12, y = lay.cy + Math.sin(a - 1.57) * rr * 1.15; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a - 1.57) * 12, y + Math.sin(a - 1.57) * 12); g.stroke(); }
       g.globalAlpha = 1;
     }

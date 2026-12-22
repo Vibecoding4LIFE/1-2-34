@@ -7,7 +7,7 @@ export const de: Record<string, string> = {
   'leaderboards.title': 'Bestenlisten', 'stats.title': 'Statistiken', 'howto.title': 'So wird gespielt',
   'soon.text': 'Kommt bald. Hier siehst du später deine Highscores und Erfolge.',
   'howto.1': 'Einer erstellt ein Spiel und teilt Link, Code oder QR-Code.', 'howto.2': 'Alle wählen Namen und Avatar und tippen auf Bereit.',
-  'howto.3': 'Vor jedem Minispiel gibt es eine kurze Erklärung und 10 Sekunden zum Üben.', 'howto.4': 'Wer gut abschneidet, bekommt Punkte. Im Finale zählen sie doppelt.',
+  'howto.3': 'Vor jedem Minispiel seht ihr kurz, wie es gespielt wird. Dann geht es los.', 'howto.4': 'Wer gut abschneidet, bekommt Punkte. Im Finale zählen sie doppelt.',
   'howto.5': 'Am Ende gibt es Pokal, Konfetti und einen Titel für jeden.', 'howto.games': 'Die Minispiele',
   'profile.shape': 'Form', 'profile.face': 'Gesicht', 'profile.taken': 'Schon vergeben', 'profile.change': 'Figur ändern', 'profile.keepLook': 'Deine Form und Farbe war schon vergeben, du hast eine freie bekommen.', 'credits.link': 'Credits', 'credits.title': 'Credits', 'credits.kenney': 'Gesichter der Figuren (Shape Characters), Lizenz CC0', 'credits.chewy': 'Schrift Titan One, SIL Open Font License', 'profile.title': 'Wer bist du?', 'profile.name': 'Dein Name', 'profile.namePh': 'Name eingeben', 'profile.emoji': 'Dein Emoji', 'profile.color': 'Deine Farbe',
   'profile.random': 'Zufall', 'profile.continue': 'Weiter', 'profile.save': 'Speichern',

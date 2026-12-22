@@ -216,7 +216,7 @@ export class BombClient implements ClientGame {
     const g = this.g, n = this.ctx.players.length, r = this.r;
     g.save();
     g.clearRect(0, 0, this.w, this.h);
-    if (this.shake > 0) g.translate((Math.random() - 0.5) * 14 * this.shake, (Math.random() - 0.5) * 14 * this.shake);
+    if (this.shake > 0) g.translate(Math.sin(this.time * 39) * 0.5 * 14 * this.shake, Math.cos(this.time * 32) * 0.5 * 14 * this.shake);
     // players
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < n; i++) {
@@ -229,7 +229,7 @@ export class BombClient implements ClientGame {
       if (out) { g.font = `900 ${Math.round(r * 1.2)}px system-ui`; g.fillStyle = '#F58E84'; g.fillText('✖', pos.x, pos.y); }
       g.globalAlpha = out ? 0.5 : 1;
       g.fillStyle = i === this.myIdx ? '#8A4304' : '#2B211C';
-      fitText(g, i === this.myIdx ? 'Du' : pl.name.slice(0, 8), pos.x, pos.y + r + 14, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9, stroke: '#FFF9EE', lineWidth: 4 });
+      fitText(g, i === this.myIdx ? 'Du' : pl.name, pos.x, pos.y + r + 14, Math.max(40, r * 2.6), n > 8 ? 11 : 13, { weight: 800, family: 'system-ui,sans-serif', minPx: 9, stroke: '#FFF9EE', lineWidth: 4 });
       g.globalAlpha = 1;
     }
     // bomb
@@ -243,7 +243,7 @@ export class BombClient implements ClientGame {
       const size = Math.min(84, r * 1.7) * (1 + 0.08 * Math.sin(this.time * (6 + 20 * k)));
       g.font = `${Math.round(size)}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       put(g, k > 0.5 ? 'bombe_a' : 'bombe', this.bx + wob, this.by, size * 1.15);
-      if (!this.reduced) { g.fillStyle = k > 0.6 ? '#F58E84' : '#F5C242'; g.beginPath(); g.arc(this.bx + size * 0.3 + wob, this.by - size * 0.62, 3 + 3 * Math.abs(Math.sin(this.time * 18)), 0, 7); g.fill(); }
+      if (!this.reduced) { g.fillStyle = k > 0.6 ? '#F58E84' : '#F5C242'; g.beginPath(); g.arc(this.bx + size * 0.3 + wob, this.by - size * 0.62, 3 + 3 * Math.abs(Math.sin(this.time * 7)), 0, 7); g.fill(); }
       // centre text
       g.fillStyle = '#2B211C'; g.textBaseline = 'middle';
       const mine = s.h === this.myIdx;

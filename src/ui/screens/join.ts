@@ -1,3 +1,4 @@
+import { foldTitle } from '../falttext';
 import { audio } from '../../audio';
 import { t } from '../../i18n';
 import { h, ICONS } from '../dom';
@@ -29,7 +30,7 @@ export function createJoinScreen(o: { onJoin(code: string, password?: string): v
   tiles.addEventListener('click', () => input.focus());
   const paste = btn('📋 ' + t('join.paste'), { kind: 'ghost', onClick: async () => { try { const txt = await navigator.clipboard.readText(); input.value = txt; input.dispatchEvent(new Event('input')); } catch { input.focus(); } } });
   const el = h('div', { class: 'page join' },
-    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), o.onBack), h('h1', null, o.title ?? t('join.title'))),
+    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), o.onBack), foldTitle('h1', o.title ?? t('join.title'), 20)),
     h('div', { class: 'join-body' },
       h('p', { class: 'lead' }, o.lead ?? t('join.lead')),
       h('div', { class: 'code-wrap' }, tiles, input),

@@ -1,6 +1,7 @@
 // 1-2-34 Showdown client (DOM + one canvas for stage 3). The whole timeline (intro, 1·2·3·4 transitions, tasks, end) is derived from the
 // host's t0 (snapshot) and the shared clock, so every device shows the same screen at the same moment. Symbols always come with
 // a shape AND a number, flashes with text, so nothing depends on colour.
+import { HEAD, canFold, foldEl } from '../../ui/falttext';
 import { paperContext } from '../../ui/paperize';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { OVERLAY } from '../../core/ranking';
@@ -242,7 +243,7 @@ export class ShowdownClient implements ClientGame {
     }
     const sig = state + text;
     if (sig !== v.lastState) {
-      v.lastState = sig; v.p.className = `sd-react ${state}`; v.t.textContent = text; v.s.textContent = sub;
+      v.lastState = sig; v.p.className = `sd-react ${state}`; { const w = text.replace(/[✖✔⚡⏱]\s*/gu, '').replace(' …', '...'); if (canFold(w) && !document.documentElement.classList.contains('hc')) v.t.replaceChildren(foldEl(w, 44, state === 'bad' ? HEAD.lila : state === 'go' ? HEAD.gruen  : HEAD.blau)); else v.t.textContent = text; } v.s.textContent = sub;
       if (state === 'go') { this.ctx.audio.sfx('go', { pitch: 1.4 }); this.ctx.haptics(30); }
       [...v.pips.children].forEach((c: HTMLElement, i: number) => { const r = v.res[i]; c.textContent = `${i + 1}: ${r === null || r === undefined ? '–' : r > 0 ? r + ' ms' : r === -1 ? 'Fehlstart' : 'verpasst'}`; });
     }

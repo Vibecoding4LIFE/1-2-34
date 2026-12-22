@@ -60,7 +60,7 @@ export abstract class BlattClient implements ClientGame {
     if (!this.alive) return; const g = this.g, W = this.cw(), H = this.ch(); if (W < 60 || H < 60) return; this.time += dt;
     g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.globalAlpha = 1; g.setLineDash([]);
     if (!this.got) { g.fillStyle = '#FBE2BE'; g.fillRect(0, 0, W, H); this.text('Gleich geht’s los …', W / 2, H / 2, 24); g.restore(); return; }
-    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 85) * this.shake * 18, Math.cos(this.time * 70) * this.shake * 10); }
+    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 38) * this.shake * 18, Math.cos(this.time * 31) * this.shake * 10); }
     this.btns.length = 0; this.draw(dt, g, W, H); g.globalAlpha = 1; this.scraps.draw(g, dt); this.floats.draw(g, dt, 24); this.drawNote(dt, W); g.restore();
   }
 
@@ -101,8 +101,8 @@ export abstract class BlattClient implements ClientGame {
   protected face(i: number, x: number, y: number, size: number, ring = ''): void { const p = this.ctx.players[i]; if (!p) return; const g = this.g; if (ring) { g.fillStyle = ring; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.arc(x, y, size * 0.66, 0, 6.2832); g.fill(); g.stroke(); } drawFace(g, p, x, y, size); }
   protected tick(x: number, y: number, s: number, ok = true): void { const g = this.g; for (const [c, w] of [[INK, 7], [ok ? '#7FCF97' : '#F58E84', 4]] as const) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); if (ok) { g.moveTo(x - s, y); g.lineTo(x - s * 0.2, y + s * 0.7); g.lineTo(x + s, y - s * 0.8); } else { g.moveTo(x - s * 0.7, y - s * 0.7); g.lineTo(x + s * 0.7, y + s * 0.7); g.moveTo(x + s * 0.7, y - s * 0.7); g.lineTo(x - s * 0.7, y + s * 0.7); } g.stroke(); } }
   protected party(x: number, y: number): void { this.scraps.burst(x, y, this.reduced ? 8 : 40, PARTY, 300); }
-  /** Checker of folded triangles as table or floor. */
-  protected folds(W: number, H: number, a: string, b: string, z = 70): void { const g = this.g; g.fillStyle = a; g.fillRect(-20, -20, W + 40, H + 40); g.fillStyle = b; for (let y = 0; y * z < H; y++) for (let x = 0; x * z < W; x++) if ((x + y) & 1) { g.beginPath(); g.moveTo(x * z, y * z); g.lineTo((x + 1) * z, y * z); g.lineTo(x * z, (y + 1) * z); g.closePath(); g.fill(); } }
+  /** The diorama behind the canvas is the ground; `a` only lays a thin sheet of light in that colour over it. */
+  protected folds(W: number, H: number, a: string, _b = '', _z = 0): void { const g = this.g; g.clearRect(-20, -20, W + 40, H + 40); g.save(); g.globalAlpha = 0.18; g.fillStyle = a; g.fillRect(-20, -20, W + 40, H + 40); g.restore(); }
 }
 /** For things a phone must not be able to work out from the shared seed. */
 export function secretSeed(): number { const c = (globalThis as { crypto?: Crypto }).crypto; return c?.getRandomValues ? c.getRandomValues(new Uint32Array(1))[0] : Math.floor(Math.random() * 4294967296) >>> 0; }

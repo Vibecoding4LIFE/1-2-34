@@ -1,4 +1,5 @@
 // "So wird gespielt": the basics, then one card per game (rules, controls, players, a small animation per category).
+import { foldTitle } from '../falttext';
 import type { GameMeta } from '../../core/game-api';
 import type { Category } from '../../core/types';
 import { ALL_CATEGORIES } from '../../core/defaults';
@@ -54,7 +55,7 @@ export function createHowtoScreen(onBack: () => void, o: { tutorial?: () => void
   const steps = h('ol', { class: 'howto' }, ['howto.1', 'howto.2', 'howto.3', 'howto.4', 'howto.5'].map((k, i) => h('li', null, h('b', { class: `n c${(i % 4) + 1}` }, String(i + 1)), h('span', null, t(k)))));
   paintChips(); paint();
   const el = h('div', { class: 'page howto-page' },
-    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), h('h1', null, t('howto.title')), o.tutorial ? btn(`🎓 ${t('tut.again')}`, { kind: 'ghost', class: 'head-btn', onClick: o.tutorial }) : null),
+    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), foldTitle('h1', t('howto.title'), 20), o.tutorial ? btn(`🎓 ${t('tut.again')}`, { kind: 'ghost', class: 'head-btn', onClick: o.tutorial }) : null),
     // one single scroll area: steps, then the games; the filter bar sticks to the top while scrolling
     h('div', { class: 'page-body' }, steps, h('div', { class: 'how-title' }, h('h2', { class: 'sub' }, t('howto.games')), count),
       h('div', { class: 'how-bar' }, search, chipsRow), grid));

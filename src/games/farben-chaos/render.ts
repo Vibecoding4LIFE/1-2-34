@@ -1,4 +1,5 @@
 // DOM view of Farbenchaos: one word card + four colour buttons (colour + shape + name).
+import { foldEl, foldWidth } from '../../ui/falttext';
 import type { ClientCtx } from '../../core/game-api';
 import { COLORS, FREEZE_MS, MIN_ANSWER_MS, correctChoice, scoreAnswer, type Item } from './logic';
 
@@ -17,6 +18,8 @@ const CSS = `
 .fc-cue{font-weight:900;font-size:16px;letter-spacing:.04em;padding:4px 14px;border-radius:99px;background:#FBE2BE;color:#fff}
 .fc-cue.word{background:#fff;color:#1c1038}
 .fc-word{font-weight:900;font-size:min(22vw,22vh,120px);font-size:min(22vh,120px,27cqw);max-width:100%;line-height:1.2;letter-spacing:.02em;text-shadow:0 4px 0 rgba(0,0,0,.45)}
+.fc-word:has(canvas){font-size:0;line-height:0;text-shadow:none}
+@media (max-height:345px){.fc-card{gap:3px !important}.fc-cue{font-size:14px !important;padding:2px 12px !important}}
 .fc-mark{font-size:34px;line-height:1;height:34px;color:#fff;opacity:.95}
 .fc-pop{position:absolute;right:42px;top:10px;font-weight:900;font-size:22px;animation:fcpop .6s forwards;pointer-events:none}
 @keyframes fcpop{to{transform:translateY(-22px);opacity:0}}
@@ -87,8 +90,7 @@ export class ChaosView {
   private show(): void {
     const it = this.seq[this.idx % this.seq.length];
     const c = COLORS[it.ink], wd = COLORS[it.word];
-    this.word.textContent = wd.word;
-    this.word.style.color = c.hex;
+    const el = foldEl(wd.word, Math.max(44, Math.min(86, this.card.clientHeight * 0.36, (this.card.clientWidth - 40) / (foldWidth(wd.word, 1) + 0.3))), c.hex, 'auf'); this.word.replaceChildren(el); // the word itself is folded from paper bands
     this.cue.textContent = it.mode === 1 ? '📖 WORT LESEN!' : '🎨 SCHRIFTFARBE!';
     this.cue.classList.toggle('word', it.mode === 1);
     this.mark.textContent = it.mode === 0 ? c.symbol : '';

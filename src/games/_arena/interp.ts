@@ -19,11 +19,13 @@ export class InterpBuffer {
   /** Extras blended linearly (e.g. a shrinking radius). */
   lerp: number[] = [];
   maxExtrap = 250;
+  /** Jump that is left after a late snapshot; it fades out instead of being shown at once. */
+  private err: Float64Array; private starved = false; private fresh = false; private lastMs = 0;
 
   constructor(count: number, stride: number) {
     this.count = count; this.stride = stride;
     this.data = [0, 1, 2].map(() => new Float64Array(count * stride));
-    this.out = new Float64Array(count * stride);
+    this.out = new Float64Array(count * stride); this.err = new Float64Array(count * 2);
   }
 
   /** `ent` is read immediately (copied). `tick` = host tick counter, `nowMs` = performance.now(). */
@@ -40,7 +42,7 @@ export class InterpBuffer {
     this.ts[0] = this.ts[1]; this.ts[1] = this.ts[2]; this.ts[2] = hostMs;
     const n = Math.min(old.length, ent.length);
     for (let i = 0; i < n; i++) old[i] = ent[i];
-    this.have = Math.min(3, this.have + 1);
+    this.have = Math.min(3, this.have + 1); this.fresh = true;
   }
 
   get ready(): boolean { return this.have > 0; }
@@ -55,6 +57,16 @@ export class InterpBuffer {
   /** Fill `out` for the local time `nowMs`. Returns false while there is no data. */
   sample(nowMs: number): boolean {
     if (!this.have) return false;
+    const out = this.out, s = this.stride, err = this.err, dt = Math.max(0, Math.min(0.1, (nowMs - this.lastMs) / 1000)), late = this.starved && this.fresh && this.lastMs > 0;
+    if (late) for (let i = 0, o = 0; i < this.count; i++, o += s) { err[i * 2] = out[o] + out[o + 2] * dt; err[i * 2 + 1] = out[o + 1] + out[o + 3] * dt; }
+    this.fill(nowMs); this.lastMs = nowMs; this.fresh = false; const k = Math.exp(-dt * 11);
+    for (let i = 0, o = 0; i < this.count; i++, o += s) {
+      const a = i * 2; if (late) { err[a] -= out[o]; err[a + 1] -= out[o + 1]; if (err[a] * err[a] + err[a + 1] * err[a + 1] > 16) err[a] = err[a + 1] = 0; } else { err[a] *= k; err[a + 1] *= k; }
+      out[o] += err[a]; out[o + 1] += err[a + 1];
+    }
+    return true;
+  }
+  private fill(nowMs: number): boolean {
     const t = nowMs - this.offset - this.delay;
     const out = this.out, s = this.stride, len = this.count * s;
     const iN = 2;
@@ -64,6 +76,7 @@ export class InterpBuffer {
     if (this.have === 3 && t < this.ts[1]) { a = 0; b = 1; }
     const A = this.data[a], B = this.data[b];
     const ta = this.ts[a], tb = this.ts[b];
+    this.starved = t >= tb;
     if (t >= tb) {
       // starved: extrapolate from the newest snapshot
       const dt = Math.min(this.maxExtrap, t - tb) / 1000;
@@ -73,9 +86,14 @@ export class InterpBuffer {
       }
       return true;
     }
-    const f = t <= ta ? 0 : (t - ta) / (tb - ta);
+    const f = t <= ta ? 0 : (t - ta) / (tb - ta), sec = (tb - ta) / 1000;
+    // curve through both snapshots that also has their speeds, so a path bends softly instead of in corners
+    const f2 = f * f, f3 = f2 * f, h1 = f3 - 2 * f2 + f, h2 = f3 - f2, h3 = 3 * f2 - 2 * f3;
     for (let o = 0; o < len; o += s) {
-      out[o] = A[o] + (B[o] - A[o]) * f; out[o + 1] = A[o + 1] + (B[o + 1] - A[o + 1]) * f;
+      const dx = B[o] - A[o], dy = B[o + 1] - A[o + 1], ax = A[o + 2] * sec, ay = A[o + 3] * sec, bx = B[o + 2] * sec, by = B[o + 3] * sec, d2 = dx * dx + dy * dy, a2 = ax * ax + ay * ay, b2 = bx * bx + by * by;
+      // only while speed and way fit together: bounces, teleports and things without a speed stay on the straight line
+      if (d2 > 1e-6 && ax * dx + ay * dy > 0 && bx * dx + by * dy > 0 && a2 > d2 * 0.2 && a2 < d2 * 4 && b2 > d2 * 0.2 && b2 < d2 * 4) { out[o] = A[o] + dx * h3 + ax * h1 + bx * h2; out[o + 1] = A[o + 1] + dy * h3 + ay * h1 + by * h2; }
+      else { out[o] = A[o] + dx * f; out[o + 1] = A[o + 1] + dy * f; }
       out[o + 2] = A[o + 2] + (B[o + 2] - A[o + 2]) * f; out[o + 3] = A[o + 3] + (B[o + 3] - A[o + 3]) * f;
       for (let k = 4; k < s; k++) out[o + k] = B[o + k];
       for (let q = 0; q < this.lerp.length; q++) { const k = this.lerp[q]; out[o + k] = A[o + k] + (B[o + k] - A[o + k]) * f; }

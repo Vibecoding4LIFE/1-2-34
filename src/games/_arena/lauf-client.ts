@@ -1,8 +1,9 @@
 // Client side of the "run around together" games: prediction, paper figures sorted by depth, hearts, signs and scraps.
 import { LINE } from './blatt';
 import { edges } from '../../ui/device';
-import { put } from '../../ui/floors';
-import { drawRunner, preloadRunner } from '../../ui/runner';
+import { put, strip } from '../../ui/floors';
+import { feel } from '../../core/figure-canvas';
+import { drawRunner, preloadRunner, viewOf, type Pose, type View } from '../../ui/runner';
 import { ArenaClient } from './client-base';
 import { cooldownRing, Floats, outlinedText, PARTY, Scraps } from './draw';
 import { InterpBuffer } from './interp';
@@ -17,9 +18,13 @@ export abstract class LaufClient extends ArenaClient {
   protected ht = 0; protected left = 0;
   protected scraps = new Scraps(); protected floats = new Floats(); protected shake = 0;
   protected note = { text: '', t: 0, big: false };
-  private rings: { x: number; y: number; t: number }[] = []; private cyc: number[] = []; private dir: number[] = []; private order: number[] = []; private sink: number[] = [];
+  private rings: { x: number; y: number; t: number }[] = []; private cyc: number[] = []; private dir: number[] = []; private order: number[] = []; private sink: number[] = []; private view: View[] = []; private act: number[] = []; private hurt: number[] = []; private air: number[] = [];
+  /** Movement for the action button (shove, throw, hop). */
+  protected actPose: Pose = 'push';
+  /** Pose that a game wants for a player, '' = normal. */
+  protected poseOf(_i: number): Pose | '' { return ''; }
 
-  protected makeBuffer(): InterpBuffer { const n = this.ctx.players.length; this.st = new Array(n).fill(-1); this.cyc = new Array(n).fill(0); this.dir = new Array(n).fill(1); this.sink = new Array(n).fill(0); this.order = this.ctx.players.map((_, i) => i); preloadRunner(); this.g = this.g.canvas.getContext('2d')!; /* own palette: no recolouring */ return new InterpBuffer(n, LAUF_STRIDE); }
+  protected makeBuffer(): InterpBuffer { const n = this.ctx.players.length; this.st = new Array(n).fill(-1); this.cyc = new Array(n).fill(0); this.dir = new Array(n).fill(1); this.sink = new Array(n).fill(0); this.view = new Array(n).fill('front'); this.act = new Array(n).fill(0); this.hurt = new Array(n).fill(0); this.air = new Array(n).fill(0); this.order = this.ctx.players.map((_, i) => i); preloadRunner(this.ctx.players); this.g = this.g.canvas.getContext('2d')!; /* own palette: no recolouring */ return new InterpBuffer(n, LAUF_STRIDE); }
   protected makePredictor(): Predictor | null { return this.myIdx < 0 ? null : new Predictor([], BODY, 1, DAMP, 0.4, 1, 1); }
   protected drive(w: World, dt: number): void { const s = this.st[this.myIdx]; if (!(s & F_STUN)) driveStick(w, 0, this.stickX, this.stickY, dt, ACC, (s & 3) === GHOST ? GHOST_V : this.top()); this.keepMine(w); }
   protected predActive(): boolean { const s = this.st[this.myIdx] & 3; return s === OK || s === GHOST; }
@@ -42,12 +47,12 @@ export abstract class LaufClient extends ArenaClient {
     for (let i = 0, o = 0; i < n; i++, o += LAUF_STRIDE) {
       const s = m.e[o + 4], old = this.st[i];
       if (old >= 0 && m.h[i] < this.hearts[i]) {
-        this.floats.add(this.px(into[o], into[o + 1]), this.py(into[o], into[o + 1]) - 40, '−1', '#F58E84'); this.scraps.burst(this.px(into[o], into[o + 1]), this.py(into[o], into[o + 1]) - 20, this.reduced ? 4 : 12, [this.ctx.players[i].color, CREAM]);
+        this.scraps.fx('herz', this.px(into[o], into[o + 1]), this.py(into[o], into[o + 1]) - 58, 46); this.scraps.burst(this.px(into[o], into[o + 1]), this.py(into[o], into[o + 1]) - 20, this.reduced ? 4 : 12, [this.ctx.players[i].color, CREAM]);
         if (i === this.myIdx) { this.ctx.audio.sfx('error'); this.ctx.haptics([70, 40, 90]); this.shake = this.reduced ? 0 : 0.25; if (m.h[i] <= 0) { this.ctx.audio.sfx('lose', { volume: 0.5 }); } }
         else this.ctx.audio.sfx('pop', { volume: 0.35, pitch: 0.8 });
-        this.onHurt(i, into[o], into[o + 1]);
+        this.hurt[i] = 0.45; feel(this.ctx.players[i], 'hurt', 0.9); this.onHurt(i, into[o], into[o + 1]);
       }
-      const cd = into[o + 5]; if (old >= 0 && i !== this.myIdx && cd > this.cdMax - 0.35 && !(this.cdSeen[i] > cd - 0.05)) this.onOther(i, into[o], into[o + 1], s);
+      const cd = into[o + 5]; if (old >= 0 && i !== this.myIdx && cd > this.cdMax - 0.35 && !(this.cdSeen[i] > cd - 0.05)) { this.act[i] = 0.3; this.onOther(i, into[o], into[o + 1], s); }
       this.cdSeen[i] = cd; this.st[i] = s;
       if (i === this.myIdx) { if (cd > 0) this.cdLocal = cd; else if (this.cdLocal < 0.3) this.cdLocal = 0; }
     }
@@ -56,10 +61,12 @@ export abstract class LaufClient extends ArenaClient {
   private cdSeen: number[] = [];
   /** Somebody else used the action button. */
   protected onOther(_i: number, x: number, y: number, _s: number): void { this.ring(x, y); this.ctx.audio.sfx('whoosh', { volume: 0.2, pitch: 1.2 }); }
+  /** Puff of paper dust at the feet (landing, stopping). */
+  protected puff(x: number, y: number): void { if (!this.reduced) this.scraps.fx('rauch', this.px(x, y), this.py(x, y), 46); }
   protected ring(x: number, y: number): void { this.rings.push({ x, y, t: 0 }); }
   protected onAction(): void {
     if (this.cdLocal > 0 || !this.pred || this.mine() === DOWN) return;
-    this.cdLocal = this.cdMax; this.ctx.audio.sfx('whoosh', { volume: 0.55 }); this.ctx.haptics(14); this.localAct();
+    this.cdLocal = this.cdMax; this.ctx.audio.sfx('whoosh', { volume: 0.55 }); this.ctx.haptics(14); this.act[this.myIdx] = 0.3; this.localAct();
   }
   protected localAct(): void { this.ring(this.pred!.x, this.pred!.y); }
 
@@ -67,7 +74,7 @@ export abstract class LaufClient extends ArenaClient {
   protected drawWaiting(): void { const g = this.g, W = this.cw(), H = this.ch(); g.fillStyle = '#FBE2BE'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, 'Gleich geht’s los …', W / 2, H / 2, 24, INK, CREAM, W - 30); }
 
   /** Call around the floor drawing: a short shake when you were hit. */
-  protected beginShake(dt: number): void { this.g.save(); if (this.shake > 0) { this.shake -= dt; this.g.translate(Math.sin(this.time * 85) * this.shake * 18, Math.cos(this.time * 70) * this.shake * 10); } }
+  protected beginShake(dt: number): void { this.g.save(); if (this.shake > 0) { this.shake -= dt; this.g.translate(Math.sin(this.time * 38) * this.shake * 18, Math.cos(this.time * 31) * this.shake * 10); } }
 
   /** All figures, the ones further down in front. `lift` raises the ground a figure stands on (sinking islands). */
   protected people(dt: number, f: Float64Array, showHearts: boolean): void {
@@ -82,15 +89,18 @@ export abstract class LaufClient extends ArenaClient {
       if (kind === DOWN) this.sink[i] = Math.min(1, this.sink[i] + dt * 1.6); else this.sink[i] = 0;
       const sk = this.sink[i]; if (sk >= 1 || this.look(i, x, y, r)) continue;
       if (kind === GHOST) { g.globalAlpha = 0.62; const by = y - r * 0.8 - (this.reduced ? 0 : Math.sin(this.time * 3 + i) * 4); this.ghost(g, x, by, r * 1.25, p.color, i); g.globalAlpha = 1; if (i === me) { cooldownRing(g, x, by, r * 1.7, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / this.cdMax); } continue; }
-      const hop = st & F_AIR ? r * 1.3 : 0;
+      // hops follow a soft arc instead of switching between two heights
+      const up = st & F_AIR ? 1 : 0; this.air[i] = up ? Math.min(1, this.air[i] + dt * 9) : Math.max(0, this.air[i] - dt * 7); if (!up && this.air[i] > 0 && this.air[i] <= dt * 7) this.puff(f[o], f[o + 1]); const hop = r * 1.35 * Math.sin(this.air[i] * Math.PI / 2);
+      this.view[i] = viewOf(f[o + 2], f[o + 3], this.view[i]); this.act[i] = Math.max(0, this.act[i] - dt); this.hurt[i] = Math.max(0, this.hurt[i] - dt);
+      const want = this.poseOf(i), pose: Pose = want || (st & F_STUN ? (this.hurt[i] > 0.15 ? 'hit' : 'down') : up ? 'air' : hop > r * 0.25 ? 'fall' : hop > 0 ? 'land' : this.act[i] > 0 ? this.actPose : this.hurt[i] > 0 ? 'hit' : v > 1.5 ? 'run' : 'stand');
       const team = this.disc(i); if (team && kind === OK) { g.fillStyle = team; g.strokeStyle = LINE; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, r * 1.12, r * 0.62, 0, 0, 6.2832); g.fill(); g.stroke(); }
       if (i === me) { cooldownRing(g, x, y, r * 1.22, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / this.cdMax); }
       else { g.fillStyle = 'rgba(40,25,30,.24)'; g.beginPath(); g.ellipse(x, y, r * 0.95, r * 0.42, 0, 0, 6.2832); g.fill(); }
-      const blink = (st & F_SAFE) && !(st & F_AIR) ? 0.55 + 0.3 * Math.sin(this.time * 18) : 1;
-      g.save(); g.globalAlpha = blink * (1 - sk); g.translate(x, y + r * 0.3 - hop + sk * r * 1.4); g.scale(this.dir[i] * (1 - sk * 0.5), 1 - sk * 0.5);
-      drawRunner(g, p, 0, 0, u, st & F_STUN ? 'sit' : hop ? 'air' : v > 1.5 ? 'run' : 'stand', this.cyc[i]); g.restore();
+      const blink = (st & F_SAFE) && !(st & F_AIR) ? 0.55 + 0.3 * Math.sin(this.time * 7) : 1;
+      g.save(); g.globalAlpha = blink * (1 - sk); g.translate(x, y + r * 0.3 - hop + sk * r * 1.4); if (sk > 0) g.rotate(sk * 2.2 * this.dir[i]); g.scale(this.dir[i] * (1 - sk * 0.5), 1 - sk * 0.5);
+      drawRunner(g, p, 0, 0, u, pose, this.cyc[i], this.view[i]); g.restore();
       const hy = y - u * 1.72 - hop; g.textAlign = 'center'; g.textBaseline = 'middle';
-      if (st & F_STUN) for (let k = 0; k < 3; k++) { const a = this.time * 6 + k * 2.1; put(g, 'obj_08_stern', x + Math.cos(a) * r * 0.9, hy + r * 0.35 + Math.sin(a) * r * 0.25, r * 0.55); }
+      if (st & F_STUN) strip(g, 'pe_wirbel', 8, this.reduced ? 0 : this.time * 7, x, hy + r * 0.35, r * 2.6, 0, true);
       if (showHearts) { const h = this.hearts[i] ?? 0, hs = Math.max(9, r * 0.52); for (let k = 0; k < h; k++) put(g, 'obj_09_herz', x + (k - (h - 1) / 2) * hs * 1.08, hy, hs); }
       if (i === me) outlinedText(g, 'DU', x, hy - (showHearts ? 15 : 3), 14, INK, CREAM);
     }

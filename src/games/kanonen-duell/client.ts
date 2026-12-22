@@ -204,18 +204,9 @@ export class DuelClient implements ClientGame {
     const g = this.g, W = this.W(), H = this.H();
     const sn = this.snap, s = this.scale(), gy = H * GROUND;
     g.save();
-    if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate((Math.random() - 0.5) * 8 * this.shake, (Math.random() - 0.5) * 8 * this.shake); }
+    if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate(Math.sin(this.time * 39) * 0.5 * 8 * this.shake, Math.cos(this.time * 32) * 0.5 * 8 * this.shake); }
     // sky
-    const sky = g.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, this.hc ? '#000' : '#CFE6F5'); sky.addColorStop(0.6, this.hc ? '#111' : '#EADFF6'); sky.addColorStop(1, this.hc ? '#222' : '#FDE8CF');
-    g.fillStyle = sky; g.fillRect(-10, -10, W + 20, gy + 10);
-    if (!this.hc) {
-      g.fillStyle = '#FFD95E'; g.beginPath(); g.arc(W * 0.78 - (wrap(this.cx, this.C) * s * 0.05), gy - 90 * s - 40, 24, 0, 6.2832); g.fill();
-      // folded hills (parallax): each one has a lit and a shaded side
-      for (const [f, sp, hh, a, b] of [[0.18, 230, 74, '#DCCDF2', '#CDBBE9'], [0.38, 170, 46, '#CBE9CF', '#B7DDBE']] as [number, number, number, string, string][]) {
-        const off = (((this.cx * s * f) % sp) + sp) % sp;
-        for (let x = -sp - off; x < W + sp; x += sp) { g.fillStyle = a; g.beginPath(); g.moveTo(x - sp * 0.15, gy); g.lineTo(x + sp * 0.42, gy - hh); g.lineTo(x + sp * 0.55, gy); g.fill(); g.fillStyle = b; g.beginPath(); g.moveTo(x + sp * 0.42, gy - hh); g.lineTo(x + sp * 1.1, gy); g.lineTo(x + sp * 0.55, gy); g.fill(); }
-      }
-    }
+    if (this.hc) { g.fillStyle = '#111'; g.fillRect(-10, -10, W + 20, gy + 10); } else g.clearRect(-20, -20, W + 40, H + 40); // the castle diorama is behind the canvas
     // ground
     const meadow = this.hc ? null : sprite('kan_01_wiese');
     if (meadow) g.drawImage(meadow, -10, gy - 6, W + 20, H - gy + 16);
@@ -246,7 +237,7 @@ export class DuelClient implements ClientGame {
       });
     }
     // particles + popups
-    this.bangs = this.bangs.filter((q) => q.t < 0.46); for (const q of this.bangs) { strip(g, 'pa_knall', 7, q.t * 15, sx(q.x), sy(q.y), q.s); q.t += dt; }
+    this.bangs = this.bangs.filter((q) => q.t < 0.62); for (const q of this.bangs) { strip(g, 'pa_knall', 7, Math.min(6, q.t * 11.2), sx(q.x), sy(q.y), q.s); q.t += dt; }
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i]; p.life += dt; if (p.life > p.max) { this.parts.splice(i, 1); continue; }
       p.vy -= 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -349,7 +340,7 @@ export class DuelClient implements ClientGame {
     g.globalAlpha = 1;
     if (sn.ph === 2 && sn.sh) {
       const t = (this.ctx.now() - sn.t) / 1000;
-      sn.sh.forEach((sh, i) => { if (this.impacted.has(i)) return; const p = shellAt({ x: towerX(sh[0], this.n), y: (this.hpBefore[sh[0]] ?? ROWS) * RH + 8 }, { a: sh[1], p: sh[2] }, sn.w, t); g.fillStyle = this.ctx.players[sh[0]]?.color ?? '#fff'; g.beginPath(); g.arc(mx(p.x), y - 2 + Math.sin(time * 20 + i) * 0.5, 3, 0, 6.2832); g.fill(); });
+      sn.sh.forEach((sh, i) => { if (this.impacted.has(i)) return; const p = shellAt({ x: towerX(sh[0], this.n), y: (this.hpBefore[sh[0]] ?? ROWS) * RH + 8 }, { a: sh[1], p: sh[2] }, sn.w, t); g.fillStyle = this.ctx.players[sh[0]]?.color ?? '#fff'; g.beginPath(); g.arc(mx(p.x), y - 2 + Math.sin(time * 7 + i) * 0.5, 3, 0, 6.2832); g.fill(); });
     }
   }
 

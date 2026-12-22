@@ -217,7 +217,7 @@ export class SchleimClient implements ClientGame {
     // background
     g.fillStyle = '#071d17'; g.fillRect(0, 0, W, H);
     g.save();
-    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate((Math.random() - 0.5) * 12 * this.shake * 2, (Math.random() - 0.5) * 12 * this.shake * 2); }
+    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate(Math.sin(this.time * 39) * 0.5 * 12 * this.shake * 2, Math.cos(this.time * 32) * 0.5 * 12 * this.shake * 2); }
     g.translate(ox, oy);
     this.drawFloor(g, cp, W, H, size);
     // drops: folded paper gems
@@ -226,7 +226,7 @@ export class SchleimClient implements ClientGame {
       if (!this.visible(cx, cy)) continue;
       const x = (cx + 0.5) * cp, y = (cy + 0.5) * cp, r = cp * (0.52 + (this.reduced ? 0 : 0.04 * Math.sin(this.time * 5 + p)));
       g.fillStyle = 'rgba(117,89,95,.16)'; g.beginPath(); g.ellipse(x, y + r * 1.05, r * 0.8, r * 0.28, 0, 0, 7); g.fill();
-      strip(g, 'pa_stern', 8, this.reduced ? 0 : this.time * 8 + p, x, y, r * 2.5);
+      strip(g, 'pa_stern', 8, this.reduced ? 0 : this.time * 5.5 + p, x, y, r * 2.5);
     }
     // power-ups: a coloured paper badge with an icon
     for (let q = 0; q + 1 < this.items.length; q += 2) {
@@ -245,7 +245,7 @@ export class SchleimClient implements ClientGame {
     for (const i of order) if (this.sn[i].alive) this.drawBody(i, cp);
     for (const i of order) if (this.sn[i].alive) this.drawHead(i, cp);
 
-    this.bangs = this.bangs.filter((q) => q.t < 0.46); for (const q of this.bangs) { strip(g, 'pa_knall', 7, q.t * 15, (q.x + 0.5) * cp, (q.y + 0.5) * cp, cp * 7); q.t += dt; }
+    this.bangs = this.bangs.filter((q) => q.t < 0.62); for (const q of this.bangs) { strip(g, 'pa_knall', 7, Math.min(6, q.t * 11.2), (q.x + 0.5) * cp, (q.y + 0.5) * cp, cp * 7); q.t += dt; }
     // particles + floats (world space)
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i]; p.life -= dt;
@@ -281,7 +281,7 @@ export class SchleimClient implements ClientGame {
     const col = this.ctx.players[i]?.color ?? '#A8E6BC';
     const w = cp;
     g.lineCap = 'round'; g.lineJoin = 'round';
-    g.globalAlpha = c.ghost ? 0.4 + 0.2 * Math.sin(this.time * 20) : 1;
+    g.globalAlpha = c.ghost ? 0.4 + 0.2 * Math.sin(this.time * 7) : 1;
     const m = pts.length;
     const path = () => {
       g.beginPath(); g.moveTo(pts[0] * cp, pts[1] * cp);
@@ -289,7 +289,7 @@ export class SchleimClient implements ClientGame {
       g.lineTo(pts[m - 2] * cp, pts[m - 1] * cp);
     };
     const dark = shade(col);
-    if (c.boosting && !this.reduced) { path(); g.strokeStyle = 'rgba(255,180,110,.45)'; g.lineWidth = w * (1.35 + 0.12 * Math.sin(this.time * 24)); g.stroke(); }
+    if (c.boosting && !this.reduced) { path(); g.strokeStyle = 'rgba(255,180,110,.45)'; g.lineWidth = w * (1.35 + 0.12 * Math.sin(this.time * 12)); g.stroke(); }
     g.save(); g.translate(0, w * 0.13); path(); g.strokeStyle = 'rgba(117,89,95,.22)'; g.lineWidth = w * 0.98; g.stroke(); g.restore();
     path(); g.strokeStyle = '#75595F'; g.lineWidth = w * 0.98 + 3; g.stroke();
     path(); g.strokeStyle = dark; g.lineWidth = w * 0.98; g.stroke();
@@ -313,7 +313,7 @@ export class SchleimClient implements ClientGame {
     const x = (c.px + 0.5) * cp, y = (c.py + 0.5) * cp;
     const r = cp * 1.0;
     g.globalAlpha = c.ghost ? 0.5 : 1;
-    if (i === this.myIdx) { g.strokeStyle = '#2B211C'; g.lineWidth = Math.max(2, cp * 0.14); g.globalAlpha = 0.5 + 0.4 * Math.sin(this.time * 8); g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); g.globalAlpha = c.ghost ? 0.5 : 1; }
+    if (i === this.myIdx) { g.strokeStyle = '#2B211C'; g.lineWidth = Math.max(2, cp * 0.14); g.globalAlpha = 0.5 + 0.4 * Math.sin(this.time * 5.5); g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke(); g.globalAlpha = c.ghost ? 0.5 : 1; }
     const figure = cp >= 11 && !!p;
     if (!figure) { g.fillStyle = p?.color ?? '#A8E6BC'; g.strokeStyle = '#0b0320'; g.lineWidth = Math.max(2, cp * 0.14); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }
     const dx = Math.cos(c.a), dy = Math.sin(c.a);

@@ -71,7 +71,7 @@ export class MuenzenClient extends ArenaClient {
     if (this.myIdx >= 0) {
       const mine = e[this.myIdx * STRIDE + 4];
       if (mine > this.myCoins && this.got) { this.ctx.audio.sfx('coin', { volume: 0.55, pitch: 1 + Math.min(0.5, (mine - this.myCoins) * 0.08) }); this.ctx.haptics(10); }
-      else if (mine < this.myCoins) { this.ctx.audio.sfx('hit', { volume: 0.7 }); this.ctx.haptics([40, 30, 60]); }
+      else if (mine < this.myCoins) { this.floats.fx('knall', this.px(into[this.myIdx * STRIDE], into[this.myIdx * STRIDE + 1]), this.py(into[this.myIdx * STRIDE], into[this.myIdx * STRIDE + 1]), 100); this.ctx.audio.sfx('hit', { volume: 0.7 }); this.ctx.haptics([40, 30, 60]); }
       this.myCoins = mine;
       const fl = e[this.myIdx * STRIDE + 5];
       if ((fl & F_MAGNET) && !(this.lastFlags & F_MAGNET)) this.ctx.audio.sfx('powerup', { volume: 0.7 });
@@ -87,6 +87,7 @@ export class MuenzenClient extends ArenaClient {
   private onCoinGone(v: CoinView, f: Float64Array): void {
     if (this.myIdx < 0 || v.type >= COIN_MAGNET) return;
     const o = this.myIdx * STRIDE;
+    if (!this.reduced && Math.hypot(f[o] - v.x, f[o + 1] - v.y) < 5) this.floats.fx('glitzer', this.px(v.x, v.y), this.py(v.x, v.y), v.type === COIN_BIG ? 110 : 66);
     if (Math.hypot(f[o] - v.x, f[o + 1] - v.y) < 5) this.floats.add(this.px(v.x, v.y), this.py(v.x, v.y) - 10, v.type === COIN_BIG ? '+5' : '+1', '#FFD95E');
   }
 
@@ -145,7 +146,7 @@ export class MuenzenClient extends ArenaClient {
         const o = i * STRIDE, p = this.ctx.players[i], fl = this.flags[i];
         const x = this.px(f[o], f[o + 1]), y = this.py(f[o], f[o + 1]), r = R_BODY * s;
         if (fl & F_DASH) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * 0.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - this.svx(f[o + 2], f[o + 3]) * 0.07, y - this.svy(f[o + 2], f[o + 3]) * 0.07); g.stroke(); }
-        avatar(g, x, y, r, p.color, i % 4, p, i === this.myIdx, this.time, fl & F_IMMUNE ? 0.5 + 0.3 * Math.sin(this.time * 20) : 1);
+        avatar(g, x, y, r, p.color, i % 4, p, i === this.myIdx, this.time, fl & F_IMMUNE ? 0.5 + 0.3 * Math.sin(this.time * 7) : 1);
         if (fl & F_IMMUNE) { g.setLineDash([4, 4]); g.strokeStyle = '#A6DAF7'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * 1.2, 0, 6.2832); g.stroke(); g.setLineDash([]); }
         if (fl & F_CROWN) { const cy = y - r * 1.05 + (this.reduced ? 0 : Math.sin(this.time * 5) * 2); g.strokeStyle = 'rgba(245,194,66,.8)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, r * 1.35, 0, 6.2832); g.stroke(); if (!put(g, 'pa_krone', x, cy, r * 1.35)) drawIcon(g, '👑', x, cy, r * 1.35); }
         // coin count badge
@@ -168,7 +169,7 @@ export class MuenzenClient extends ArenaClient {
       g.font = `${Math.round(r * 2.2)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText('🧲', x, y);
       return;
     }
-    if (type === COIN_BIG ? put(g, 'obj_03_muenze', x, y, r * 2.15) : strip(g, 'pa_muenze', 8, this.reduced ? 0 : this.time * 9 + x * 0.05, x, y, r * 2.4)) { if (type === COIN_BIG) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '5', x, y, Math.max(12, r * 1.15), '#2B211C', '#FFF9EE'); } return; }
+    if (type === COIN_BIG ? put(g, 'obj_03_muenze', x, y, r * 2.15) : strip(g, 'pa_muenze', 8, this.reduced ? 0 : this.time * 5.5 + x * 0.05, x, y, r * 2.4)) { if (type === COIN_BIG) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '5', x, y, Math.max(12, r * 1.15), '#2B211C', '#FFF9EE'); } return; }
     g.fillStyle = type === COIN_BIG ? '#FFD95E' : '#FFD95E'; g.strokeStyle = '#7a4b00'; g.lineWidth = Math.max(2, r * 0.22);
     g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = Math.max(1.5, r * 0.14); g.beginPath(); g.arc(x, y, r * 0.62, 0, 6.2832); g.stroke();

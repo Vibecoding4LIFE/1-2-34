@@ -66,10 +66,10 @@ export class FlyClient implements ClientGame {
   private sx = 0; private sy = 0;     // where the own plane was drawn last (for effects)
   private onEvent(ev: number): void {
     const a = this.ctx.audio, s = this.sim, few = this.reduced;
-    if (ev & EV_STAR) { this.combo++; a.sfx('coin', { volume: 0.5, pitch: 1 + Math.min(8, this.combo) * 0.06 }); this.ctx.haptics(8); this.chips.burst(this.sx, this.sy, few ? 2 : 6, ['#FFD95E', CREAM], 110); }
-    if (ev & EV_RING) { a.sfx('powerup', { volume: 0.7 }); a.sfx('whoosh', { volume: 0.7, pitch: 1.2 }); this.ctx.haptics([15, 20, 40]); this.chips.burst(this.sx, this.sy, few ? 4 : 18, PARTY, 220); this.floats.add(this.sx + 20, this.sy - 34, 'Schub!', '#FFD95E'); }
-    if (ev & EV_STORM) { this.combo = 0; a.sfx('hit', { volume: 0.8 }); a.sfx('buzz', { volume: 0.5, pitch: 0.8 }); this.ctx.haptics([50, 30, 80]); this.shake = few ? 0 : 0.4; this.note = { text: 'Durchgerüttelt!', t: 1 }; this.chips.bang(this.sx, this.sy, 110); this.chips.burst(this.sx, this.sy, few ? 3 : 14, ['#B79BEA', '#FFD95E'], 200); }
-    if (ev & EV_GROUND) { this.combo = 0; a.sfx('stamp', { volume: 0.7 }); this.ctx.haptics([30, 20, 30]); this.shake = few ? 0 : 0.2; this.chips.burst(this.sx, this.sy, few ? 2 : 8, ['#C9E3A0', CREAM], 130); if (s.bumps === 1) this.note = { text: 'Nicht zu tief!', t: 1.2 }; }
+    if (ev & EV_STAR) { this.combo++; a.sfx('coin', { volume: 0.5, pitch: 1 + Math.min(8, this.combo) * 0.06 }); this.ctx.haptics(8); this.chips.fx('glitzer', this.sx, this.sy, 84); }
+    if (ev & EV_RING) { a.sfx('powerup', { volume: 0.7 }); a.sfx('whoosh', { volume: 0.7, pitch: 1.2 }); this.ctx.haptics([15, 20, 40]); this.chips.fx('welle', this.sx, this.sy, 130); this.chips.burst(this.sx, this.sy, few ? 4 : 12, PARTY, 180); this.floats.add(this.sx + 20, this.sy - 34, 'Schub!', '#FFD95E'); }
+    if (ev & EV_STORM) { this.combo = 0; a.sfx('hit', { volume: 0.8 }); a.sfx('buzz', { volume: 0.5, pitch: 0.8 }); this.ctx.haptics([50, 30, 80]); this.shake = few ? 0 : 0.4; this.note = { text: 'Durchgerüttelt!', t: 1 }; this.chips.fx('blitz', this.sx, this.sy, 70); this.chips.fx('rauch', this.sx, this.sy, 110); this.chips.burst(this.sx, this.sy, few ? 3 : 14, ['#B79BEA', '#FFD95E'], 200); }
+    if (ev & EV_GROUND) { this.combo = 0; a.sfx('stamp', { volume: 0.7 }); this.ctx.haptics([30, 20, 30]); this.shake = few ? 0 : 0.2; this.chips.fx('rauch', this.sx, this.sy, 90); if (s.bumps === 1) this.note = { text: 'Nicht zu tief!', t: 1.2 }; }
     if (ev & EV_LIFT && this.time > this.liftSnd) { this.liftSnd = this.time + 0.9; a.sfx('unfold', { volume: 0.6, pitch: 1.3 }); }
   }
   private flush(): void {
@@ -104,7 +104,7 @@ export class FlyClient implements ClientGame {
 
     g.clearRect(0, 0, W, H);
     g.save();
-    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 80) * this.shake * 16, Math.cos(this.time * 67) * this.shake * 12); }
+    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 38) * this.shake * 16, Math.cos(this.time * 31) * this.shake * 12); }
     this.sky(g, W, H, gy, u, cam);
     this.hills(g, W, H, gy, u, cam);
     // far away: balloons drift slowly, wind socks stand on the hills
@@ -114,7 +114,7 @@ export class FlyClient implements ClientGame {
     for (let i = 0; i < this.items.length; i++) { const it = this.items[i]; if (it.x < x0) continue; if (it.x > x1) break; if (it.k === 3) this.updraft(g, X(it.x), it.w * u, gy, u); }
     for (let i = 0; i < this.items.length; i++) {
       const it = this.items[i]; if (it.x < x0) continue; if (it.x > x1) break;
-      if (it.k === 0 && !this.used.has(i)) { const r = u * 0.95 * (this.reduced ? 1 : 1 + Math.sin(this.time * 5 + i) * 0.06); if (!strip(g, 'pa_stern', 8, this.reduced ? 0 : this.time * 9 + i * 3, X(it.x), Y(it.y), r * 1.9)) { g.fillStyle = '#FFD95E'; g.beginPath(); g.arc(X(it.x), Y(it.y), r * 0.6, 0, 7); g.fill(); } }
+      if (it.k === 0 && !this.used.has(i)) { const r = u * 0.95 * (this.reduced ? 1 : 1 + Math.sin(this.time * 5 + i) * 0.06); if (!strip(g, 'pa_stern', 8, this.reduced ? 0 : this.time * 5.5 + i * 3, X(it.x), Y(it.y), r * 1.9)) { g.fillStyle = '#FFD95E'; g.beginPath(); g.arc(X(it.x), Y(it.y), r * 0.6, 0, 7); g.fill(); } }
       else if (it.k === 1) this.ring(g, X(it.x), Y(it.y), u, false, this.used.has(i));
       else if (it.k === 2) this.storm(g, X(it.x), Y(it.y), u * (STORM_R + 0.15), i);
     }
@@ -130,7 +130,7 @@ export class FlyClient implements ClientGame {
     });
     if (this.me >= 0) {
       this.tilt += (-s.nose * 0.55 - this.tilt) * Math.min(1, dt * 12);
-      const y = Y(Math.max(0, Math.min(TOP, s.y + s.vy * frac))), wob = s.stun > 0 ? Math.sin(this.time * 40) * 0.3 : 0; this.sx = px; this.sy = y;
+      const y = Y(Math.max(0, Math.min(TOP, s.y + s.vy * frac))), wob = s.stun > 0 ? Math.sin(this.time * 16) * 0.3 : 0; this.sx = px; this.sy = y;
       this.trail.push(cam, s.y); if (this.trail.length > 56) this.trail.splice(0, 2);
       const n = this.trail.length / 2; g.fillStyle = s.boost > 0 ? '#FFD95E' : CREAM;
       for (let k = 0; k < n; k += 3) { const r = (k / n) * u * (s.boost > 0 ? 0.3 : 0.17); g.globalAlpha = (k / n) * 0.8; const tx = X(this.trail[k * 2]) - u * 0.9, ty = Y(this.trail[k * 2 + 1]); g.beginPath(); g.moveTo(tx - r, ty); g.lineTo(tx, ty - r); g.lineTo(tx + r, ty); g.lineTo(tx, ty + r); g.fill(); }
@@ -164,7 +164,7 @@ export class FlyClient implements ClientGame {
     const poly = (c: string, ...p: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i] * r, p[i + 1] * r); g.closePath(); g.fill(); };
     g.save(); g.translate(x, y); g.rotate(rot);
     g.strokeStyle = CREAM; g.lineWidth = r * 0.26; g.lineJoin = 'round'; g.beginPath(); for (const [a, b] of [[1.55, 0.08], [-1.3, -0.62], [-1.02, 0], [-1.45, 0.42], [-0.9, 0.36], [-0.75, 0.78]]) g.lineTo(a * r, b * r); g.closePath(); g.stroke(); // paper edge: stands out from the sky
-    if (boost > 0) { const f = 1 + Math.sin(this.time * 50) * 0.2; poly('#FFB46E', -1.1, -0.1, -2.1 * f, 0.12, -1.1, 0.34); poly('#FFD95E', -1.1, 0, -1.6 * f, 0.12, -1.1, 0.24); }
+    if (boost > 0) { const f = 1 + Math.sin(this.time * 16) * 0.2; poly('#FFB46E', -1.1, -0.1, -2.1 * f, 0.12, -1.1, 0.34); poly('#FFD95E', -1.1, 0, -1.6 * f, 0.12, -1.1, 0.24); }
     poly(shade(color, 0.7), 1.55, 0.08, -1.05, 0.12, -0.75, 0.78);          // keel
     poly(shade(color, 0.86), 1.55, 0.08, -1.3, -0.62, -1.0, 0.02);          // far wing
     drawFigure(g, who, -0.2 * r, -0.52 * r, r * 0.6);

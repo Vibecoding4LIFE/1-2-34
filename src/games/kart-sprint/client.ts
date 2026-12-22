@@ -6,13 +6,14 @@ import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createRng } from '../../core/rng';
 import { OVERLAY } from '../../core/ranking';
 import { mountControls, type Controls } from '../../input';
-import { FONT, outlinedText, shadow } from '../_arena/draw';
+import { FONT, outlinedText, Scraps, shadow } from '../_arena/draw';
 import { InterpBuffer } from '../_arena/interp';
 import { MAX_SPEED, spinTime, ITEM_NAMES, makeBoxes, newBody, speedFactor, stepBody, type Body } from './logic';
 import { GRASS, TRACKS, buildTrack, pointAt, type Track } from './tracks';
 import { drawFace } from '../../core/figure-canvas';
 import { colorIndex } from '../../core/animal-assets';
-import { preload, put, sprite, flag } from '../../ui/floors';
+import { AVATAR_COLORS } from '../../core/defaults';
+import { keyed, preload, put, sprite, flag } from '../../ui/floors';
 
 const STRIDE = 7;   // x, y, vx, vy, angle, flags, d
 const ROAD = ['#3c3f50', '#4a4036', '#5f7a96']; // high contrast mode
@@ -96,7 +97,7 @@ export class KartClient implements ClientGame {
     el.appendChild(this.root);
     const cv = ctx.createCanvas(this.root);
     this.cv = cv.canvas; this.g = cv.ctx; this.cw = cv.width; this.ch = cv.height; this.resizeCanvas = cv.resize;
-    preload('kiste', 'banane', 'flamme_s', ...ctx.players.map((p) => `kart_${colorIndex(p.color)}`));
+    preload('kiste', 'banane', 'flamme_s', 'pe_kart');
     if (!ctx.isSpectator) {
       this.controls = mountControls(el, ctx, ctx_meta_controls, {
         onStick: (x) => { this.steer = Math.round(Math.max(-1, Math.min(1, x)) * 4) / 4; },
@@ -184,9 +185,9 @@ export class KartClient implements ClientGame {
       while (left > 1e-4) {
         const h = Math.min(left, 1 / 30); left -= h;
         stepBody(me, tr, this.steer, this.drift, h, {
-          driftBoost: (lv) => { this.ctx.audio.sfx('whoosh', { volume: 0.5, pitch: 1 + lv * 0.15 }); this.ctx.haptics([10, 20]); this.burst(me.x, me.y, SPARK[lv], 10); },
+          driftBoost: (lv) => { this.ctx.audio.sfx('whoosh', { volume: 0.5, pitch: 1 + lv * 0.15 }); this.ctx.haptics([10, 20]); this.burst(me.x, me.y, SPARK[lv], 10); this.chips.fx('rauch', me.x - Math.cos(me.a) * 34, me.y - Math.sin(me.a) * 34, 70); },
           driftStart: () => { this.ctx.audio.sfx('tick', { volume: 0.3, pitch: 1.4 }); },
-          wall: (v) => { if (v > 120) { this.ctx.audio.sfx('hit', { volume: 0.3, pitch: 0.7 }); this.ctx.haptics(15); this.shake = this.reduced ? 0 : 0.18; } },
+          wall: (v) => { if (v > 120) { this.chips.fx('rauch', me.x, me.y, 80); this.ctx.audio.sfx('hit', { volume: 0.3, pitch: 0.7 }); this.ctx.haptics(15); this.shake = this.reduced ? 0 : 0.18; } },
         });
       }
     }
@@ -210,7 +211,7 @@ export class KartClient implements ClientGame {
     g.setTransform(d, 0, 0, d, 0, 0);
     g.fillStyle = TRACKS[tr.idx].ground; g.fillRect(0, 0, W, H);
     g.save();
-    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate((Math.random() - 0.5) * 12 * this.shake * 3, (Math.random() - 0.5) * 12 * this.shake * 3); }
+    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate(Math.sin(this.time * 39) * 0.5 * 12 * this.shake * 3, Math.cos(this.time * 32) * 0.5 * 12 * this.shake * 3); }
     g.setTransform(d * z, 0, 0, d * z, d * (ox - this.camX * z), d * (oy - this.camY * z));
     // visible world rect (for culling)
     const vx0 = this.camX - ox / z - 80, vx1 = this.camX + (W - ox) / z + 80, vy0 = this.camY - oy / z - 80, vy1 = this.camY + (H - oy) / z + 80;
@@ -225,22 +226,23 @@ export class KartClient implements ClientGame {
       this.drawKart(g, out[o], out[o + 1], out[o + 4], i, this.flags[i], i === this.myIdx, dt, 0);
     }
     if (me && !this.ctx.isSpectator && this.predict && !this.myFinished) this.drawKart(g, me.x, me.y, me.a, this.myIdx, this.flags[this.myIdx] | (me.driftOn ? 1 | (this.driftLv(me) << 7) : 0) | (me.boostT > 0 ? 2 : 0) | (me.spin > 0 ? 8 : 0), true, dt, me.driftDir);
-    this.updateParts(g, dt);
+    this.updateParts(g, dt); this.chips.draw(g, dt);
     g.restore();
     g.setTransform(d, 0, 0, d, 0, 0);
     g.save(); g.translate(edges.l, edges.t); this.drawHud(g, W - edges.l - edges.r, H - edges.t, me); g.restore();
   }
 
+  private chips = new Scraps();
   private driftLv(b: Body): number { return b.driftT >= 2 ? 3 : b.driftT >= 1.2 ? 2 : b.driftT >= 0.6 ? 1 : 0; }
 
   private events(): void {
     const a = this.ctx.audio, mf = this.flags[this.myIdx] ?? 0;
     if (this.myIdx < 0) return;
     const item = (mf >> 5) & 3;
-    if (item && !this.lastItem) { a.sfx('powerup', { volume: 0.6 }); this.ctx.haptics(12); }
+    if (item && !this.lastItem) { if (this.me) this.chips.fx('glitzer', this.me.x, this.me.y, 130); a.sfx('powerup', { volume: 0.6 }); this.ctx.haptics(12); }
     this.lastItem = item;
     const spin = !!(mf & 8);
-    if (spin && !this.lastSpin) { a.sfx('hit', { volume: 0.8 }); a.sfx('buzz', { volume: 0.3, pitch: 0.8 }); this.ctx.haptics([60, 30, 90]); this.shake = this.reduced ? 0 : 0.35; }
+    if (spin && !this.lastSpin) { if (this.me) this.chips.fx('knall', this.me.x, this.me.y, 120); a.sfx('hit', { volume: 0.8 }); a.sfx('buzz', { volume: 0.3, pitch: 0.8 }); this.ctx.haptics([60, 30, 90]); this.shake = this.reduced ? 0 : 0.35; }
     this.lastSpin = spin;
     const boost = !!(mf & 2);
     if (boost && !this.lastBoost && !(this.me && this.me.driftT === 0 && this.me.boostT > 0.3)) a.sfx('whoosh', { volume: 0.5 });
@@ -303,13 +305,13 @@ export class KartClient implements ClientGame {
     if (this.reduced) this.lean[i] = 0;
     a += this.lean[i];
     g.save(); g.translate(x, y); g.rotate(a);
-    if (boost) put(g, 'flamme_s', -43, 0, 21, 34 + 5 * Math.sin(this.time * 34), Math.PI / 2);
+    if (boost) put(g, 'flamme_s', -43, 0, 21, 34 + 5 * Math.sin(this.time * 12), Math.PI / 2);
     // the picture covers the collision circle (radius 22): 60 long, 46 wide
-    if (!put(g, `kart_${colorIndex(p.color)}`, 0, 0, 60, 46)) { g.fillStyle = p.color; g.beginPath(); g.roundRect(-29, -16, 58, 32, 10); g.fill(); }
+    const car = keyed('pe_kart', AVATAR_COLORS[colorIndex(p.color)], 3); if (car) g.drawImage(car, -32, -25, 64, 50); else { g.fillStyle = p.color; g.beginPath(); g.roundRect(-29, -16, 58, 32, 10); g.fill(); }
     g.restore();
     g.save(); g.translate(x, y);
-    drawFace(g, p, -2 * Math.cos(a), -2 * Math.sin(a) - 2, 33);
-    if (shield) { g.strokeStyle = '#A6DAF7'; g.fillStyle = 'rgba(127,224,255,.22)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 38 + Math.sin(this.time * 9) * 2, 0, 7); g.fill(); g.stroke(); g.font = `14px ${FONT}`; g.fillStyle = '#000'; g.fillText('🛡️', 0, -44); }
+    drawFace(g, p, -11 * Math.cos(a), -11 * Math.sin(a) - 2, 25);
+    if (shield) { g.strokeStyle = '#A6DAF7'; g.fillStyle = 'rgba(127,224,255,.22)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 38 + Math.sin(this.time * 5.5) * 2, 0, 7); g.fill(); g.stroke(); g.font = `14px ${FONT}`; g.fillStyle = '#000'; g.fillText('🛡️', 0, -44); }
     if (spin) { g.font = `18px ${FONT}`; g.fillText('💫', 0, -42); }
     if (fin) { g.font = `16px ${FONT}`; g.fillText('🏁', 0, -42); }
     g.restore();

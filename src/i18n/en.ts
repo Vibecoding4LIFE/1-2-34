@@ -33,7 +33,7 @@ export const en: Record<string, string> = {
   'cos.title': 'Unlockable extras', 'cos.hint': 'Decoration only. Unlock them with the daily challenge and badges.', 'cos.hats': 'Hats', 'cos.frames': 'Frames', 'cos.fx': 'Effects', 'cos.none': 'None', 'cos.newUnlock': 'Newly unlocked: {name}',
   'how.search': 'Search games', 'how.filter': 'Category', 'how.count': '{n} games', 'how.none': 'Nothing found.', 'how.controls': 'Controls', 'how.pc': 'PC',
   'howto.1': 'One person creates a game and shares the link, code or QR code.', 'howto.2': 'Everybody picks a name and avatar and taps Ready.',
-  'howto.3': 'Before each mini-game you get a short explanation and 10 seconds to practise.', 'howto.4': 'Good results earn points. In the finale they count double.', 'howto.5': 'At the end there is a trophy, confetti and a title for everyone.',
+  'howto.3': 'Before each mini-game you see for a moment how it is played. Then it starts.', 'howto.4': 'Good results earn points. In the finale they count double.', 'howto.5': 'At the end there is a trophy, confetti and a title for everyone.',
   'cat.action': 'Action', 'cat.race': 'Race', 'cat.arena': 'Arena', 'cat.brain': 'Brain', 'cat.memory': 'Memory', 'cat.creative': 'Creative', 'hs.allGames': 'All games',
   'tut.title': 'Quick intro', 'tut.skip': 'Skip', 'tut.next': 'Next', 'tut.go': "Let's go", 'tut.again': 'Watch the quick tutorial again',
   'tut.1.t': 'Share the code or link', 'tut.1.x': 'One person creates a game. Everyone else joins with the link, the 6-character code or the QR code. No account needed.',

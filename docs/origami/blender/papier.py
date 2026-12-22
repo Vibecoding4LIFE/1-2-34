@@ -36,7 +36,7 @@ def stoff(farbe, streu=.07, leucht=0):
     m = bpy.data.materials.new('p'); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']
     b.inputs['Roughness'].default_value = .85; b.inputs['Specular IOR Level'].default_value = .15
     a = n.new('ShaderNodeAttribute'); a.attribute_name = 'f'; mix = n.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'; mix.inputs[0].default_value = 1
-    mix.inputs[6].default_value = (*lin(farbe), 1); l.new(a.outputs['Color'], mix.inputs[7]); l.new(mix.outputs[2], b.inputs['Base Color'])
+    mix.inputs[6].default_value = (*lin(farbe), 1); tx = n.new('ShaderNodeTexNoise'); tx.inputs['Scale'].default_value = 26; tx.inputs['Detail'].default_value = 6; tc = n.new('ShaderNodeTexCoord'); l.new(tc.outputs['Object'], tx.inputs['Vector']); mr = n.new('ShaderNodeMapRange'); mr.inputs[1].default_value = .3; mr.inputs[2].default_value = .7; mr.inputs[3].default_value = .93; mr.inputs[4].default_value = 1.05; l.new(tx.outputs['Fac'], mr.inputs[0]); vm = n.new('ShaderNodeVectorMath'); vm.operation = 'SCALE'; l.new(a.outputs['Color'], vm.inputs[0]); l.new(mr.outputs[0], vm.inputs['Scale']); l.new(vm.outputs[0], mix.inputs[7]); l.new(mix.outputs[2], b.inputs['Base Color'])
     if leucht: l.new(mix.outputs[2], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = leucht
     m['streu'] = streu; return m
 
@@ -51,7 +51,17 @@ def netz(name, pts, faces, farbe, streu=.07, eltern=None, seed=None, leucht=0):
         for li in p.loop_indices: at.data[li].color = (v, v, v, 1)
     me.materials.append(stoff(farbe, streu, leucht)); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
     if eltern: o.parent = eltern
+    if DETAIL['falz'] and streu > .03: falz(o)
     return o
+
+DETAIL = dict(falz=0)
+def falz(o, hell=1.2):
+    """Helle Knickkanten: jede Faltkante wird schmal gebrochen, so wie Papier am Knick heller wird."""
+    import bmesh
+    me = o.data; bm = bmesh.new(); bm.from_mesh(me); la = bm.loops.layers.float_color['f']; r = bmesh.ops.bevel(bm, geom=bm.edges[:], offset=DETAIL['falz'], segments=1, affect='EDGES', clamp_overlap=True)
+    for f in r['faces']:
+        for l in f.loops: v = hell; l[la] = (v, v, v, 1)
+    bm.to_mesh(me); bm.free()
 
 def leer(eltern=None):
     o = bpy.data.objects.new('e', None); bpy.context.scene.collection.objects.link(o)

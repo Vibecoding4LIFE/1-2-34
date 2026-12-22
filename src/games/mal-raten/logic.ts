@@ -8,8 +8,8 @@ import { TIERS } from './words';
 
 export { rankByScore };
 
-export const PALETTE = ['#111111', '#F58E84', '#7DBDF0', '#43a047', '#FFD95E', '#B79BEA', '#ffffff'] as const;   // last = eraser (paper colour)
-export const WIDTHS = [0.008, 0.024] as const;
+export const PALETTE = ['#111111', '#E2574D', '#4F9FE0', '#43A047', '#FFD03F', '#A07FE0', '#ffffff', '#EE8A2E', '#F285A8', '#8A5A34'] as const;   // 6 = eraser (paper colour)
+export const WIDTHS = [0.008, 0.022, 0.052] as const;
 export const COORD_MAX = 500;
 export const MAX_STROKES = 300;
 export const MAX_INTS_TOTAL = 30000;
@@ -77,7 +77,7 @@ export class DrawState {
   applyStroke(m: unknown): boolean {
     const x = m as Partial<StrokeMsg> | null;
     if (!x || typeof x.s !== 'number' || !Number.isInteger(x.s) || x.s < 1 || !Array.isArray(x.a)) return false;
-    if (!Number.isInteger(x.c) || x.c! < 0 || x.c! >= PALETTE.length || (x.w !== 0 && x.w !== 1)) return false;
+    if (!Number.isInteger(x.c) || x.c! < 0 || x.c! >= PALETTE.length || (x.w !== 0 && x.w !== 1 && x.w !== 2)) return false;
     const a = x.a;
     if (a.length === 0 || a.length % 2 !== 0 || a.length > MAX_BATCH_INTS) return false;
     for (const v of a) if (!Number.isInteger(v) || v < 0 || v > COORD_MAX) return false;

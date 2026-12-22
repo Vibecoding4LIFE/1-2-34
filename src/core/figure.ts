@@ -3,7 +3,7 @@
 import type { Profile } from './types';
 import { AVATAR_COLORS, AVATAR_EMOJIS } from './defaults';
 
-export const SHAPES = ['hase', 'fuchs', 'baer', 'katze', 'frosch', 'panda'] as const; // origami animals; the colour picks one of 6 skins
+export const SHAPES = ['hase', 'fuchs', 'baer', 'katze', 'frosch', 'panda', 'pinguin', 'dino', 'elefant', 'loewe', 'einhorn', 'koala'] as const; // paper animals (order = docs/origami/blender/figuren.py)
 export const SHAPE_COUNT = SHAPES.length;
 export const FACE_COUNT = 1;
 /** Optional accessories (ears, glasses, hats ...). They do not count for the unique shape+colour look. */
@@ -51,5 +51,5 @@ export function freeLook(want: Look, taken: ReadonlySet<string>): Look {
       if (!taken.has(lookKey(shape, color))) return { shape, color };
     }
   }
-  return want; // all 48 looks are taken: cannot happen with at most 12 players
+  return want; // all 144 looks are taken: cannot happen with at most 12 players
 }

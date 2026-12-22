@@ -47,7 +47,7 @@ export class VoelkerClient extends LaufClient {
     put(g, k === 0 ? 'pd_ball_gold' : 'pd_ball_weiss', x, y, r * 2.6, 0, b.rot);
   }
   private gym(g: CanvasRenderingContext2D, W: number, H: number, s: number): void {
-    g.fillStyle = '#D9B27C'; g.fillRect(-20, -20, W + 40, H + 40); g.fillStyle = '#CFA56C'; for (let i = 0; i < W / 60 + 1; i++) { g.beginPath(); g.moveTo(i * 60, 0); g.lineTo(i * 60 + 60, 0); g.lineTo(i * 60, H); g.closePath(); g.fill(); }
+    g.clearRect(-20, -20, W + 40, H + 40); g.fillStyle = 'rgba(217,178,124,.3)'; g.fillRect(-20, -20, W + 40, H + 40);
     const x0 = this.px(-FX, 0), x1 = this.px(FX, 0), m = this.px(0, 0), y0 = this.py(0, -FY), y1 = this.py(0, FY), z = 4.5 * s; g.fillStyle = 'rgba(80,50,30,.25)'; g.fillRect(x0 - 2, y0 + 6, x1 - x0 + 4, y1 - y0 + 2);
     for (const [a, b, c, d] of [[x0, m, '#BFE2F8', '#AED7F2'], [m, x1, '#FBD0C6', '#F6BFB4']] as const) { g.save(); g.beginPath(); g.rect(a, y0, b - a, y1 - y0); g.clip(); g.fillStyle = c; g.fillRect(a, y0, b - a, y1 - y0); g.fillStyle = d; for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if ((i + j) & 1) { g.beginPath(); g.moveTo(a + i * z, y0 + j * z); g.lineTo(a + (i + 1) * z, y0 + j * z); g.lineTo(a + i * z, y0 + (j + 1) * z); g.closePath(); g.fill(); } g.restore(); }
     g.strokeStyle = CREAM; g.lineWidth = 5; g.strokeRect(x0 + 5, y0 + 5, x1 - x0 - 10, y1 - y0 - 10); g.beginPath(); g.moveTo(m, y0); g.lineTo(m, y1); g.stroke(); g.beginPath(); g.arc(m, (y0 + y1) / 2, 4 * s, 0, 6.2832); g.stroke(); g.strokeStyle = LINE; g.lineWidth = 2.5; g.strokeRect(x0, y0, x1 - x0, y1 - y0);

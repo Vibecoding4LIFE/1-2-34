@@ -26,7 +26,7 @@ export class FussballClient extends TeamArenaClient {
     const n = this.ctx.players.length;
     this.setupTeams(assignTeams(this.ctx.players, !!this.ctx.settings?.teamMode), 'football');
     this.boosting = new Array(n).fill(0);
-    preload('auto_4', 'auto_rot', 'ball', 'tor_blau', 'tor_rot', 'flamme_s');
+    preload('pe_auto_blau', 'pe_auto_rot', 'ball', 'tor_blau', 'tor_rot', 'flamme_s');
     const b = new InterpBuffer(n + 1, STRIDE);
     b.angle = [4];
     return b;
@@ -122,11 +122,11 @@ export class FussballClient extends TeamArenaClient {
     shadow(g, x + r * 0.08, y + r * 0.22, r * 1.12, r);
     g.save(); g.translate(x, y); g.rotate(ang);
     if (boost) {
-      put(g, 'flamme_s', -r * (1.75 + 0.12 * Math.sin(this.time * 40)), 0, r * 0.9, r * (1.2 + 0.25 * Math.sin(this.time * 33)), Math.PI / 2);
+      put(g, 'flamme_s', -r * (1.75 + 0.12 * Math.sin(this.time * 16)), 0, r * 0.9, r * (1.2 + 0.25 * Math.sin(this.time * 12)), Math.PI / 2);
       this.trail += dt; if (this.trail > 0.05 && !this.reduced) { this.trail = 0; this.scraps.burst(x - Math.cos(ang) * r * 1.6, y - Math.sin(ang) * r * 1.6, 1, ['#FFF9EE', '#FBE2BE'], 40, 0); }
       g.scale(1.07, 0.95);
     }
-    put(g, team === 0 ? 'auto_4' : 'auto_rot', 0, 0, r * 2.4, r * 1.95);
+    put(g, team === 0 ? 'pe_auto_blau' : 'pe_auto_rot', 0, 0, r * 2.5, r * 2.03);
     g.restore();
     drawFace(g, who, x, y - r * 0.12, r * 1.15);
     teamBadge(g, x + r * 0.85, y - r * 0.95, Math.max(4, r * 0.26), team, TEAM_COLORS[team]);

@@ -40,7 +40,7 @@ export class TugClient implements ClientGame {
   private lastQ = -1;
 
   init(ctx: ClientCtx, el: HTMLElement): void {
-    preloadRunner();
+    preloadRunner(ctx.players);
     this.ctx = ctx;
     this.n = ctx.players.length;
     this.me = ctx.players.findIndex((p) => p.id === ctx.me);
@@ -170,12 +170,11 @@ export class TugClient implements ClientGame {
     this.t2 += dt;
     const g = this.g, W = this.W(), H = this.H(), Wu = W - OVERLAY.right;
     g.save();
-    if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate((Math.random() - 0.5) * 8 * this.shake, 0); }
+    if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 3); g.translate(Math.sin(this.time * 39) * 0.5 * 8 * this.shake, 0); }
     // backdrop
-    const sky = g.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, this.hc ? '#FFF9EE' : '#A6DAF7'); sky.addColorStop(1, this.hc ? '#FFF9EE' : '#E2F1D8');
-    g.fillStyle = sky; g.fillRect(-10, -10, W + 20, H * 0.5 + 10);
-    g.fillStyle = this.hc ? '#D6ECCF' : '#5c3f24'; g.fillRect(-10, H * 0.5, W + 20, H * 0.5 + 10);
-    const ry = H * 0.35;
+    if (this.hc) { g.fillStyle = '#FFF9EE'; g.fillRect(-10, -10, W + 20, H + 20); } else g.clearRect(-20, -20, W + 40, H + 40);
+    const gap = Math.min(54, H * 0.15, (Wu / 2 - 74) / Math.max(1, Math.ceil(this.n / 2))), u = Math.max(26, gap * 0.95);
+    const ry = Math.max(H * 0.35, Math.min(H * 0.41, edges.t + 40 + u * 1.3)); // ears stay below the team bar
     const meadow = this.hc ? null : sprite('tau_01_boden');
     if (meadow) g.drawImage(meadow, -10, ry - 28, W + 20, H - ry + 38);
     else { g.fillStyle = this.hc ? '#D6ECCF' : '#A9D68A'; g.fillRect(-10, ry + 20, W + 20, H * 0.5 - ry - 20); }
@@ -194,7 +193,7 @@ export class TugClient implements ClientGame {
     if (rope) g.drawImage(rope, 10, ry - 7 + (this.rm ? 0 : Math.sin(now / 34) * 0.9), Wu - 20, 14);
     else { g.strokeStyle = '#FFB46E'; g.lineWidth = 7; g.beginPath(); g.moveTo(10, ry); g.lineTo(Wu - 10, ry); g.stroke(); }
     // crowds
-    const per = [0, 0], gap = Math.min(54, (Wu / 2 - 74) / Math.max(1, Math.ceil(this.n / 2))), u = Math.max(26, gap * 0.95), foot = ry + u * 0.62;
+    const per = [0, 0], foot = ry + u * 0.62;
     for (let i = 0; i < this.n; i++) {
       const t = this.team[i], k = per[t]++, dir = t === 0 ? -1 : 1, p = this.ctx.players[i], pull = this.rm ? 0 : this.cPulse[i];
       const x = kx + dir * (gap * 0.8 + k * gap + pull * 5), y = foot + (k % 2) * 5;

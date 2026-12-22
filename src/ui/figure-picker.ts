@@ -1,4 +1,4 @@
-// Picker for the origami figure: animal (6) and skin (6). A look (animal + skin) that another player already wears is locked.
+// Picker for the origami figure: animal (12) and colour (12). A look (animal + skin) that another player already wears is locked.
 import type { Profile } from '../core/types';
 import { AVATAR_COLORS } from '../core/defaults';
 import { SHAPE_COUNT, SHAPES, figureOf, freeLook, lookKey } from '../core/figure';
@@ -10,7 +10,7 @@ import { avatar } from './kit';
 export interface FigureValue { shape: number; face: number; color: string; acc: number }
 export interface FigurePicker { el: HTMLElement; value(): FigureValue; set(v: FigureValue): void; setTaken(taken: ReadonlySet<string>): void }
 
-const NAMES = ['Hase', 'Fuchs', 'Bär', 'Katze', 'Frosch', 'Panda'];
+const NAMES = ['Hase', 'Fuchs', 'Bär', 'Katze', 'Frosch', 'Panda', 'Pinguin', 'Dino', 'Elefant', 'Löwe', 'Einhorn', 'Koala'];
 
 export function createFigurePicker(initial: Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face' | 'acc'>>, taken: ReadonlySet<string>, onChange: (v: FigureValue) => void): FigurePicker {
   const f0 = figureOf(initial);
@@ -47,7 +47,7 @@ export function createFigurePicker(initial: Pick<Profile, 'emoji' | 'color'> & P
     });
   }
   const row = (label: string, kids: HTMLElement[], cls = '') => h('div', { class: 'row col' }, h('span', { class: 'row-label' }, label), h('div', { class: `pick-grid ${cls}` }, kids));
-  const el = h('div', { class: 'fig-picker' }, row('Figur', animalBtns, 'shapes'), row('Hautfarbe', skinBtns, 'colors'));
+  const el = h('div', { class: 'fig-picker' }, row('Figur', animalBtns, 'shapes'), row('Farbe', skinBtns, 'colors'));
   settle(); paint();
   return {
     el,

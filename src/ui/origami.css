@@ -28,15 +28,15 @@ h1, h2, h3, .btn, .tile, .t-tile, .seg-b, .row-label, b, .lg { font-weight:900; 
 h1 { font-size:1.5rem; } h2 { font-size:1.25rem; } h3 { font-size:1rem; }
 #app { background:#EFD8B8; overflow:hidden; }
 #screens > .screen, .screen { overflow:hidden; padding:calc(var(--sat) + 8px) calc(var(--sar) + 14px) calc(var(--sab) + 8px) calc(var(--sal) + 14px); }
-.screen { animation: oIn .45s cubic-bezier(.2,.8,.2,1) both; }
+.screen { animation: oIn .62s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes oIn { from { opacity:0; transform:translateY(24px); } }
 
 /* ===== Szene: 10 Originalhintergründe + Wolken ===== */
 #oscene { position:absolute; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
-#oscene .os { position:absolute; inset:-3%; background-size:cover; background-position:center; opacity:0; transition:opacity .6s; }
-#oscene .os.on { opacity:1; animation:okb 26s ease-in-out infinite alternate; }
+#oscene .os { position:absolute; inset:-3%; background-size:cover; background-position:center; opacity:0; transition:opacity .85s cubic-bezier(.4,0,.3,1); }
+#oscene .os.on { opacity:1; animation:okb 34s ease-in-out infinite alternate; }
 @keyframes okb { from { transform:scale(1); } to { transform:scale(1.05) translate(-10px,-6px); } }
-#oscene img { position:absolute; left:0; width:22vw; max-width:240px; opacity:.9; animation:odrift linear infinite; }
+#oscene img { position:absolute; left:0; width:15vw; max-width:150px; opacity:.9; animation:odrift linear infinite; }
 @keyframes odrift { from { transform:translateX(-30vw); } to { transform:translateX(130vw); } }
 #screens, #overlay, #modal-root { z-index:1; }
 .screen, .stage, .preview, .countdown, .results, .final, .lobby, .start { background:transparent !important; }
@@ -221,7 +221,7 @@ small, .muted, .hint, .lead, .row-label { color:var(--muted); }
 .stage-game { left:var(--sal) !important; right:var(--sar) !important; bottom:0 !important; top:calc(var(--sat) + 46px) !important; background:none; }
 .stage-game.full { left:0 !important; right:0 !important; top:0 !important; }
 html.tv .stage-game:not(.full) { top:calc(var(--sat) + 72px) !important; }
-.stage::before { content:''; position:absolute; inset:0; background:rgba(255,241,220,.42); }
+.stage::before { content:''; position:absolute; inset:0; background:rgba(255,241,220,.16); }
 .hud-top { padding-right:3.4rem; }
 .pts-chip, .time-pill, .mode-pill { padding:.15rem .8rem .15rem .3rem; --c:8px; }
 .pts-chip { display:flex; align-items:center; gap:.4rem; } .pts-chip .avatar { width:1.9rem !important; height:1.9rem !important; margin:0 !important; }
@@ -270,26 +270,7 @@ html.tv .stage-game:not(.full) { top:calc(var(--sat) + 72px) !important; }
 .trophy .emo { width:100%; height:100%; } .trophy { width:2.2rem; height:2.2rem; }
 
 /* ===== Szenen-Hintergründe ===== */
-#oscene .os1{background-image:url('../assets/origami/bg_01_cozy_meadow.webp')}
-#oscene .os2{background-image:url('../assets/origami/bg_02_starry_campsite.webp')}
-#oscene .os3{background-image:url('../assets/origami/bg_03_baking_frenzy.webp')}
-#oscene .os4{background-image:url('../assets/origami/bg_04_river_rafting.webp')}
-#oscene .os5{background-image:url('../assets/origami/bg_05_campsite_night_alt.webp')}
-#oscene .os6{background-image:url('../assets/origami/bg_06_autumn_harvest.webp')}
-#oscene .os7{background-image:url('../assets/origami/bg_07_winter_wonderland.webp')}
-#oscene .os8{background-image:url('../assets/origami/bg_08_coral_reef.webp')}
-#oscene .os9{background-image:url('../assets/origami/bg_09_toy_workshop.webp')}
-#oscene .os10{background-image:url('../assets/origami/bg_10_sweet_candyland.webp')}
 
-#oscene .os11{background-image:url('../assets/origami/bg_11_himmel.webp')}
-#oscene .os12{background-image:url('../assets/origami/bg_12_eisflaeche.webp')}
-#oscene .os13{background-image:url('../assets/origami/bg_13_wiese.webp')}
-#oscene .os14{background-image:url('../assets/origami/bg_14_rennstrecke.webp')}
-#oscene .os15{background-image:url('../assets/origami/bg_15_daemmerung.webp')}
-#oscene .os16{background-image:url('../assets/origami/bg_16_dschungel.webp')}
-#oscene .os17{background-image:url('../assets/origami/bg_17_buehne.webp')}
-#oscene .os18{background-image:url('../assets/origami/bg_18_papiertisch.webp')}
-#oscene .os19{background-image:url('../assets/origami/bg_19_werkstatt_hell.webp')}
 
 /* ===== DOM-Spiele: Pappkarten statt dunkler Umrandung ===== */
 
@@ -516,7 +497,7 @@ html:not(.tv) .live-rank .lr-pos { display:none; }
 #wipe.shut { visibility:visible; pointer-events:auto; } #wipe.open { pointer-events:none; } #wipe i { position:absolute; will-change:transform; backface-visibility:visible; }
 .screen.no-in { animation:none; }
 /* Fenster falten sich aus der Mitte auf und wieder zu */
-.sheet { animation:sheetUnfold .36s cubic-bezier(.23,1,.32,1) both; }
+.sheet { animation:sheetUnfold .50s cubic-bezier(.23,1,.32,1) both; }
 .sheet-back.out .sheet { transform:scaleY(.6); transition:transform .2s cubic-bezier(.23,1,.32,1); animation:none; }
 @keyframes sheetUnfold { from { transform:perspective(900px) rotateX(-55deg) scale(.86); opacity:0; } }
 
@@ -559,17 +540,17 @@ body:has(.results, .final) .mascot { left:auto !important; right:calc(var(--sar)
 @keyframes aufklapp { from { opacity:0; transform:perspective(600px) rotateX(-80deg) translateY(-14px); } }
 @keyframes vonOben { from { opacity:0; transform:translateY(-46px) rotate(-14deg); } } @keyframes vonUnten { from { opacity:0; transform:translateY(34px); } }
 @keyframes auf { from { opacity:0; transform:scale(.88); } } @keyframes entfalt { from { opacity:0; transform:perspective(900px) rotateX(-70deg); } }
-.rein .t-tile { animation:aufklapp .46s cubic-bezier(.2,1.25,.4,1) calc(.3s + var(--i,0) * 55ms) both; transform-origin:50% 0; }
+.rein .t-tile { animation:aufklapp .62s cubic-bezier(.2,1.25,.4,1) calc(.3s + var(--i,0) * 55ms) both; transform-origin:50% 0; }
 .t-tile:nth-child(2) { --i:1; } .t-tile:nth-child(3) { --i:2; } .t-tile:nth-child(4) { --i:3; } .t-tile:nth-child(5) { --i:4; } .t-tile:nth-child(6) { --i:5; } .t-tile:nth-child(7) { --i:6; }
-.rein .lg { animation:vonOben .5s cubic-bezier(.2,1.4,.4,1) calc(.18s + var(--i,0) * 60ms) both; }
-.rein .tagline, .rein .daily-start { animation:vonUnten .4s cubic-bezier(.23,1,.32,1) .5s both; } .rein .me-chip { animation:auf .4s cubic-bezier(.23,1,.32,1) .5s both; }
-.rein .page-head { animation:vonOben .36s cubic-bezier(.23,1,.32,1) .2s both; } .rein.page > :not(.page-head):not(.page-foot) { animation:vonUnten .42s cubic-bezier(.23,1,.32,1) .28s both; } .rein .page-foot { animation:vonUnten .4s cubic-bezier(.23,1,.32,1) .4s both; }
+.rein .lg { animation:vonOben .62s cubic-bezier(.2,1.25,.4,1) calc(.18s + var(--i,0) * 60ms) both; }
+.rein .tagline, .rein .daily-start { animation:vonUnten .56s cubic-bezier(.23,1,.32,1) .5s both; } .rein .me-chip { animation:auf .56s cubic-bezier(.23,1,.32,1) .5s both; }
+.rein .page-head { animation:vonOben .50s cubic-bezier(.23,1,.32,1) .2s both; } .rein.page > :not(.page-head):not(.page-foot) { animation:vonUnten .59s cubic-bezier(.23,1,.32,1) .28s both; } .rein .page-foot { animation:vonUnten .56s cubic-bezier(.23,1,.32,1) .4s both; }
 .rein .lobby-left > * { transform-origin:50% 0; animation:entfalt .42s cubic-bezier(.23,1,.32,1) .18s both; } .rein .lobby-left > :nth-child(2) { animation-delay:.26s; } .rein .lobby-left > :nth-child(3) { animation-delay:.34s; }
-.rein .lobby-right { animation:auf .42s cubic-bezier(.23,1,.32,1) .22s both; } .rein .lobby-bottom { animation:vonUnten .4s cubic-bezier(.23,1,.32,1) .36s both; }
-.rein .pv-pic { animation:bildAuf .55s cubic-bezier(.2,1.15,.4,1) .2s both; transform-origin:50% 0; } @keyframes bildAuf { from { opacity:0; transform:perspective(1200px) rotateX(-75deg); } }
-.rein .pv-info > * { animation:auf .4s cubic-bezier(.23,1,.32,1) .3s both; } .rein .pv-info > :nth-child(2) { animation-delay:.36s; } .rein .pv-info > :nth-child(3) { animation-delay:.42s; } .rein .pv-info > :nth-child(n+4) { animation-delay:.5s; }
-.rein .standings li { animation:auf .4s cubic-bezier(.23,1,.32,1) .3s both; } .rein .standings li:nth-child(2) { animation-delay:.36s; } .rein .standings li:nth-child(3) { animation-delay:.42s; } .rein .standings li:nth-child(n+4) { animation-delay:.48s; }
-.cd-num.pop { animation:zahlAuf .5s cubic-bezier(.2,1.5,.4,1); } @keyframes zahlAuf { from { opacity:0; transform:perspective(700px) rotateX(-88deg) scale(.7); } }
+.rein .lobby-right { animation:auf .59s cubic-bezier(.23,1,.32,1) .22s both; } .rein .lobby-bottom { animation:vonUnten .56s cubic-bezier(.23,1,.32,1) .36s both; }
+.rein .pv-pic { animation:bildAuf .62s cubic-bezier(.2,1.15,.4,1) .2s both; transform-origin:50% 0; } @keyframes bildAuf { from { opacity:0; transform:perspective(1200px) rotateX(-75deg); } }
+.rein .pv-info > * { animation:auf .56s cubic-bezier(.23,1,.32,1) .3s both; } .rein .pv-info > :nth-child(2) { animation-delay:.36s; } .rein .pv-info > :nth-child(3) { animation-delay:.42s; } .rein .pv-info > :nth-child(n+4) { animation-delay:.5s; }
+.rein .standings li { animation:auf .56s cubic-bezier(.23,1,.32,1) .3s both; } .rein .standings li:nth-child(2) { animation-delay:.36s; } .rein .standings li:nth-child(3) { animation-delay:.42s; } .rein .standings li:nth-child(n+4) { animation-delay:.48s; }
+.cd-num.pop { animation:zahlAuf .62s cubic-bezier(.2,1.25,.4,1); } @keyframes zahlAuf { from { opacity:0; transform:perspective(700px) rotateX(-88deg) scale(.7); } }
 
 /* ===== Menü lebt: jedes Symbol hat eine eigene kleine Bewegung mit langer Pause ===== */
 .t-tile .tile-e .emo { animation:6s ease-in-out infinite; transition:transform .16s; } .t-tile:active .tile-e { transform:scale(1.28) rotate(-10deg); } .t-tile .tile-e { transition:transform .16s cubic-bezier(.2,1.6,.4,1); }
@@ -580,9 +561,9 @@ body:has(.results, .final) .mascot { left:auto !important; right:calc(var(--sar)
 .t-tile.sett .emo { animation-name:mDreh; } @keyframes mDreh { 0%,70% { transform:none; } 90%,100% { transform:rotate(180deg); } }
 
 /* ===== Einstellungen: Auswahl klappt um, Abschnitte falten sich auf ===== */
-.acc[open] > .acc-body { animation:aufklapp .34s cubic-bezier(.23,1,.32,1) both; transform-origin:50% 0; }
-.seg-b.on { animation:segAn .28s cubic-bezier(.2,1.5,.4,1); } @keyframes segAn { from { transform:perspective(400px) rotateX(70deg); } }
-.gp { transition:transform .16s; } .gp:active { transform:scale(.95); } .gp.on { animation:gpAn .36s cubic-bezier(.2,1.3,.4,1); } @keyframes gpAn { from { transform:perspective(500px) rotateX(80deg); } }
+.acc[open] > .acc-body { animation:aufklapp .48s cubic-bezier(.23,1,.32,1) both; transform-origin:50% 0; }
+.seg-b.on { animation:segAn .39s cubic-bezier(.2,1.25,.4,1); } @keyframes segAn { from { transform:perspective(400px) rotateX(70deg); } }
+.gp { transition:transform .16s; } .gp:active { transform:scale(.95); } .gp.on { animation:gpAn .50s cubic-bezier(.2,1.25,.4,1); } @keyframes gpAn { from { transform:perspective(500px) rotateX(80deg); } }
 
 /* ===== Schwierigkeit: Boot, Kranich, Drache (figures.ts) ===== */
 .lvf { display:inline-block; flex:none; width:2.4rem; aspect-ratio:86/52; } .lvf svg { display:block; width:100%; height:100%; overflow:visible; }
@@ -613,8 +594,8 @@ html.rm .lv-b.on .f-fire, html.rm .pv-d .f-fire { transform:none; }
 .ruf > * { grid-area:1/1; }
 .ruf i { width:min(80vw,40rem); height:clamp(6rem,38vh,12rem); background:linear-gradient(170deg,rgba(255,255,255,.55) 49.8%,transparent 50%),var(--f); clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%); }
 .ruf b { font-family:var(--display); font-weight:400; font-size:min(12.5vh,6.2vw,4.2rem); line-height:1; color:var(--ink); white-space:nowrap; } .ruf.r3 b { font-size:clamp(3rem,24vh,7rem); }
-.ruf.an i { animation:rufBand .34s cubic-bezier(.23,1,.32,1) both; } .ruf.an b { animation:rufWort .4s cubic-bezier(.2,1.5,.4,1) .06s both; }
-.ruf.r3.an { animation:rufWeg .25s ease-out .5s both; }
+.ruf.an i { animation:rufBand .5s cubic-bezier(.23,1,.32,1) both; } .ruf.an b { animation:rufWort .56s cubic-bezier(.2,1.2,.4,1) .06s both; }
+.ruf.r3.an { animation:rufWeg .35s ease-out .75s both; }
 @keyframes rufBand { from { transform:perspective(700px) rotateX(-88deg); } } @keyframes rufWort { from { opacity:0; transform:scale(.6); } } @keyframes rufWeg { to { opacity:0; } }
 
 /* Readable on every background: small lines on the open scene are ink, never muted. */
@@ -701,7 +682,7 @@ html.rm .falt::before { display:none; } html.rm .falt::after, html.rm .falt, htm
 .blatt, .flocke { top:-9%; width:clamp(14px,2.6vw,28px); aspect-ratio:1; animation:fallen 13s linear infinite; animation-delay:calc(var(--d) * -1.7); } .blatt b { background-image:url('../assets/origami/dom/pc_blatt.webp'); animation:taumeln 3.4s ease-in-out infinite alternate; } .flocke b { background-image:url('../assets/origami/dom/pc_flocke.webp'); animation:drehen 9s linear infinite; }
 @keyframes fallen { 0% { transform:translate(0,0); } 25% { transform:translate(4vw,28vh); } 50% { transform:translate(-2vw,57vh); } 75% { transform:translate(4vw,86vh); } 100% { transform:translate(0,118vh); } } @keyframes taumeln { from { transform:rotate(-50deg) rotateY(-50deg); } to { transform:rotate(60deg) rotateY(50deg); } }
 .lb.stern { width:clamp(12px,2.2vw,24px); aspect-ratio:1; animation:none; } .lb.stern b { background-image:url('../assets/origami/dom/pc_stern.webp'); animation:funkeln 3.2s ease-in-out calc(var(--d) * -.6) infinite; } @keyframes funkeln { 0%,100% { transform:scale(.55) rotate(-14deg); opacity:.45; } 50% { transform:scale(1.08) rotate(12deg); opacity:1; } }
-#app:has(.game-canvas) .leben, html.rm .leben, html.q-low .leben { display:none; } #app:has(.stage) .lb:nth-child(n+4) { display:none; }
+html.rm .leben, html.q-low .leben { display:none; } #app:has(.stage) .lb:nth-child(n+4), #app:has(.game-canvas) .lb:nth-child(n+3) { display:none; }
 #oscene.innen > img { display:none; } .cd-rings { z-index:-1; } #app:has(.page) .windrad { display:none; }
 
 /* ---- Folded keys: facets around the edge (nine-slice), so every colour becomes a paper block that sinks when pressed ---- */
@@ -715,13 +696,33 @@ html:not(.hc) .wb-tile[disabled] { opacity:.7; }
 /* paper cards: they unfold when something new comes, hop when it was right */
 html:not(.hc) :is(.fc-card,.lgd-card,.lgd-verdict) { border-radius:0 !important; background-image:linear-gradient(118deg,rgba(255,255,255,.55) 0 30%,transparent 30.2% 74%,rgba(200,150,90,.09) 74.2%) !important; clip-path:polygon(12px 0,calc(100% - 26px) 0,100% 26px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px); position:relative; }
 html:not(.hc) :is(.fc-card,.lgd-card,.lgd-verdict)::after { content:''; position:absolute; right:-4px; top:-4px; width:30px; height:30px; background:linear-gradient(45deg,#F3CF95 0 50%,transparent 50.5%); pointer-events:none; }
-.lgd-card { animation:karte-auf .42s cubic-bezier(.2,1.3,.4,1) both; } .lgd-verdict { animation:stempel .38s cubic-bezier(.2,1.5,.4,1) both; } .fc-card.ok { animation:hops .26s ease-out; }
+.lgd-card { animation:karte-auf .59s cubic-bezier(.2,1.25,.4,1) both; } .lgd-verdict { animation:stempel .53s cubic-bezier(.2,1.25,.4,1) both; } .fc-card.ok { animation:hops .36s ease-out; }
 @keyframes karte-auf { from { transform:perspective(700px) rotateX(-70deg); opacity:0; } } @keyframes stempel { from { transform:scale(1.5) rotate(-4deg); opacity:0; } } @keyframes hops { 40% { transform:translateY(-7px) scale(1.012); } }
 /* showdown: the big reaction sheet is folded paper that trembles while you wait */
 .sd-react { background-image:conic-gradient(from 20deg at 50% 46%,rgba(255,255,255,.2) 0 14%,rgba(90,45,60,.05) 14% 31%,rgba(255,255,255,.12) 31% 48%,rgba(90,45,60,.09) 48% 66%,rgba(255,255,255,.07) 66% 83%,rgba(90,45,60,.03) 83%) !important; }
-.sd-react.arm .t { animation:zittern .16s linear infinite alternate; } .sd-react.go .t, .sd-react.ok .t { animation:stempel .22s cubic-bezier(.2,1.6,.4,1) both; } .sd-react.bad .t { animation:fcshake .3s; }
+.sd-react.arm .t { animation:zittern .22s linear infinite alternate; } .sd-react.go .t, .sd-react.ok .t { animation:stempel .31s cubic-bezier(.2,1.25,.4,1) both; } .sd-react.bad .t { animation:fcshake .42s; }
 @keyframes zittern { from { transform:translate(-1.5px,1px) rotate(-.4deg); } to { transform:translate(1.5px,-1px) rotate(.4deg); } } @keyframes fcshake { 25% { transform:translateX(-7px); } 75% { transform:translateX(7px); } }
 /* quiz answers react */
-.qr-a.ok { animation:hops .34s ease-out; } .qr-a.mine-bad { animation:fcshake .3s; } .qr-a:active { transform:translateY(3px) scale(.985); }
+.qr-a.ok { animation:hops .48s ease-out; } .qr-a.mine-bad { animation:fcshake .42s; } .qr-a:active { transform:translateY(3px) scale(.985); }
 html.rm :is(.lgd-card,.lgd-verdict,.fc-card,.sd-react .t,.qr-a) { animation:none !important; }
 .results .hl small { font-size:max(.72rem,11px) !important; color:var(--ink) !important; opacity:1 !important; }
+
+/* ---- Folded lettering ---- */
+.falttext { display:inline-block; line-height:0; } .falttext canvas { display:block; max-width:100%; } .falttext.auf canvas { animation:wort-auf .42s cubic-bezier(.2,1.25,.4,1) both; transform-origin:50% 100%; }
+@keyframes wort-auf { from { transform:perspective(600px) rotateX(75deg) scale(.9); opacity:0; } } html.rm .falttext canvas { animation:none; }
+
+/* ===== Weiches Licht über den Szenen: zwei langsame Sonnenstrahlen, in dunklen Räumen ein Lampenschein ===== */
+#oscene .licht { position:absolute; inset:0; overflow:hidden; } #oscene .licht i { position:absolute; left:-12%; top:-45%; width:34%; height:210%; transform:rotate(28deg); transform-origin:50% 0; background:linear-gradient(90deg,transparent,rgba(255,247,214,.42) 45%,rgba(255,247,214,.42) 55%,transparent); opacity:.5; animation:strahl 13s ease-in-out infinite alternate; will-change:transform,opacity; }
+#oscene .licht i + i { left:26%; width:20%; animation-duration:17s; animation-delay:-6s; } #oscene.innen .licht i { opacity:.3; } @keyframes strahl { from { transform:rotate(25deg); opacity:.25; } to { transform:rotate(33deg); opacity:.75; } }
+#oscene.dunkel .licht i { left:18%; top:-30%; width:64%; height:110%; transform:none; background:radial-gradient(closest-side,rgba(255,232,170,.3),transparent); animation-name:schein; } #oscene.dunkel .licht i + i { display:none; } @keyframes schein { from { opacity:.45; } to { opacity:.9; } }
+html.rm #oscene .licht i, html.q-low #oscene .licht i { animation:none; }
+
+/* ===== Überschriften aus Papierbuchstaben; schlichte Texte im freien Raum bekommen einen Papierrand ===== */
+.faltkopf { display:flex; flex-wrap:wrap; align-items:center; gap:0 .32em; min-width:0; overflow:visible !important; line-height:1; } .faltkopf .falttext { margin:-.12em 0; max-width:100%; } .faltkopf canvas { max-width:100%; height:auto !important; } .page-head .faltkopf { flex-wrap:nowrap; }
+.final-head .faltkopf, .ruf .faltkopf { justify-content:center; } .ruf b .faltkopf { flex-wrap:nowrap; }
+.faltkopf.schlicht, .lgd-head, .mb-msg, .mr-line, .mr-hint, .wb-top, .fc-top, .res-cols h3, .final-right h3, .final-head p, .pv-next, .cd-sub, .hint, .waiting, .lobby-name, .lb-title { -webkit-text-stroke:.24em #FFF9EE; paint-order:stroke fill; stroke-linejoin:round; }
+
+/* ganze Tiere auf Siegertreppe und Profil */
+.avatar.ganz { position:relative; overflow:visible !important; } .avatar.ganz .lebfig { position:absolute; left:50%; bottom:-6%; height:158%; width:auto; transform:translateX(-50%); } .avatar.ganz .av-hat { top:-62% !important; }
+.final .pod-who .avatar.ganz { margin-top:calc(clamp(1.5rem,24cqh,4rem) * .5) !important; } .final .trophy { position:relative; z-index:1; } .prof-prev .avatar.ganz { margin-top:3.2rem !important; }
+@media (orientation:landscape) { .final-head { padding-right:24vw !important; } }

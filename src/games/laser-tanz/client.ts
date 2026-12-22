@@ -34,9 +34,7 @@ export class LaserClient extends LaufClient {
     g.restore(); this.drawNote(dt);
   }
   private hall(g: CanvasRenderingContext2D, W: number, H: number, cx: number, cy: number, s: number, R: number, R0: number): void {
-    g.fillStyle = '#4B3C68'; g.fillRect(-20, -20, W + 40, H + 40);
-    const tri = (c: string, ...q: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); g.closePath(); g.fill(); };
-    tri('#54447A', 0, 0, W * 0.34, 0, 0, H * 0.8); tri('#443560', W, H, W * 0.62, H, W, H * 0.15); tri('#584980', W, 0, W * 0.7, 0, W, H * 0.4);
+    g.clearRect(-20, -20, W + 40, H + 40); g.fillStyle = 'rgba(75,60,104,.42)'; g.fillRect(-20, -20, W + 40, H + 40);
     // light towers at both sides
     for (const q of [-1, 1]) { const x = cx + q * Math.min(W * 0.42, (R0 + 7) * s), pulse = this.reduced ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 4 + q); { g.save(); g.translate(x, H * 0.3); const sw = this.reduced ? 0 : Math.sin(this.time * 1.3 + q) * 0.4; g.fillStyle = `rgba(255,225,130,${0.1 + 0.1 * pulse})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(-q * W * 0.5, H * (0.5 + sw)); g.lineTo(-q * W * 0.42, H * (0.8 + sw)); g.closePath(); g.fill(); g.restore(); put(g, 'pd_lampe', x, H * 0.42, 74); g.fillStyle = `rgba(255,217,94,${0.16 + 0.16 * pulse})`; g.beginPath(); g.arc(x, H * 0.33, 40, 0, 6.2832); g.fill(); } }
     if (!this.reduced) for (let k = 0; k < 9; k++) { const u = 0.5 + 0.5 * Math.sin(this.time * 1.7 + k * 1.9); g.globalAlpha = 0.25 + 0.6 * u; put(g, 'obj_08_stern', W * (((k * 37) % 100) / 100), H * (0.16 + ((k * 23) % 62) / 100), 9 + 7 * u); g.globalAlpha = 1; }

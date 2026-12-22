@@ -3,7 +3,7 @@ import { LINE } from '../_arena/blatt';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { drawFace } from '../../core/figure-canvas';
 import { edges } from '../../ui/device';
-import { stand, put, strip, flag } from '../../ui/floors';
+import { put, strip, flag } from '../../ui/floors';
 import { drawRunner, preloadRunner } from '../../ui/runner';
 import { DISPLAY, outlinedText, Scraps } from '../_arena/draw';
 import { AWAY, COUNT, COUNT_S, CPU, GOAL, PAUSE, WATCH } from './logic';
@@ -19,12 +19,12 @@ export class OchsClient implements ClientGame {
   private alive = true; private got = false; private reduced = false;
   private me = -1; private time = 0;
   private turn: Turn = { p: AWAY, n: -1, o: CPU, w: -1 }; private since = 0; private called = 0;
-  private x: number[] = []; private tx: number[] = []; private f: number[] = []; private s: number[] = []; private cyc: number[] = []; private jolt: number[] = [];
+  private x: number[] = []; private tx: number[] = []; private f: number[] = []; private s: number[] = []; private cyc: number[] = []; private caught: number[] = []; private jolt: number[] = [];
   private holding = false; private taps = 0; private face = 1; private shake = 0;
   private note = { text: '', t: 0 }; private chips = new Scraps();
 
   init(ctx: ClientCtx, el: HTMLElement): void {
-    this.ctx = ctx; this.reduced = document.documentElement.classList.contains('rm'); preloadRunner();
+    this.ctx = ctx; this.reduced = document.documentElement.classList.contains('rm'); preloadRunner(this.ctx.players);
     this.root = document.createElement('div'); this.root.style.cssText = 'position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;'; el.appendChild(this.root);
     const cv = ctx.createCanvas(this.root); this.g = cv.ctx; this.cw = cv.width; this.ch = cv.height; this.resizeCanvas = cv.resize;
     this.me = ctx.isSpectator ? -1 : ctx.players.findIndex((p) => p.id === ctx.me);
@@ -65,7 +65,7 @@ export class OchsClient implements ClientGame {
     s.x.forEach((v, i) => {
       const nx = v / 10;
       if (this.got && s.f[i] === 2 && this.f[i] !== 2) { // caught
-        this.jolt[i] = 0.9; if (i === this.me) { this.ctx.audio.sfx('error'); this.ctx.haptics([80, 40, 80]); this.say('Erwischt!', 0.9); } else this.ctx.audio.sfx('pop', { volume: 0.35, pitch: 0.7 });
+        this.jolt[i] = 0.9; this.caught.push(i); if (i === this.me) { this.ctx.audio.sfx('error'); this.ctx.haptics([80, 40, 80]); this.say('Erwischt!', 0.9); } else this.ctx.audio.sfx('pop', { volume: 0.35, pitch: 0.7 });
       }
       this.tx[i] = nx; if (!this.got) this.x[i] = nx;
     });
@@ -83,7 +83,7 @@ export class OchsClient implements ClientGame {
     if (p === COUNT) { const k = this.since > COUNT_S[this.ctx.difficulty - 1] * 0.5 ? 2 : 1; if (k !== this.called) { this.called = k; this.ctx.audio.sfx('countdown', { pitch: k === 1 ? 1 : 1.25 }); } }
     this.face += ((p === WATCH ? -1 : 1) - this.face) * Math.min(1, dt * (this.reduced ? 60 : 20));
     g.clearRect(0, 0, W, H); g.save();
-    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 80) * this.shake * 16, 0); }
+    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 38) * this.shake * 16, 0); }
     this.meadow(g, W, H, sky, x0, x1, laneTop, laneBot);
     if (p === WATCH) { // the look: a warm cone across the meadow
       g.fillStyle = 'rgba(245,142,132,.34)'; g.beginPath(); g.moveTo(x1 + 40, sky + u * 0.4); g.lineTo(0, laneTop - u * 1.3); g.lineTo(0, H); g.lineTo(x1 - 10, H); g.closePath(); g.fill();
@@ -96,10 +96,11 @@ export class OchsClient implements ClientGame {
       this.jolt[i] = Math.max(0, this.jolt[i] - dt);
       const d = this.tx[i] - this.x[i]; this.x[i] += d * Math.min(1, dt * (d < 0 ? 7 : 12));
       const run = this.f[i] === 1 || (i === this.me && this.holding && p === AWAY && this.f[i] !== 2); if (run) this.cyc[i] += dt * 1.9;
-      const y = order.length > 1 ? laneTop + (laneBot - laneTop) * k / (order.length - 1) : (laneTop + laneBot) / 2, x = x0 + (x1 - x0) * this.x[i] / GOAL, wob = this.jolt[i] > 0 && !this.reduced ? Math.sin(this.time * 45) * this.jolt[i] * 5 : 0;
+      const y = order.length > 1 ? laneTop + (laneBot - laneTop) * k / (order.length - 1) : (laneTop + laneBot) / 2, x = x0 + (x1 - x0) * this.x[i] / GOAL, wob = this.jolt[i] > 0 && !this.reduced ? Math.sin(this.time * 16) * this.jolt[i] * 5 : 0;
+      if (this.caught.includes(i)) { this.caught = this.caught.filter((q) => q !== i); if (!this.reduced) this.chips.fx('welle', x, y - u * 0.6, u * 2.4); }
       if (i === this.me) { g.fillStyle = 'rgba(255,249,238,.85)'; g.strokeStyle = LINE; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y, u * 0.62, u * 0.2, 0, 0, 6.2832); g.fill(); g.stroke(); }
       else { g.fillStyle = 'rgba(80,50,30,.2)'; g.beginPath(); g.ellipse(x, y, u * 0.45, u * 0.14, 0, 0, 6.2832); g.fill(); }
-      drawRunner(g, this.ctx.players[i], x + wob, y, u * 0.8, this.jolt[i] > 0 ? 'sit' : run ? 'run' : 'stand', this.cyc[i]);
+      drawRunner(g, this.ctx.players[i], x + wob, y, u * 0.8, this.jolt[i] > 0.25 ? 'hit' : this.jolt[i] > 0 ? 'down' : this.x[i] >= GOAL * 0.985 ? 'cheer' : run ? 'run' : this.x[i] > 0.02 * GOAL ? 'aim' : 'stand', this.cyc[i]);
       if (this.jolt[i] > 0) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, '!', x + u * 0.5, y - u * 1.2, u * 0.6, '#F58E84', INK); }
       if (i === this.me) { g.textAlign = 'center'; g.textBaseline = 'middle'; outlinedText(g, 'DU', x, y - u * 1.62, 14, INK, CREAM); }
     });
@@ -109,13 +110,12 @@ export class OchsClient implements ClientGame {
 
   private meadow(g: CanvasRenderingContext2D, W: number, H: number, sky: number, x0: number, x1: number, laneTop: number, laneBot: number): void {
     const tri = (c: string, ...q: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); g.closePath(); g.fill(); };
-    g.fillStyle = '#DDEFD6'; g.fillRect(0, sky, W, H - sky);
+    g.globalAlpha = 0.42; g.fillStyle = '#DDEFD6'; g.fillRect(0, sky + 20, W, H - sky);
     const q = Math.max(60, (H - sky) / 3); // folded meadow
-    for (let yy = 0; yy * q < H - sky; yy++) for (let xx = 0; xx * q < W; xx++) { const a = xx * q, b = sky + yy * q; if ((xx + yy) & 1) tri('#CFE8C8', a, b, a + q, b, a, b + q); else tri('#D6ECCF', a + q, b, a + q, b + q, a, b + q); }
-    for (let i = 0; i < 7; i++) stand(g, i % 3 === 0 ? 'busch_l' : i % 3 === 1 ? 'farn' : 'blume', W * (0.04 + i * 0.115), sky + 7, 44);
+    for (let yy = 0; yy * q < H - sky; yy++) for (let xx = 0; xx * q < W; xx++) { const a = xx * q, b = sky + 20 + yy * q; if ((xx + yy) & 1) tri('#CFE8C8', a, b, a + q, b, a, b + q); else tri('#D6ECCF', a + q, b, a + q, b + q, a, b + q); } g.globalAlpha = 1;
     // the hill
     tri('#A9D6A4', x1 - 34, H, x1 + 26, sky - 6, W, sky - 26, W, H); tri('#93C78F', x1 + 26, sky - 6, W, sky - 26, W, H * 0.7); tri('#BFE3B7', x1 - 34, H, x1 + 26, sky - 6, x1 + 60, H);
-    if (!this.reduced) for (let k = 0; k < 3; k++) { const q = this.time * 0.35 + k * 2.1; strip(g, 'pc_falter', 6, this.time * 12 + k * 2, W * (0.2 + k * 0.2) + Math.sin(q * 1.7) * 60, sky + 34 + k * 16 + Math.sin(q * 3.1) * 18, 24, Math.sin(q * 2) * 0.5); }
+    if (!this.reduced) for (let k = 0; k < 3; k++) { const q = this.time * 0.35 + k * 2.1; strip(g, 'pc_falter', 6, this.time * 7 + k * 2, W * (0.2 + k * 0.2) + Math.sin(q * 1.7) * 60, sky + 34 + k * 16 + Math.sin(q * 3.1) * 18, 24, Math.sin(q * 2) * 0.5); }
     flag(g, 'ziel', x1 - 6, sky + 26, 46, this.reduced ? 0 : this.time);
     // start line
     g.strokeStyle = CREAM; g.lineWidth = 6; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(x0, laneTop - 6); g.lineTo(x0, laneBot + 8); g.stroke(); g.setLineDash([]);
@@ -125,7 +125,7 @@ export class OchsClient implements ClientGame {
   private ox(g: CanvasRenderingContext2D, x: number, y: number, r: number, who: number): void {
     const f = this.face, look = f < 0, k = Math.max(0.12, Math.abs(f)), pl = who >= 0 ? this.ctx.players[who] : null;
     g.fillStyle = 'rgba(80,50,30,.22)'; g.beginPath(); g.ellipse(x, y + r * 1.42, r * 1.15, r * 0.22, 0, 0, 6.2832); g.fill();
-    const t = this.reduced ? 0 : this.time, snort = look && !this.reduced ? Math.abs(Math.sin(t * 7)) * 0.02 : 0, breath = 1 + Math.sin(t * 2.4) * 0.012 + snort;
+    const t = this.reduced ? 0 : this.time, snort = look && !this.reduced ? Math.abs(Math.sin(t * 5.5)) * 0.02 : 0, breath = 1 + Math.sin(t * 2.4) * 0.012 + snort;
     g.save(); g.translate(x, y + r * 1.45); g.scale(k, breath); const w = r * 2.75, h = (w * 300) / 260;
     put(g, look && !pl ? 'pd_ochse_vorn' : 'pd_ochse_hinten', 0, -h * 0.49, w, 0, 0, pl ? pl.color : '');
     if (!look) { g.strokeStyle = '#8A5A3A'; g.lineWidth = r * 0.1; g.lineCap = 'round'; const q = Math.sin(t * 3); g.beginPath(); g.moveTo(0, -r * 1.5); g.quadraticCurveTo(r * 0.4 * q, -r * 1.1, r * 0.34 * q, -r * 0.72); g.stroke(); g.fillStyle = '#4A3F48'; g.beginPath(); g.moveTo(r * 0.34 * q - r * 0.1, -r * 0.76); g.lineTo(r * 0.34 * q + r * 0.1, -r * 0.76); g.lineTo(r * 0.4 * q, -r * 0.45); g.closePath(); g.fill(); }

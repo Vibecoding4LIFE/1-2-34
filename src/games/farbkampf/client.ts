@@ -79,7 +79,7 @@ export class FarbClient implements ClientGame {
         this.ctx.audio.sfx('splash', { volume: mine ? 1 : 0.5, pitch: 0.6 }); if (mine) { this.ctx.audio.sfx('powerup', { volume: 0.6 }); this.ctx.haptics([30, 20, 70]); }
         this.shake = this.reduced ? 0 : 0.3;
       }
-      const v = this.view(); this.chips.burst(v.x + x * v.s, v.y + y * v.s, this.reduced ? 2 : k ? 22 : 6, [this.colors[o], '#FFF9EE'], k ? 240 : 130);
+      const v = this.view(); this.chips.fx('klecks', v.x + x * v.s, v.y + y * v.s, k ? 190 : 92, this.colors[o]); this.chips.burst(v.x + x * v.s, v.y + y * v.s, this.reduced ? 2 : k ? 16 : 4, [this.colors[o], '#FFF9EE'], k ? 240 : 130);
     }
     this.last = s.m;
     // one row per snapshot: repair whatever was lost
@@ -129,7 +129,7 @@ export class FarbClient implements ClientGame {
     g.clearRect(0, 0, cw, ch);
     this.drawBar(g, dt, cw);
     g.save();
-    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 80) * this.shake * 18, Math.cos(this.time * 67) * this.shake * 12); }
+    if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 38) * this.shake * 18, Math.cos(this.time * 31) * this.shake * 12); }
     // cardboard frame + wall
     g.fillStyle = '#BF9355'; g.beginPath(); g.roundRect(v.x - 7, v.y - 5, ww + 14, hh + 16, 10); g.fill();
     g.fillStyle = '#D9B27C'; g.beginPath(); g.roundRect(v.x - 7, v.y - 7, ww + 14, hh + 14, 10); g.fill();
@@ -219,7 +219,7 @@ export class FarbClient implements ClientGame {
   /** Paint left: five drops under the wall. */
   private drawInk(g: CanvasRenderingContext2D, dt: number, cw: number, ch: number): void {
     this.deny = Math.max(0, this.deny - dt); this.inkMax += (this.ink - this.inkMax) * Math.min(1, dt * 14);
-    const col = this.colors[this.team ? this.team[this.me] : this.me], step = 34, y = ch - 18 - edges.b, x0 = cw / 2 - step * 2 + (this.deny > 0 ? Math.sin(this.deny * 60) * 5 : 0);
+    const col = this.colors[this.team ? this.team[this.me] : this.me], step = 34, y = ch - 18 - edges.b, x0 = cw / 2 - step * 2 + (this.deny > 0 ? Math.sin(this.deny * 31) * 5 : 0);
     g.fillStyle = '#D9B27C'; g.beginPath(); g.roundRect(x0 - 24, y - 14, step * 4 + 48, 31, 14); g.fill(); g.fillStyle = this.deny > 0 ? '#FAC9C3' : '#FFF9EE'; g.beginPath(); g.roundRect(x0 - 24, y - 14, step * 4 + 48, 28, 14); g.fill();
     for (let i = 0; i < TANK; i++) {
       const f = Math.max(0, Math.min(1, this.inkMax - i)), x = x0 + i * step, drop = () => { g.beginPath(); g.moveTo(x, y - 11); g.lineTo(x + 8, y + 1); g.lineTo(x + 5, y + 9); g.lineTo(x - 5, y + 9); g.lineTo(x - 8, y + 1); g.closePath(); };

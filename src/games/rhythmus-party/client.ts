@@ -208,7 +208,7 @@ export class RhythmClient implements ClientGame {
     if (landNow !== this.calLand) { this.calLand = landNow; this.calEl.style.left = landNow ? '6px' : ''; this.calEl.style.right = landNow ? '' : '4px'; }
     const beat = songMs >= 0 ? ((songMs / this.chart.beatMs) % 1 + 1) % 1 : 0, pulse = Math.pow(1 - beat, 3);
     g.save();
-    if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 4); g.translate((Math.random() - 0.5) * 6 * this.shake, 0); }
+    if (this.shake > 0 && !this.rm) { this.shake = Math.max(0, this.shake - dt * 4); g.translate(Math.sin(this.time * 39) * 0.5 * 6 * this.shake, 0); }
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, this.hc ? '#000' : '#12082b'); bg.addColorStop(1, this.hc ? '#000' : `rgb(${50 + pulse * 25},${14 + pulse * 6},${88 + pulse * 20})`);
     g.fillStyle = bg; g.fillRect(-10, -10, W + 20, H + 20);
     if (!this.low && !this.hc) { g.strokeStyle = 'rgba(255,79,216,.12)'; g.lineWidth = 2; const sp = 60, off = ((songMs * 0.12) % sp + sp) % sp; for (let y = off - sp; y < H; y += sp) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } }

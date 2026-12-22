@@ -1,5 +1,6 @@
 // Preview of the game that comes next. The pictures are fixed examples from other rounds, shown in random order:
 // they say what kind of game it is, never anything about the round that is about to start.
+import { foldTitle } from '../falttext';
 import type { Session } from '../../net/session-api';
 import { audio } from '../../audio';
 import { reducedMotion } from '../../core/app-settings';
@@ -33,7 +34,7 @@ export function createPreviewScreen(session: Session): Screen {
     h('div', { class: 'pv-info' },
       h('div', { class: 'pv-chips' }, chip(t('pv.round', { n: st.round + 1, of: st.playlist.length }), 'c2'), last && st.settings.finalDouble ? chip(t('pv.double'), 'c1') : null, h('span', { class: `chip pv-d d${lv}` }, levelFigure(lv, true), t(`hs.d${lv}`))),
       h('small', { class: 'pv-next' }, t('pv.next')),
-      h('h1', null, g.name),
+      foldTitle('h1', g.name, Math.min(52, Math.max(26, window.innerHeight * 0.085))),
       h('p', null, !isTouch() && g.controls.keyboardHint ? g.controls.keyboardHint : g.controls.hint),
       note ? h('p', { class: 'pv-lv' }, note) : null,
       session.meAsPlayer()?.spectator ? h('p', { class: 'pv-spec' }, t('pv.spectator')) : null),

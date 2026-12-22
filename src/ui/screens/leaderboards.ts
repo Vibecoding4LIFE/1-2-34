@@ -1,4 +1,5 @@
 // Bestenlisten: one tab per game plus "Gesamt"; filters Heute / Woche / Allzeit / Meine Gruppe.
+import { foldTitle } from '../falttext';
 import { fetchLeaderboard, fetchOverall, formatScore, loadGroup, type LbRow, type OverallRow, type Period } from '../../core/leaderboard';
 import { getDeviceId } from '../../core/storage';
 import { getLang, t } from '../../i18n';
@@ -97,7 +98,7 @@ export function createLeaderboardsScreen(onBack: () => void, initial = ''): Scre
 
   paintTabs();
   const el = h('div', { class: 'page lb' },
-    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), h('h1', null, t('leaderboards.title')), title),
+    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), onBack), foldTitle('h1', t('leaderboards.title'), 20), title),
     h('div', { class: 'lb-cols' }, strip, h('div', { class: 'lb-main' }, filters.el, list)));
   void load();
   return { el, shown: () => strip.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }) };

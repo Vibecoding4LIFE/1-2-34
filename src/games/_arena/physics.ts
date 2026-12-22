@@ -23,6 +23,9 @@ export class World {
   onContact: ((a: number, b: number, speed: number) => void) | null = null;
   private acc = 0;
 
+  /** Time that has passed since the last fixed step (0 … FIXED_STEP): draw at x + vx * lag, or fast screens show a stutter. */
+  get lag(): number { return this.acc; }
+
   constructor(cap: number) {
     this.cap = cap;
     const f = () => new Float64Array(cap);
@@ -145,7 +148,7 @@ export class Predictor {
     this.w.segs = segs;
     this.w.add(0, 0, r, mass, damp, rest, group, hits);
   }
-  get x(): number { return this.w.x[0]; } get y(): number { return this.w.y[0]; }
+  get x(): number { return this.w.x[0] + this.w.vx[0] * this.w.lag; } get y(): number { return this.w.y[0] + this.w.vy[0] * this.w.lag; }
   get vx(): number { return this.w.vx[0]; } get vy(): number { return this.w.vy[0]; }
   /** Authoritative state (already extrapolated to "now" by the caller). The first call snaps, later calls blend in step(). */
   setTarget(x: number, y: number, vx: number, vy: number): void {

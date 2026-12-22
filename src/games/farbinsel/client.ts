@@ -36,16 +36,15 @@ export class InselClient extends LaufClient {
     this.sign(g, W); this.drawNote(dt, H - edges.b - 30);
   }
   private sea(g: CanvasRenderingContext2D, W: number, H: number): void {
-    g.fillStyle = '#9AD3F2'; g.fillRect(-20, -20, W + 40, H + 40); const q = 74;
-    for (let y = 0; y * q < H; y++) for (let x = 0; x * q < W; x++) { g.fillStyle = (x + y) & 1 ? '#8CCBEE' : '#A9DBF6'; g.beginPath(); g.moveTo(x * q, y * q); g.lineTo((x + 1) * q, y * q); g.lineTo(x * q, (y + 1) * q); g.closePath(); g.fill(); }
-    if (!this.reduced) for (let k = 0; k < 3; k++) { const u = (this.time * 0.3 + k * 0.37) % 1; if (u > 0.42) continue; const a = u / 0.42, x = k === 1 ? W * 0.9 : W * (0.12 + k * 0.38) + a * 60, y = k === 1 ? H * 0.34 : H - 14 - k * 4; g.save(); g.translate(x + a * 46, y - Math.sin(a * Math.PI) * 46); g.rotate((a - 0.5) * 2); strip(g, 'pc_fisch', 6, this.time * 14, 0, 0, 40); g.restore(); }
+    g.clearRect(-20, -20, W + 40, H + 40); g.fillStyle = 'rgba(154,211,242,.4)'; g.fillRect(-20, -20, W + 40, H + 40);
+    if (!this.reduced) for (let k = 0; k < 3; k++) { const u = (this.time * 0.3 + k * 0.37) % 1; if (u > 0.42) continue; const a = u / 0.42, x = k === 1 ? W * 0.9 : W * (0.12 + k * 0.38) + a * 60, y = k === 1 ? H * 0.34 : H - 14 - k * 4; g.save(); g.translate(x + a * 46, y - Math.sin(a * Math.PI) * 46); g.rotate((a - 0.5) * 2); strip(g, 'pc_fisch', 6, this.time * 7, 0, 0, 40); g.restore(); }
     g.strokeStyle = 'rgba(255,249,238,.75)'; g.lineWidth = 3; g.lineCap = 'round'; const t = this.reduced ? 0 : this.time;
     for (let i = 0; i < 16; i++) { const x = ((i * 157 + t * 14) % (W + 60)) - 30, y = 60 + ((i * 89) % Math.max(60, H - 70)); g.beginPath(); g.moveTo(x - 11, y); g.lineTo(x, y - 6); g.lineTo(x + 11, y); g.stroke(); }
   }
   private hex(g: CanvasRenderingContext2D, x: number, y: number, r: number): void { g.beginPath(); for (let i = 0; i < 6; i++) { const q = Math.PI / 6 + (i * Math.PI) / 3; g.lineTo(x + Math.cos(q) * r, y + Math.sin(q) * r); } g.closePath(); }
   private island(g: CanvasRenderingContext2D, k: number, s: number): void {
     const d = this.dep[k], c = this.col[k]; if (d > 0.97) return;
-    const safe = (this.mask & (1 << k)) !== 0, z = safe && this.p === SINK ? this.size : 1, [cx, cy] = centre(k, this.a), warn = this.p === CALL && this.leftS < 0.7 && !safe && !this.reduced ? Math.sin(this.time * 50 + k) * 2 : 0;
+    const safe = (this.mask & (1 << k)) !== 0, z = safe && this.p === SINK ? this.size : 1, [cx, cy] = centre(k, this.a), warn = this.p === CALL && this.leftS < 0.7 && !safe && !this.reduced ? Math.sin(this.time * 16 + k) * 2 : 0;
     const x = this.px(cx, cy) + warn, y = this.py(cx, cy) + d * 26, r = (this.a - 0.13) * s * z * (1 - d * 0.12), h = 13 * (1 - d);
     g.globalAlpha = 1 - d; g.lineJoin = 'round';
     if (!put(g, `pa_insel_${c}`, x, y + r * 0.13 * (1 - d), r * 2.17)) {

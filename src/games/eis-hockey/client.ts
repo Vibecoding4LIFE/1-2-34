@@ -68,7 +68,7 @@ export class HockeyClient extends TeamArenaClient {
     const r = this.rink;
     g.fillStyle = '#10253f'; g.fillRect(0, 0, W, H);
     g.save();
-    if (this.hit.t > 0 && !this.reduced) { const k = this.hit.t * this.hit.t * 60; g.translate(Math.sin(this.hit.t * 90) * k, Math.cos(this.hit.t * 70) * k * 0.6); }
+    if (this.hit.t > 0 && !this.reduced) { const k = this.hit.t * this.hit.t * 60; g.translate(Math.sin(this.hit.t * 38) * k, Math.cos(this.hit.t * 31) * k * 0.6); }
     this.beginWorld();
     const L = r.L, Hh = r.H, c = r.chamfer, P = r.pocket, gw = r.goalW / 2;
     // ice + boards outline
@@ -90,7 +90,7 @@ export class HockeyClient extends TeamArenaClient {
     // puck trail + puck
     const po = n * STRIDE, px = this.px(f[po], f[po + 1]), py = this.py(f[po], f[po + 1]), pr = R_PUCK * s;
     const pv = Math.hypot(f[po + 2], f[po + 3]);
-    if (this.newHit >= 0) { const col = TEAM_COLORS[this.team[this.newHit]]; this.hit = { t: 0.32, x: px, y: py, col }; this.chips.burst(px, py, this.reduced ? 5 : 16, [col, '#FFF9EE', '#A6DAF7']); this.newHit = -1; }
+    if (this.newHit >= 0) { const col = TEAM_COLORS[this.team[this.newHit]]; this.hit = { t: 0.32, x: px, y: py, col }; this.chips.fx('welle', px, py, 90); this.chips.burst(px, py, this.reduced ? 5 : 10, [col, '#FFF9EE', '#A6DAF7']); this.newHit = -1; }
     else if (this.lastV > 22 && pv < this.lastV * 0.8) { this.ctx.audio.sfx('hit', { volume: 0.35, pitch: 0.6 }); this.chips.burst(px, py, 6, ['#FFF9EE', '#D9B27C']); }   // bounced off the boards
     this.lastV = pv;
     if (pv > 24) { const l = 0.13, ex = px - this.svx(f[po + 2], f[po + 3]) * l, ey = py - this.svy(f[po + 2], f[po + 3]) * l, q = pr * 0.95 / (Math.hypot(px - ex, py - ey) || 1), ax = -(py - ey) * q, ay = (px - ex) * q; g.fillStyle = 'rgba(245,142,132,.55)'; g.beginPath(); g.moveTo(px + ax, py + ay); g.lineTo(ex, ey); g.lineTo(px - ax, py - ay); g.closePath(); g.fill(); }

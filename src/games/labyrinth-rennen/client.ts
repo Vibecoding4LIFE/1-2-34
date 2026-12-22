@@ -275,9 +275,9 @@ const passes: [number, string][] = hc ? [[0.14, '#2B211C']] : this.lowQ ? [[0.16
       let mx: number, my: number;
       const [ax, ay] = this.pos(this.to >= 0 ? this.from : this.cell);
       if (this.to >= 0) { const [bx, by] = this.pos(this.to); mx = ax + (bx - ax) * this.p; my = ay + (by - ay) * this.p; } else { mx = ax; my = ay; }
-      if (this.bump > 0) { this.bump -= dt; mx += (Math.random() - 0.5) * 0.06; }
+      if (this.bump > 0) { this.bump -= dt; mx += Math.sin(this.bump * 42) * 0.05; }
       const me = pl[this.myIdx];
-      g.strokeStyle = '#2B211C'; g.globalAlpha = 0.6 + 0.3 * Math.sin(this.time * 8); g.lineWidth = 0.07; g.beginPath(); g.arc(mx, my, 0.5, 0, 7); g.stroke(); g.globalAlpha = 1;
+      g.strokeStyle = '#2B211C'; g.globalAlpha = 0.6 + 0.3 * Math.sin(this.time * 5.5); g.lineWidth = 0.07; g.beginPath(); g.arc(mx, my, 0.5, 0, 7); g.stroke(); g.globalAlpha = 1;
       this.upright(g, mx, my, () => drawFigure(g, me, 0, 0, 0.36));
     }
     g.restore();

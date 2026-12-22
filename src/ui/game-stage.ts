@@ -1,5 +1,8 @@
 // Full-screen game stage: builds the ClientCtx from the Session, mounts the game's ClientGame,
 // runs the rAF loop and draws the HUD (time, own points, live ranking).
+import { preloadAnimal } from '../core/animal-assets';
+import { figureOf } from '../core/figure';
+import { feel } from '../core/figure-canvas';
 import { figureEl } from '../core/figure-dom';
 import { resolveDuration, difficultyFor } from '../core/defaults';
 import type { ClientCtx, ClientGame } from '../core/game-api';
@@ -12,6 +15,7 @@ import { t } from '../i18n';
 import { avatar } from './kit';
 import { clamp, fmtTime, h } from './dom';
 import { createGameCanvas, vibrate } from './device';
+import { fxDom } from './fx-dom';
 import { createRng } from './rng-shim';
 import { gameInfo } from './catalog';
 import { mascot } from './mascot';
@@ -45,13 +49,23 @@ export function createGameStage(session: Session): Screen {
   // --- ClientCtx -----------------------------------------------------------------------
   const players = state.players.filter((p) => !p.spectator);
   let client: ClientGame | null = null;
+  players.forEach((p) => preloadAnimal(figureOf(p).shape));
+  // the own head shows what happens: good sounds make it cheer, bad ones hurt
+  const mine = players.find((p) => p.id === session.me);
+  let sparkAt = 0;
+  const GOOD = new Set(['coin', 'score', 'powerup', 'win', 'correct']), BAD = new Set(['error', 'lose', 'explode', 'hit', 'wrong']);
+  const sfx: typeof audio.sfx = (name, o) => { if (mine) { if (GOOD.has(name)) feel(mine, 'happy', 0.9); else if (BAD.has(name) && (o?.volume ?? 1) > 0.45) feel(mine, 'hurt', 0.8); } const t0 = performance.now(), W = el.clientWidth, H = el.clientHeight;
+    if (name === 'win' && (o?.volume ?? 1) >= 0.7) fxDom(el, 'konfetti', W / 2, H * 0.98, Math.min(W * 0.6, H * 1.25)); // big wins: paper confetti from the lower edge
+    else if (GOOD.has(name) && (o?.volume ?? 1) >= 0.5 && t0 - sparkAt > 700 && ptsChip.isConnected) { sparkAt = t0; const b = ptsChip.getBoundingClientRect(), a = el.getBoundingClientRect(); fxDom(el, 'glitzer', b.left - a.left + b.width / 2, b.top - a.top + b.height / 2, 84); }
+    return audio.sfx(name, o); };
+  const sound = new Proxy(audio, { get: (o, k) => { if (k === 'sfx') return sfx; const v = Reflect.get(o, k, o) as unknown; return typeof v === 'function' ? v.bind(o) : v; } });
   const ctx: ClientCtx = {
     players, settings: state.settings, seed: state.seed, rng: createRng(state.seed),
     durationSec: resolveDuration(state.settings.duration, meta.durationSec),
     difficulty: difficultyFor(state.settings, gameId), speed: state.settings.speed, now: () => session.now(),
     me: session.me, isSpectator: spectator,
     send: (i) => { if (!spectator) session.sendGameInput(i); },
-    audio, haptics: vibrate,
+    audio: sound, haptics: vibrate,
     createCanvas: (host) => createGameCanvas(host, disposers),
     controlPrefs: loadControlPrefs(gameId),
     t,

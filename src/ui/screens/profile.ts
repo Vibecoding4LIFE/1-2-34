@@ -1,3 +1,5 @@
+import { liveFigure } from '../live-figure';
+import { foldTitle } from '../falttext';
 import type { Profile } from '../../core/types';
 import { FACE_EMOJIS } from '../../core/figure';
 import { createFigurePicker } from '../figure-picker';
@@ -21,8 +23,9 @@ export function createProfileScreen(o: ProfileOpts): Screen {
   const preview = h('div', { class: 'prof-prev' });
   const name = h('input', { class: 'inp big-inp', type: 'text', maxLength: 16, value: p.name, placeholder: t('profile.namePh'), autocomplete: 'nickname', enterKeyHint: 'done' });
   const nameChip = h('div', { class: 'prof-name' });
+  let live: HTMLCanvasElement | null = null, liveKey = '';
   const paint = () => {
-    preview.replaceChildren(avatar(p, 112));
+    const big = avatar(p, 112), key = `${p.shape}|${p.color}`; big.classList.add('ganz'); if (key !== liveKey || !live) { live = liveFigure({ ...p }, 'cheer', 92); liveKey = key; } big.querySelector('.fg-animal')?.replaceWith(live); preview.replaceChildren(big);
     nameChip.textContent = cleanName(name.value) || t('profile.namePh');
     cosBtns.forEach(({ b, c }) => b.classList.toggle('on', (c ? p[c.kind] === c.id : !p[b.dataset.kind as CosmeticKind])));
     go.disabled = cleanName(name.value).length < 1;
@@ -50,7 +53,7 @@ export function createProfileScreen(o: ProfileOpts): Screen {
   name.addEventListener('input', paint);
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !go.disabled) go.click(); });
   const el = h('div', { class: 'page prof' },
-    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), o.onBack), h('h1', null, t('profile.title'))),
+    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('common.back'), o.onBack), foldTitle('h1', t('profile.title'), 20)),
     h('div', { class: 'prof-body' },
       h('div', { class: 'prof-left' }, preview, nameChip, dice),
       h('div', { class: 'prof-right' },

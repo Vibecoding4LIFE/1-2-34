@@ -7,7 +7,7 @@ import { FALSE_BEAT, LEAVES, PARADE, plan, READY, RUN, SHOW, type Runde } from '
 const fmt = (ms: number): string => (ms / 1000).toFixed(2).replace('.', ',');
 export class SiebenClient extends BlattClient {
   private rounds: Runde[] = []; private r = 0; private p = -1; private zero = 0; private e: number[] = []; private gain: number[] = []; private mine = -1; private showT = 0; private beat = 0; private cover = 0; private last = 9;
-  protected setup(): void { this.rounds = plan(this.ctx.seed, this.ctx.durationSec, this.diff); preloadRunner(); if (this.me < 0) return; this.finger(() => this.press()); this.key((c, d) => { if (c !== 'Space' && c !== 'Enter') return false; if (d) this.press(); return true; }); }
+  protected setup(): void { this.rounds = plan(this.ctx.seed, this.ctx.durationSec, this.diff); preloadRunner(this.ctx.players); if (this.me < 0) return; this.finger(() => this.press()); this.key((c, d) => { if (c !== 'Space' && c !== 'Enter') return false; if (d) this.press(); return true; }); }
   hud(): string { return this.got ? `Runde ${this.r + 1} von ${this.rounds.length}` : ''; }
   private el(): number { return this.ctx.now() - this.zero; }
   private press(): void { const t = this.el(); if (!this.got || this.p === SHOW || t < 300 || this.mine >= 0 || t > (this.rounds[this.r].goal + 3) * 1000) return; this.mine = t; this.ctx.send({ r: this.r, t: Math.round(t) }); this.ctx.audio.sfx('stamp', { volume: 0.8 }); this.ctx.haptics(40); this.scraps.burst(this.cw() / 2, this.ch() * 0.8, this.reduced ? 5 : 18, [CREAM, '#FFD95E', '#F285A8']); }

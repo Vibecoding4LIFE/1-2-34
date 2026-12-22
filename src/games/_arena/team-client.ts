@@ -81,7 +81,7 @@ export abstract class TeamArenaClient extends ArenaClient {
     if (this.party) {
       this.party = false;
       const x = (this.lastTeam === 0 ? 1 : -1) * this.rink.L;
-      this.scraps.bang(this.px(x, 0), this.py(x, 0), Math.min(this.cw(), this.ch()) * 0.55);
+      this.scraps.fx('konfetti', this.cw() / 2, this.ch(), Math.min(this.cw() * 0.7, this.ch() * 1.3)); this.scraps.bang(this.px(x, 0), this.py(x, 0), Math.min(this.cw(), this.ch()) * 0.55);
       if (!this.reduced) this.scraps.burst(this.px(x, 0), this.py(x, 0), 60, PARTY, 300, 120);
     }
     this.scraps.draw(g, dt);

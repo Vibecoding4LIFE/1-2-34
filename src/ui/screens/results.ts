@@ -1,3 +1,4 @@
+import { foldTitle } from '../falttext';
 import type { Placement, Player, RoomState } from '../../core/types';
 import type { Session } from '../../net/session-api';
 import { audio } from '../../audio';
@@ -57,7 +58,7 @@ export function createResultsScreen(session: Session): Screen {
   };
   renumber(prevTotal);
   const el = h('div', { class: 'results', style: `--ac:${g.theme.accent}` },
-    h('header', { class: 'res-head' }, h('span', { class: 'res-e' }, g.emoji), h('h1', null, t('res.title', { name: g.name }))),
+    h('header', { class: 'res-head' }, h('span', { class: 'res-e' }, g.emoji), foldTitle('h1', t('res.title', { name: g.name }), Math.min(34, Math.max(19, window.innerHeight * 0.055)))),
     h('div', { class: 'res-cols' },
       h('div', { class: 'res-left' }, plc.length ? podium : h('p', { class: 'hint' }, t('res.none')), restList, hl),
       h('div', { class: 'res-right' }, h('h3', null, t('res.overall')), list)));

@@ -1,3 +1,4 @@
+import { foldTitle } from '../falttext';
 import type { Player, RoomState } from '../../core/types';
 import { FACE_EMOJIS, takenLooks } from '../../core/figure';
 import { loadProfile, saveProfile } from '../../core/profile';
@@ -168,7 +169,7 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
   };
 
   const el = h('div', { class: 'lobby' },
-    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('lobby.leave'), a.leave), h('h1', null, t('lobby.title'))),
+    h('header', { class: 'page-head' }, iconBtn(ICONS.back, t('lobby.leave'), a.leave), foldTitle('h1', t('lobby.title'), 20)),
     h('div', { class: 'lobby-cols' },
       h('div', { class: 'lobby-left' }, codeCard, setCard, figBtn),
       h('div', { class: 'lobby-right' }, h('div', { class: 'section-h' }, h('h3', null, t('lobby.players')), count), grid)),

@@ -4,7 +4,7 @@ import { edges } from '../../ui/device';
 import type { ControlLayout } from '../../core/game-api';
 import { ArenaClient } from '../_arena/client-base';
 import { dq, POS_Q, VEL_Q } from '../_arena/codec';
-import { avatar, FONT, outlinedText } from '../_arena/draw';
+import { avatar, FONT, outlinedText, Scraps } from '../_arena/draw';
 import { OVERLAY } from '../../core/ranking';
 import { InterpBuffer } from '../_arena/interp';
 import { Predictor, World } from '../_arena/physics';
@@ -71,8 +71,9 @@ export class KoenigClient extends ArenaClient {
     return Math.hypot(f[a] - f[b], f[a + 1] - f[b + 1]) < 14;
   }
 
+  private water = new Scraps();
   private onFall(i: number, x: number, y: number): void {
-    this.fx.push({ x, y, t: 0, kind: 0 });
+    this.fx.push({ x, y, t: 0, kind: 0 }); if (!this.reduced) this.water.fx('wasser', this.px(x, y), this.py(x, y), 120);
     if (i === this.myIdx) { this.ctx.audio.sfx('splash', { volume: 0.9 }); this.ctx.audio.sfx('lose', { volume: 0.4 }); this.ctx.haptics([60, 40, 120]); }
     else this.ctx.audio.sfx('splash', { volume: 0.3, pitch: 1.2 });
   }
@@ -110,14 +111,11 @@ export class KoenigClient extends ArenaClient {
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt);
 
     // water
-    const wg = g.createLinearGradient(0, 0, 0, H);
-    wg.addColorStop(0, '#8CCBEE'); wg.addColorStop(1, '#6FB4DE');
-    g.fillStyle = wg; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,.1)'; for (let yy = 0; yy * 84 < H; yy++) for (let xx = 0; xx * 84 < W; xx++) if ((xx + yy) & 1) { g.beginPath(); g.moveTo(xx * 84, yy * 84); g.lineTo(xx * 84 + 84, yy * 84); g.lineTo(xx * 84, yy * 84 + 84); g.closePath(); g.fill(); }
+    g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(140,203,238,.42)'; g.fillRect(0, 0, W, H);
     // fish swim past in the cold water
-    if (!this.reduced) for (let k = 0; k < 5; k++) { const v = 26 + k * 7, L = W + 160, u = (this.time * v + k * 211) % L, back = k & 1, fx = back ? W + 80 - u : u - 80, fy = H * (0.2 + 0.17 * k) + Math.sin(this.time * 1.1 + k) * 12; g.save(); g.globalAlpha = 0.85; g.translate(fx, fy); g.scale(back ? -1 : 1, 1); strip(g, 'pc_fisch', 6, this.time * 8 + k, 0, 0, 40 + k * 4); g.restore(); }
+    if (!this.reduced) for (let k = 0; k < 5; k++) { const v = 26 + k * 7, L = W + 160, u = (this.time * v + k * 211) % L, back = k & 1, fx = back ? W + 80 - u : u - 80, fy = H * (0.2 + 0.17 * k) + Math.sin(this.time * 1.1 + k) * 12; g.save(); g.globalAlpha = 0.85; g.translate(fx, fy); g.scale(back ? -1 : 1, 1); strip(g, 'pc_fisch', 6, this.time * 5 + k, 0, 0, 40 + k * 4); g.restore(); }
     g.save();
-    if (this.shake > 0) g.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    if (this.shake > 0) g.translate(Math.sin(this.time * 39) * 0.5 * 8, Math.cos(this.time * 32) * 0.5 * 8);
     const cx = this.px(0, 0), cy = this.py(0, 0), R = this.R * s;
     if (!document.documentElement.classList.contains('q-low')) {
       g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2;
@@ -161,6 +159,7 @@ export class KoenigClient extends ArenaClient {
       }
     }
     // effects
+    this.water.draw(g, dt);
     for (let k = this.fx.length - 1; k >= 0; k--) {
       const e = this.fx[k]; e.t += dt;
       const life = e.kind === 0 ? 0.9 : 0.4;

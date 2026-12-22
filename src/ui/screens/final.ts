@@ -1,3 +1,6 @@
+import type { Player } from '../../core/types';
+import { liveFigure } from '../live-figure';
+import { foldTitle, HEAD } from '../falttext';
 import type { RoomState } from '../../core/types';
 import type { Session } from '../../net/session-api';
 import { audio } from '../../audio';
@@ -26,13 +29,15 @@ export function createFinalScreen(session: Session, a: { leave(): void }): Scree
   if (right.length === 0 && left.length > 1) right = [left.pop()!]; // 1,2,2: keep the podium balanced
   const cols = [...left, ...mid, ...right];
   const dense = cols.length > 3;                  // many columns (ties): smaller avatars so it still fits 390 px
+  // winners stand on the podium as whole animals: the first one cheers without a break
+  const whole = (p: Player, size: number, place: number): HTMLElement => { const a = avatar(p, size); a.classList.add('ganz'); a.querySelector('.fg-animal')?.replaceWith(liveFigure(p, place < 3 ? 'cheer' : 'stand', 74, rm ? 0 : place === 1 ? 2.6 : 1.6)); return a; };
   const slot = (r: (typeof ranked)[number]) => {
     const p = byId(r.id);
     const cls = r.place === 1 ? 'first' : r.place === 2 ? 'second' : 'third';
     const delay = r.place === 1 ? 2.4 : r.place === 2 ? 1.4 : 0.6;
     const size = cols.length > 5 ? 36 : dense ? 46 : r.place === 1 ? 76 : 56;
     return h('div', { class: `pod ${cls} p${r.place}`, style: `--d:${rm ? 0 : delay}s;--c:${p.color}` },
-      h('div', { class: 'pod-who' }, r.place === 1 ? h('div', { class: 'trophy pokal', 'aria-hidden': 'true' }) : null, avatar(p, size), h('b', null, p.name), h('small', null, t('final.pts', { n: r.points }))),
+      h('div', { class: 'pod-who' }, r.place === 1 ? h('div', { class: 'trophy pokal', 'aria-hidden': 'true' }) : null, whole(p, size, r.place), h('b', null, p.name), h('small', null, t('final.pts', { n: r.points }))),
       h('div', { class: 'pod-block' }, h('span', { class: 'pod-n' }, String(r.place)), h('i', { class: 'sym' }, placeSymbol(r.place))));
   };
   const podium = h('div', { class: `podium big${dense ? ' dense' : ''}${cols.length > 5 ? ' crowd' : ''}` }, cols.map(slot));
@@ -55,7 +60,7 @@ export function createFinalScreen(session: Session, a: { leave(): void }): Scree
   };
   renderActions();
   const el = h('div', { class: 'final' },
-    h('header', { class: 'final-head' }, h('h1', null, t('final.title')), winnerLine ? h('p', null, winnerLine) : null),
+    h('header', { class: 'final-head' }, foldTitle('h1', t('final.title'), Math.min(44, Math.max(24, window.innerHeight * 0.075)), HEAD.lila), winnerLine ? h('p', null, winnerLine) : null),
     h('div', { class: 'final-cols' },
       h('div', { class: 'final-left' }, podium),
       h('div', { class: 'final-right' }, h('h3', null, t('final.titles')), titleGrid)),

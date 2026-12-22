@@ -66,9 +66,14 @@ describe('mal-raten stroke state', () => {
     expect(d.undo()).toBe(true); expect(d.strokes.length).toBe(1); expect(d.ver).toBe(4);
     expect(d.clear()).toBe(true); expect(d.clear()).toBe(false); expect(d.ints).toBe(0);
   });
+  it('accepts all three brushes and all ten colours', () => {
+    const d = new DrawState(); let id = 0;
+    for (let w = 0; w < 3; w++) for (let c = 0; c < 10; c++) expect(d.applyStroke({ ...ok(++id, [1, 2], 1), c, w })).toBe(true);
+    expect(d.strokes.length).toBe(30);
+  });
   it('rejects bad data', () => {
     const d = new DrawState();
-    for (const bad of [null, 'x', ok(0, [1, 2]), ok(1, []), ok(1, [1]), ok(1, [1, 600]), ok(1, [1.5, 2]), ok(1, [-1, 2]), { ...ok(1, [1, 2]), c: 9 }, { ...ok(1, [1, 2]), w: 5 }, ok(1, new Array(MAX_BATCH_INTS + 2).fill(1)), ok(1, ['a', 'b'] as any)]) expect(d.applyStroke(bad)).toBe(false);
+    for (const bad of [null, 'x', ok(0, [1, 2]), ok(1, []), ok(1, [1]), ok(1, [1, 600]), ok(1, [1.5, 2]), ok(1, [-1, 2]), { ...ok(1, [1, 2]), c: 10 }, { ...ok(1, [1, 2]), c: -1 }, { ...ok(1, [1, 2]), w: 3 }, { ...ok(1, [1, 2]), w: 5 }, ok(1, new Array(MAX_BATCH_INTS + 2).fill(1)), ok(1, ['a', 'b'] as any)]) expect(d.applyStroke(bad)).toBe(false);
     expect(d.applyStroke(ok(5, [1, 2], 1))).toBe(true);
     expect(d.applyStroke(ok(3, [1, 2]))).toBe(false); // ids must increase
   });

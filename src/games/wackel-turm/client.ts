@@ -3,7 +3,7 @@
 
 import { edges } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
-import { floor, put, stand, flag } from '../../ui/floors';
+import { put, stand, flag } from '../../ui/floors';
 import { OVERLAY } from '../../core/ranking';
 import { fitText } from '../../core/text-fit';
 import { FONT, Floats, avatar, outlinedText } from '../_arena/draw';
@@ -100,11 +100,13 @@ export class TowerClient implements ClientGame {
     if (r.kind === 'perfect') {
       a.sfx('coin', { pitch: 1 + 0.07 * Math.min(8, tw.streak) }); this.ctx.haptics([12, 20, 12]);
       this.flash = this.reduced ? 0 : 0.35;
+      this.floats.fx('glitzer', sx, this.screenY(topY), Math.max(120, tw.w * this.scale() * 1.5));
       this.floats.add(sx, this.screenY(topY) - 30, tw.streak > 1 ? `PERFEKT x${tw.streak}` : 'PERFEKT!', '#FFD95E');
     } else {
       const lo = r.newCx - r.newW / 2, hi = r.newCx + r.newW / 2;
       const left = r.x > r.oldCx ? hi : r.x - r.oldW / 2, right = r.x > r.oldCx ? r.x + r.oldW / 2 : lo;
       this.debris.push({ x: (left + right) / 2, y: topY + BLOCK_H * 0.5, w: right - left, vx: (r.x > r.oldCx ? 1 : -1) * 22, vy: 20, rot: 0, vr: (r.x > r.oldCx ? 1 : -1) * 1.8, type, life: 2 });
+      if (!this.reduced) this.floats.fx('rauch', sx, this.screenY(topY), 90);
       a.sfx('hit', { volume: 0.5, pitch: 0.9 }); this.ctx.haptics(15);
     }
   }
@@ -136,7 +138,7 @@ export class TowerClient implements ClientGame {
 
     this.drawSky(g, W, H, hi);
     g.save();
-    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate((Math.random() - 0.5) * 14 * this.shake, (Math.random() - 0.5) * 14 * this.shake); }
+    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt); g.translate(Math.sin(this.time * 39) * 0.5 * 14 * this.shake, Math.cos(this.time * 32) * 0.5 * 14 * this.shake); }
     this.drawGround(g, W, H, s);
     this.drawTower(g, s);
     this.drawSwinger(g, W, s);
@@ -169,10 +171,6 @@ export class TowerClient implements ClientGame {
   private drawGround(g: CanvasRenderingContext2D, W: number, H: number, s: number): void {
     const gy = this.groundY() + this.camY * s;   // ground in screen space (scrolls away)
     if (gy > H + 200) return;
-    // distant skyline
-    const sk = floor('skyline');
-    if (sk) { const dh = W * (sk.naturalHeight / sk.naturalWidth) * 0.6; g.drawImage(sk, 0, sk.naturalHeight * 0.4, sk.naturalWidth, sk.naturalHeight * 0.6, 0, gy - dh, W, dh); g.fillStyle = 'rgba(255,249,238,.42)'; g.fillRect(0, gy - dh, W, dh); } // the city steps back, the blocks stand out
-    else { g.fillStyle = 'rgba(40,24,80,.55)'; for (let i = 0; i < 12; i++) { const bw = 36 + (i * 37) % 40, bh = 40 + (i * 61) % 110, x = i * (W / 11) - 10; g.fillRect(x, gy - bh * 0.9, bw, bh); } }
     g.fillStyle = '#3a2d54'; g.fillRect(0, gy, W, H - gy + 4);
     g.fillStyle = '#6b5a2e'; g.fillRect(0, gy, W, 10);
     // hazard tape
@@ -287,9 +285,9 @@ export class TowerClient implements ClientGame {
     const tw = this.tw;
     g.textAlign = 'left'; g.textBaseline = 'top';
     const big = document.documentElement.classList.contains('big');
-    outlinedText(g, `${tw.h}`, edges.l + 14, 46, big ? 54 : 44, '#fff', '#0b0320', W - OVERLAY.right - 30);
+    outlinedText(g, `${tw.h}`, edges.l + 14, edges.t + (big ? 34 : 30), big ? 54 : 44, '#fff', '#0b0320', W - OVERLAY.right - 30);
     g.font = `800 ${big ? 18 : 15}px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.85)';
-    g.fillText(tw.h === 1 ? 'Block' : 'Blöcke', edges.l + 16, big ? 104 : 94);
+    g.fillText(tw.h === 1 ? 'Block' : 'Blöcke', edges.l + 16, edges.t + (big ? 68 : 58));
     if (tw.over) {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       { const bw = Math.min(W - 80, 320), bx = (W - OVERLAY.right * 0.4) / 2 - bw / 2, by = H * 0.3 - 32; g.fillStyle = '#D9B27C'; g.beginPath(); g.roundRect(bx, by + 5, bw, 112, 14); g.fill(); g.fillStyle = '#FFF9EE'; g.beginPath(); g.roundRect(bx, by, bw, 112, 14); g.fill(); g.fillStyle = '#FBE2BE'; g.beginPath(); g.moveTo(bx + bw - 26, by); g.lineTo(bx + bw, by + 26); g.lineTo(bx + bw - 26, by + 26); g.fill(); } // folded paper card

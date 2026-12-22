@@ -2,7 +2,7 @@
 // that is never shown to anybody else. Strokes arrive as versioned reliable events; the snapshot keyframe repairs gaps.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createDrawSurface, type Stroke as SurfStroke } from '../../input';
-import { spriteUrl } from '../../ui/floors';
+import { keyed, preload, sprite, spriteUrl } from '../../ui/floors';
 import { COORD_MAX, PALETTE, WIDTHS, quantize, simplifyPoints, type Stroke } from './logic';
 
 interface Snap {
@@ -42,6 +42,9 @@ const CSS = `
 .mr-tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}
 .mr-tb{min-width:40px;min-height:40px;border-radius:10px;border:0;background:#FFF8E8;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0 6px;font-family:inherit;position:relative}
 .mr-tb.sel{outline:3px solid #F58E84;transform:translateY(-2px)}
+.mr-tools{display:grid;grid-template-columns:repeat(5,42px);gap:5px;justify-content:center;margin:0 auto}.mr-tools .mr-tb{min-width:42px;min-height:42px}
+.mr-tb.br{padding:0}.mr-tb.br canvas{width:36px;height:36px;display:block;margin:auto;pointer-events:none}
+.mr-tb{transition:transform .22s cubic-bezier(.2,1.2,.4,1)}
 .mr-tb img{width:26px;height:26px;display:block;margin:auto;pointer-events:none}
 .mr-tb.sw::after{content:"✓";position:absolute;right:2px;top:-2px;font-size:.8rem;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 .mr-guess{display:flex;gap:6px}
@@ -50,7 +53,8 @@ const CSS = `
 .mr-note{text-align:center;font-weight:800;min-height:1.2rem;font-size:.85rem}
 @media (orientation:landscape) and (max-height:520px){
   .mr-main{flex-direction:row}
-  .mr-side{width:30%;max-height:none}
+  .mr-side{width:max(30%,240px);max-height:none}
+  .mr-chat{min-height:54px}
   .mr-hint{font-size:1.2rem}
 }
 `;
@@ -108,7 +112,7 @@ export class MalClient implements ClientGame {
   private wrongTimer = 0;
 
   init(ctx: ClientCtx, el: HTMLElement): void {
-    this.ctx = ctx;
+    this.ctx = ctx; preload('pe_pinsel_0', 'pe_pinsel_1', 'pe_pinsel_2');
     this.myIdx = ctx.players.findIndex((p) => p.id === ctx.me);
     this.root = document.createElement('div'); this.root.className = 'mr';
     const st = document.createElement('style'); st.textContent = CSS;
@@ -345,7 +349,8 @@ export class MalClient implements ClientGame {
 
   private paintTools(): void {
     const t = this.el('div', 'mr-tools');
-    PALETTE.slice(0, 6).forEach((c, i) => {
+    PALETTE.forEach((c, i) => {
+      if (i === 6) return; // the eraser has its own button
       const b = this.el('button', 'mr-tb' + (this.color === i ? ' sel sw' : '')); b.style.background = c; b.setAttribute('aria-label', 'Farbe ' + (i + 1));
       b.addEventListener('click', () => { this.color = i; this.sigPanel = ''; this.paintPanel(); });
       t.append(b);
@@ -354,7 +359,9 @@ export class MalClient implements ClientGame {
     eraser.addEventListener('click', () => { this.color = 6; this.sigPanel = ''; this.paintPanel(); });
     t.append(eraser);
     WIDTHS.forEach((_, i) => {
-      const b = this.el('button', 'mr-tb' + (this.width === i ? ' sel' : ''), i === 0 ? '·' : '●'); b.setAttribute('aria-label', i === 0 ? 'Dünn' : 'Dick');
+      const b = this.el('button', 'mr-tb br' + (this.width === i ? ' sel' : '')); b.setAttribute('aria-label', ['Dünner Pinsel', 'Mittlerer Pinsel', 'Dicker Pinsel'][i]);
+      // paper brush whose bristles carry the chosen colour, and a dot in the real thickness
+      const pic = keyed(`pe_pinsel_${i}`, this.color === 6 ? '#EBC993' : PALETTE[this.color], 1.5); if (pic) { const c = this.el('canvas', ''); c.width = pic.width; c.height = pic.height; c.getContext('2d')!.drawImage(pic, 0, 0); b.append(c); } else { b.textContent = ['·', '•', '●'][i]; sprite(`pe_pinsel_${i}`); }
       b.addEventListener('click', () => { this.width = i; this.sigPanel = ''; this.paintPanel(); });
       t.append(b);
     });
@@ -411,7 +418,10 @@ export class MalClient implements ClientGame {
       const col = PALETTE[st.c] ?? PALETTE[0]; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = Math.max(1, WIDTHS[st.w] * m);
       if (n === 1) { g.beginPath(); g.arc((st.p[0] / COORD_MAX) * w, (st.p[1] / COORD_MAX) * h, g.lineWidth / 2, 0, 7); g.fill(); continue; }
       g.beginPath(); g.moveTo((st.p[0] / COORD_MAX) * w, (st.p[1] / COORD_MAX) * h);
-      for (let i = 1; i < n; i++) g.lineTo((st.p[i * 2] / COORD_MAX) * w, (st.p[i * 2 + 1] / COORD_MAX) * h);
+      // soft line: every point pulls a curve towards the middle of the next piece
+      const X = (i: number): number => (st.p[i * 2] / COORD_MAX) * w, Y = (i: number): number => (st.p[i * 2 + 1] / COORD_MAX) * h;
+      for (let i = 1; i < n - 1; i++) g.quadraticCurveTo(X(i), Y(i), (X(i) + X(i + 1)) / 2, (Y(i) + Y(i + 1)) / 2);
+      g.lineTo(X(n - 1), Y(n - 1));
       g.stroke();
     }
   }

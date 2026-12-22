@@ -1,13 +1,13 @@
 // DOM head of a player. Shared by ui/kit avatar() and small chips.
 import { SHAPES, figureOf, type FigureLike } from './figure';
-import { animalUrl } from './animal-assets';
+import { setAnimal } from './animal-assets';
 
 /** Adds the head picture to `el` (which already has class `avatar fig`). */
 export function fillFigure(el: HTMLElement, p: FigureLike): void {
   const fig = figureOf(p);
   el.classList.add(`sh-${SHAPES[fig.shape]}`, 'sh-animal');
   el.style.setProperty('--c', p.color);
-  const an = document.createElement('img'); an.className = 'fg-animal'; an.src = animalUrl(fig.shape, p.color); an.alt = ''; an.draggable = false; el.append(an);
+  const an = document.createElement('img'); an.className = 'fg-animal'; setAnimal(an, 'k', fig.shape, p.color); an.alt = ''; an.draggable = false; el.append(an);
 }
 
 export function figureEl(p: FigureLike, px: number): HTMLElement {
