@@ -1,5 +1,6 @@
 // "Blatt": the common sheet of paper for games without joystick. Host wrapper plus client base with canvas, fingers and
 // keys, notes, labels, paper scraps and floating numbers. Own palette, so the canvas is not recoloured.
+import { karton } from '../../ui/karton';
 import type { ClientCtx, ClientGame, GameMeta, GameModule, HostCtx, HostGame } from '../../core/game-api';
 import type { PlayerId, Ranking } from '../../core/types';
 import { drawFace } from '../../core/figure-canvas';
@@ -94,7 +95,7 @@ export abstract class BlattClient implements ClientGame {
   private btns: { id: string; x: number; y: number; w: number; h: number }[] = []; private pressed = ''; private pressT = 0;
   protected button(id: string, text: string, x: number, y: number, w: number, h: number, bg = '#FFD95E', side = '#D9A92E', size = 22, on = true): void {
     if (on) this.btns.push({ id, x, y, w, h: h + 6 }); const d = this.pressed === id && this.time - this.pressT < 0.14 ? 4 : 0, g = this.g, a = g.globalAlpha; if (!on) g.globalAlpha = a * 0.5;
-    this.paper(x, y + d, w, h, bg, 14, 6 - d, side); if (text) this.plain(text, x + w / 2, y + d + h / 2, size, INK, w - 18); g.globalAlpha = a;
+    if (!karton(g, x, y + d / 2, w, h + 6, bg, d > 0)) this.paper(x, y + d, w, h, bg, 14, 6 - d, side); if (text) this.plain(text, x + w / 2, y + d + h / 2 + 1, size, INK, w - 18); g.globalAlpha = a;
   }
   protected clearButtons(): void { this.btns.length = 0; }
   protected hitBtn(x: number, y: number): string { let best = '', bd = 14; for (const b of this.btns) { const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = b.id; } } if (best) { this.pressed = best; this.pressT = this.time; } if (best) { this.ctx.haptics(12); this.scraps.burst(x, y, this.reduced ? 0 : 6, PARTY, 150); } return best; }
