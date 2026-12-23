@@ -26,6 +26,7 @@ import { gameInfo, pickableGames } from './catalog';
 import { createPreviewScreen } from './screens/preview';
 import { createJoinScreen } from './screens/join';
 import { createLobbyScreen } from './screens/lobby';
+import { warmUp } from './vorladen';
 import { createProfileScreen } from './screens/profile';
 import { createResultsScreen } from './screens/results';
 import { createStartScreen } from './screens/start';
@@ -282,7 +283,7 @@ export class App {
 
   private keyFor(s: RoomState): string {
     switch (s.phase) {
-      case 'lobby': return 'lobby';
+      case 'lobby': warmUp(); return 'lobby';
       case 'countdown': return `cd:${s.matchId}`;
       case 'intro': return `intro:${s.matchId}:${s.round}`;
       case 'playing': return `game:${s.matchId}:${s.round}:${s.phase}`;

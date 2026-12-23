@@ -1,5 +1,5 @@
 /**
- * Replaces emoji with folded paper symbols (own renders, docs/origami/blender/symbole.py).
+ * Replaces emoji with folded paper symbols (own renders, docs/origami/blender/dinge.py).
  * DOM: a MutationObserver swaps mapped emoji in text nodes for <img class="ico">.
  * Canvas: drawIcon() draws the same artwork. Unmapped emoji stay as text.
  */
@@ -24,7 +24,7 @@ const OBJ_KEY: Record<string, string> = {
 };
 /** Same symbol under another name. */
 const SAME: Record<string, string> = { snow: 'frost', claps: 'clap', egg: 'jar', checkbtn: 'check', closebtn: 'x', 'tile-tap': 'finger', 'tile-abc': 'letters', 'tile-hockey': 'hockey', 'tile-cannon': 'boom', 'tile-pencil': 'pencil', 'tile-palette': 'palette', 'tile-palm': 'palm', 'tile-snake': 'snake' };
-/** Folded symbols first (docs/origami/blender/symbole.py), then the objects of the games. */
+/** Folded symbols first (docs/origami/blender/dinge.py), then the objects of the games. */
 const url = (k: string): string | undefined => { const n = SAME[k] ?? k; return SYM[n] ?? (OBJ_KEY[k] ? OBJ[OBJ_KEY[k]] : undefined) ?? SYM[n.replace('tile-', '')]; };
 
 const MAP: Record<string, string> = {
