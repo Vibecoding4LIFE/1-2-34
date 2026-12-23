@@ -15,3 +15,7 @@
 - Neu bauen mit [Rojo](https://rojo.space): `node werkzeug/arena.mjs && rojo build -o TagOrRun.rbxl`
 
 Neu bauen überschreibt `TagOrRun.rbxl`. Änderungen, die direkt in Studio gemacht wurden, vorher unter anderem Namen speichern.
+
+## In eine bestehende Welt einbauen
+
+`TagOrRun_Baukasten.rbxm` in Studio in Workspace einfügen (Rechtsklick → Aus Datei einfügen), dann `einbauen.luau` im Bearbeitungsmodus ausführen.

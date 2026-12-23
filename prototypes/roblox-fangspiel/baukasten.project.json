@@ -1,0 +1,27 @@
+{
+  "name": "TagOrRun_Baukasten",
+  "tree": {
+    "$className": "Folder",
+    "Workspace": { "$className": "Folder", "Arena": { "$path": "arena.model.json" } },
+    "ReplicatedStorage": {
+      "$className": "Folder",
+      "Config": { "$path": "src/shared/Config.luau" },
+      "Remotes": { "$className": "Folder", "Start": { "$className": "RemoteEvent" } }
+    },
+    "ServerScriptService": {
+      "$className": "Folder",
+      "Spiel": { "$path": "src/server/Spiel.server.luau" },
+      "Bot": { "$path": "src/server/Bot.luau" }
+    },
+    "StarterPlayerScripts": {
+      "$className": "Folder",
+      "Bewegung": { "$path": "src/client/Bewegung.client.luau" },
+      "Anzeige": { "$path": "src/client/Anzeige.client.luau" }
+    },
+    "Lighting": {
+      "$className": "Folder",
+      "Leuchten": { "$className": "BloomEffect", "$properties": { "Intensity": 0.6, "Size": 20, "Threshold": 1.4 } },
+      "Farben": { "$className": "ColorCorrectionEffect", "$properties": { "Saturation": 0.2, "Contrast": 0.08 } }
+    }
+  }
+}
