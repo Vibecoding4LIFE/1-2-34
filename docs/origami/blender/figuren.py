@@ -199,6 +199,8 @@ GESICHT = {**{i: 'froh' for i in range(21, 29)}, 29: 'au', 30: 'au', 31: 'au', 4
 B, HH = 136, 168
 FEIN, GROSS = 2.0, 2.4                                             # Aufloesung der Bewegungsbilder im Spiel / auf Siegertreppe und Profil
 GROSSE = list(range(12, 18)) + list(range(21, 29))                   # stehen und jubeln
+RAND = int(os.environ.get('RAND', 0))                                # zusaetzlicher Rand in px: fuer hohe Spruenge, Ohren, Hoerner und liegende Figuren
+EINZELN = set(filter(None, os.environ.get('EINZELN', '').split(',')))   # nur diese Bilder, z. B. f0_23,p0_22
 
 def kamera(w, h, breite, mitte, tilt=12, x=0):
     s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = w, h; c = s.camera; c.data.ortho_scale = breite * max(w, h) / w; t = R(tilt)
@@ -212,11 +214,15 @@ def nur_kopf(r):
 
 for nr, t in enumerate(TIERE):
     if will(f'f{nr}_'):
-        szene(round(B * FEIN), round(HH * FEIN), 3.3, False, samples=20); DETAIL['falz'] = .012; r = baue(t); zeig('normal'); bpy.context.scene.render.use_persistent_data = True; kamera(round(B * FEIN), round(HH * FEIN), 3.3, 1.72)
-        for i, b in enumerate(BILDER): zeig(GESICHT.get(i, 'normal')); pose(r, **b); bild(f'f{nr}_{i:02d}')
+        szene(round(B * FEIN), round(HH * FEIN), 3.3, False, samples=20); DETAIL['falz'] = .012; r = baue(t); zeig('normal'); bpy.context.scene.render.use_persistent_data = True; kamera(round(B * FEIN) + 2 * RAND, round(HH * FEIN) + 2 * RAND, 3.3 * (round(B * FEIN) + 2 * RAND) / round(B * FEIN), 1.72)
+        for i, b in enumerate(BILDER):
+            if EINZELN and f'f{nr}_{i:02d}' not in EINZELN: continue
+            zeig(GESICHT.get(i, 'normal')); pose(r, **b); bild(f'f{nr}_{i:02d}')
     if will(f'p{nr}_'):
-        szene(round(B * GROSS), round(HH * GROSS), 3.3, False, samples=36); DETAIL['falz'] = .013; r = baue(t); zeig('normal'); bpy.context.scene.render.use_persistent_data = True; kamera(round(B * GROSS), round(HH * GROSS), 3.3, 1.72)
-        for i in GROSSE: zeig(GESICHT.get(i, 'normal')); pose(r, **BILDER[i]); bild(f'p{nr}_{i:02d}')
+        szene(round(B * GROSS), round(HH * GROSS), 3.3, False, samples=36); DETAIL['falz'] = .013; r = baue(t); zeig('normal'); bpy.context.scene.render.use_persistent_data = True; kamera(round(B * GROSS) + 2 * RAND, round(HH * GROSS) + 2 * RAND, 3.3 * (round(B * GROSS) + 2 * RAND) / round(B * GROSS), 1.72)
+        for i in GROSSE:
+            if EINZELN and f'p{nr}_{i:02d}' not in EINZELN: continue
+            zeig(GESICHT.get(i, 'normal')); pose(r, **BILDER[i]); bild(f'p{nr}_{i:02d}')
     if will(f'g{nr}_') or will(f'h{nr}_'):
         szene(360, 420, 3.35, False, samples=40); DETAIL['falz'] = .013; r = baue(t); zeig('normal'); sc = bpy.context.scene; sc.render.use_persistent_data = True; kamera(360, 420, 3.35, 1.72)
         pose(r, blick=24, als=16, ars=128, ar=-14, kopfs=5, kopf=-4, ohr=6, schwanz=14); bild(f'g{nr}_0')

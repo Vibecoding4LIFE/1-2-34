@@ -3,6 +3,10 @@ import { AVATAR_COLORS, currentColor } from './defaults';
 import { cutDyed } from './faerben';
 import { drawWear, preloadWear } from './kleid';
 const files = import.meta.glob('../assets/origami/figur/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+/** Where each movement picture lies in its sheet: [x, y, w, h, dx, dy], dx/dy from the corner of the cell (negative: ears or a tail reach beyond it). */
+const RECTS = import.meta.glob('../assets/origami/figur/*.json', { eager: true, import: 'default' }) as Record<string, number[][]>;
+/** Pixels per unit of the sheets (FEIN and GROSS in figuren.py). */
+const RES = { b: 2, p: 2.4 } as const;
 export const ANIMALS = 12;
 export const colorIndex = (color: string): number => Math.max(0, AVATAR_COLORS.indexOf(currentColor(color)));
 
@@ -40,23 +44,22 @@ export function animalPic(kind: 'k' | 's' | 'g', shape: number, color: string, m
 }
 /** Size of one movement picture in the units of runner.ts; the sheets hold more pixels. */
 export const CELL_W = 136, CELL_H = 168;
-const COLS = 8, BIG_COLS = 7;
 /** Movements that also exist as large pictures (podium, profile): standing and cheering. */
 const BIG = new Map([12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 28].map((i, k) => [i, k]));
-export interface Frame { im: HTMLCanvasElement; /** pixels per unit */ res: number; /** free edge around the cell in px */ mx: number; my: number }
+export interface Frame { im: HTMLCanvasElement; /** pixels per unit */ res: number; /** the cell starts this many px inside the picture */ mx: number; my: number }
 const frames = new WeakMap<HTMLCanvasElement, Frame>();
 /** Movement picture `i` (order: BILDER in figuren.py), dyed and dressed. `large` asks for the big sheet and falls back to the normal one while it loads. */
 export function animalFrame(shape: number, color: string, i: number, wear = '', large = false): Frame | null {
   const a = shape % ANIMALS, c = AVATAR_COLORS[colorIndex(color)], big = large && BIG.has(i), kind = big ? 'p' : 'b', key = `${kind}${a}${c}${i}${wear}`, hit = done.get(key); if (hit) return frames.get(hit)!;
   const im = pic(kind + a); if (!ready(im)) return big ? animalFrame(shape, color, i, wear) : null;
-  const cols = big ? BIG_COLS : COLS, w = Math.round(im.naturalWidth / cols), h = Math.round(w * CELL_H / CELL_W), n = big ? BIG.get(i)! : i, line = big ? 2 : 1.5;
-  let o = cutDyed(im, (n % cols) * w, Math.floor(n / cols) * h, w, h, c, line), mx = (o.width - w) / 2, my = (o.height - h) / 2;
+  const rect = RECTS[`../assets/origami/figur/${kind + a}.json`], n = big ? BIG.get(i)! : i, line = 2, res = RES[kind], w = Math.round(CELL_W * res), h = Math.round(CELL_H * res); if (!rect?.[n]) return null;
+  const [sx, sy, sw, sh, dx, dy] = rect[n]; let o = cutDyed(im, sx, sy, sw, sh, c, line), mx = (o.width - sw) / 2 - dx, my = (o.height - sh) / 2 - dy;
   if (wear) {
-    const d = document.createElement('canvas'), ex = Math.round(w * 0.2), ey = Math.round(h * 0.2); d.width = w + ex * 2; d.height = h + ey * 2; const g = d.getContext('2d')!; g.drawImage(o, ex - mx, ey - my);
+    const d = document.createElement('canvas'), ex = Math.max(Math.round(w * 0.2), 4 - dx), ey = Math.max(Math.round(h * 0.2), 4 - dy); d.width = w + ex * 2; d.height = h + ey * 2; const g = d.getContext('2d')!; g.drawImage(o, ex - mx, ey - my);
     if (!drawWear(g, kind, a, wear, n, ex, ey, line)) return big ? animalFrame(shape, color, i, wear) : animalFrame(shape, color, i); // undressed until the clothes are here
     o = d; mx = ex; my = ey;
   }
-  const f: Frame = { im: o, res: w / CELL_W, mx, my }; frames.set(o, f); keep(key, o); return f;
+  const f: Frame = { im: o, res, mx, my }; frames.set(o, f); keep(key, o); return f;
 }
 
 const urls = new Map<string, string>();
