@@ -62,7 +62,7 @@ local function passeAn()
 end
 passeAn()
 
-text(karte, "FANG DEN LÄUFER", 40, ORANGE, UDim2.new(0.5, 0, 0, 24), UDim2.new(1, -40, 0, 46))
+text(karte, "TAG OR RUN", 40, ORANGE, UDim2.new(0.5, 0, 0, 24), UDim2.new(1, -40, 0, 46))
 text(
 	karte,
 	`Du hast {Config.RundenZeit} Sekunden. Lauf den orangen Läufer an, um ihn zu fangen. Slide durch den Tunnel im dunklen Block, dort passt er nicht durch!`,
