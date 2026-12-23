@@ -1,5 +1,6 @@
 // Malen und Raten client (DOM + one canvas). Drawer: createDrawSurface -> batched stroke inputs. Others: guess input
 // that is never shown to anybody else. Strokes arrive as versioned reliable events; the snapshot keyframe repairs gaps.
+import { dprFor } from '../../ui/device';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createDrawSurface, type Stroke as SurfStroke } from '../../input';
 import { keyed, preload, sprite, spriteUrl } from '../../ui/floors';
@@ -158,7 +159,7 @@ export class MalClient implements ClientGame {
     cw = Math.floor(cw); ch = Math.floor(ch);
     if (cw === this.cssW && ch === this.cssH && this.cv.width) return;
     this.cssW = cw; this.cssH = ch;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = dprFor();
     this.cv.style.width = cw + 'px'; this.cv.style.height = ch + 'px';
     this.cv.width = Math.round(cw * dpr); this.cv.height = Math.round(ch * dpr);
     this.g.setTransform(dpr, 0, 0, dpr, 0, 0);

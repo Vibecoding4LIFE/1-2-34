@@ -7,7 +7,7 @@ import { rankByScore } from '../../core/ranking';
 import { BODY, GHOST, LaufGame, OK, tempo } from '../_arena/lauf';
 
 export const LINE = 0, SWEEP = 1, ROTOR = 2, RING = 3, SWING = 4;
-export const HEARTS = [5, 4, 3], WARN = [1.2, 0.95, 0.8], HOP_T = 0.55, HOP_CD = 3.2, GHOST_CD = 3.6, HIT = 0.62;
+export const HEARTS = [5, 4, 3], WARN = [1.5, 0.95, 0.72], HOP_T = 0.55, HOP_CD = 3.2, /** beam speed, pause between waves, how early the tricky patterns come, most moving beams at once */ PACE = [0.76, 1, 1.18], PAUSE = [2.6, 1.7, 1.3], EARLY = [-0.35, 0, 0.3], MOVING = [1, 2, 3], GHOST_CD = 3.6, HIT = 0.62;
 /** k kind · a, b, c see beamSegs() · t0 announced at · w warning time · l burning time · o owner (-1 = stage) */
 export interface Beam { id: number; k: number; a: number; b: number; c: number; t0: number; w: number; l: number; o: number }
 export const stage0 = (n: number): number => 12 + n * 0.3;
@@ -55,12 +55,12 @@ export class LaserGame extends LaufGame {
   private add(k: number, a: number, b: number, c: number, warn: number, live: number, owner = -1): void { this.beams.push({ id: ++this.id, k, a, b, c, t0: this.time, w: warn, l: live, o: owner }); }
 
   private wave(): void {
-    const r = this.rng, p = Math.min(1, this.time / (this.dur * 0.8)), sp = tempo(this.speed), R = this.R, w = (WARN[this.diff - 1] * (1 - 0.3 * p)) / sp, hard = p + (this.diff - 2) * 0.12;
+    const r = this.rng, p = Math.min(1, this.time / (this.dur * 0.8)), sp = tempo(this.speed) * PACE[this.diff - 1], R = this.R, w = (WARN[this.diff - 1] * (1 - 0.3 * p)) / sp, hard = p + EARLY[this.diff - 1];
     const moving = this.beams.filter((b) => b.k !== LINE).length, a = r.next() * 6.28319;
-    const pool = [0, 1, 2]; if (moving < (hard > 0.6 ? 2 : 1)) pool.push(3, 4, 5, 6); if (hard > 0.4) pool.push(7);
+    const pool = [0, 1, 2]; if (moving < (hard > 0.9 ? MOVING[this.diff - 1] : hard > 0.6 ? Math.min(2, MOVING[this.diff - 1]) : 1)) pool.push(3, 4, 5, 6); if (hard > 0.4) pool.push(7);
     let k = r.pick(pool); if (k === this.last) k = r.pick(pool); this.last = k; this.waves++;
     if (k === 0) { // straight through somebody
-      const al = this.alive(); for (let q = 0; q < Math.min(al.length, hard > 0.5 ? 3 : 2); q++) { const i = r.pick(al), g = a + q * 1.3 + r.next(); this.add(LINE, g, -Math.sin(g) * this.w.x[i] + Math.cos(g) * this.w.y[i], 0, w, 0.55); }
+      const al = this.alive(); for (let q = 0; q < Math.min(al.length, this.diff === 1 ? 1 : hard > 0.5 ? 3 : 2); q++) { const i = r.pick(al), g = a + q * 1.3 + r.next(); this.add(LINE, g, -Math.sin(g) * this.w.x[i] + Math.cos(g) * this.w.y[i], 0, w, 0.55); }
     } else if (k === 1) { const m = hard > 0.5 ? 4 : 3, gap = (2 * R) / m, off = (r.next() - 0.5) * gap; for (let q = 0; q < m; q++) this.add(LINE, a, (q - (m - 1) / 2) * gap + off, 0, w + q * 0.09, 0.5); }
     else if (k === 2) { const m = hard > 0.5 ? 4 : 3; for (let q = 0; q < m; q++) this.add(LINE, a + (q * Math.PI) / m, (r.next() - 0.5) * R * 0.5, 0, w, 0.55); }
     else if (k === 3) this.add(SWEEP, a, R, (r.next() - 0.5) * R * 0.9, w, (2 * R) / (7.2 * sp * (1 + 0.25 * p)));
@@ -68,7 +68,7 @@ export class LaserGame extends LaufGame {
     else if (k === 5) this.add(RING, a, r.next() < 0.6 ? 1 : -1, 0.62 - 0.12 * p, w + 0.1, R / (6 * sp));
     else if (k === 6) this.add(SWING, a, 0.75, 2.1 * sp, w, 3);
     else for (const o of [0, Math.PI / 2]) for (const q of [-0.45, 0.45]) this.add(LINE, a + o, q * R, 0, w + (o ? 0.35 : 0), 0.5);
-    this.next = this.time + ([2, 1.7, 1.5][this.diff - 1] * (1 - 0.48 * p)) / sp;
+    this.next = this.time + (PAUSE[this.diff - 1] * (1 - 0.48 * p)) / sp;
   }
 
   protected rules(_dt: number): void {

@@ -21,6 +21,7 @@ export const PUCK_DAMP = 0.12;
 export const SHOT_V = 40;
 export const SHOT_CD = 0.45;
 export const REACH = 1.7;
+export const WAIT = 0.35;         // an aimed shot waits this long for the puck to come close
 export const STRIDE = 6;        // x y vx vy flags cd
 
 export function drive(w: World, i: number, sx: number, sy: number, dt: number): void { driveStick(w, i, sx, sy, dt, ACCEL, MAX_V); }
@@ -43,6 +44,8 @@ export class HockeyGame {
   readonly team: number[];
   slots: InputSlot[];
   cd: Float64Array; shotFlash: Float64Array;
+  /** Seconds an early shot still waits for the puck. */
+  private wait: number[];
   lastTouch = -1;
   fastest = 0; fastestBy = -1;      // fastest shot in u/s
   tick = 0;
@@ -58,7 +61,7 @@ export class HockeyGame {
     this.puck = this.w.add(0, 0, R_PUCK, 0.6, PUCK_DAMP, 0.92, G_BALL, G_PLAYER);
     this.slots = ids.map(() => newSlot());
     this.cd = new Float64Array(this.n); this.shotFlash = new Float64Array(this.n);
-    this.brng = forkRng(seed, 'bots');
+    this.brng = forkRng(seed, 'bots'); this.wait = ids.map(() => 0);
     this.w.onContact = (a, b, sp) => { if (b === this.puck && a < this.n && sp > 0.5) this.lastTouch = a; else if (a === this.puck && b >= 0 && b < this.n && sp > 0.5) this.lastTouch = b; };
     this.kickoff();
   }
@@ -89,7 +92,7 @@ export class HockeyGame {
     const w = this.w, m = this.match, p = this.puck;
     for (let i = 0; i < this.n; i++) { this.cd[i] = Math.max(0, this.cd[i] - dt); this.shotFlash[i] = Math.max(0, this.shotFlash[i] - dt); }
     if (m.phase === PAUSE) {
-      for (let i = 0; i < this.n; i++) this.slots[i].pa = 0;
+      for (let i = 0; i < this.n; i++) { this.slots[i].pa = 0; this.wait[i] = 0; }
       w.advance(dt);              // puck rolls into the net, bodies drift
       if (m.tick(dt)) this.kickoff();
       return;
@@ -97,7 +100,8 @@ export class HockeyGame {
     for (let i = 0; i < this.n; i++) {
       const s = this.slots[i];
       drive(w, i, s.sx, s.sy, dt);
-      if (takeA(s) && this.cd[i] <= 0) this.shoot(i, s);
+      if (takeA(s)) this.wait[i] = Math.max(dt, s.ux || s.uy ? WAIT : dt);
+      if (this.wait[i] > 0) { this.wait[i] -= dt; if (this.cd[i] <= 0 && this.shoot(i, s)) this.wait[i] = 0; }
     }
     w.advance(dt);
     const g = goalAt(w.x[p], w.y[p], this.rink);
@@ -106,18 +110,20 @@ export class HockeyGame {
     m.tick(dt);
   }
 
-  private shoot(i: number, s: InputSlot): void {
+  private shoot(i: number, s: InputSlot): boolean {
     const w = this.w, p = this.puck;
     const dx = w.x[p] - w.x[i], dy = w.y[p] - w.y[i], d = Math.hypot(dx, dy);
-    if (d > R_PLAYER + R_PUCK + REACH) return;
+    if (d > R_PLAYER + R_PUCK + REACH) return false;
     let ux = dx / (d || 1), uy = dy / (d || 1);
     const sm = Math.hypot(s.sx, s.sy);
-    if (sm > 0.3) { ux = s.sx / sm * 0.75 + ux * 0.25; uy = s.sy / sm * 0.75 + uy * 0.25; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; }
+    if (s.ux || s.uy) { ux = s.ux; uy = s.uy; }        // aimed: exactly where the right stick pointed
+    else if (sm > 0.3) { ux = s.sx / sm * 0.75 + ux * 0.25; uy = s.sy / sm * 0.75 + uy * 0.25; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; }
     w.vx[p] = ux * SHOT_V + w.vx[i] * 0.3; w.vy[p] = uy * SHOT_V + w.vy[i] * 0.3;
     w.vx[i] -= ux * 2; w.vy[i] -= uy * 2;
     this.cd[i] = SHOT_CD; this.shotFlash[i] = 0.2; this.lastTouch = i;
     const sp = Math.hypot(w.vx[p], w.vy[p]);
     if (sp > this.fastest) { this.fastest = sp; this.fastestBy = i; }
+    return true;
   }
 
   result(): Ranking {

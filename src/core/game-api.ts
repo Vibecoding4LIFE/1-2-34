@@ -19,6 +19,7 @@ export type ControlKind = 'tap' | 'buttons' | 'joystick' | 'swipe' | 'tilt' | 'd
 export interface ControlLayout {
   kind: ControlKind[];               // what the game uses
   buttons?: { id: string; label: string }[];  // for 'buttons'
+  aim?: boolean;                     // second stick on the other side: pull = aim, let go = fire (replaces the button on touch)
   hint: string;                      // short control hint shown on the intro card (German)
   keyboardHint?: string;             // PC hint, e.g. "Leertaste"
 }
@@ -104,6 +105,7 @@ export type SfxName =
   | 'tap' | 'click' | 'hit' | 'miss' | 'score' | 'coin' | 'powerup' | 'explode' | 'pop'
   | 'countdown' | 'go' | 'win' | 'lose' | 'error' | 'whoosh' | 'tick' | 'jump' | 'splash' | 'buzz'
   | 'fold' | 'unfold' | 'paper'      // a sheet folds shut / folds open / rustles
+  | 'crease' | 'pleat' | 'page' | 'bloom' | 'settle' // a fold is pressed flat / a concertina / a big page / petals open / a sheet comes to rest
   | 'flip' | 'stamp' | 'flutter';     // a page is turned / a stamp lands on card / confetti rains down
 
 export interface HostGame {

@@ -3,7 +3,7 @@ import { LINE } from '../_arena/blatt';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { drawFace } from '../../core/figure-canvas';
 import { edges } from '../../ui/device';
-import { put, strip, flag } from '../../ui/floors';
+import { put, sprite, strip, flag } from '../../ui/floors';
 import { drawRunner, preloadRunner } from '../../ui/runner';
 import { DISPLAY, outlinedText, Scraps } from '../_arena/draw';
 import { AWAY, COUNT, COUNT_S, CPU, GOAL, PAUSE, WATCH } from './logic';
@@ -78,13 +78,13 @@ export class OchsClient implements ClientGame {
     this.time += dt; this.since += dt;
     const g = this.g, W = this.cw(), H = this.ch(), n = this.x.length, { p, o } = this.turn;
     const top = edges.t + 6, sky = top + (H - top) * 0.2, x0 = edges.l + 46, x1 = this.goalX(), u = Math.max(30, Math.min(64, (H - sky) / (2.2 + n * 0.16)));
-    const laneTop = sky + u * 1.35, laneBot = H - edges.b - 20;
+    const laneTop = sky + u * 1.35, laneBot = H - edges.b - 34;
     // "1 ... 2 ..." while counting
     if (p === COUNT) { const k = this.since > COUNT_S[this.ctx.difficulty - 1] * 0.5 ? 2 : 1; if (k !== this.called) { this.called = k; this.ctx.audio.sfx('countdown', { pitch: k === 1 ? 1 : 1.25 }); } }
     this.face += ((p === WATCH ? -1 : 1) - this.face) * Math.min(1, dt * (this.reduced ? 60 : 20));
     g.clearRect(0, 0, W, H); g.save();
     if (this.shake > 0) { this.shake -= dt; g.translate(Math.sin(this.time * 38) * this.shake * 16, 0); }
-    this.meadow(g, W, H, sky, x0, x1, laneTop, laneBot);
+    this.meadow(g, W, H, sky, x0, x1, laneTop, laneBot, Math.max(1, n - (o >= 0 ? 1 : 0)), u);
     if (p === WATCH) { // the look: a warm cone across the meadow
       g.fillStyle = 'rgba(245,142,132,.34)'; g.beginPath(); g.moveTo(x1 + 40, sky + u * 0.4); g.lineTo(0, laneTop - u * 1.3); g.lineTo(0, H); g.lineTo(x1 - 10, H); g.closePath(); g.fill();
     }
@@ -108,17 +108,16 @@ export class OchsClient implements ClientGame {
     this.signs(g, dt, sky, x1, p, o);
   }
 
-  private meadow(g: CanvasRenderingContext2D, W: number, H: number, sky: number, x0: number, x1: number, laneTop: number, laneBot: number): void {
-    const tri = (c: string, ...q: number[]) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < q.length; i += 2) g.lineTo(q[i], q[i + 1]); g.closePath(); g.fill(); };
-    g.globalAlpha = 0.42; g.fillStyle = '#DDEFD6'; g.fillRect(0, sky + 20, W, H - sky);
-    const q = Math.max(60, (H - sky) / 3); // folded meadow
-    for (let yy = 0; yy * q < H - sky; yy++) for (let xx = 0; xx * q < W; xx++) { const a = xx * q, b = sky + 20 + yy * q; if ((xx + yy) & 1) tri('#CFE8C8', a, b, a + q, b, a, b + q); else tri('#D6ECCF', a + q, b, a + q, b + q, a, b + q); } g.globalAlpha = 1;
-    // the hill
-    tri('#A9D6A4', x1 - 34, H, x1 + 26, sky - 6, W, sky - 26, W, H); tri('#93C78F', x1 + 26, sky - 6, W, sky - 26, W, H * 0.7); tri('#BFE3B7', x1 - 34, H, x1 + 26, sky - 6, x1 + 60, H);
-    if (!this.reduced) for (let k = 0; k < 3; k++) { const q = this.time * 0.35 + k * 2.1; strip(g, 'pc_falter', 6, this.time * 7 + k * 2, W * (0.2 + k * 0.2) + Math.sin(q * 1.7) * 60, sky + 34 + k * 16 + Math.sin(q * 3.1) * 18, 24, Math.sin(q * 2) * 0.5); }
-    flag(g, 'ziel', x1 - 6, sky + 26, 46, this.reduced ? 0 : this.time);
-    // start line
-    g.strokeStyle = CREAM; g.lineWidth = 6; g.setLineDash([12, 9]); g.beginPath(); g.moveTo(x0, laneTop - 6); g.lineTo(x0, laneBot + 8); g.stroke(); g.setLineDash([]);
+  /** Solid ground: a folded meadow, on it the track with one lane per runner. Everybody runs on paper, nobody in the air. */
+  private meadow(g: CanvasRenderingContext2D, W: number, H: number, sky: number, x0: number, x1: number, laneTop: number, laneBot: number, lanes: number, u: number): void {
+    const wood = sprite('bo_wiese'), way = sprite('bo_weg'), y0 = sky + u * 0.35, kerb = (laneBot - laneTop) * 0.06, a = laneTop - u * 0.42 - kerb, b = laneBot + 10 + kerb;
+    g.fillStyle = '#A8DDA6'; g.fillRect(-20, y0, W + 40, H - y0 + 20); if (wood) { const k = Math.max((W + 40) / wood.width, (H - y0 + 20) / wood.height); g.drawImage(wood, 0, 0, (W + 40) / k, (H - y0 + 20) / k, -20, y0, W + 40, H - y0 + 20); }
+    g.fillStyle = '#8CC78B'; g.fillRect(-20, y0 - 5, W + 40, 6); // edge of the meadow
+    g.fillStyle = 'rgba(60,90,50,.28)'; g.fillRect(-20, b + 1, W + 40, 7); g.fillStyle = '#F3CDA0'; g.fillRect(-20, a, W + 40, b - a); if (way) g.drawImage(way, -20, a, W + 40, b - a);
+    if (lanes > 1) { const d = (laneBot - laneTop) / (lanes - 1), th = lanes > 7 ? 3 : 5; for (let k = 0; k < lanes - 1; k++) { const y = laneTop + d * (k + 0.5) + Math.min(6, d * 0.12); g.fillStyle = 'rgba(120,72,40,.45)'; g.fillRect(-20, y + th - 1, x1 + 20, 2.5); g.fillStyle = '#FFFDF6'; g.fillRect(-20, y, x1 + 20, th); } }
+    if (!this.reduced) for (let k = 0; k < 3; k++) { const q = this.time * 0.25 + k * 2.1; strip(g, 'pc_falter', 6, this.time * 6 + k * 2, W * (0.2 + k * 0.2) + Math.sin(q * 1.7) * 60, sky + 10 + k * 12 + Math.sin(q * 3.1) * 14, 24, Math.sin(q * 2) * 0.5); }
+    const line = (x: number, w: number): void => { const n = Math.max(6, Math.round((b - a) / 14)), h = (b - a - 12) / n; for (let k = 0; k < n; k++) for (let c = 0; c < 2; c++) { g.fillStyle = (k + c) % 2 ? '#5A4650' : CREAM; g.fillRect(x + (c * w) / 2, a + 6 + k * h, w / 2, h + 0.5); } };
+    g.fillStyle = CREAM; g.fillRect(x0 - 4, a + 6, 8, b - a - 12); line(x1 - 4, 18); flag(g, 'ziel', x1 + 5, a + 8, 50, this.reduced ? 0 : this.time);
   }
 
   /** The ox: from behind (tail) while it looks away, face with eyes when it watches. A player as ox keeps the own animal. */

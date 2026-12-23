@@ -5,10 +5,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, Matrix, Euler
 from papier import lin, OUT, NUR, bild
 R = math.radians; tau = math.tau
-F = dict(rot='#E23F33', rotd='#B92F2A', gelb='#FBC02A', gold='#F4B120', orange='#EE7D22', navy='#3C4C68', navyd='#2C3950', creme='#F5E7CC', weiss='#FBF3E3', holz='#A9683A', holzh='#C98B55', holzd='#7C4A2B', blau='#3F92D0', blauh='#8CC6EA', eis='#A9D8F0',
-         gruen='#4FA36B', gruend='#357F51', lila='#8A67C2', lilad='#6C4DA3', rosa='#EE7C9C', rosah='#F6A9BC', grau='#A9ADB8', graud='#777D8C', haut='#F0C294', hautd='#DDA374', tinte='#262C3A', stein='#8B8E97')
+# Farben wie Logo und Figuren: helle, klare Papierfarben
+F = dict(rot='#F2645C', rotd='#CF4744', gelb='#FFD45A', gold='#FFC53A', orange='#FF9D50', navy='#5D6196', navyd='#474A78', creme='#FFF0D6', weiss='#FFFAF0', holz='#D39463', holzh='#EFBE8F', holzd='#A86D45', blau='#62B2EC', blauh='#A9DBF8', eis='#C6E9FA',
+         gruen='#6CC78C', gruend='#439F69', lila='#A98AE2', lilad='#8465C6', rosa='#F487AA', rosah='#FFBBCD', grau='#C3C6D6', graud='#9093AC', haut='#FFD2A4', hautd='#EDB27F', tinte='#3F3447', stein='#A9ABBC')
+FALZ = float(os.environ.get('FALZ', .011))      # Breite der hellen Knicke auf allen Flaechen
 _m = {}
-def papier(farbe, streu=.05):
+def papier(farbe, streu=.1):
     k = (farbe, streu)
     if k in _m: return _m[k]
     m = bpy.data.materials.new('papier'); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; b.inputs['Roughness'].default_value = .92; b.inputs['Specular IOR Level'].default_value = .12
@@ -25,7 +27,7 @@ def leer():
     global KN; _m.clear(); bpy.ops.wm.read_factory_settings(use_empty=True)
 class T:
     """Ein Teil: Mesh plus Lage. pos/dreh wirken auf das fertige Teil."""
-def netz(P, FA, farbe, kante=.012, falten=0, streu=.05, pos=(0, 0, 0), dreh=(0, 0, 0), mass=1, seed=1, rand='creme', winkel=38):
+def netz(P, FA, farbe, kante=.012, falten=0, streu=.1, pos=(0, 0, 0), dreh=(0, 0, 0), mass=1, seed=1, rand='creme', winkel=38):
     """falten: grosse Flaechen bekommen eine leicht versetzte Mitte und zerfallen in Dreiecke. kante: helle Schnittkante an scharfen Ecken."""
     rnd = random.Random(seed * 31 + len(P)); bm = bmesh.new(); vs = [bm.verts.new(p) for p in P]
     for f in FA:
@@ -40,10 +42,11 @@ def netz(P, FA, farbe, kante=.012, falten=0, streu=.05, pos=(0, 0, 0), dreh=(0, 
         w = 1 + rnd.uniform(-streu, streu)
         for l in f.loops: l[la] = (w, w, w, 1)
         f.material_index = 0
-    if kante:
-        ed = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > R(winkel)]
+    if kante:   # scharfe Kanten und (bei grossen Teilen) jeder Knick im Papier werden in EINEM Schritt schmal gebrochen und hell
+        gross = FALZ and max(max(abs(c) for c in v.co) for v in bm.verts) * (mass if isinstance(mass, (int, float)) else max(mass)) > .2
+        ed = [e for e in bm.edges if len(e.link_faces) == 2 and (e.calc_face_angle(0) > R(winkel) or (gross and e.calc_face_angle(0) > R(3) and e.calc_length() > .1))]
         if ed:
-            r = bmesh.ops.bevel(bm, geom=ed, offset=kante, segments=1, affect='EDGES', clamp_overlap=True)
+            r = bmesh.ops.bevel(bm, geom=ed, offset=min(kante, FALZ) if gross else kante, segments=1, affect='EDGES', clamp_overlap=True)
             for f in r['faces']:
                 f.material_index = 1
                 for l in f.loops: l[la] = (1, 1, 1, 1)
@@ -127,5 +130,5 @@ def aufnahme(name, seite=-24, hoehe=16, px=int(os.environ.get("PX", 320)), sampl
     Q = [M.transposed() @ (o.matrix_world @ v.co) for o in s.collection.objects if o.type == 'MESH' for v in o.data.vertices]; x0, x1, y0, y1 = min(q.x for q in Q), max(q.x for q in Q), min(q.y for q in Q), max(q.y for q in Q)
     cam.ortho_scale = max(x1 - x0, y1 - y0) / voll; co.rotation_euler = M.to_euler(); co.location = M @ Vector(((x0 + x1) / 2, (y0 + y1) / 2, 20))
     def sonne(kraft, winkel, d): l = bpy.data.lights.new('s', 'SUN'); l.energy = kraft; l.angle = winkel; o = bpy.data.objects.new('s', l); s.collection.objects.link(o); o.rotation_euler = (M @ Vector(d)).to_track_quat('-Z', 'Y').to_euler()
-    sonne(3.5, .16, (.66, -.76, -.5)); sonne(.35, .8, (-.5, .1, -1))
-    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, .9, .82, 1); b.inputs[1].default_value = .42; bild(name)
+    sonne(2.8, .2, (.62, -.7, -.62)); sonne(.4, .8, (-.5, .1, -1))
+    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, .95, .93, 1); b.inputs[1].default_value = .56; bild(name)

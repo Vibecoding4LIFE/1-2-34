@@ -55,11 +55,35 @@ for (const C of [globalThis.CanvasRenderingContext2D, globalThis.Path2D]) {
   }
 }
 
+// --- Tablets ---------------------------------------------------------------------------------
+/** Everything is laid out for a phone in landscape. A tablet gets the same page enlarged: buttons, points and figures are as big
+ *  as on a phone held in the hand instead of tiny. The browser does it (viewport width), so touch positions stay right. */
+const PAGE = 'maximum-scale=5, user-scalable=no, viewport-fit=cover', TABLET_W = 900;
+export function fitTablet(): void {
+  const m = document.querySelector<HTMLMetaElement>('meta[name=viewport]'), a = screen.width, b = screen.height, long = Math.max(a, b); if (!m || !matchMedia('(pointer: coarse)').matches || Math.min(a, b) < 700 || long > 1500) return;
+  const flat = matchMedia('(orientation: landscape)').matches, k = TABLET_W / long, w = flat ? TABLET_W : Math.round(Math.min(a, b) * k);
+  const c = `width=${w}, ${PAGE}`; if (m.content !== c) m.content = c;
+}
+/** Real pixels per CSS px, also when the page is enlarged. */
+export function sharp(): number { return (window.devicePixelRatio || 1) * Math.max(1, window.visualViewport?.scale ?? 1); }
+
 // --- Canvas ----------------------------------------------------------------------------------
 export function dprFor(): number {
   const s = getSettings();
-  const cap = s.dataSaver || s.quality === 'low' ? 1.5 : s.quality === 'medium' ? 2 : 3;
-  return Math.min(window.devicePixelRatio || 1, cap);
+  const cap = s.dataSaver || s.quality === 'low' ? 1.5 : relief ? [3, 2, 1.5][relief] : 3;
+  return Math.min(sharp(), cap);
+}
+
+/** 0 = full sharpness. Goes up when a device cannot keep up, so slow phones stay smooth instead of everybody being blurred. */
+let relief = 0;
+function watchSpeed(canvas: HTMLCanvasElement, resize: () => void): () => void {
+  let raf = 0, last = 0, slow = 0, n = 0;
+  const go = (t: number): void => {
+    raf = requestAnimationFrame(go); const d = t - last; last = t; if (d > 250 || document.hidden || !canvas.isConnected) { slow = n = 0; return; }
+    n++; if (d > 27) slow++; if (n < 150) return;
+    if (slow > n * 0.4 && relief < 2 && sharp() > [2, 1.5][relief]) { relief++; resize(); } slow = n = 0;
+  };
+  raf = requestAnimationFrame(go); return () => cancelAnimationFrame(raf);
 }
 
 export interface GameCanvas { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; resize(): void; width(): number; height(): number }
@@ -86,14 +110,15 @@ export function createGameCanvas(el: HTMLElement, disposers: (() => void)[]): Ga
   ro.observe(el);
   const onOrient = () => setTimeout(resize, 120);
   window.addEventListener('orientationchange', onOrient);
-  disposers.push(() => { ro.disconnect(); window.removeEventListener('orientationchange', onOrient); canvas.remove(); });
+  const calm = watchSpeed(canvas, resize);
+  disposers.push(() => { calm(); ro.disconnect(); window.removeEventListener('orientationchange', onOrient); canvas.remove(); });
   return { canvas, ctx, resize, width: () => w, height: () => hh };
 }
 
 /** Free edges of the screen in px: t = below the HUD strip, l/r/b = notch and home bar. Full-screen games paint
  *  their world up to every edge and keep texts and buttons inside these. Refreshed whenever a canvas is measured. */
-export const edges = { t: 46, l: 0, r: 0, b: 0 };
+export const edges = { t: 52, l: 0, r: 0, b: 0 };
 export function readEdges(): void {
   const cs = getComputedStyle(document.documentElement), v = (n: string) => parseFloat(cs.getPropertyValue(n)) || 0;
-  edges.l = v('--sal'); edges.r = v('--sar'); edges.b = v('--sab'); edges.t = v('--sat') + (document.documentElement.classList.contains('tv') ? 72 : 46);
+  edges.l = v('--sal'); edges.r = v('--sar'); edges.b = v('--sab'); edges.t = v('--sat') + (document.documentElement.classList.contains('tv') ? 76 : 52);
 }

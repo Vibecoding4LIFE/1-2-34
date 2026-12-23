@@ -194,7 +194,8 @@ export class QuizClient implements ClientGame {
         sh.textContent = k === e.c ? '✔' : k === this.chosen ? '✖' : SHAPES[k];
       });
       e.g.forEach((gain, idx) => {
-        if (gain > 0) { this.floats.push({ idx, text: `+${gain}`, t: 0, good: true }); this.rockets[idx].pop = 1; }
+        if (gain > 0) { if (this.rockets.length < 8 || idx === this.me) this.floats.push({ idx, text: `+${gain}`, t: 0, good: true }); // a crowd: only the own points, or the numbers cover each other
+          this.rockets[idx].pop = 1; }
       });
       const mine = e.g[this.me] ?? -1;
       this.ctx.audio.sfx(mine > 0 ? 'score' : mine === 0 ? 'error' : 'miss', { volume: 0.7 });

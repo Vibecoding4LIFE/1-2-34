@@ -9,7 +9,8 @@ import { Predictor, World } from '../_arena/physics';
 import { assignTeams, G_BALL, G_PLAYER, TEAM_COLORS } from '../_arena/team-match';
 import { TeamArenaClient } from '../_arena/team-client';
 import { meta } from './meta';
-import { DAMP, R_PLAYER, R_PUCK, SHOT_CD, STRIDE, buildWorld, drive } from './logic';
+import { drawAim } from '../_arena/aim';
+import { DAMP, REACH, R_PLAYER, R_PUCK, SHOT_CD, STRIDE, buildWorld, drive } from './logic';
 
 export class HockeyClient extends TeamArenaClient {
   private cdLocal = 0;
@@ -103,6 +104,7 @@ export class HockeyClient extends TeamArenaClient {
         const vx = this.svx(f[o + 2], f[o + 3]), vy = this.svy(f[o + 2], f[o + 3]);
         if (Math.hypot(vx, vy) > 12) { let d = Math.atan2(vy, vx) - this.aim[i]; d -= Math.round(d / 6.2832) * 6.2832; this.aim[i] += d * Math.min(1, dt * 12); }
         this.swing[i] = Math.max(0, this.swing[i] - dt);
+        if (me && this.aiming) { const w = Math.atan2(this.svy(this.aimX, this.aimY), this.svx(this.aimX, this.aimY)); this.aim[i] = w; const near = Math.hypot(f[po] - f[o], f[po + 1] - f[o + 1]) < R_PLAYER + R_PUCK + REACH; drawAim(g, x, y, w, rad * 1.7, rad * 6.5, near && this.cdLocal <= 0, this.reduced ? 0 : this.time); }
         if (me) cooldownRing(g, x, y, rad * 1.45, this.cdLocal <= 0 ? 1 : 1 - this.cdLocal / SHOT_CD);
         shadow(g, x, y + rad * 0.2, rad * 1.1, rad);
         g.fillStyle = TEAM_COLORS[t]; g.strokeStyle = '#FFF9EE'; g.lineWidth = Math.max(2, rad * 0.14); g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill(); g.stroke();

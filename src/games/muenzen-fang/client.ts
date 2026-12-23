@@ -157,7 +157,7 @@ export class MuenzenClient extends ArenaClient {
     }
     this.floats.draw(g, dt, 20);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (this.note.t > 0) { this.note.t -= dt; g.globalAlpha = Math.min(1, this.note.t * 3); outlinedText(g, this.note.text, W / 2, 54, 24, '#2B211C', '#FFF9EE', W * 0.7); g.globalAlpha = 1; }
+    if (this.note.t > 0) { this.note.t -= dt; g.globalAlpha = Math.min(1, this.note.t * 3); outlinedText(g, this.note.text, W / 2, edges.t + 26, 24, '#2B211C', '#FFF9EE', W * 0.7); g.globalAlpha = 1; }
     if (this.myIdx >= 0 && (this.flags[this.myIdx] & F_MAGNET)) outlinedText(g, '🧲 Magnet!', (W - OVERLAY.right) / 2, edges.t + 24, 18, '#F58E84', '#0b0320', W - OVERLAY.right - 24);
   }
 

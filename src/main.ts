@@ -5,7 +5,7 @@ import { setLang } from './i18n';
 import { audio } from './audio';
 import { App } from './ui/app';
 import { h, ICONS, svgIcon } from './ui/dom';
-import { initWakeLock } from './ui/device';
+import { fitTablet, initWakeLock } from './ui/device';
 import { mascot } from './ui/mascot';
 import { initReactionLayer } from './ui/reactions';
 import { Router } from './ui/router';
@@ -38,6 +38,7 @@ gear.addEventListener('click', () => { audio.sfx('click'); openSettings({ gameId
 overlay.appendChild(gear);
 initDebugMenu(overlay, app); // only with ?debug=1
 initWakeLock();
+fitTablet(); matchMedia('(orientation: landscape)').addEventListener('change', fitTablet);
 window.addEventListener('contextmenu', (e) => { if ((e.target as HTMLElement).closest?.('.stage,.ctl-layer,.editor')) e.preventDefault(); });
 patchCanvasEmoji();
 startIconify();

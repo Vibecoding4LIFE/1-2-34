@@ -19,8 +19,9 @@ const CSS = `
 .sd-q{font-weight:900;font-size:clamp(20px,5.2vmin,34px);line-height:1.15;display:flex;align-items:center;min-height:2.3em;padding-right:4px;text-wrap:balance}
 .sd-timer{height:12px;border-radius:8px;background:#ffffff26;overflow:hidden}
 .sd-timer i{display:block;height:100%;transform-origin:left center;background:#FFD95E;width:100%}
-.sd-stage{position:relative;min-height:0}
-.sd-view{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+.sd-stage{position:relative;min-height:0;background:#FFF4DF;border-radius:18px;border-bottom:6px solid #D9B27C;box-shadow:inset 0 0 0 3px #EBCF9F,0 5px 12px rgba(90,55,40,.22)}
+.sd-stage::before{content:'';position:absolute;inset:3px;border-radius:15px;background:linear-gradient(128deg,#FFFBF1 0 22%,transparent 22.2%),linear-gradient(308deg,#FBE6C2 0 17%,transparent 17.2%),linear-gradient(200deg,#FFF8E9 0 34%,transparent 34.2%)}
+.sd-view{position:absolute;inset:12px 12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
 .sd-view.off{visibility:hidden;pointer-events:none}
 .sd-disp{display:flex;align-items:baseline;justify-content:center;gap:10px;background:#FFF9EE;border:4px solid #D9B27C;border-radius:20px;padding:8px 14px;min-height:64px;margin-right:4px;font-weight:900;overflow:hidden}
 .sd-num{font-size:clamp(34px,8.5vmin,64px);line-height:1;font-variant-numeric:tabular-nums;color:#7FCF97;white-space:nowrap}
@@ -38,19 +39,19 @@ const CSS = `
 .sd-wait{text-align:center;font-weight:800;font-size:18px;opacity:.85;padding:12px}
 .sd-cv{flex:1;min-height:90px;position:relative}
 .sd-cv canvas{display:block;width:100%;height:100%}
-.sd-truth{text-align:center;font-weight:900;font-size:clamp(20px,5vmin,32px);color:#FFD95E;padding-right:0}
+.sd-truth{text-align:center;font-weight:900;font-size:clamp(20px,5vmin,32px);color:#8A4304;padding-right:0}
 .sd-rows{display:flex;flex-direction:column;gap:4px}
-.sd-row{display:flex;align-items:center;gap:8px;background:#ffffff1c;border-radius:12px;padding:4px 10px;font-weight:800;font-size:clamp(15px,3.6vmin,20px)}
-.sd-row.me{outline:3px solid #fff}
+.sd-row{display:flex;align-items:center;gap:8px;background:#FFFFFF;border-bottom:3px solid #EBCF9F;border-radius:12px;padding:4px 10px;font-weight:800;font-size:clamp(15px,3.6vmin,20px)}
+.sd-row.me{background:#FFE9A6;border-bottom-color:#D9A92E}
 .sd-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sd-row .pt{color:#7FCF97}
+.sd-row .pt{color:#22703F}
 @media (min-aspect-ratio:6/5){
  .sd-root{grid-template-columns:40% 1fr;grid-template-rows:auto 1fr auto auto;column-gap:14px}
  .sd-head,.sd-q,.sd-timer{grid-column:1}
  .sd-stage{grid-column:2;grid-row:1/5}
- .sd-q{padding-right:0;font-size:clamp(24px,8.6vmin,60px);background:rgba(255,249,238,.6);border-radius:16px;padding:10px 16px}
+ .sd-q{padding-right:0;font-size:clamp(22px,min(8.2vmin,4.6vw),52px);background:#FFF9EE;border-radius:16px;border-bottom:5px solid #D9B27C;box-shadow:0 4px 10px rgba(90,55,40,.18);padding:10px 16px;min-width:0;overflow-wrap:break-word;hyphens:auto}
  .sd-head{padding-right:0}
- .sd-disp{margin-right:4px;min-height:52px;padding:4px 14px}
+ .sd-disp{margin-right:0;min-height:52px;padding:4px 14px}
  .sd-view{overflow:hidden}
  .sd-cv{margin-right:4px}
  .sd-pad{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr)}
@@ -69,6 +70,7 @@ const CSS = `
  .sd-disp{min-height:48px;padding:4px 12px}
  .sd-pad{gap:6px}
 }
+@media (max-height:420px){.sd-view{inset:8px 10px 10px;gap:4px}.sd-cv{min-height:64px}.sd-truth{font-size:18px;line-height:1.15}.sd-rows{gap:3px}.sd-row{padding:1px 10px;border-bottom-width:2px;font-size:14px}}
 html.hc .sd-k{border-color:#000}
 html.big .sd-q{font-size:clamp(24px,6vmin,40px)}
 `;
@@ -295,8 +297,8 @@ export class DuelClient implements ClientGame {
       return x0 + Math.max(0, Math.min(1, t)) * (x1 - x0);
     };
     const axisY = hh - 36;
-    g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 - 8, axisY); g.lineTo(x1 + 8, axisY); g.stroke();
-    g.fillStyle = '#ffffffcc'; g.font = `600 12px ${FONT}`; g.textAlign = 'center';
+    g.strokeStyle = '#8D5F45'; g.lineWidth = 4; g.beginPath(); g.moveTo(x0 - 8, axisY); g.lineTo(x1 + 8, axisY); g.stroke();
+    g.fillStyle = '#5A3A2E'; g.font = `800 14px ${FONT}`; g.textAlign = 'center';
     let tickEnd = -1e9;
     for (const t of this.nice(lo, hi, log)) {
       const x = map(t); g.beginPath(); g.moveTo(x, axisY - 5); g.lineTo(x, axisY + 5); g.stroke();
@@ -322,10 +324,10 @@ export class DuelClient implements ClientGame {
       const x = map(e.v), yT = axisY - 24 - (lvl.get(e.i) ?? 0) * stepY, y = axisY - (axisY - yT) * ease;
       const p = this.ctx.players[e.i], best = r.best.includes(e.i) && r.t > tTruth;
       g.globalAlpha = Math.min(1, k * 1.5);
-      g.strokeStyle = '#ffffff44'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x, axisY); g.stroke();
-      if (e.i === this.me || best) { g.strokeStyle = best ? '#FFD95E' : '#F58E84'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, rad * 1.25, 0, 6.3); g.stroke(); }
+      g.strokeStyle = '#CFA67A'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, axisY); g.stroke();
+      if (e.i === this.me || best) { g.strokeStyle = best ? '#D9A92E' : '#F2685A'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, rad * 1.25, 0, 6.3); g.stroke(); }
       drawFigure(g, p, x, y, rad * (best ? 1.15 : 0.95));
-      g.fillStyle = '#fff'; const vl = fmt(e.v), vs = fitFont(g, vl, Math.min(120, w - 6), 11, 700, FONT, 8), vw = g.measureText(vl).width;
+      g.fillStyle = '#2B211C'; const vl = fmt(e.v), vs = fitFont(g, vl, Math.min(120, w - 6), 13, 800, FONT, 10), vw = g.measureText(vl).width;
       void vs; g.fillText(vl, Math.max(vw / 2 + 2, Math.min(w - vw / 2 - 2, x)), y - rad - 3);
       if (best) { g.font = `16px ${FONT}`; g.fillText('👑', x, y - rad - 16); }
       g.globalAlpha = 1;
@@ -334,10 +336,10 @@ export class DuelClient implements ClientGame {
     if (r.t >= tTruth) {
       const k = this.reduced ? 1 : Math.min(1, (r.t - tTruth) / 0.35);
       const x = map(r.a), yTop = 6 + 14, y = yTop + (axisY - 8 - yTop) * (1 - Math.pow(1 - k, 2));
-      g.strokeStyle = '#FFD95E'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 8); g.lineTo(x, axisY); g.stroke();
-      g.fillStyle = '#FFD95E'; g.strokeStyle = '#0b0320'; g.lineWidth = 3;
+      g.strokeStyle = '#D9A92E'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, 8); g.lineTo(x, axisY); g.stroke();
+      g.fillStyle = '#FFD95E'; g.strokeStyle = '#8A4304'; g.lineWidth = 5; g.lineJoin = 'round';
       g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.strokeText('★', x, y); g.fillText('★', x, y);
-      g.fillStyle = '#FFD95E'; const tl = fmt(r.a); fitFont(g, tl, w - 8, 13, 900, FONT, 9); const tw2 = g.measureText(tl).width;
+      g.fillStyle = '#8A4304'; const tl = fmt(r.a); fitFont(g, tl, w - 8, 16, 900, FONT, 11); const tw2 = g.measureText(tl).width;
       g.fillText(tl, Math.max(tw2 / 2 + 2, Math.min(w - tw2 / 2 - 2, x)), axisY + 20 + 14);
     }
   }

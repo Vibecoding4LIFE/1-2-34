@@ -20,6 +20,7 @@ export class VoelkerClient extends LaufClient {
   protected keepMine(w: World): void { const t = this.team[this.myIdx] ?? 0; w.x[0] = Math.max(t ? BODY : -FX + BODY, Math.min(t ? FX - BODY : -BODY, w.x[0])); w.y[0] = Math.max(-FY + BODY, Math.min(FY - BODY, w.y[0])); }
   protected disc(i: number): string { return COL[this.team[i] ?? 0]; }
   protected onOther(): void { /* balls make their own sound */ }
+  protected actsAtOnce(): boolean { return !this.hasBall(); }
   protected localAct(): void { if (this.hasBall()) this.cdLocal = 0.4; else this.ctx.audio.sfx('flutter', { volume: 0.3 }); }
   protected extra(m: LaufSnap & Record<string, unknown>): void {
     const t = m.m as number[], b = m.b as number[][], s = m.s as number[], me = this.myIdx, a = this.ctx.audio; if (!Array.isArray(t) || !Array.isArray(b) || !Array.isArray(s)) return;
@@ -29,16 +30,16 @@ export class VoelkerClient extends LaufClient {
     const o = m.o as number; if (o > this.set) { this.set = o; this.say('Alle auf einer Seite! +3', 1.7, true); a.sfx('win', { volume: 0.7 }); this.party(this.cw() / 2, this.ch() / 2); }
     if (this.over1 && !m.z) { this.say('Neue Teams!', 1.4, true); a.sfx('go', { volume: 0.5 }); this.pred?.snap(); } this.over1 = !!m.z; this.team = t; this.grab = m.q as number[]; this.pts = s; this.face = (m.f as number[]).map((v) => v / 16); this.cdMax = this.hasBall() ? 0.45 : CATCH_CD;
   }
-  protected hudText(): string { const me = this.myIdx; return me < 0 || !this.got ? '' : this.hasBall() ? 'Knopf = werfen' : 'Knopf = fangen'; }
+  protected hudText(): string { const me = this.myIdx; return me < 0 || !this.got ? '' : this.hasBall() ? 'Rechts zielen' : 'Rechts tippen = fangen'; }
   protected draw(dt: number, f: Float64Array): void {
     const g = this.g, W = this.cw(), H = this.ch(), S = LAUF_STRIDE, me = this.myIdx; this.fitView(0, 0, FX + 0.6, FY + 0.6, 0, 4, edges.b + 4, edges.t + 8); const s = this.vs; this.beginShake(dt); this.gym(g, W, H, s);
     const c = [0, 0]; this.team.forEach((t) => c[t]++); g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.5; outlinedText(g, String(c[0]), this.px(-FX / 2, 0), this.py(0, 0), 110, '#FFFFFF', '#5E9CCB'); outlinedText(g, String(c[1]), this.px(FX / 2, 0), this.py(0, 0), 110, '#FFFFFF', '#D0695E'); g.globalAlpha = 1;
-    if (me >= 0 && this.hasBall() && this.pred) { const a = Math.hypot(this.stickX, this.stickY) > 0.3 ? Math.atan2(this.stickY, this.stickX) : this.team[me] ? Math.PI : 0; g.strokeStyle = 'rgba(43,33,28,.55)'; g.lineWidth = 3; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(this.px(this.pred.x, 0) + Math.cos(a) * s * 2.4, this.py(0, this.pred.y) + Math.sin(a) * s * 2.4); g.lineTo(this.px(this.pred.x, 0) + Math.cos(a) * s * 9, this.py(0, this.pred.y) + Math.sin(a) * s * 9); g.stroke(); g.setLineDash([]); }
+    if (me >= 0 && this.hasBall() && this.pred) { const a = this.aiming ? Math.atan2(this.aimY, this.aimX) : Math.hypot(this.stickX, this.stickY) > 0.3 ? Math.atan2(this.stickY, this.stickX) : this.team[me] ? Math.PI : 0; g.strokeStyle = 'rgba(43,33,28,.55)'; g.lineWidth = 3; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(this.px(this.pred.x, 0) + Math.cos(a) * s * 2.4, this.py(0, this.pred.y) + Math.sin(a) * s * 2.4); g.lineTo(this.px(this.pred.x, 0) + Math.cos(a) * s * 9, this.py(0, this.pred.y) + Math.sin(a) * s * 9); g.stroke(); g.setLineDash([]); }
     for (let i = 0; i < this.buf.count; i++) if (this.grab[i]) { const x = this.px(f[i * S], 0), y = this.py(0, f[i * S + 1]); g.strokeStyle = CREAM; g.fillStyle = 'rgba(255,249,238,.4)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y - s * 0.6, s * 2.6, 0, 6.2832); g.fill(); g.stroke(); }
     this.balls.forEach((b) => { if (b.h >= 0) return; b.tx += b.vx * dt; b.ty += b.vy * dt; const k = Math.min(1, dt * 16); b.x += b.vx * dt + (b.tx - b.x - b.vx * dt) * k; b.y += b.vy * dt + (b.ty - b.y - b.vy * dt) * k; b.rot += Math.hypot(b.vx, b.vy) * dt * 0.5; });
     this.balls.forEach((b, k) => { if (b.h < 0 && !b.f) this.ball(g, b, k, s, 0); });
     this.people(dt, f, false);
-    this.balls.forEach((b, k) => { if (b.h >= 0) { const o = b.h * S, a = b.h === me && Math.hypot(this.stickX, this.stickY) > 0.25 ? Math.atan2(this.stickY, this.stickX) : this.face[b.h] ?? 0; if ((this.st[b.h] & 3) === DOWN) return; b.x = f[o] + Math.cos(a) * 1.5; b.y = f[o + 1] + Math.sin(a) * 1.1; this.ball(g, b, k, s, 1.3); } else if (b.f) this.ball(g, b, k, s, 1.1); });
+    this.balls.forEach((b, k) => { if (b.h >= 0) { const o = b.h * S, a = b.h === me && this.aiming ? Math.atan2(this.aimY, this.aimX) : b.h === me && Math.hypot(this.stickX, this.stickY) > 0.25 ? Math.atan2(this.stickY, this.stickX) : this.face[b.h] ?? 0; if ((this.st[b.h] & 3) === DOWN) return; b.x = f[o] + Math.cos(a) * 1.5; b.y = f[o + 1] + Math.sin(a) * 1.1; this.ball(g, b, k, s, 1.3); } else if (b.f) this.ball(g, b, k, s, 1.1); });
     g.restore(); this.drawNote(dt);
   }
   private ball(g: CanvasRenderingContext2D, b: BV, k: number, s: number, up: number): void {

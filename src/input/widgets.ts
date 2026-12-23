@@ -17,6 +17,10 @@ export interface StickOpts {
   pos: { x: number; y: number };        // default centre, normalised
   onChange(x: number, y: number): void; // -1..1, y down positive
   haptic?(): void;
+  /** Only its own half of the screen belongs to the stick (two sticks). */
+  half?: boolean;
+  /** Aiming stick: other colour, `onUp` instead of a final onChange(0, 0). `ok` = false when the system took the finger away. */
+  aim?: boolean; onDown?(): void; onUp?(ok: boolean): void;
 }
 export interface StickHandle { el: HTMLElement; vec(): { x: number; y: number }; destroy(): void }
 
@@ -26,11 +30,11 @@ export function createStick(parent: HTMLElement, o: StickOpts): StickHandle {
   const R = size / 2;
   const floating = o.prefs.floatingStick;
   const knob = h('div', { class: 'ctl-knob' });
-  const base = h('div', { class: 'ctl-stick' + (floating ? ' float ghost' : ''), style: `width:${size}px;height:${size}px;opacity:${o.prefs.opacity}` }, knob);
+  const base = h('div', { class: 'ctl-stick' + (o.aim ? ' aim' : '') + (floating ? ' float ghost' : ''), style: `width:${size}px;height:${size}px;opacity:${o.prefs.opacity}` }, knob);
   // zone: half screen on the stick side (floating) or just the stick (fixed)
   const zone = h('div', { class: 'ctl-zone' });
   const stickSideLeft = o.pos.x < 0.5;
-  if (floating) zone.style.cssText = `left:${stickSideLeft ? 0 : 40}%;width:60%;top:25%;bottom:0`;
+  if (floating) zone.style.cssText = `left:${stickSideLeft ? 0 : o.half ? 50 : 40}%;width:${o.half ? 50 : 60}%;top:25%;bottom:0`;
   else zone.style.cssText = 'display:none';
   const wrap = h('div', { class: 'ctl-wrap' }, zone, base);
   parent.appendChild(wrap);
@@ -61,7 +65,7 @@ export function createStick(parent: HTMLElement, o: StickOpts): StickHandle {
     if (floating) { cx = e.clientX - r.left; cy = e.clientY - r.top; place(cx, cy); base.classList.remove('ghost'); }
     base.classList.add('active');
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    o.haptic?.();
+    o.haptic?.(); o.onDown?.();
     move(e);
     e.preventDefault();
   };
@@ -71,7 +75,7 @@ export function createStick(parent: HTMLElement, o: StickOpts): StickHandle {
     knob.style.transform = '';
     base.classList.remove('active');
     vec = { x: 0, y: 0 };
-    o.onChange(0, 0);
+    if (o.onUp) o.onUp(e.type !== 'pointercancel'); else o.onChange(0, 0);
     if (floating) { base.classList.add('ghost'); home(); }
   };
   const target = floating ? zone : base;

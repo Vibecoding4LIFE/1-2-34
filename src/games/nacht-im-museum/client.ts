@@ -38,7 +38,7 @@ export class MuseumClient extends LaufClient {
   protected look(i: number, x: number, y: number, r: number): boolean {
     if (i !== this.myIdx && !this.seen[i]) return true;
     if ((this.dis[i] ?? -1) < 0) return false;
-    this.exhibit(this.g, this.dis[i], x, y, r * 2.05); if (i === this.myIdx) { this.g.textAlign = 'center'; this.g.textBaseline = 'middle'; outlinedText(this.g, 'DU', x, y - r * 2.1, 14, INK, CREAM); }
+    this.exhibit(this.g, this.dis[i], x, y, r * 2.05); if (i === this.myIdx) { this.g.textAlign = 'center'; this.g.textBaseline = 'middle'; outlinedText(this.g, 'DU', x, y - r * 2.1 < edges.t + 16 ? y + r * 1.9 : y - r * 2.1, 14, INK, CREAM); }
     return true;
   }
   private exhibit(g: CanvasRenderingContext2D, k: number, x: number, y: number, w: number): void { const n = KINDS[k], im = sprite(n); if (!im) return; const f = Math.min(w / im.width, (w * 1.15) / im.height), a = im.width * f, b = im.height * f; g.fillStyle = 'rgba(30,20,40,.25)'; g.beginPath(); g.ellipse(x, y + w * 0.38, w * 0.52, w * 0.2, 0, 0, 6.2832); g.fill(); drawContoured(g, im, x - a / 2, y + w * 0.45 - b, a, b); }

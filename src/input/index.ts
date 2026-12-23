@@ -14,6 +14,8 @@ import type { SwipeDir } from './swipe';
 export interface ControlHandlers {
   onStick?(x: number, y: number): void;               // combined touch + keyboard + gamepad, -1..1
   onButton?(id: string, down: boolean): void;
+  /** Second stick (layout.aim). `up` = let go with the last direction; x = y = 0 means it was only tapped. */
+  onAim?(x: number, y: number, phase: 'down' | 'move' | 'up'): void;
   onSwipe?(dir: SwipeDir): void;                      // arrow keys on PC when the layout has no joystick
 }
 export interface Controls {
@@ -49,7 +51,7 @@ export function mountControls(
     if (best.x !== out.x || best.y !== out.y) { out = { x: best.x, y: best.y }; hd.onStick?.(out.x, out.y); }
   };
   const down = new Set<string>();
-  const btnDefs = widgetsFor(layout).filter((w) => w.kind === 'button');
+  const btnDefs = layout.kind.includes('buttons') ? layout.buttons ?? [{ id: 'a', label: 'A' }] : [];
   const setBtn = (id: string, d: boolean) => {
     if (d === down.has(id)) return;
     if (d) down.add(id); else down.delete(id);
@@ -61,8 +63,12 @@ export function mountControls(
   if (showTouch) {
     for (const w of widgetsFor(layout)) {
       const pos = positionOf(prefs, layout, w.id);
-      if (w.kind === 'stick') {
-        const s = createStick(layer, { prefs, pos, onChange: (x, y) => { src.touch = { x, y }; emit(); }, haptic: () => ctx.haptics(6) });
+      if (w.id === 'aim') {
+        let v = { x: 0, y: 0 };
+        const s = createStick(layer, { prefs, pos, half: true, aim: true, onChange: (x, y) => { v = { x, y }; hd.onAim?.(x, y, 'move'); }, onDown: () => { v = { x: 0, y: 0 }; hd.onAim?.(0, 0, 'down'); }, onUp: (ok) => { const q = v; v = { x: 0, y: 0 }; hd.onAim?.(ok ? q.x : NaN, ok ? q.y : NaN, 'up'); }, haptic: () => ctx.haptics(8) });
+        disposers.push(s.destroy);
+      } else if (w.kind === 'stick') {
+        const s = createStick(layer, { prefs, pos, half: !!layout.aim, onChange: (x, y) => { src.touch = { x, y }; emit(); }, haptic: () => ctx.haptics(6) });
         disposers.push(s.destroy);
       } else {
         const b = createButton(layer, { id: w.id, label: w.label, prefs, pos, onChange: (d) => setBtn(w.id, d), haptic: () => ctx.haptics(10) });

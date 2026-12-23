@@ -1,4 +1,5 @@
 // Lettering from folded paper bands (docs/origami/blender/schrift.py), dyed in any colour. Capital letters, digits and a few signs.
+import { sharp } from './device';
 import { cutDyed } from '../core/faerben';
 import { reducedMotion } from '../core/app-settings';
 import { sprite } from './floors';
@@ -40,16 +41,16 @@ export function drawFold(g: CanvasRenderingContext2D, text: string, x: number, y
 /** The same as an element for menus and signs. `h` = letter height in CSS px. */
 export function foldEl(text: string, h: number, color: string | string[], cls = ''): HTMLElement {
   const el = document.createElement('span'); el.className = `falttext ${cls}`; el.setAttribute('role', 'img'); el.setAttribute('aria-label', text);
-  const c = document.createElement('canvas'), w = foldWidth(text, h) + h * 0.3, d = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); c.width = Math.ceil(w * d); c.height = Math.ceil(h * 1.62 * d); c.style.cssText = `width:${(w / h).toFixed(3)}em;height:1.62em`; el.style.fontSize = `${h}px`; c.setAttribute('aria-hidden', 'true');
+  const c = document.createElement('canvas'), w = foldWidth(text, h) + h * 0.3, d = Math.min(3, Math.max(2, sharp())); c.width = Math.ceil(w * d); c.height = Math.ceil(h * 1.62 * d); c.style.cssText = `width:${(w / h).toFixed(3)}em;height:1.62em`; el.style.fontSize = `${h}px`; c.setAttribute('aria-hidden', 'true');
   const g = c.getContext('2d')!; let tries = 0;
   const go = (): void => { g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h * 2); if (!drawFold(g, text, w / 2, h * 0.92, h, color) && tries++ < 40) setTimeout(go, 60); };
   go(); el.append(c); return el;
 }
 /** Strong paper colours for headlines: readable on every pastel ground. */
 export const HEAD = { rot: '#e2574d', blau: '#3f86c9', gruen: '#2fa07c', lila: '#8a5fd0', orange: '#ee8a2e', pink: '#dd5c8c' };
-/** One tone per text, always the same. */
+/** One tone per text, always the same. Digits do not count: a running number keeps its colour (and is not dyed again at every step). */
 const TONES = Object.values(HEAD);
-export const headTone = (text: string): string => { let n = 0; for (const c of text) n = (n * 31 + c.charCodeAt(0)) >>> 0; return TONES[n % TONES.length]; };
+export const headTone = (text: string): string => { const t = text.replace(/[\d.,:%+-]/g, ''); if (!t) return HEAD.lila; let n = 0; for (const c of t) n = (n * 31 + c.charCodeAt(0)) >>> 0; return TONES[n % TONES.length]; };
 /** Headline from paper letters, one piece per word so that it can wrap. Plain text (with a paper outline) if a sign is missing. */
 export function foldTitle(tag: 'h1' | 'h2' | 'b', text: string, h: number, color = headTone(text), cls = ''): HTMLElement {
   const el = document.createElement(tag); el.className = `faltkopf ${cls}`;

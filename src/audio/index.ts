@@ -4,9 +4,11 @@ import type { GameAudio, SfxName } from '../core/game-api';
 import { AREA_SPECS, MusicPlayer, type MusicArea, type MusicSpec } from './music';
 import { playSfx } from './sfx';
 
+const LOUD = new Set<SfxName>(['win', 'lose', 'explode', 'go', 'score']);
+
 class AudioFacade implements GameAudio {
   private ac: AudioContext | null = null;
-  private master!: GainNode; private musicBus!: GainNode; private sfxBus!: GainNode;
+  private master!: GainNode; private musicBus!: GainNode; private duckBus!: GainNode; private sfxBus!: GainNode;
   private player: MusicPlayer | null = null;
   private wantArea: { area: MusicArea; spec?: MusicSpec } | null = null;
   private intensity = 0;
@@ -31,7 +33,8 @@ class AudioFacade implements GameAudio {
       this.ac = ac;
       const comp = ac.createDynamicsCompressor();
       this.master = ac.createGain(); this.musicBus = ac.createGain(); this.sfxBus = ac.createGain();
-      this.musicBus.connect(this.master); this.sfxBus.connect(this.master);
+      this.duckBus = ac.createGain(); this.musicBus.connect(this.duckBus).connect(this.master); // paper has no hard edge: the shrill top is taken off all effects
+      const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 7200; soft.Q.value = 0.4; this.sfxBus.connect(soft).connect(this.master);
       this.master.connect(comp).connect(ac.destination);
       this.player = new MusicPlayer(ac, this.musicBus);
       this.applyVolumes();
@@ -46,8 +49,8 @@ class AudioFacade implements GameAudio {
     const s = getSettings();
     const t = this.ac.currentTime;
     this.master.gain.setTargetAtTime(s.mute ? 0 : s.volMaster, t, 0.03);
-    this.musicBus.gain.setTargetAtTime(s.volMusic * 0.55, t, 0.05);
-    this.sfxBus.gain.setTargetAtTime(s.volSfx, t, 0.03);
+    this.musicBus.gain.setTargetAtTime(s.volMusic * s.volMusic * 0.75, t, 0.05);
+    this.sfxBus.gain.setTargetAtTime(s.volSfx * 0.85, t, 0.03);
     if (!s.mute && s.voiceOn === false) window.speechSynthesis?.cancel();
   }
 
@@ -56,8 +59,12 @@ class AudioFacade implements GameAudio {
     const now = performance.now();
     if (now - (this.lastSfx.get(name) ?? 0) < 25) return; // avoid stacking identical sounds
     this.lastSfx.set(name, now);
-    playSfx(this.ac, this.sfxBus, name, opts?.pitch ?? 1, opts?.volume ?? 1);
+    if (LOUD.has(name)) this.duck(name === 'explode' ? 0.55 : 0.4);
+    playSfx(this.ac, this.sfxBus, name, (opts?.pitch ?? 1) * (0.985 + Math.random() * 0.03), opts?.volume ?? 1);
   }
+
+  /** The music steps back for a moment when something important sounds. */
+  private duck(depth: number): void { const g = this.duckBus.gain, t = this.ac!.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(1 - depth, t, 0.04); g.setTargetAtTime(1, t + 0.45, 0.35); }
 
   setIntensity(x: number): void { this.intensity = x; this.player?.setIntensity(x); }
 

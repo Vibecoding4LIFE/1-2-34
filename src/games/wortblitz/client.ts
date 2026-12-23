@@ -15,7 +15,7 @@ const CSS = `
 .wb-word{display:flex;justify-content:center;gap:5px;min-height:54px;align-items:center;flex-wrap:nowrap}
 .wb-wordbox{flex:0 1 40px;min-width:0;height:50px;border-radius:10px;background:#fff;color:#1b2a49;font-weight:900;font-size:1.6rem;display:flex;align-items:center;justify-content:center;border:3px solid #D9B27C;box-shadow:0 3px 0 #D9B27C}
 .wb-word.dense .wb-wordbox{font-size:1.1rem;border-width:2px}
-.wb-wordbox.empty{background:rgba(255,249,238,.6);border-style:dashed;border-color:#D9B27C;box-shadow:none}
+.wb-wordbox.empty{background:#FFF9EE;border-style:dashed;border-color:#D9B27C;box-shadow:none}
 .wb-word.shake{animation:wbshake .35s}
 .rm .wb-word.shake{animation:none}
 @keyframes wbshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -36,7 +36,7 @@ const CSS = `
   .wb-play .wb-left{order:1}
   .wb-tile{height:auto;min-height:44px;font-size:2.2rem}.wb-tiles{flex:1;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}.wb-btn{min-height:54px;font-size:1.2rem}.wb-btn.go{max-width:none}
   .wb-found:empty::before{content:'Hier landen deine Wörter';margin:auto;font-weight:800;opacity:.55}
-  .wb-left{background:rgba(255,249,238,.6);border-radius:16px;padding:10px}.wb-play{padding-right:8px}
+  .wb-left{background:#FFF6E6;border:3px solid #E3C79A;border-radius:16px;padding:10px}.wb-play{padding-right:8px}
   .wb-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;min-height:0}
   .wb-wordbox{flex-basis:34px;height:50px;font-size:1.5rem}.wb-word{min-height:54px}
 }

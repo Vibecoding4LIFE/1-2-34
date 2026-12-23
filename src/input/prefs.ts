@@ -17,6 +17,7 @@ export interface WidgetDef { id: string; kind: 'stick' | 'button'; label: string
 export function widgetsFor(layout: ControlLayout): WidgetDef[] {
   const out: WidgetDef[] = [];
   if (layout.kind.includes('joystick')) out.push({ id: 'stick', kind: 'stick', label: '' });
+  if (layout.aim) { out.push({ id: 'aim', kind: 'stick', label: '' }); return out; }
   if (layout.kind.includes('buttons')) {
     const bs = layout.buttons?.length ? layout.buttons : [{ id: 'a', label: 'A' }];
     for (const b of bs) out.push({ id: b.id, kind: 'button', label: b.label });
@@ -30,7 +31,8 @@ const BTN_SPOTS: [number, number][] = [[0.925, 0.79], [0.81, 0.84], [0.925, 0.5]
 export function defaultPosition(layout: ControlLayout, id: string, leftHanded: boolean): { x: number; y: number } {
   const ws = widgetsFor(layout);
   let p = { x: 0.088, y: 0.77 };
-  if (id !== 'stick') {
+  if (id === 'aim') p = { x: 0.912, y: 0.77 };
+  else if (id !== 'stick') {
     const bi = Math.max(0, ws.filter((w) => w.kind === 'button').findIndex((w) => w.id === id));
     const [x, y] = BTN_SPOTS[bi % BTN_SPOTS.length];
     p = { x, y };

@@ -1,6 +1,7 @@
 // 1-2-34 Showdown client (DOM + one canvas for stage 3). The whole timeline (intro, 1·2·3·4 transitions, tasks, end) is derived from the
 // host's t0 (snapshot) and the shared clock, so every device shows the same screen at the same moment. Symbols always come with
 // a shape AND a number, flashes with text, so nothing depends on colour.
+import { dprFor } from '../../ui/device';
 import { HEAD, canFold, foldEl } from '../../ui/falttext';
 import { paperContext } from '../../ui/paperize';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
@@ -313,7 +314,7 @@ export class ShowdownClient implements ClientGame {
   }
   private frameSkill(now: number, base: number, dt: number): void {
     const v = this.view, cv = v.cv as HTMLCanvasElement, g = v.g as CanvasRenderingContext2D;
-    const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+    const W = cv.clientWidth, H = cv.clientHeight, d = dprFor();
     if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     g.setTransform(d, 0, 0, d, 0, 0);
     const S = Math.min(W, H) - 20, ox = (W - S) / 2, oy = (H - S) / 2, u = S / 1000, tau = Math.max(0, now - base);

@@ -1,5 +1,6 @@
 // Bombe weitergeben client: canvas arena (players in a ring, the bomb sits at the holder, ticking speeds up with the
 // bomb's age) + a DOM task panel for the holder. Never knows the fuse; only the bomb age from the host.
+import { dprFor } from '../../ui/device';
 import { fitText } from '../../core/text-fit';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
 import { createSwipe } from '../../input';
@@ -28,7 +29,7 @@ const CSS = `
 .bb-lock{color:#F58E84}
 @media (orientation:landscape) and (max-height:520px){
   .bb{flex-direction:row}
-  .bb-panel{width:36%;min-height:0;margin:8px 10px 10px 0;padding:10px}
+  .bb-panel{width:36%;min-height:0;margin:14px 10px 10px 0;padding:10px;background:#FFF6E6!important;border:3px solid #E3C79A;border-radius:18px}
   .bb-opts{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.bb-o{height:92px;font-size:2.6rem}.bb-wait{font-size:1.25rem}
   .bb-swipe{width:100%;height:120px;font-size:3.4rem}
   .bb-pad{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.bb-pad button{height:58px}
@@ -95,7 +96,7 @@ export class BombClient implements ClientGame {
     const w = this.arena.clientWidth, h = this.arena.clientHeight;
     if (w < 20 || h < 20) return;
     this.w = w; this.h = h;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = dprFor();
     this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
     this.g.setTransform(dpr, 0, 0, dpr, 0, 0);

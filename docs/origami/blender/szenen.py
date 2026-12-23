@@ -1,7 +1,8 @@
 """Hintergrund-Szenen (sz_<name>.png): kleine Papier-Dioramen mit Tiefe, eine je Spiel. Die Mitte bleibt ruhig, dort liegt das Spiel."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from papier import *
-R = math.radians; T = math.tau; B = int(os.environ.get("BREITE", 2400)); H = round(B * 592 / 1280); rnd = random.Random(1)
+R = math.radians; T = math.tau; B = int(os.environ.get("BREITE", 2400)); H = round(B * .75)  # 4:3 fuers iPad; auf dem Handy ist die Mitte zu sehen, gleicher Ausschnitt wie frueher
+rnd = random.Random(1)
 def misch(a, b, t): a, b = PAL.get(a, a).lstrip('#'), PAL.get(b, b).lstrip('#'); return '#' + ''.join('%02X' % round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (0, 2, 4))
 def an(x, y, s=1, z=0, d=0, e=None): o = leer(e); o.location = (x, y, z); o.scale = (s, s, s); o.rotation_euler = (0, 0, R(d)); return o
 def steh(e, x=0, y=0, z=0, s=1): o = leer(e); o.location = (x, y, z); o.rotation_euler = (R(90), 0, 0); o.scale = (s, s, s); return o
@@ -10,19 +11,19 @@ def bogenpts(r, n=9, w0=0, w1=180): return [(math.cos(R(w0 + (w1 - w0) * i / (n 
 
 def buehne(himmel=('#BFE3F5', '#F6F3E2'), boden='#BFE0A8', haze='#F3F1E6', staerke=2.3, umgebung=.62, warm=(1, .96, .9), hoch=5.0, blick=2.9):
     """Kamera, Licht, gefalteter Himmel und Boden."""
-    global rnd; rnd = random.Random(7); s = szene(B, H, 20, False, samples=int(os.environ.get("PROBEN", 14))); s.cycles.max_bounces = 3; c = s.camera; c.data.type = 'PERSP'; c.data.angle = R(56); c.location = (0, -15, hoch); c.rotation_euler = (Vector((0, 6, blick)) - c.location).to_track_quat('-Z', 'Y').to_euler()
+    global rnd; rnd = random.Random(7); s = szene(B, H, 20, False, samples=int(os.environ.get("PROBEN", 20))); s.cycles.max_bounces = 3; c = s.camera; c.data.type = 'PERSP'; c.data.angle = R(56); c.location = (0, -15, hoch); c.rotation_euler = (Vector((0, 6, blick)) - c.location).to_track_quat('-Z', 'Y').to_euler()
     for l in s.objects:
-        if l.type == 'LIGHT': l.data.energy = staerke; l.data.color = warm; l.data.angle = .25; l.rotation_euler = Vector((.8, .75, -.95)).to_track_quat('-Z', 'Y').to_euler()
+        if l.type == 'LIGHT': l.data.energy = staerke; l.data.color = warm; l.data.angle = .1; l.rotation_euler = Vector((.8, .75, -.95)).to_track_quat('-Z', 'Y').to_euler()
     s.world.node_tree.nodes['Background'].inputs[1].default_value = umgebung
     if himmel:                                                      # grosse Dreiecke, nach unten heller
-        nx, nz = 12, 6; P = [(-26 + 52 * i / nx + (rnd.uniform(-1.3, 1.3) if 0 < i < nx else 0), 26 + rnd.uniform(-.7, .7), -3 + 21 * j / nz + (rnd.uniform(-1, 1) if 0 < j < nz else 0)) for j in range(nz + 1) for i in range(nx + 1)]
+        nx, nz = 12, 6; P = [(-26 + 52 * i / nx + (rnd.uniform(-1.3, 1.3) if 0 < i < nx else 0), 26 + rnd.uniform(-.7, .7), (-3 if boden else -16) + (21 if boden else 46) * j / nz + (rnd.uniform(-1, 1) if 0 < j < nz else 0)) for j in range(nz + 1) for i in range(nx + 1)]
         for j in range(nz): netz('himmel', P, [f for i in range(nx) for a in [j * (nx + 1) + i] for f in ((a, a + 1, a + nx + 1), (a + 1, a + nx + 2, a + nx + 1))], misch(himmel[1], himmel[0], min(1, j / 4)), .035, seed=j, leucht=.35)
     if boden:
         nx, ny = 14, 9; P = [(-24 + 48 * i / nx + rnd.uniform(-1, 1), -14 + 40 * j / ny + rnd.uniform(-1, 1), rnd.uniform(-.1, .12)) for j in range(ny + 1) for i in range(nx + 1)]
         for j in range(ny): netz('boden', P, [f for i in range(nx) for a in [j * (nx + 1) + i] for f in ((a, a + 1, a + nx + 1), (a + 1, a + nx + 2, a + nx + 1))], misch(boden, haze, .06 * j), .045, seed=j + 20)
     return s
 def huegel(x, y, b, h, f, t=3): n = 11; P = [(x + b * (i / (n - 1) - .5), y + (rnd.uniform(-.2, .2)), h * math.sin(math.pi * i / (n - 1)) ** .8 * (1 + rnd.uniform(-.08, .08))) for i in range(n)] + [(x + b * 1.1 * (i / (n - 1) - .5), y - t, -.2) for i in range(n)] + [(x, y - t * .45, h * .62)]; m = 2 * n; netz('huegel', P, [v for i in range(n - 1) for v in ((i, i + 1, n + i), (i + 1, n + i + 1, n + i))], f, .07)
-def berg(x, y, b, h, f, schnee=True): e = an(x, y); n = 7; g = [(math.cos(i * T / n + .3) * b / 2, math.sin(i * T / n + .3) * b / 3, 0) for i in range(n)]; netz('berg', g + [(0, 0, h)], [(i, (i + 1) % n, n) for i in range(n)], f, .1, eltern=e); schnee and netz('schnee', [(p[0] * (.3 + .1 * (i % 2)), p[1] * (.3 + .1 * (i % 2)) - .06, h * (.7 - .1 * (i % 2)) + .05) for i, p in enumerate(g)] + [(0, -.05, h + .08)], [(i, (i + 1) % n, n) for i in range(n)], 'weiss', .05, eltern=e)
+def berg(x, y, b, h, f, schnee=True): e = an(x, y); n = 7; g = [(math.cos(i * T / n + .3) * b / 2, math.sin(i * T / n + .3) * b / 3, 0) for i in range(n)]; netz('berg', g + [(0, 0, h)], [(i, (i + 1) % n, n) for i in range(n)], f, .1, eltern=e); schnee and netz('schnee', [(p[0] * (.3 + .1 * (i % 2)) * 1.03, p[1] * (.3 + .1 * (i % 2)) * 1.03, h * (.7 - .1 * (i % 2))) for i, p in enumerate(g)] + [(0, 0, h * 1.012)], [(i, (i + 1) % n, n) for i in range(n)], 'weiss', .05, eltern=e)
 def wolke(x, y, z, s=1, f='weiss'): e = an(x, y, s, z); q = [kugel(a, 0, c, r, f, 1, .8, eltern=e, streu=.04) for a, c, r in ((-1.2, 0, .6), (-.4, .25, .85), (.5, .15, .75), (1.25, -.05, .5))]; prisma([(-1.7, -.35), (1.7, -.35), (1.7, .35), (-1.7, .35)], -.42, .2, f, .05, eltern=e); [setattr(o, 'visible_shadow', False) for o in e.children]
 def baum(x, y, s=1, f='gruen', st='holz'): e = an(x, y, s, 0, rnd.uniform(0, 360)); roehre((0, 0, 0), (0, 0, 1.3), .2, .13, st, 6, eltern=e); kugel(0, 0, 2.2, 1.15, f, 1, 1.05, eltern=e); kugel(.55, -.3, 1.7, .6, misch(f, 'weiss', .15), 1, eltern=e)
 def tanne(x, y, s=1, f='#6FB59A', schnee=0): e = an(x, y, s, 0, rnd.uniform(0, 90)); roehre((0, 0, 0), (0, 0, .5), .16, .14, 'holz', 6, eltern=e); [(roehre((0, 0, .4 + i * .75), (0, 0, 1.75 + i * .72), 1.05 - i * .26, .02, misch(f, 'weiss', i * .08), 7, eltern=e), schnee and roehre((0, 0, 1.0 + i * .75), (0, 0, 1.78 + i * .72), .5 - i * .12, .02, 'weiss', 7, eltern=e)) for i in range(3)]
@@ -56,9 +57,9 @@ def schrank(x, y, b, h, f='holz', inhalt='buch', faecher=3, d=0):
             elif inhalt == 'spiel': w = .9; g = rnd.randrange(4); c = rnd.choice(('rosa', 'mint', 'gelb', 'himmel', 'lavendel')); (block(q + .45, 0, z, .5, .5, .5, c, .08, eltern=e) if g == 0 else kugel(q + .45, 0, z + .32, .32, c, 1, eltern=e) if g == 1 else roehre((q + .45, 0, z), (q + .45, 0, z + .75), .32, .03, c, 7, eltern=e) if g == 2 else [block(q + .45, 0, z + i * .24, .5 - i * .12, .5 - i * .12, .22, ('rosa', 'gelb', 'mint')[i], .04, eltern=e) for i in range(3)])
             else: w = .62; roehre((q + .3, 0, z), (q + .3, 0, z + .5), .22, .22, rnd.choice(('rosa', 'glas', 'gelb', 'mint')), 8, eltern=e); roehre((q + .3, 0, z + .5), (q + .3, 0, z + .6), .24, .2, 'creme', 8, eltern=e)
             q += w + (.02 if inhalt == 'buch' else .12)
-def wand(f, y=9, h=11, leiste='creme', muster=None):
+def wand(f, y=9, h=17, leiste='creme', muster=None):
     k_(None, 0, y, 0, 44, .3, h, f, streu=.02); k_(None, 0, y - .25, 0, 44, .2, .5, leiste)
-    if muster: [prisma(vieleck(4, .32, 0), 0, .06, muster, .03, eltern=steh(None, -18 + i * 1.8 + (j % 2) * .9, y - .18, 1.6 + j * 1.5)) for i in range(21) for j in range(6)]
+    if muster: [prisma(vieleck(4, .32, 0), 0, .06, muster, .03, eltern=steh(None, -18 + i * 1.8 + (j % 2) * .9, y - .18, 1.6 + j * 1.5)) for i in range(21) for j in range(10)]
 def fenster(x, y, z, b, h, f='glas', nacht=False): k_(None, x, y - .3, z, b + .4, .25, h + .4, 'creme'); k_(None, x, y - .46, z + .2, b, .1, h, '#5A5494' if nacht else f, leucht=.25); k_(None, x, y - .54, z + .2, .12, .1, h, 'creme'); k_(None, x, y - .54, z + .2 + h / 2, b, .1, .12, 'creme'); k_(None, x, y - .7, z - .12, b + .8, .5, .16, 'holzhell')
 def bild_(x, y, z, b, h, f, r='holz'): k_(None, x, y - .3, z, b, .12, h, r); k_(None, x, y - .38, z + .12, b - .24, .1, h - .24, f); netz('m', [(x - b * .35, y - .46, z + .2), (x + b * .1, y - .46, z + .2), (x - b * .1, y - .5, z + h * .7)], [(0, 1, 2)], misch(f, 'tinte', .25))
 def uhr(x, y, z, r, f='creme', w=(60, -40)): o = steh(None, x, y, z); prisma(vieleck(14, r), 0, .2, 'holz', .08, eltern=o); prisma(vieleck(14, r * .86), .1, .15, f, .03, eltern=o); [k_(o, math.cos(i * T / 12) * r * .7, math.sin(i * T / 12) * r * .7, .24, r * .08, r * .08, .04, 'tinte') for i in range(12)]; [roehre((0, 0, .3), (math.cos(R(q)) * r * l, math.sin(R(q)) * r * l, .3), r * .05, r * .02, 'tinte', 5, eltern=o) for q, l in zip(w, (.6, .42))]
@@ -104,7 +105,7 @@ def sz(f): S[f.__name__[2:].replace('_', '-')] = f; return f
 @sz
 def s_start(): wiese(); windmuehle(-9.6, 9, 1.05); [baum(*p) for p in ((-13, 5, 1.2, 'mint'), (11.6, 7, 1.3, 'gruen'), (14.5, 4, 1.5, '#F3B7A4'), (8.8, 11, 1, 'mint'))]; zaun(-14, -7, 3.2); [wolke(*p) for p in ((-9, 18, 9, 1.2), (3, 20, 10.4, 1), (12, 17, 8.8, 1.3))]; prisma([(math.cos(i * T / 11) * 4.2, 5 + math.sin(i * T / 11) * 1.5) for i in range(11)], .02, .1, 'himmel', .04); boot(1, 5, .7); blumen(16, -10, 10, -6, 0); saum()
 @sz
-def s_ergebnis(): buehne(('#FFD9B8', '#FFF4DC'), '#F6DDB6'); [zelt(*p) for p in ((-11, 9, 1.7), (11.5, 9.5, 1.7, ('lavendel', 'creme')), (-5.6, 14, 1.2, ('mint', 'creme')), (6, 14, 1.2, ('gelb', 'creme')))]; wimpel(-13, 0, 6, 9.4, 12); wimpel(0, 13, 6, 9.4, 12); roehre((0, 6, 0), (0, 6, 9.6), .12, .1, 'creme', 6); [luftballon(*p) for p in ((-8.4, 3, 5, 1, 'rosa'), (-9.4, 3.4, 4, 1, 'gelb'), (8.6, 3, 5, 1, 'himmel'), (9.6, 3.4, 4.1, 1, 'mint'))]
+def s_ergebnis(): buehne(('#FFD9B8', '#FFF4DC'), '#F6DDB6'); [zelt(*p) for p in ((-11, 9, 1.7), (11.5, 9.5, 1.7, ('lavendel', 'creme')), (-5.6, 14, 1.2, ('mint', 'creme')), (6, 14, 1.2, ('gelb', 'creme')))]; wimpel(-13, 0, 6, 9.4, 12); wimpel(0, 13, 6, 9.4, 12); [luftballon(*p) for p in ((-8.4, 3, 5, 1, 'rosa'), (-9.4, 3.4, 4, 1, 'gelb'), (8.6, 3, 5, 1, 'himmel'), (9.6, 3.4, 4.1, 1, 'mint'))]
 @sz
 def s_finale(): buehne(('#8F83C9', '#F7C6C0'), '#C9B3E3', staerke=1.7, umgebung=.6); [feuerwerk(*p) for p in ((-9, 20, 10, 2.6, 'gelb'), (8.5, 20, 10.6, 3, 'rosa'), (-1.5, 22, 12, 2.1, 'mint'), (15, 22, 7.5, 2, 'himmel'), (-16, 22, 7, 2, 'pfirsich'))]; sterne(26); turm(-10.5, 11, 1.1, '#E7D6F2', 'rosa', 4.2); turm(-7.6, 13, 1.0, '#E7D6F2', 'gelb', 5.6); turm(7.8, 13, 1.0, '#E7D6F2', 'mint', 5.4); turm(10.8, 11, 1.1, '#E7D6F2', 'himmel', 4.2); mauer(-7.5, 7.5, 14, 2.6, '#E7D6F2'); wimpel(-10, 10, 8, 8.4, 18, 2.2); [laterne(x, 2, 1.1, 1) for x in (-9, 9)]
 @sz

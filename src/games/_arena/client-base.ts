@@ -30,6 +30,9 @@ export abstract class ArenaClient implements ClientGame {
   protected stickX = 0; protected stickY = 0;        // world space, -1..1
   private sx = 0; private sy = 0;                    // last sent ints
   private rawX = 0; private rawY = 0;                // screen space
+  /** Aiming stick: world direction while it is pulled. */
+  protected aimX = 0; protected aimY = 0; protected aiming = false;
+  private rawAX = 0; private rawAY = 0; private shotU = 0; private shotV = 0; private spent = false;
   protected counterA = 0;
   private lastSend = 0;
   private sendTimer = 0;
@@ -69,7 +72,8 @@ export abstract class ArenaClient implements ClientGame {
     if (!ctx.isSpectator) {
       this.controls = mountControls(el, ctx, this.layout(), {
         onStick: (x, y) => { this.rawX = x; this.rawY = y; this.updateStick(); },
-        onButton: (id, down) => { if (down && id === 'a') this.press(); },
+        onButton: (id, down) => { if (down && id === 'a') { this.shotU = this.shotV = 0; this.press(); } },
+        onAim: (x, y, ph) => this.onAim(x, y, ph),
       });
     }
   }
@@ -84,8 +88,22 @@ export abstract class ArenaClient implements ClientGame {
   protected updateStick(): void {
     this.stickX = this.va * this.rawX + this.vc * this.rawY;
     this.stickY = this.vb * this.rawX + this.vd * this.rawY;
+    if (this.aiming) this.updateAim();
     const [qx, qy] = quantStick(this.stickX, this.stickY);
     if (qx !== this.sx || qy !== this.sy) this.flush(false);
+  }
+  /** True = the aiming stick acts at once on touch, there is nothing to aim (catching). */
+  protected actsAtOnce(): boolean { return false; }
+  private onAim(x: number, y: number, ph: 'down' | 'move' | 'up'): void {
+    if (ph === 'down') { this.spent = this.actsAtOnce(); this.aiming = false; this.rawAX = this.rawAY = 0; if (this.spent) { this.shotU = this.shotV = 0; this.press(); } return; }
+    if (this.spent) { if (ph === 'up') this.spent = false; return; }
+    if (ph === 'move') { this.rawAX = x; this.rawAY = y; this.updateAim(); return; }
+    if (Number.isFinite(x)) { [this.shotU, this.shotV] = this.aiming ? quantStick(this.aimX, this.aimY) : [0, 0]; this.press(); }
+    this.aiming = false; this.rawAX = this.rawAY = 0;
+  }
+  private updateAim(): void {
+    const x = this.va * this.rawAX + this.vc * this.rawAY, y = this.vb * this.rawAX + this.vd * this.rawAY, l = Math.hypot(x, y);
+    this.aiming = l > 0.25; if (this.aiming) { this.aimX = x / l; this.aimY = y / l; }
   }
   protected press(): void {
     if (!this.alive || this.ctx.isSpectator) return;
@@ -103,7 +121,7 @@ export abstract class ArenaClient implements ClientGame {
     const [qx, qy] = quantStick(this.stickX, this.stickY);
     this.sx = qx; this.sy = qy;
     this.stats.sends++;
-    this.ctx.send(this.counterA > 0 ? { x: qx, y: qy, a: this.counterA } : { x: qx, y: qy });
+    this.ctx.send(this.counterA > 0 ? this.shotU || this.shotV ? { x: qx, y: qy, a: this.counterA, u: this.shotU, v: this.shotV } : { x: qx, y: qy, a: this.counterA } : { x: qx, y: qy });
   }
 
   // ------------------------------------------------------------------ snapshots

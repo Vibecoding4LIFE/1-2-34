@@ -13,8 +13,9 @@ export const meta: GameMeta = {
   fullscreen: true, netMode: 'shared',
   controls: {
     kind: ['joystick', 'buttons', 'keys'],
+    aim: true,
     buttons: [{ id: 'a', label: '🏒' }],
-    hint: 'Stick = gleiten, 🏒 = Schuss in Stickrichtung, wenn der Puck nah ist.',
+    hint: 'Links gleiten, rechts zielen: ziehen, loslassen, Schuss! Der Puck muss nah bei dir sein.',
     keyboardHint: 'Pfeile/WASD, Leertaste = Schuss',
   },
   theme: { bg: '#0d2b4d', accent: '#A6DAF7' },

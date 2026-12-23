@@ -30,8 +30,8 @@ export class VoelkerGame extends LaufGame {
   }
   /** Throw where the stick points; close to an opponent the throw is helped along, without stick the nearest one is aimed at. */
   private fire(i: number, h: number): void {
-    const w = this.w, s = this.slots[i], b = this.balls[h], sp = THROW[this.speed - 1]; let a = this.team[i] ? Math.PI : 0, best = 1e9; const stick = Math.hypot(s.sx, s.sy) > 0.3, sa = Math.atan2(s.sy, s.sx); if (stick && Math.cos(sa) * (this.team[i] ? -1 : 1) > 0) a = sa; const base = a, free = stick && Math.cos(sa) * (this.team[i] ? -1 : 1) > 0;
-    for (let j = 0; j < this.n; j++) { if (this.team[j] === this.team[i] || this.state[j] !== OK) continue; const d = Math.hypot(w.x[j] - w.x[i], w.y[j] - w.y[i]), t = (d / sp) * 0.7, q = Math.atan2(w.y[j] + w.vy[j] * t - w.y[i], w.x[j] + w.vx[j] * t - w.x[i]); let o = q - base; o = Math.abs(o - Math.round(o / 6.28319) * 6.28319); const c = free ? (o < 0.42 ? o * 30 + d * 0.2 : 1e9) : d; if (c < best) { best = c; a = q; } }
+    const w = this.w, s = this.slots[i], b = this.balls[h], sp = THROW[this.speed - 1]; let a = this.team[i] ? Math.PI : 0, best = 1e9; const aimed = !!(s.ux || s.uy), stick = aimed || Math.hypot(s.sx, s.sy) > 0.3, sa = aimed ? Math.atan2(s.uy, s.ux) : Math.atan2(s.sy, s.sx); if (stick && Math.cos(sa) * (this.team[i] ? -1 : 1) > 0) a = sa; const base = a, free = stick && Math.cos(sa) * (this.team[i] ? -1 : 1) > 0;
+    for (let j = 0; j < this.n; j++) { if (this.team[j] === this.team[i] || this.state[j] !== OK) continue; const d = Math.hypot(w.x[j] - w.x[i], w.y[j] - w.y[i]), t = (d / sp) * 0.7, q = Math.atan2(w.y[j] + w.vy[j] * t - w.y[i], w.x[j] + w.vx[j] * t - w.x[i]); let o = q - base; o = Math.abs(o - Math.round(o / 6.28319) * 6.28319); const c = free ? (o < (aimed ? 0.2 : 0.42) ? o * 30 + d * 0.2 : 1e9) : d; if (c < best) { best = c; a = q; } }
     b.hold = -1; b.fly = 1; b.by = i; b.age = 0; b.team = this.team[i]; b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.x = w.x[i] + Math.cos(a) * 1.2; b.y = w.y[i] + Math.sin(a) * 1.2; this.face[i] = a;
   }
   private swap(i: number): void { this.team[i] ^= 1; this.state[i] = DOWN; this.downT[i] = 0; this.w.group[i] = 0; this.w.hits[i] = 0; this.w.vx[i] = 0; this.w.vy[i] = 0; this.catching[i] = 0; this.swaps++; const h = this.held(i); if (h >= 0) { this.balls[h].hold = -1; this.balls[h].age = 0; } }
@@ -43,7 +43,7 @@ export class VoelkerGame extends LaufGame {
     }
     this.balls.forEach((b, k) => {
       b.age += dt;
-      if (b.hold >= 0) { const i = b.hold, a = this.face[i]; b.x = w.x[i] + Math.cos(a) * 1.5; b.y = w.y[i] + Math.sin(a) * 1.1; if (b.age > HOLD_MAX) this.fire(i, k); return; }
+      if (b.hold >= 0) { const i = b.hold, a = this.face[i]; b.x = w.x[i] + Math.cos(a) * 1.5; b.y = w.y[i] + Math.sin(a) * 1.1; if (b.age > HOLD_MAX) { this.slots[i].ux = this.slots[i].uy = 0; this.fire(i, k); } return; }
       const f = b.fly ? 0 : 2.2 * dt; b.vx *= 1 - f; b.vy *= 1 - f; b.x += b.vx * dt; b.y += b.vy * dt;
       if (Math.abs(b.y) > FY - BALL) { b.y = Math.sign(b.y) * (FY - BALL); b.vy *= -0.6; if (b.fly) { b.fly = 0; b.vx *= 0.7; } } if (Math.abs(b.x) > FX - BALL) { b.x = Math.sign(b.x) * (FX - BALL); b.vx *= -0.45; b.fly = 0; }
       if (!b.fly && Math.abs(b.x) < 1 && Math.hypot(b.vx, b.vy) < 1.5) b.vx += (b.x < 0 ? -1 : 1) * 4;     // never rests on the line

@@ -33,7 +33,7 @@ const FX: Record<SfxName, Fn> = {
   // a flower folds open, petal by petal
   powerup: (ac, o, t, p, v) => { const f = [392, 494, 587, 784, 988, 1175]; tune(ac, o, t, f.map((x) => x * p), 0.055, 0.2, 0.3 * v); f.forEach((_, i) => paper(ac, o, { t: t + i * 0.055, d: 0.06, v: (0.6 + i * 0.12) * v, f: (2400 + i * 450) * p, peak: 0.1, rate: vary(1) })); },
   // a paper bag bursts, then the scraps come down
-  explode: (ac, o, t, p, v) => { thump(ac, o, t, 130 * p, 0.45, 0.9 * v); noise(ac, o, { t, d: 0.22, v: 0.75 * v, f: 3200 * p, f2: 200, q: 0.7 }); paper(ac, o, { t: t + 0.02, d: 0.5, v: 2.2 * v, f: 2600 * p, f2: 1100 * p, peak: 0.05, rate: 0.8 }); flakes(ac, o, t + 0.22, 9, 0.55, 1.2 * v, p); },
+  explode: (ac, o, t, p, v) => { thump(ac, o, t, 130 * p, 0.45, 0.55 * v); noise(ac, o, { t, d: 0.22, v: 0.42 * v, f: 3200 * p, f2: 200, q: 0.7 }); paper(ac, o, { t: t + 0.02, d: 0.5, v: 1.3 * v, f: 2600 * p, f2: 1100 * p, peak: 0.05, rate: 0.8 }); flakes(ac, o, t + 0.22, 9, 0.55, 1.2 * v, p); },
   pop: (ac, o, t, p, v) => { osc(ac, o, { f: 520 * p, f2: 110, t, d: 0.08, v: 0.6 * v }); paper(ac, o, { t, d: 0.05, v: 1 * v, f: vary(3600) * p, peak: 0.03 }); },
   countdown: (ac, o, t, p, v) => { pluck(ac, o, t, 660 * p, 0.32, 0.4 * v); paper(ac, o, { t, d: 0.05, v: 0.6 * v, f: vary(3000), peak: 0.04 }); },
   go: (ac, o, t, p, v) => { [523, 659, 784, 1047].forEach((f, i) => pluck(ac, o, t + i * 0.012, f * p, 0.6, 0.2 * v)); paper(ac, o, { t, d: 0.32, v: 1.4 * v, f: 2200 * p, f2: 4600 * p, peak: 0.2 }); },
@@ -59,6 +59,16 @@ const FX: Record<SfxName, Fn> = {
     paper(ac, o, { t, d: 0.34, v: 1.7 * v, f: vary(3800) * p, f2: 1900 * p, peak: 0.15, rate: vary(1.05) });
     noise(ac, o, { t: t + 0.03, d: 0.26, v: 0.1 * v, type: 'bandpass', f: 1400 * p, f2: 600 * p, q: 0.8 });
   },
+  // a thumbnail runs along a fold: a short bright line that ends in a dull press
+  crease: (ac, o, t, p, v) => { paper(ac, o, { t, d: 0.2, v: 1.1 * v, f: vary(2400) * p, f2: 4400 * p, q: 1.6, peak: 0.75, rate: vary(1.25) }); osc(ac, o, { f: 165 * p, f2: 90 * p, t: t + 0.17, d: 0.1, v: 0.28 * v, a: 0.004 }); },
+  // a concertina: one soft click per pleat, higher and higher
+  pleat: (ac, o, t, p, v) => { for (let i = 0; i < 8; i++) { paper(ac, o, { t: t + i * 0.06, d: 0.06, v: (0.7 + i * 0.05) * v, f: vary(1900 + i * 260, 0.05) * p, q: 1.2, peak: 0.12 }); osc(ac, o, { f: (190 + i * 14) * p, f2: 120 * p, t: t + i * 0.06, d: 0.045, v: 0.1 * v }); } },
+  // a big page swings over: air first, then it lies down
+  page: (ac, o, t, p, v) => { noise(ac, o, { t, d: 0.5, v: 0.07 * v, type: 'bandpass', f: 380 * p, f2: 1100 * p, q: 0.8 }); paper(ac, o, { t, d: 0.5, v: 1.1 * v, f: 1500 * p, f2: 3000 * p, peak: 0.55, rate: vary(0.85) }); paper(ac, o, { t: t + 0.46, d: 0.12, v: 0.8 * v, f: vary(1500) * p, peak: 0.05, rate: 0.8 }); },
+  // petals open one after the other, with a breath of a chord
+  bloom: (ac, o, t, p, v) => { for (let i = 0; i < 5; i++) paper(ac, o, { t: t + i * 0.085, d: 0.17, v: (0.95 - i * 0.1) * v, f: vary(2200 + i * 420) * p, peak: 0.4, rate: vary(1) }); [523, 659, 784].forEach((f, i) => osc(ac, o, { f: f * p, t: t + 0.06 + i * 0.07, d: 0.55, v: 0.045 * v, a: 0.09 })); },
+  // a sheet sails down and comes to rest
+  settle: (ac, o, t, p, v) => { paper(ac, o, { t, d: 0.36, v: 0.8 * v, f: 3400 * p, f2: 1500 * p, peak: 0.3, rate: vary(0.9) }); osc(ac, o, { f: 130 * p, f2: 80 * p, t: t + 0.28, d: 0.12, v: 0.2 * v, a: 0.01 }); },
   paper: (ac, o, t, p, v) => paper(ac, o, { t, d: 0.2, v: 2 * v, f: vary(2800) * p, f2: 3600 * p, peak: 0.25, rate: vary(1) }),
   flip: (ac, o, t, p, v) => { paper(ac, o, { t, d: 0.1, v: 2.6 * v, f: 2200 * p, f2: 5200 * p, peak: 0.5, rate: vary(1.1) }); paper(ac, o, { t: t + 0.09, d: 0.04, v: 2.2 * v, f: vary(2600) * p, peak: 0.04 }); },
   stamp: (ac, o, t, p, v) => { thump(ac, o, t, 170 * p, 0.16, 0.5 * v); paper(ac, o, { t, d: 0.06, v: 1.8 * v, f: vary(1600) * p, peak: 0.03, rate: 0.85 }); paper(ac, o, { t: t + 0.1, d: 0.12, v: 0.7 * v, f: 3400 * p, peak: 0.3 }); },

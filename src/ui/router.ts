@@ -6,7 +6,7 @@ import { createFold, warmFold } from './folds';
 import { scraps } from './touch';
 import { applyScene } from './scene';
 
-const ENTER_MS = 1300;
+const ENTER_MS = 1900;
 
 export interface Screen {
   el: HTMLElement;
@@ -44,7 +44,7 @@ export class Router {
       this.swapPending();
       // timers, not requestAnimationFrame: frames stop in a hidden tab and the paper would stay shut
       setTimeout(() => {
-        w.classList.add('open'); scraps(w.parentElement!.querySelector<HTMLElement>('#overlay') ?? w, r.width / 2, r.height / 2, 18, Math.min(r.width, r.height) * 0.42); audio.sfx(fold.name === 'treppe' ? 'fold' : 'unfold');
+        w.classList.add('open'); scraps(w.parentElement!.querySelector<HTMLElement>('#overlay') ?? w, r.width / 2, r.height / 2, 18, Math.min(r.width, r.height) * 0.42); audio.sfx(fold.away);
         setTimeout(() => { w.classList.remove('shut', 'open'); w.replaceChildren(); this.busy = false; this.swapPending(); }, fold.open());
       }, 40);
     }, fold.shut());

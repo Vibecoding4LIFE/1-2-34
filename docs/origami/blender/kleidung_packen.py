@@ -20,7 +20,7 @@ def eng(f, ox, oy, s=1):
     if s != 1: c = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.LANCZOS)
     return c, (b[0] - ox) * s, (b[1] - oy) * s
 for n in HUT + HALS:
-    M['b_' + n] = bogen([eng(f'{L}/ks_{t}_b_{n}_{i:02d}.png', 41, 50.5) for i in range(68)], f'b{t}_{n}', 78)
+    M['b_' + n] = bogen([eng(f'{L}/ks_{t}_b_{n}_{i:02d}.png', 54.5, 67) for i in range(68)], f'b{t}_{n}', 78)
     M['p_' + n] = bogen([eng(f'{L}/ks_{t}_p_{n}_{i:02d}.png', 65.5, 80.5) for i in GROSSE], f'p{t}_{n}', 82)
 K = []
 for n in HUT:

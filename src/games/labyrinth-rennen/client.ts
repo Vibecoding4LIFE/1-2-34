@@ -1,6 +1,7 @@
 // Labyrinth client: the maze is fitted (and rotated 90° if that gives bigger cells) into the screen. One swipe
 // (or arrow key) = one cell, nothing runs by itself; quick swipes are remembered (QUEUE) and walked one after the other. Other players are small shaped dots.
 
+import { dprFor } from '../../ui/device';
 import { flag } from '../../ui/floors';
 import { paperContext } from '../../ui/paperize';
 import type { ClientCtx, ClientGame } from '../../core/game-api';
@@ -190,7 +191,7 @@ export class MazeClient implements ClientGame {
   }
 
   private buildStatic(W: number, H: number): void {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = dprFor();
     const off = this.off ?? document.createElement('canvas');
     off.width = Math.max(1, Math.round(W * dpr)); off.height = Math.max(1, Math.round(H * dpr));
     this.off = off;

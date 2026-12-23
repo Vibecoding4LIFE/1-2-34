@@ -1,5 +1,5 @@
 // Small canvas helpers shared by the arena games. Everything is plain shapes + emoji; no per-frame allocations.
-import { drawFold, HEAD } from '../../ui/falttext';
+import { drawFold, HEAD, headTone } from '../../ui/falttext';
 import { FX, keyed, strip, type FxKind } from '../../ui/floors';
 import { fitFont } from '../../core/text-fit';
 import { drawFigure } from '../../core/figure-canvas';
@@ -9,10 +9,9 @@ export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 export const DISPLAY = `"Titan One", ${FONT}`;
 
 /** Headline colour: a named fill stays in its family, dark text gets a strong paper colour of its own. */
-const TONES = [HEAD.rot, HEAD.blau, HEAD.gruen, HEAD.lila, HEAD.orange, HEAD.pink];
 function headColor(text: string, fill: string): string {
   const f = fill.toLowerCase(); if (f === '#f58e84') return HEAD.rot; if (f === '#7dbdf0') return HEAD.blau; if (f === '#7fcf97') return HEAD.gruen; if (f === '#ffd95e' || f === '#f5c242') return HEAD.orange;
-  if (/^[\d.,:%+-]+$/.test(text)) return HEAD.lila; let h = 0; for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONES[h % TONES.length];
+  return headTone(text);
 }
 export function outlinedText(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, fill = '#fff', stroke = '#0b0320', maxWidth = 0): void {
   if (size >= 26 && drawFold(g, text, x, y, size * 0.78, headColor(text, fill), { align: g.textAlign === 'left' || g.textAlign === 'start' ? 'left' : 'center', max: maxWidth })) return; // big words are folded from paper bands

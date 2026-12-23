@@ -7,7 +7,7 @@ import { h } from './dom';
 
 export const FOLD_NAMES = ['bluete', 'ecken', 'schraeg', 'quadrate', 'treppe', 'faecher', 'lamellen', 'stern', 'leporello', 'seite'] as const;
 export type FoldName = (typeof FOLD_NAMES)[number];
-export interface Fold { name: FoldName; sound: SfxName; shut(): number; open(): number }
+export interface Fold { name: FoldName; /** sound while it covers the screen, sound while it opens again */ sound: SfxName; away: SfxName; shut(): number; open(): number }
 
 const PICS = import.meta.glob('../assets/origami/papier/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 /** paper colour: picture, plain colour underneath until it is loaded, colour of its own shadow */
@@ -17,7 +17,9 @@ const warm = (n: string): void => { if (typeof Image !== 'undefined' && url(n)) 
 
 const OUT = 'cubic-bezier(.23,1,.32,1)', INOUT = 'cubic-bezier(.65,0,.25,1)', SOFT = 'cubic-bezier(.45,0,.3,1)';
 type KF = Record<string, string | number>[];
-const run = (el: Element, kf: KF, duration: number, delay = 0, easing = INOUT): number => { el.animate(kf, { duration, delay, easing, fill: 'both' }); return duration + delay; };
+/** All folds run this much calmer than their base times. */
+const CALM = 1.35;
+const run = (el: Element, kf: KF, duration: number, delay = 0, easing = INOUT): number => { el.animate(kf, { duration: duration * CALM, delay: delay * CALM, easing, fill: 'both' }); return (duration + delay) * CALM; };
 const longest = (n: number[]): number => Math.max(...n);
 const rad = Math.PI / 180;
 
@@ -53,7 +55,7 @@ const MAKE: Record<FoldName, Make> = {
     const el = P.map(([clip, , o]) => paper(`inset:0;clip-path:polygon(${clip});transform-origin:${o}`)); box.append(...el.map((s) => s.el));
     const up = (i: number): KF => [{ transform: `perspective(1400px) ${P[i][1]}` }, { transform: 'perspective(1400px) rotateX(0deg)' }], up2 = (i: number): KF => (i < 2 ? up(i) : [{ transform: `perspective(1400px) ${P[i][1]}` }, { transform: 'perspective(1400px) rotateY(0deg)' }]);
     return {
-      shut: () => { const t = longest(el.map((s, i) => turn(s, up2(i), 400, i > 1 ? 150 : i * 40, INOUT, 0.75, P[i][3]))); run(back, [{ opacity: 0 }, { opacity: 1 }], 1, t); return t; },
+      shut: () => { const t = longest(el.map((s, i) => turn(s, up2(i), 400, i > 1 ? 150 : i * 40, INOUT, 0.75, P[i][3]))); run(back, [{ opacity: 0 }, { opacity: 1 }], 1, t / CALM); return t; },
       open: () => { run(back, [{ opacity: 0 }, { opacity: 0 }], 1); return longest(el.map((s, i) => turn(s, up2(i).reverse(), 440, i > 1 ? 0 : 150, SOFT, P[i][3], 0.75))); },
     };
   },
@@ -128,7 +130,8 @@ const MAKE: Record<FoldName, Make> = {
     };
   },
 };
-const SOUND: Record<FoldName, SfxName> = { bluete: 'paper', ecken: 'fold', schraeg: 'fold', quadrate: 'flip', treppe: 'unfold', faecher: 'flip', lamellen: 'paper', stern: 'unfold', leporello: 'unfold', seite: 'flip' };
+/** Every fold has its own pair of sounds. */
+const SOUND: Record<FoldName, [SfxName, SfxName]> = { bluete: ['bloom', 'bloom'], ecken: ['fold', 'unfold'], schraeg: ['crease', 'unfold'], quadrate: ['flip', 'settle'], treppe: ['pleat', 'fold'], faecher: ['pleat', 'pleat'], lamellen: ['paper', 'settle'], stern: ['bloom', 'unfold'], leporello: ['pleat', 'crease'], seite: ['page', 'page'] };
 
 // one random order per visit, then round and round: a fold only comes back after all the others
 const order = [...FOLD_NAMES].map((n) => [Math.random(), n] as const).sort((a, b) => a[0] - b[0]).map(([, n]) => n);
@@ -140,5 +143,5 @@ export const warmFold = (): void => warm(PAPER[tone % PAPER.length][0]);
 export function createFold(box: HTMLElement, x: number, y: number, name: FoldName = nextFold()): Fold {
   box.replaceChildren(); const [n, plain, deep] = PAPER[tone++ % PAPER.length], pic = url(n), big = Math.max(box.clientWidth, box.clientHeight * 2); warmFold();
   const paper: Paper = (style, shade = 0, at = '50% 50%') => { const dark = h('b', { style: `position:absolute;inset:0;background:${deep};opacity:${shade}` }); return { dark, el: h('i', { style: `background:${plain} ${pic ? `url("${pic}") ${at} / ${big}px ${big / 2}px` : ''};${style}` }, dark) }; };
-  return { name, sound: SOUND[name], ...MAKE[name](box, paper, x, y) };
+  return { name, sound: SOUND[name][0], away: SOUND[name][1], ...MAKE[name](box, paper, x, y) };
 }

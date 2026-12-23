@@ -43,6 +43,18 @@ describe('eis-hockey rules', () => {
     expect(g.fastestBy).toBe(0);
   });
 
+  it('right stick: the shot goes where it aims, not where the player runs', () => {
+    const g = mk(2); g.w.x[0] = 0; g.w.y[0] = 0; g.w.x[g.puck] = R_PLAYER + 1.2; g.w.y[g.puck] = 0; g.w.vx[g.puck] = 0; g.w.vy[g.puck] = 0;
+    g.input('p0', { x: 16, y: 0, u: 0, v: -16, a: 1 }); g.update(STEP);
+    expect(g.w.vy[g.puck]).toBeLessThan(-SHOT_V * 0.8); expect(Math.abs(g.w.vx[g.puck])).toBeLessThan(SHOT_V * 0.2);
+  });
+
+  it('right stick: a shot that comes a moment too early waits for the puck', () => {
+    const g = mk(2); g.w.x[0] = 0; g.w.y[0] = 0; g.w.x[1] = -15; g.w.y[1] = 8; g.w.x[g.puck] = 12; g.w.y[g.puck] = 0; g.w.vx[g.puck] = -40; g.w.vy[g.puck] = 0;
+    g.input('p0', { x: 0, y: 0, u: 16, v: 0, a: 1 }); g.update(STEP); expect(g.cd[0]).toBe(0);
+    let hit = false; for (let k = 0; k < 10 && !hit; k++) { g.update(STEP); hit = g.cd[0] > 0; } expect(hit).toBe(true); expect(g.w.vx[g.puck]).toBeGreaterThan(SHOT_V * 0.5);
+  });
+
   it('goal scores for the right team, pauses, resets and credits the last toucher', () => {
     const g = mk(4);
     g.lastTouch = 0;                                  // team 0 player

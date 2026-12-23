@@ -234,7 +234,7 @@ export class TugClient implements ClientGame {
     void dt;
     const cx = Wu / 2, cy = H * 0.77, R0 = Math.min(Wu * 0.17, H * 0.11);
     if (!(R0 > 8)) return; // canvas not laid out yet (or tiny): arc() throws on negative radii
-    g.fillStyle = '#0b0320aa'; g.beginPath(); g.roundRect(8, H * 0.54, Wu - 16, H * 0.45, 24); g.fill();
+    g.fillStyle = '#FFF6E6'; g.strokeStyle = '#E3C79A'; g.lineWidth = 3; g.beginPath(); g.roundRect(8, H * 0.54, Wu - 16, H * 0.45, 24); g.fill(); g.stroke();
     if (!this.snap) return;
     const ph = (((now - this.snap.t0) / this.beatMs) % 1 + 1) % 1;            // 0 = on the beat
     const toNext = now < this.snap.t0 ? (this.snap.t0 - now) / this.beatMs : 1 - ph;
@@ -259,7 +259,7 @@ export class TugClient implements ClientGame {
 
   private drawPm(g: CanvasRenderingContext2D, Wu: number, H: number, q: number, now: number): void {
     const p = this.plan[q], start = this.t0() + p.at, left = Math.max(0, start + p.ms - now);
-    g.fillStyle = '#2a0a3acc'; g.beginPath(); g.roundRect(8, H * 0.54, Wu - 16, H * 0.45, 24); g.fill();
+    g.fillStyle = '#FFF6E6'; g.strokeStyle = '#E3C79A'; g.lineWidth = 3; g.beginPath(); g.roundRect(8, H * 0.54, Wu - 16, H * 0.45, 24); g.fill(); g.stroke();
     g.fillStyle = '#FFD95E'; g.textAlign = 'center';
     const land = Wu > H * 1.25;
     fitText(g, this.pmDone.has(q) ? '💪 Geschafft!' : '⚡ POWERMOMENT!', land ? Wu * 0.3 : Wu / 2, land ? H * 0.54 + 44 : H * 0.585, (land ? Wu * 0.5 : Wu) - 36, Math.min(26, Wu / 14));

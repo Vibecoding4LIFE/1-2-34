@@ -369,12 +369,12 @@ export class KartClient implements ClientGame {
     const ref = this.myIdx >= 0 && !this.ctx.isSpectator ? this.myIdx : Math.max(0, this.ranks.indexOf(0));
     const place = (this.ranks[ref] ?? 0) + 1, lap = Math.min(this.laps, Math.max(1, Math.floor((this.dist[ref] ?? 0) / this.tr.len) + 1));
     g.textAlign = 'left'; g.textBaseline = 'top';
-    outlinedText(g, `${place}.`, mx + mw + 10, 6, big ? 48 : 40);
+    outlinedText(g, `${place}.`, mx + mw + 10, 16, big ? 48 : 40);
     g.font = `800 ${big ? 18 : 15}px ${FONT}`; g.fillStyle = '#fff'; g.strokeStyle = '#0b0320'; g.lineWidth = 4;
-    const lt = `Runde ${lap}/${this.laps}`; g.strokeText(lt, mx + mw + 12, big ? 68 : 56); g.fillText(lt, mx + mw + 12, big ? 68 : 56);
+    const lt = `Runde ${lap}/${this.laps}`; g.strokeText(lt, mx + mw + 12, big ? 76 : 64); g.fillText(lt, mx + mw + 12, big ? 76 : 64);
     if (!this.ctx.isSpectator) {
       // item slot
-      const item = (mf >> 5) & 3, ix = mx, iy = my + mh + 8, isz = 58;
+      const item = (mf >> 5) & 3, low = H < 300, ix = low ? mx + mw + 10 : mx, iy = low ? 86 : my + mh + 8, isz = 58; // low phones: beside the map, clear of the stick
       const slot = sprite('kar_01_item_feld');
       if (slot) g.drawImage(slot, ix, iy, isz + 18, isz); else { g.fillStyle = 'rgba(255,246,230,.85)'; g.beginPath(); g.roundRect(ix, iy, isz + 18, isz, 12); g.fill(); }
       g.textAlign = 'center'; g.textBaseline = 'middle';

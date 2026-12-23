@@ -20,7 +20,7 @@ export function preloadHeads(): void { for (let a = 0; a < ANIMALS; a++) pic(`k$
 
 const done = new Map<string, HTMLCanvasElement>();
 /** Finished movement pictures are big: only the newest stay (12 animals running, jumping and cheering need about 400). */
-const MOST = 560;
+const MOST = 320;
 const keep = (key: string, o: HTMLCanvasElement): HTMLCanvasElement => { if (done.size >= MOST) for (const k of done.keys()) { if (k[0] === 'b' || k[0] === 'p') { done.delete(k); if (done.size < MOST - 40) break; } } done.set(key, o); return o; };
 /** Faces of a head from the front, side by side in one picture. */
 export const FACES = { normal: 0, blink: 1, happy: 2, hurt: 3 } as const;
