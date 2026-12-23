@@ -17,7 +17,7 @@ import type { Screen } from '../router';
 const FILES = import.meta.glob<string>('../../assets/preview/*.webp', { eager: true, query: '?url', import: 'default' });
 const PICS: Record<string, string[]> = {};
 for (const [path, url] of Object.entries(FILES)) (PICS[path.replace(/^.*\/|-\d+\.webp$/g, '')] ??= []).push(url);
-const PIC_MS = 1600;
+const PIC_MS = 2300;
 
 export function createPreviewScreen(session: Session): Screen {
   const st = session.state!;
@@ -53,7 +53,7 @@ export function createPreviewScreen(session: Session): Screen {
     shown() {
       audio.music('intro');
       raf = requestAnimationFrame(tick);
-      if (pics.length > 1 && !reducedMotion()) timer = window.setInterval(() => { pics[cur].classList.remove('on'); cur = (cur + 1) % pics.length; pics[cur].classList.add('on'); audio.sfx('flip', { volume: 0.5 }); }, PIC_MS);
+      if (pics.length > 1 && !reducedMotion()) timer = window.setInterval(() => { pics.forEach((q) => q.classList.remove('vor')); pics[cur].classList.replace('on', 'vor'); cur = (cur + 1) % pics.length; pics[cur].classList.add('on', 'blatt'); audio.sfx('flip', { volume: 0.5 }); }, PIC_MS);
     },
     destroy() { alive = false; cancelAnimationFrame(raf); clearInterval(timer); if (session.state?.phase === 'playing') call?.go(); else call?.cancel(); },
   };

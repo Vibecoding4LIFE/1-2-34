@@ -2,7 +2,7 @@
 export const de: Record<string, string> = {
   'common.back': 'Zurück', 'common.close': 'Schließen', 'common.done': 'Fertig',
   'start.create': 'Spiel erstellen', 'start.join': 'Beitreten', 'start.leaderboards': 'Bestenlisten', 'start.stats': 'Statistiken',
-  'start.settings': 'Einstellungen', 'start.howto': 'So wird gespielt', 'start.profile': 'Mein Profil ändern',
+  'start.settings': 'Optionen', 'start.howto': 'So wird gespielt', 'start.profile': 'Mein Profil ändern',
   'start.tagline': '40 Minispiele. Dein Handy. Alle Freunde.',
   'leaderboards.title': 'Bestenlisten', 'stats.title': 'Statistiken', 'howto.title': 'So wird gespielt',
   'soon.text': 'Kommt bald. Hier siehst du später deine Highscores und Erfolge.',
@@ -95,7 +95,7 @@ export const de: Record<string, string> = {
   'stats.badgeCount': '{n} von {of} Abzeichen', 'stats.unlocked': 'Freigeschaltet', 'stats.newBadge': 'Neues Abzeichen',
   'daily.title': 'Spiel des Tages', 'daily.done': 'Geschafft', 'daily.open': 'Offen', 'daily.streak': '{n} Tage Serie', 'daily.completedToast': 'Tagesaufgabe geschafft! Serie: {n}',
   'daily.goal.play': 'Spiele es mit Freunden', 'daily.goal.top3': 'Werde Top 3 (ab 4 Spielern)', 'daily.goal.win': 'Gewinne es',
-  'cos.title': 'Extras zum Freischalten', 'cos.hint': 'Nur Deko. Schalte sie mit der Tagesaufgabe und Abzeichen frei.', 'cos.hats': 'Hüte', 'cos.frames': 'Rahmen', 'cos.fx': 'Effekte', 'cos.none': 'Keiner', 'cos.newUnlock': 'Neu freigeschaltet: {name}',
+  'cos.neck': 'Hals', 'cos.glasses': 'Brille', 'profile.tabFigure': 'Figur', 'profile.tabClothes': 'Kleidung', 'cos.title': 'Extras zum Freischalten', 'cos.hint': 'Nur Deko. Schalte sie mit der Tagesaufgabe und Abzeichen frei.', 'cos.hats': 'Hüte', 'cos.frames': 'Rahmen', 'cos.fx': 'Effekte', 'cos.none': 'Keiner', 'cos.newUnlock': 'Neu freigeschaltet: {name}',
   'how.search': 'Spiel suchen', 'how.filter': 'Kategorie', 'how.count': '{n} Spiele', 'how.none': 'Nichts gefunden.', 'how.controls': 'Steuerung', 'how.pc': 'PC',
   'tut.title': 'Kurz erklärt', 'tut.skip': 'Überspringen', 'tut.next': 'Weiter', 'tut.go': 'Los geht’s', 'tut.again': 'Kurzes Tutorial nochmal ansehen',
   'tut.1.t': 'Code oder Link teilen', 'tut.1.x': 'Einer erstellt ein Spiel. Alle anderen treten per Link, 6-stelligem Code oder QR-Code bei. Kein Konto nötig.',

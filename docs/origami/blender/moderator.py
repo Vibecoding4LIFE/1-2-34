@@ -42,4 +42,4 @@ for i in range(6): a = i / 6 * T2; B0.append((dict(sq=1 + .016 * S(a), kx=1.5 * 
 for i in range(8): a = i / 8 * T2; h = max(0, S(a)); B0.append((dict(z=.3 * h, sq=1 + .05 * S(a), kx=-6 * h, ky=6 * math.cos(a), auf=26, l=-48 - 22 * S(a), rr=-52 - 18 * S(a), mik=12), 'froh'))
 for i, (p, ge) in enumerate(B0):
     if will(f'mod_{i:02d}'):
-        szene(170, 190, 3.5, False, samples=36); GES.clear(); DETAIL['falz'] = .012; r = kranich(); zeig(ge); kamera(170, 190, 3.5, 1.62); stell(r, **p); bild(f'mod_{i:02d}')
+        szene(374, 418, 3.5, False, samples=24); GES.clear(); DETAIL['falz'] = .012; r = kranich(); zeig(ge); kamera(374, 418, 3.5, 1.62); stell(r, **p); bild(f'mod_{i:02d}')

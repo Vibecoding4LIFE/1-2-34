@@ -71,7 +71,7 @@ def rest():
         text('?', 1.5, .08, 'tinte', FONT, streu=.02).location.z = .5; bild('pa_karte')
     for k in range(8):
         if not will('pa_pokal'): break
-        szene(170, 200, 2.7, False); s = bpy.context.scene; s.camera.location.z = .15; e = leer(); prof = [(.62, -1.3), (.62, -1.05), (.2, -.9), (.16, -.45), (.62, -.1), (.86, .55), (.95, 1.2), (.78, 1.2), (.6, .4)]; n = 8; P, F = [], []
+        szene(374, 440, 2.7, False, samples=30); s = bpy.context.scene; s.camera.location.z = .15; e = leer(); prof = [(.62, -1.3), (.62, -1.05), (.2, -.9), (.16, -.45), (.62, -.1), (.86, .55), (.95, 1.2), (.78, 1.2), (.6, .4)]; n = 8; P, F = [], []
         for r, z in prof: P += [(math.cos(i * math.tau / n) * r, math.sin(i * math.tau / n) * r, z) for i in range(n)]
         F = [(a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i) for a in range(len(prof) - 1) for i in range(n)] + [tuple(range(n - 1, -1, -1)), tuple(range((len(prof) - 1) * n, len(prof) * n))]; netz('pokal', P, F, 'gold', .1, e, 2)
         for s in (-1, 1): roehre((s * .8, 0, .95), (s * 1.28, 0, .75), .09, .09, 'gelb', 6, eltern=e); roehre((s * 1.28, 0, .78), (s * 1.12, 0, .22), .09, .09, 'gelb', 6, eltern=e); roehre((s * 1.12, 0, .24), (s * .7, 0, .05), .09, .08, 'gelb', 6, eltern=e)

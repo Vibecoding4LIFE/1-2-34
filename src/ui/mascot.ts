@@ -6,7 +6,7 @@ import { cutDyed } from '../core/faerben';
 import { h } from './dom';
 import SHEET from '../assets/origami/neu/moderator.webp';
 
-const W = 139, H = 176; // one picture; 0-7 talks, 8-13 stands, 14-21 cheers (docs/origami/blender/moderator.py)
+const W = 306, H = 387, PAD = 7; // one picture; 0-7 talks, 8-13 stands, 14-21 cheers (docs/origami/blender/moderator.py)
 const MOVES = { talk: [0, 8, 6.5], idle: [8, 6, 3], cheer: [14, 8, 6.5] } as const;
 type Move = keyof typeof MOVES;
 
@@ -26,7 +26,7 @@ class Mascot {
   private running = false;
 
   init(parent: HTMLElement): void {
-    this.cv = document.createElement('canvas'); this.cv.width = (W + 6) * 2; this.cv.height = (H + 6) * 2; this.cv.setAttribute('aria-hidden', 'true');
+    this.cv = document.createElement('canvas'); this.cv.width = W + PAD * 2; this.cv.height = H + PAD * 2; this.cv.setAttribute('aria-hidden', 'true');
     this.bubble = h('div', { class: 'mascot-bubble', role: 'status', 'aria-live': 'polite' });
     this.root = h('div', { class: 'mascot' }, h('div', { class: 'mascot-fig' }, this.cv), this.bubble);
     parent.appendChild(this.root);
@@ -60,7 +60,7 @@ class Mascot {
     if (!this.img) { this.img = new Image(); this.img.src = SHEET; }
     if (!this.running) { this.running = true; this.last = 0; requestAnimationFrame(this.frame); }
   }
-  private cell(i: number): HTMLCanvasElement { return (this.cells[i] ??= cutDyed(this.img!, i * W, 0, W, H, '', 1, 1.4)); }
+  private cell(i: number): HTMLCanvasElement { return (this.cells[i] ??= cutDyed(this.img!, i * W, 0, W, H, '', 2.2, 3)); }
   private frame = (now: number): void => {
     const r = this.root; if (!r || !(r.classList.contains('on') || r.classList.contains('da') || now < this.until + 900)) { this.running = false; return; }
     requestAnimationFrame(this.frame); if (now - this.last < 30) return; const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0; this.last = now;
@@ -68,7 +68,7 @@ class Mascot {
     if (this.move !== 'idle' && now > this.until) { this.move = 'idle'; this.t = 0; }
     const [from, n, rate] = MOVES[this.move]; this.t += reducedMotion() ? 0 : dt * rate;
     const g = this.cv.getContext('2d')!, a = Math.floor(this.t), q = Math.max(0, (this.t - a - 0.55) / 0.45), c = this.cell(from + (a % n)); // short soft change to the next picture
-    g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W + 6, H + 6); g.globalAlpha = 1; g.drawImage(c, 0, 0);
+    g.clearRect(0, 0, this.cv.width, this.cv.height); g.globalAlpha = 1; g.drawImage(c, 0, 0);
     if (q > 0) { g.globalAlpha = q; g.drawImage(this.cell(from + ((a + 1) % n)), 0, 0); g.globalAlpha = 1; }
   };
 }

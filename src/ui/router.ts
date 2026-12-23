@@ -2,7 +2,7 @@
 import type { RoomState } from '../core/types';
 import { reducedMotion } from '../core/app-settings';
 import { audio } from '../audio';
-import { createFold } from './folds';
+import { createFold, warmFold } from './folds';
 import { scraps } from './touch';
 import { applyScene } from './scene';
 
@@ -22,7 +22,7 @@ export class Router {
   private busy = false;
   private tap: { x: number; y: number; at: number } | null = null;
   constructor(private layer: HTMLElement, private wipe: HTMLElement) {
-    addEventListener('pointerdown', (e) => { this.tap = { x: e.clientX, y: e.clientY, at: Date.now() }; }, { capture: true, passive: true });
+    warmFold(); addEventListener('pointerdown', (e) => { this.tap = { x: e.clientX, y: e.clientY, at: Date.now() }; }, { capture: true, passive: true });
   }
 
   get current(): Screen | null { return this.cur; }

@@ -30,7 +30,7 @@ export const en: Record<string, string> = {
   'stats.badgeCount': '{n} of {of} badges', 'stats.unlocked': 'Unlocked', 'stats.newBadge': 'New badge',
   'daily.title': 'Game of the day', 'daily.done': 'Done', 'daily.open': 'Open', 'daily.streak': '{n} day streak', 'daily.completedToast': 'Daily challenge done! Streak: {n}',
   'daily.goal.play': 'Play it with friends', 'daily.goal.top3': 'Finish top 3 (4+ players)', 'daily.goal.win': 'Win it',
-  'cos.title': 'Unlockable extras', 'cos.hint': 'Decoration only. Unlock them with the daily challenge and badges.', 'cos.hats': 'Hats', 'cos.frames': 'Frames', 'cos.fx': 'Effects', 'cos.none': 'None', 'cos.newUnlock': 'Newly unlocked: {name}',
+  'cos.neck': 'Neck', 'cos.glasses': 'Glasses', 'profile.tabFigure': 'Figure', 'profile.tabClothes': 'Clothes', 'cos.title': 'Unlockable extras', 'cos.hint': 'Decoration only. Unlock them with the daily challenge and badges.', 'cos.hats': 'Hats', 'cos.frames': 'Frames', 'cos.fx': 'Effects', 'cos.none': 'None', 'cos.newUnlock': 'Newly unlocked: {name}',
   'how.search': 'Search games', 'how.filter': 'Category', 'how.count': '{n} games', 'how.none': 'Nothing found.', 'how.controls': 'Controls', 'how.pc': 'PC',
   'howto.1': 'One person creates a game and shares the link, code or QR code.', 'howto.2': 'Everybody picks a name and avatar and taps Ready.',
   'mascot.welcome': 'Welcome! Share the code and the party can start.', 'mascot.joined': '{name} is in!', 'mascot.go': 'Get your thumbs ready!',

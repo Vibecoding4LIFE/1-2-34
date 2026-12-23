@@ -33,6 +33,8 @@ import { openSettings } from './settings-modal';
 import { setBanner, toast } from './toast';
 import { inviteUrl } from './qr';
 import { isDebug } from './debug';
+import { createFold } from './folds';
+import { drawRunner, preloadRunner } from './runner';
 
 const DENIED_KEYS = ['password', 'full', 'kicked', 'version', 'started'];
 
@@ -76,6 +78,7 @@ export class App {
   }
 
   private debugScreen(name: string): void {
+    if (new URLSearchParams(location.search).has('falt')) Object.assign(window, { __fold: createFold, __fig: { draw: drawRunner, preload: preloadRunner } }); // picture tests of the transitions
     const back = () => this.goStart();
     if (name === 'settings') { this.goStart(); openSettings(); }
     else if (name === 'controls') { this.goStart(); void import('./controls-editor').then((m) => m.openControlEditor(new URLSearchParams(location.search).get('game') ?? undefined)); }
