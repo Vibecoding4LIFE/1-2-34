@@ -47,10 +47,24 @@ def umhang(rumpf):
     o = netz('umhang', P, F, '#7B97EE', eltern=rumpf, streu=.12); m = o.modifiers.new('d', 'SOLIDIFY'); m.thickness = .035
     form([(.84, .46, .4, .02), (.93, .5, .44, .02), (1.02, .38, .34, .02)], '#6480DC', 10, rumpf, streu=.08); stern_ = g(0, -.44, .88, rumpf); flach([(math.cos(R(90) + i * math.pi / 5) * (.15 if i % 2 == 0 else .07), math.sin(R(90) + i * math.pi / 5) * (.15 if i % 2 == 0 else .07)) for i in range(10)], .07, '#FFD95E', stern_)
 
-HUETE = dict(krone=krone, zylinder=zylinder, kappe=kappe, partyhut=partyhut); HALS = dict(schal=schal, fliege=fliege, umhang=umhang)
-def anziehen(r, t, *teile):
+def doktorhut(e):
+    form([(-.06, .43, .41, 0), (.12, .44, .42, 0), (.24, .4, .38, 0)], '#6F61A8', 10, e, streu=.1); q = g(0, 0, .27, e); q.rotation_euler = (0, 0, R(45))
+    netz('brett', [(-.5, -.5, 0), (.5, -.5, 0), (.5, .5, 0), (-.5, .5, 0), (-.5, -.5, .06), (.5, -.5, .06), (.5, .5, .06), (-.5, .5, .06), (0, 0, .1)], [(3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 8), (5, 6, 8), (6, 7, 8), (7, 4, 8)], '#5B4E8C', eltern=q, streu=.1)
+    kugel(0, 0, .39, .05, '#FFD95E', 1, eltern=e); roehre((0, 0, .39), (.5, -.3, .36), .022, .022, '#FFD95E', 5, eltern=e); roehre((.5, -.3, .36), (.54, -.34, .02), .025, .05, '#FFD95E', 6, eltern=e)
+def sonnenhut(e):
+    form([(-.05, .72, .68, 0), (.03, .74, .7, 0), (.06, .5, .47, 0)], '#F3D08A', 14, e, streu=.1); form([(.02, .42, .4, 0), (.2, .4, .38, 0), (.36, .26, .25, 0), (.42, .06, .06, 0)], '#F7DDA4', 10, e, streu=.1); form([(.05, .45, .43, 0), (.16, .435, .415, 0)], '#F285A8', 10, e, streu=.04)
+    b = g(.3, -.36, .13, e)
+    for i in range(5): a = i * math.tau / 5; o = g(math.cos(a) * .085, 0, math.sin(a) * .085, b); flach([(math.cos(j * math.tau / 5) * .075, math.sin(j * math.tau / 5) * .075) for j in range(5)], .04, '#FFF3DF', o)
+    kugel(0, -.04, 0, .06, '#FFC93E', 1, eltern=b)
+def helm(e):
+    form([(-.12, .52, .5, 0), (.1, .53, .51, 0), (.3, .42, .4, 0), (.44, .2, .2, 0), (.48, .06, .06, 0)], '#7DBDF0', 11, e, streu=.12); form([(-.14, .54, .52, 0), (-.06, .56, .54, 0), (0, .53, .51, 0)], '#5B9FD6', 11, e, streu=.05)
+    for y0, y1, z0, z1 in ((-.5, -.3, .12, .36), (-.3, .0, .36, .5), (.0, .3, .5, .36)): roehre((0, y0, z0), (0, y1, z1), .075, .075, '#FFF3DF', 6, eltern=e, streu=.05)
+    for x in (-1, 1): kugel(x * .5, -.05, .02, .08, '#FFD95E', 1, eltern=e)
+
+HUETE = dict(krone=krone, zylinder=zylinder, kappe=kappe, partyhut=partyhut, doktorhut=doktorhut, sonnenhut=sonnenhut, helm=helm); HALS = dict(schal=schal, fliege=fliege, umhang=umhang)
+def anziehen(r, t, *teile, verstecken=True):
     k = r['kopf']
-    if t in ('panda', 'pinguin') and any(n in HALS for n in teile): # das eigene Halstuch macht Platz
+    if verstecken and t in ('panda', 'pinguin') and any(n in HALS for n in teile): # das eigene Halstuch macht Platz
         for o in list(bpy.context.scene.objects):
             if o.type == 'MESH' and ((o.name.startswith('form') and o.parent == r['rumpf'] and min(v.co.z for v in o.data.vertices) > .7) or (o.name.startswith('flach') and o.parent and o.parent.parent == r['rumpf'])): o.hide_render = True
     for n in teile:
@@ -61,12 +75,44 @@ def anziehen(r, t, *teile):
             for o in list(bpy.context.scene.objects): # Kamm und Zacken oben auf dem Kopf weichen dem Hut
                 if t in ('dino', 'einhorn', 'pinguin') and o.name.startswith('flach') and o.parent and o.parent.parent == k and o.parent.location.z > 1.0 and abs(o.parent.location.x) < .05 and -.25 < o.parent.location.y < .3 and o.parent != h: o.hide_render = True
         elif n == 'brille': brille(k, t)
-        else: HALS[n](r['rumpf'])
+        else:
+            z = r['rumpf']
+            if not verstecken and t in ('panda', 'pinguin'): z = leer(r['rumpf']); z.scale = (1.13, 1.13, 1.0) # passt ueber das eigene Halstuch
+            HALS[n](z)
 OUTFITS = [('krone', 'umhang'), ('kappe', 'brille'), ('zylinder', 'fliege'), ('partyhut', 'schal')]
+TEILE = list(HUETE) + ['brille'] + list(HALS)
+def rahmen(teile):
+    """Nur den Bildteil rechnen, in dem die Kleidung liegt."""
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    sc = bpy.context.scene; bpy.context.view_layer.update(); P = [wv(sc, sc.camera, o.matrix_world @ v.co) for o in teile for v in o.data.vertices]; q = .012; rr = sc.render
+    rr.use_border, rr.use_crop_to_border = True, False; rr.border_min_x, rr.border_max_x = max(0, min(v.x for v in P) - q), min(1, max(v.x for v in P) + q); rr.border_min_y, rr.border_max_y = max(0, min(v.y for v in P) - q), min(1, max(v.y for v in P) + q)
+# ---- Schichten: nur die Kleidung, genau dort ausgespart, wo die Figur davor ist. ks_<tier>_<b|p|h>_<teil>_<bild>
+RAND = 1.4                                                            # groesserer Ausschnitt, damit Hutspitze und Umhang nicht abgeschnitten sind
+KOPFMITTE = dict(hase=2.45, loewe=2.12, einhorn=2.35, frosch=2.12, koala=2.12, elefant=2.1); KOPFBREITE = dict(hase=2.35, loewe=2.4, einhorn=2.3, koala=2.45, elefant=2.95)
+def schichten(nr, t, art):
+    fein = art != 'b'; szene(100, 100, 3.3, False, samples=8 if art == 'b' else 20); DETAIL['falz'] = .013 if fein else 0; sc = bpy.context.scene; sc.render.use_persistent_data = True; sc.cycles.max_bounces = 2
+    r = baue(t); zeig('normal'); alle = {}; da = set(sc.objects); vorher = {o.name: o.hide_render for o in da}
+    for n in TEILE: anziehen(r, t, n, verstecken=False); neu = set(sc.objects) - da; da |= neu; alle[n] = [o for o in neu if o.type == 'MESH']
+    kamm = {o.name for o in da if o.name in vorher and o.hide_render and not vorher[o.name]}
+    for o in da:
+        if o.name in vorher and o.type == 'MESH': o.is_holdout = True
+    if art == 'h': nur_kopf(r); f = 1.8; q = round(300 * f); kamera(q, q, KOPFBREITE.get(t, 2.1) * f, KOPFMITTE.get(t, 2.2), 6); posen = [(0, dict(blick=0)), (1, dict(blick=48))]
+    else:
+        f = FEIN if art == 'b' else GROSS; w, h = round(B * f * RAND), round(HH * f * RAND); kamera(w, h, 3.3 * RAND, 1.72); posen = [(i, b) for i, b in enumerate(BILDER) if art == 'b' or i in GROSSE]
+    for n in TEILE:
+        if art == 'h' and n in HALS: continue
+        for m in TEILE:
+            if art == 'h' and m in HALS: continue
+            for o in alle[m]: o.hide_render = m != n
+        for k in kamm: bpy.data.objects[k].hide_render = n in HUETE
+        for i, b in posen: pose(r, **b); rahmen(alle[n]); bild(f'ks_{nr}_{art}_{n}_{i:02d}')
 if __name__ == '__main__':
     for nr, t in enumerate(TIERE):
+        for art in 'hpb':
+            if will(f'ks_{nr}_{art}'): schichten(nr, t, art)
+    for nr, t in enumerate(TIERE):
         for i, o in enumerate(OUTFITS):
-            if not will(f'kl_{nr}_{i}'): continue
+            if NUR is None or not will(f'kl_{nr}_{i}'): continue
             szene(420, 500, 3.5, False, samples=36); DETAIL['falz'] = .013; r = baue(t); zeig('normal'); kamera(420, 500, 3.5, 1.86); anziehen(r, t, *o)
             for q in bpy.context.scene.objects: # seitlich gesehen staenden Braue und Wange sonst neben dem Kopf
                 if t in ('einhorn', 'dino') and q.name.startswith(('braue', 'wange')) and q.parent.location.x > 0: q.hide_render = True

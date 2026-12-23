@@ -15,7 +15,7 @@ export const ACC_PLACE: { dx: number; dy: number; w: number; rot?: number }[] = 
 export const FACE_EMOJIS = ['😊'];
 
 export interface Look { shape: number; color: string }
-export type FigureLike = Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face' | 'acc'>>;
+export type FigureLike = Pick<Profile, 'emoji' | 'color'> & Partial<Pick<Profile, 'shape' | 'face' | 'acc' | 'hat' | 'glasses' | 'neck'>>;
 export const accOf = (p: Partial<Pick<Profile, 'acc'>>): number => (isIdx(p.acc, ACC_COUNT) ? p.acc : -1);
 
 const isIdx = (n: unknown, max: number): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < max;

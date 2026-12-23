@@ -1,8 +1,10 @@
 import { HEAD, drawFold } from '../../ui/falttext';
 // Tipptempo client: DOM only. One huge tap pad, a chip per rival, power-up icons that pop up at host-given spots.
 import type { ClientCtx, ClientGame } from '../../core/game-api';
-import { LEVEL, type TipEvent } from './logic';
+import { type TipEvent } from './logic';
 import { figureEl } from '../../core/figure-dom';
+import symX2 from '../../assets/origami/sym/x2.webp?url';
+import symFrost from '../../assets/origami/sym/frost.webp?url';
 
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const FLUSH_MS = 90;
@@ -109,11 +111,11 @@ export class TipClient implements ClientGame {
     if (!e || typeof e !== 'object') return;
     if (e.k === 'pu') {
       if (this.icons.has(e.id)) return;
-      const el = h('button', `position:absolute;left:${(e.x * 100).toFixed(1)}%;top:${(e.y * 100).toFixed(1)}%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:5px solid #D9B27C;background:${e.ty === 'x' ? '#7FCF97' : '#A6DAF7'};font-size:34px;line-height:1;font-weight:900;color:#1a0628;box-shadow:0 5px 0 #1a0628;cursor:pointer;touch-action:none;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0`);
+      const el = h('button', `left:${(e.x * 100).toFixed(1)}%;top:${(e.y * 100).toFixed(1)}%`); el.className = `tt-pu ${e.ty === 'x' ? 'dop' : 'fro'}`;
       el.setAttribute('aria-label', e.ty === 'x' ? 'Powerup Doppeltipp' : 'Powerup Frost');
-      el.append(h('span', 'font-size:32px;line-height:34px', e.ty === 'x' ? '⚡' : '❄️'), h('span', 'font-size:13px;line-height:14px', e.ty === 'x' ? 'x2' : 'FROST'));
+      const pic = h('img', '') as HTMLImageElement; pic.src = e.ty === 'x' ? symX2 : symFrost; pic.alt = ''; pic.draggable = false; el.append(pic, h('b', '', e.ty === 'x' ? 'Doppelt' : 'Frost'));
       const icon: Icon = { id: e.id, ty: e.ty, el, ex: e.ex, at: e.at, claimed: false };
-      const down = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); if (icon.claimed || this.ctx.isSpectator) return; icon.claimed = true; el.style.opacity = '.5'; this.ctx.send({ g: icon.id, t: this.ctx.now() }); this.ctx.audio.sfx('click'); this.ctx.haptics(10); };
+      const down = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); if (icon.claimed || this.ctx.isSpectator) return; icon.claimed = true; el.classList.add('weg'); this.ctx.send({ g: icon.id, t: this.ctx.now() }); this.ctx.audio.sfx('click'); this.ctx.haptics(10); };
       el.addEventListener('pointerdown', down);
       this.pad.append(el);
       this.icons.set(e.id, icon);
@@ -184,11 +186,10 @@ export class TipClient implements ClientGame {
     this.sub.textContent = this.ctx.isSpectator ? 'Du schaust zu' : frozen ? 'Warte kurz …' : 'TIPPEN!';
     if (this.toastUntil && performance.now() > this.toastUntil) { this.toast.style.opacity = '0'; this.toastUntil = 0; }
     for (const ic of this.icons.values()) {
-      const left = Math.max(0, ic.ex - now), f = left / LEVEL[this.ctx.difficulty].life;
+      const left = Math.max(0, ic.ex - now);
       if (now < ic.at - 50) { ic.el.style.display = 'none'; continue; }
-      ic.el.style.display = 'flex';
-      ic.el.style.transform = `scale(${this.reduced ? 1 : 0.75 + 0.25 * Math.min(1, f * 3)})`;
-      if (left <= 0 && !ic.claimed) ic.el.style.opacity = '.35';
+      if (ic.el.style.display) ic.el.style.display = '';
+      ic.el.classList.toggle('bald', left < 900); if (left <= 0) ic.el.classList.add('weg');
     }
   }
 

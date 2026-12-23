@@ -6,7 +6,6 @@ import { audio } from '../audio';
 import { h } from './dom';
 import { liveFigure } from './live-figure';
 import { fxDom } from './fx-dom';
-import { cosmeticById } from '../core/cosmetics';
 
 export interface Stufe { place: number; player: Player | null; name: string; lines: (Node | string)[] }
 export interface Treppe { el: HTMLElement; /** starts the show, returns the time in ms when the winner is up */ start(later: (fn: () => void, ms: number) => void): number }
@@ -21,7 +20,6 @@ export function createTreppe(cols: Stufe[], finale = false): Treppe {
     const place = Math.min(3, c.place), fig = h('div', { class: 'tr-fig' });
     if (c.player) {
       fig.append(liveFigure(c.player, place === 1 || finale && place === 2 ? 'cheer' : 'stand', 96, (at(place) + RISE) / 1000));
-      const hat = cosmeticById(c.player.hat); if (hat?.kind === 'hat') fig.append(h('i', { class: 'tr-hut', 'aria-hidden': 'true' }, hat.glyph));
     }
     const lift = h('div', { class: 'tr-lift', style: `--d:${at(place)}ms;--r:${RISE}ms` }, finale && place === 1 ? h('div', { class: 'trophy pokal', 'aria-hidden': 'true' }) : null, fig, h('div', { class: 'tr-block', 'aria-label': String(c.place) }));
     const col = h('div', { class: `tr-saeule s${place}` }, finale && place === 1 ? h('div', { class: 'tr-strahlen', style: `--d:${at(1) + RISE}ms`, 'aria-hidden': 'true' }) : null, lift);

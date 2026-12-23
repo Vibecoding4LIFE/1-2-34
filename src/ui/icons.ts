@@ -1,10 +1,11 @@
 /**
- * Replaces emoji with drawn sticker icons (Free Icon Pack by gvesster).
+ * Replaces emoji with folded paper symbols (own renders, docs/origami/blender/symbole.py).
  * DOM: a MutationObserver swaps mapped emoji in text nodes for <img class="ico">.
  * Canvas: drawIcon() draws the same artwork. Unmapped emoji stay as text.
  */
-const URLS = import.meta.glob('../assets/icons/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-import { ownIcon } from './icons-own';
+const SYM_RAW = import.meta.glob('../assets/origami/sym/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const SYM: Record<string, string> = {};
+for (const [k, v] of Object.entries(SYM_RAW)) SYM[k.split('/').pop()!.replace('.webp', '')] = v;
 const OBJ_RAW = import.meta.glob('../assets/origami/{obj,ui}/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const OBJ: Record<string, string> = {};
 for (const [k, v] of Object.entries(OBJ_RAW)) OBJ[k.split('/').pop()!.replace('.webp', '')] = v;
@@ -21,40 +22,42 @@ const OBJ_KEY: Record<string, string> = {
   settings: 'ui_07_zahnrad', sponge: 'fig_04_radierer', plane: 'fig_06_papierflieger', drop: 'fig_07_schleimtropfen', wish: 'fig_05_wunschmuenze', arrowL: 'ui_08_zurueck',
   dice: 'obj_25_wuerfel', splat: 'obj_12_schleim', clock: 'obj_19_stoppuhr', question: 'obj_20_fragezeichen', music: 'obj_21_note', 'tile-pencil': 'obj_22_pinsel', 'tile-palette': 'obj_22_pinsel', 'tile-rope': 'obj_24_tau', rope: 'obj_24_tau',
 };
-const url = (k: string): string | undefined => (OBJ_KEY[k] ? OBJ[OBJ_KEY[k]] : undefined) ?? URLS[`../assets/icons/${k}.png`] ?? ownIcon(k);
+/** Same symbol under another name. */
+const SAME: Record<string, string> = { snow: 'frost', claps: 'clap', egg: 'jar', checkbtn: 'check', closebtn: 'x', 'tile-tap': 'finger', 'tile-abc': 'letters', 'tile-hockey': 'hockey', 'tile-cannon': 'boom', 'tile-pencil': 'pencil', 'tile-palette': 'palette', 'tile-palm': 'palm', 'tile-snake': 'snake' };
+/** Folded symbols first (docs/origami/blender/symbole.py), then the objects of the games. */
+const url = (k: string): string | undefined => { const n = SAME[k] ?? k; return SYM[n] ?? (OBJ_KEY[k] ? OBJ[OBJ_KEY[k]] : undefined) ?? SYM[n.replace('tile-', '')]; };
 
 const MAP: Record<string, string> = {
   '🪣': 'splat', '🎲': 'dice', '🎟': 'ticket', '🏆': 'trophy', '📊': 'stats', '📈': 'stats', '⚙': 'settings', '❓': 'question', '❔': 'question',
-  '💣': 'bomb', '🎈': 'balloon', '🪙': 'coin', '💰': 'cash', '💎': 'diamond', '🚀': 'rocket', '🎯': 'target',
-  '🔍': 'search', '🔎': 'search', '🔥': 'fire', '❤': 'heart', '♥': 'heart', '💖': 'heart', '💔': 'brokenheart',
+  '💣': 'bomb', '🎈': 'balloon', '🪙': 'coin', '💰': 'cash', '🚀': 'rocket', '🎯': 'target',
+  '🔍': 'search', '🔎': 'search', '🔥': 'fire', '❤': 'heart', '♥': 'heart', '💖': 'heart', 
   '⭐': 'star', '🌟': 'star', '★': 'star', '⚡': 'bolt', '🛡': 'shield', '👑': 'crown', '🏅': 'medal',
-  '🥇': 'medal-gold', '🥈': 'medal-silver', '🥉': 'medal-bronze', '🎁': 'gift', '🔒': 'lock', '🔑': 'key',
-  '🗓': 'calendar', '📅': 'calendar', '⏱': 'clock', '⏰': 'clock', '✏': 'pencil', '🗑': 'trash', '💀': 'skull',
+  '🥇': 'medal-gold', '🥈': 'medal-silver', '🥉': 'medal-bronze', '🎁': 'gift', '🔒': 'lock', 
+  '🗓': 'calendar', '📅': 'calendar', '⏱': 'clock', '⏰': 'clock', '✏': 'pencil', '💀': 'skull',
   '👥': 'players', '🎵': 'music', '🎶': 'music', '🔇': 'mute', '🔊': 'sound', '✅': 'checkbtn', '✔': 'check', '✓': 'check',
-  '✖': 'x', '✗': 'x', '✘': 'x', '❌': 'closebtn', '➕': 'plus', '✚': 'plus', '❗': 'exclaim', '⚠': 'warning', 'ℹ': 'info',
+  '✖': 'x', '✗': 'x', '✘': 'x', '❌': 'closebtn', '➕': 'plus', '✚': 'plus', 
   '🧲': 'magnet', '🍕': 'pizza', '🍌': 'banana', '🍩': 'cookie', '🍪': 'cookie', '👢': 'shoe', '🍀': 'clover',
-  '🌍': 'planet', '🌐': 'planet', '📖': 'book', '📋': 'scroll', '📜': 'scroll', '🧪': 'potion', '💪': 'arm', '🐾': 'paw',
-  '🍓': 'strawberry', '🍎': 'apple', '🍊': 'orange', '🍔': 'burger', '🥞': 'pancake', '🏠': 'house', '🥚': 'egg',
-  '☁': 'cloud', '🛍': 'shopping', '🔨': 'hammer', '⚔': 'sword', '🪓': 'axe', '🔦': 'torch', '📰': 'newspaper',
-  '📦': 'box', '📍': 'pin', '🫘': 'egg', '🌾': 'wheat', '🥕': 'carrot', '🍋': 'lemon', '🥑': 'avocado',
-  '🐶': 'dog', '🐱': 'cat', '🐰': 'bunny', '🐇': 'bunny', '🎪': 'wheel', '🎡': 'wheel', '🔄': 'trade', '🔀': 'trade', '⬆': 'arrowU', '⬇': 'arrowD', '⬅': 'arrowL', '💬': 'chat', '😇': 'halo', '💩': 'poop', '🧰': 'chest', '🫧': 'bubble', '🥳': 'partyface', '👍': 'thumbs', '🤩': 'starstruck', '😌': 'calm', '🕵': 'detective', '🏎': 'kart', '🚗': 'kart', '💫': 'sparkles', '🏟': 'podium', '📺': 'tv',
+  '🌍': 'planet', '🌐': 'planet', '📖': 'book', '📋': 'scroll', '📜': 'scroll', '💪': 'arm', '🐾': 'paw',
+  '🥚': 'egg',
+  '🔦': 'torch', 
+  '🫘': 'egg', 
+  '🎪': 'wheel', '🎡': 'wheel', '🔄': 'trade', '🔀': 'trade', '⬆': 'arrowU', '⬇': 'arrowD', '⬅': 'arrowL', '😇': 'halo', '💩': 'poop', '🕵': 'detective', '🏎': 'kart', '🚗': 'kart', '💫': 'sparkles', '🏟': 'podium', '📺': 'tv',
   '🏁': 'flag', '🏒': 'hockey', '⚽': 'soccer', '🔢': 'numbers', '🔤': 'letters', '🎨': 'palette', '👆': 'finger',
-  '🚦': 'traffic', '🌴': 'palm', '🌀': 'spiral', '🐍': 'snake', '🧊': 'ice', '🪢': 'rope', '🧠': 'brain', '🥁': 'drum',
+  '🚦': 'traffic', '🌀': 'spiral', '🐍': 'snake', '🧊': 'ice', '🪢': 'rope', '🧠': 'brain', '🥁': 'drum',
   '🧱': 'blocks', '🎬': 'clapper', '🎉': 'party', '🎊': 'party', '✨': 'sparkle', '✦': 'sparkle', '👻': 'ghost',
-  '❄': 'snow', '⛄': 'snow', '💨': 'wind', '🌵': 'cactus', '🌳': 'tree', '🌲': 'pine', '🍄': 'mushroom', '🎮': 'gamepad', '💡': 'bulb', '🪨': 'rock',
+  '❄': 'snow', '⛄': 'snow', '💨': 'wind', '🎮': 'gamepad', '💡': 'bulb', '🪨': 'rock',
   '🔔': 'bell', '🌙': 'moon', '🎩': 'tophat', '🧢': 'cap', '🎓': 'grad', '👒': 'sunhat', '⛑': 'helmet', '🤖': 'robot', '🔗': 'link', '🥊': 'glove',
   '🚪': 'door', '🏮': 'lantern', '📡': 'dish', '🐞': 'ladybug', '🔟': 'ten', '🟡': 'yellow', '🟢': 'green', '🔷': 'diamondb', '🔺': 'tri',
   '➡': 'arrow', '🧽': 'sponge', '✈': 'plane', '💧': 'drop', '📏': 'ruler', '🌈': 'rainbow', '🌶': 'chili', '🚨': 'siren', '💢': 'anger', '💥': 'boom', '👀': 'eyes', '👏': 'claps',
   '🏗': 'blocks', '🤝': 'friend', '🎭': 'player',
-  '😀': 'smile', '🙂': 'smile', '😊': 'smilesmall', '😁': 'grin', '😂': 'laugh', '😱': 'shock', '😮': 'shock', '😎': 'cool', '😕': 'sad', '😟': 'sad',
-  '😐': 'meh', '😠': 'mad', '😤': 'mad', '😴': 'sleep', '😵': 'dizzy', '😒': 'meh', '😏': 'smirk', '🙄': 'roll', '😅': 'sweatsmile', '🤐': 'zip', '🤥': 'liar',
+  '😀': 'smile', '🙂': 'smile', '😊': 'smilesmall', '😂': 'laugh', '😱': 'shock', '😮': 'shock', '😎': 'cool', '😕': 'sad', '😟': 'sad',
+  '😠': 'mad', '😤': 'mad', '😏': 'smirk', '🙄': 'roll', '😅': 'sweatsmile', '🤐': 'zip', '🤥': 'liar',
+  '🐂': 'ox', '🏝': 'island', '🏐': 'volley', '⛳': 'golf', '📄': 'paper', '📻': 'radio', '🐒': 'monkey', '📱': 'phone', '🐦': 'bird', '🔵': 'circle', '🟩': 'square',
 };
 
-/** Game identity emoji become coloured tiles in DOM text only (canvas keeps the plain object). */
+/** In DOM text these stand for a whole game and get another picture than on the canvas. */
 const TILE: Record<string, string> = {
-  '👆': 'tile-tap', '🚦': 'tile-traffic', '🎨': 'tile-palette', '🔢': 'tile-numbers', '🎈': 'tile-balloon', '💣': 'tile-bomb', '🏎': 'tile-kart',
-  '🌴': 'tile-palm', '🏒': 'tile-hockey', '⚽': 'tile-soccer', '🐍': 'tile-snake', '🧊': 'tile-penguin', '🪙': 'tile-coins', '💥': 'tile-cannon',
-  '🪢': 'tile-rope', '🚀': 'tile-rocket', '🫘': 'tile-jar', '🔤': 'tile-abc', '🧠': 'tile-brain', '🥁': 'tile-drum', '🧱': 'tile-blocks', '✏': 'tile-pencil',
+  '🧊': 'tile-penguin', '💥': 'tile-cannon',
 };
 const keys = Object.keys(MAP).sort((a, b) => b.length - a.length);
 const RX = new RegExp(`(${keys.join('|')})\\uFE0F?`, 'gu');
@@ -110,7 +113,11 @@ export function iconify(root: Node): void {
   list.forEach(swap);
 }
 
+/** The pressed picture of every button is there before the first press. */
+const KNOPF = import.meta.glob('../assets/origami/knopf/*1.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const held: HTMLImageElement[] = [];
 export function startIconify(): void {
+  for (const u of Object.values(KNOPF)) { const im = new Image(); im.src = u; held.push(im); }
   iconify(document.body);
   new MutationObserver((recs) => {
     for (const r of recs) {

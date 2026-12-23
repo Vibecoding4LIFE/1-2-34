@@ -1,7 +1,8 @@
 // The player as a whole paper animal: one sheet with all movements per animal (rendered in Blender), dyed in the player colour.
 import { figureOf, type FigureLike } from '../core/figure';
 import { reducedMotion } from '../core/app-settings';
-import { animalFrame, CELL_H, CELL_W, preloadAnimal } from '../core/animal-assets';
+import { animalFrame, CELL_W, preloadAnimal } from '../core/animal-assets';
+import { wearKey } from '../core/kleid';
 
 export type Pose = 'run' | 'stand' | 'air' | 'fall' | 'land' | 'cheer' | 'hit' | 'down' | 'push' | 'pull' | 'sit' | 'sad' | 'aim' | 'throw';
 export type View = 'side' | 'front' | 'back';
@@ -16,7 +17,7 @@ const STEP = 0.075; // seconds a picture in between stays
 const memo = new WeakMap<object, { pose: Pose; old: Pose; at: number }>();
 const FOOT = 153.5, SCALE = 1.5 / 113; // feet line in the cell; 113 px = height without ears
 /** Loads the sheets of everybody in the room (call when a game starts). */
-export const preloadRunner = (players: readonly FigureLike[] = []): void => players.forEach((p) => preloadAnimal(figureOf(p).shape));
+export const preloadRunner = (players: readonly FigureLike[] = [], large = false): void => players.forEach((p) => preloadAnimal(figureOf(p).shape, wearKey(p), large));
 
 /** Runs up, down or sideways? `side` pictures look to the right: mirror the canvas for the left. */
 export const viewOf = (vx: number, vy: number, old: View): View => { const ax = Math.abs(vx), ay = Math.abs(vy); if (ax + ay < 0.8) return old === 'back' ? 'back' : old; return ay > ax * (old === 'side' ? 1.7 : 1.15) ? (vy > 0 ? 'front' : 'back') : 'side'; };
@@ -31,8 +32,8 @@ export function drawRunner(g: CanvasRenderingContext2D, p: FigureLike, x: number
   else if (pose === 'run') { const n = view === 'side' ? 12 : 10, k = ((Math.floor(cycle * n) % n) + n) % n; i = (view === 'side' ? 0 : view === 'front' ? 48 : 58) + k; }
   else if (pose === 'stand' && view !== 'side') i = view === 'front' ? 48 : 58;
   else { const [a, v] = LOOP[pose]; i = a[calm && pose === 'stand' ? 0 : Math.floor(t * v) % a.length]; }
-  const im = animalFrame(figureOf(p).shape, p.color, i); if (!im || u <= 0) return;
-  const k = u * SCALE, pad = (im.width - CELL_W) / 2;
+  const f = animalFrame(figureOf(p).shape, p.color, i, wearKey(p), u > 64); if (!f || u <= 0) return;
+  const k = u * SCALE;
   let sx = 1, sy = 1, lean = 0;
   if (!calm) {
     if (pose === 'stand' && view !== 'side') { const b = Math.sin(t * 2.6) * 0.02; sy = 1 + b; sx = 1 - b * 0.7; }
@@ -45,5 +46,5 @@ export function drawRunner(g: CanvasRenderingContext2D, p: FigureLike, x: number
       g.fillStyle = `rgba(255,249,238,${a})`; g.beginPath(); g.arc(x + ox, y + oy, u * (0.04 + e * 0.08), 0, 6.2832); g.fill();
     }
   }
-  g.save(); g.translate(x, y); if (lean) g.rotate(lean); g.scale(k * sx, k * sy); g.drawImage(im, -CELL_W / 2 - pad, -FOOT - pad); g.restore(); void CELL_H;
+  g.save(); g.translate(x, y); if (lean) g.rotate(lean); g.scale((k * sx) / f.res, (k * sy) / f.res); g.drawImage(f.im, (-CELL_W / 2) * f.res - f.mx, -FOOT * f.res - f.my); g.restore();
 }

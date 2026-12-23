@@ -777,3 +777,42 @@ html.hc .tr-name { border:2px solid #000; }
 /* played paper effects (ui/fx-dom.ts): float above everything, never take part in the layout or in touches */
 .fxd { position:absolute; display:block; z-index:20; pointer-events:none; background-repeat:no-repeat; margin:0 !important; }
 .tr-name small { font-size:max(10px,.72rem) !important; color:#2B211C; } .tr-name small .plus { color:#2B211C; }
+
+/* ===== One button system: rendered folded blocks (docs/origami/blender/symbole.py), nine-slice, own picture when pressed ===== */
+.btn, .t-tile, .pbtn { --kn:url('../assets/origami/knopf/kn_creme_b0.webp'); --kd:url('../assets/origami/knopf/kn_creme_b1.webp'); --ks:74 74 80 fill; }
+.t-tile, .icon-btn:not(.sheet-x), .gear { --kn:url('../assets/origami/knopf/kn_creme_k0.webp'); --kd:url('../assets/origami/knopf/kn_creme_k1.webp'); --ks:78 78 86 fill; }
+.btn.pink { --kn:url('../assets/origami/knopf/kn_rosa_b0.webp'); --kd:url('../assets/origami/knopf/kn_rosa_b1.webp'); }
+.t-tile.create { --kn:url('../assets/origami/knopf/kn_rosa_k0.webp'); --kd:url('../assets/origami/knopf/kn_rosa_k1.webp'); }
+.btn.yellow,.btn.on,.pbtn.yy { --kn:url('../assets/origami/knopf/kn_gelb_b0.webp'); --kd:url('../assets/origami/knopf/kn_gelb_b1.webp'); }
+.t-tile.stats { --kn:url('../assets/origami/knopf/kn_gelb_k0.webp'); --kd:url('../assets/origami/knopf/kn_gelb_k1.webp'); }
+.btn.mint,.pbtn.mm { --kn:url('../assets/origami/knopf/kn_gruen_b0.webp'); --kd:url('../assets/origami/knopf/kn_gruen_b1.webp'); }
+.t-tile.join { --kn:url('../assets/origami/knopf/kn_gruen_k0.webp'); --kd:url('../assets/origami/knopf/kn_gruen_k1.webp'); }
+.btn.cyan { --kn:url('../assets/origami/knopf/kn_blau_b0.webp'); --kd:url('../assets/origami/knopf/kn_blau_b1.webp'); }
+.t-tile.board { --kn:url('../assets/origami/knopf/kn_blau_k0.webp'); --kd:url('../assets/origami/knopf/kn_blau_k1.webp'); }
+.btn.danger { --kn:url('../assets/origami/knopf/kn_rot_b0.webp'); --kd:url('../assets/origami/knopf/kn_rot_b1.webp'); }
+.btn.peach { --kn:url('../assets/origami/knopf/kn_orange_b0.webp'); --kd:url('../assets/origami/knopf/kn_orange_b1.webp'); }
+.t-tile.how { --kn:url('../assets/origami/knopf/kn_orange_k0.webp'); --kd:url('../assets/origami/knopf/kn_orange_k1.webp'); }
+.btn.lav { --kn:url('../assets/origami/knopf/kn_lila_b0.webp'); --kd:url('../assets/origami/knopf/kn_lila_b1.webp'); }
+.t-tile.sett { --kn:url('../assets/origami/knopf/kn_lila_k0.webp'); --kd:url('../assets/origami/knopf/kn_lila_k1.webp'); }
+:is(.btn,.t-tile,.pbtn,.icon-btn:not(.sheet-x),.gear) { --kw:18px 18px 22px; position:relative; isolation:isolate; background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; clip-path:none !important; overflow:visible; }
+:is(.btn,.t-tile,.pbtn,.icon-btn:not(.sheet-x),.gear)::before { content:"" !important; display:block !important; position:absolute !important; inset:0 !important; width:auto; height:auto; z-index:-1; background:none !important; clip-path:none !important; opacity:1; transform:none; border:18px solid transparent !important; border-image:var(--kn) var(--ks) / var(--kw) stretch !important; pointer-events:none; filter:drop-shadow(0 3px 3px rgba(80,50,30,.22)); }
+:is(.btn,.t-tile,.pbtn,.icon-btn:not(.sheet-x),.gear):active:not(:disabled)::before, .btn.on::before { border-image-source:var(--kd) !important; filter:none; }
+:is(.btn,.t-tile,.pbtn,.icon-btn:not(.sheet-x),.gear):active:not(:disabled) { transform:translateY(2px) scale(.975); }
+.t-tile { transform:none !important; --kw:20px 20px 24px; padding:.5rem .4rem .75rem; } .t-tile::after { display:none !important; }
+.t-tile.big, .t-tile.tv { --kw:22px 22px 26px; }
+.t-tile .tile-e { width:2.3rem; height:2.3rem; } .t-tile.big .tile-e { width:3rem; height:3rem; }
+.icon-btn:not(.sheet-x), .gear { --kw:13px 13px 16px; padding:.62rem .62rem .78rem; }
+.btn { padding-block:.5rem .8rem !important; }
+
+/* Tipptempo: folded power-up tiles. They unfold, sway like a sheet in the wind, hurry at the end and fold away. */
+.tt-pu { position:absolute; z-index:3; width:clamp(92px,30vh,124px); aspect-ratio:.94; translate:-50% -50%; padding:0; border:0; background:url('../assets/origami/knopf/kn_gruen_k0.webp') center/100% 100% no-repeat; display:grid; place-items:center; align-content:center; color:#2B211C; font:inherit; touch-action:none; filter:drop-shadow(0 5px 5px rgba(80,40,20,.32)); transform-origin:50% 90%; animation:puAuf .62s cubic-bezier(.3,1.25,.45,1) both, puWieg 2.8s ease-in-out .62s infinite; }
+.tt-pu.fro { background-image:url('../assets/origami/knopf/kn_blau_k0.webp'); }
+.tt-pu:active { background-image:url('../assets/origami/knopf/kn_gruen_k1.webp'); } .tt-pu.fro:active { background-image:url('../assets/origami/knopf/kn_blau_k1.webp'); }
+.tt-pu img { width:62%; aspect-ratio:1; margin-top:2%; pointer-events:none; animation:puBild 1.9s ease-in-out infinite; }
+.tt-pu b { font-weight:900; font-size:clamp(13px,4.2vh,17px); line-height:1; margin:-.55em 0 1.05em; -webkit-text-stroke:.24em #FFF9EE; paint-order:stroke fill; pointer-events:none; }
+.tt-pu.bald { animation:puWieg .7s ease-in-out infinite; } .tt-pu.weg { pointer-events:none; animation:puZu .3s cubic-bezier(.5,0,.6,1) both; }
+@keyframes puAuf { 0% { transform:perspective(500px) rotateX(-88deg) scale(.7,.5); opacity:0; } 45% { opacity:1; } 70% { transform:perspective(500px) rotateX(12deg) scale(1.05,1.03); } 100% { transform:none; } }
+@keyframes puWieg { 0%,100% { transform:rotate(-2.4deg); } 50% { transform:rotate(2.4deg) translateY(-3px); } }
+@keyframes puBild { 0%,100% { transform:scale(1); } 50% { transform:scale(1.07) rotate(-3deg); } }
+@keyframes puZu { to { transform:perspective(500px) rotateX(80deg) scale(.7,.4); opacity:0; } }
+html.rm .tt-pu, html.rm .tt-pu img { animation:none; } html.rm .tt-pu.weg { opacity:0; }

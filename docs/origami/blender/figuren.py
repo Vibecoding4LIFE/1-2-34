@@ -197,6 +197,8 @@ BILDER += [misch(RUHE, SITZ, .5), SITZ, misch(RUHE, TRAUR, .5), TRAUR, misch(RUH
 BILDER += [{**lauf(i, 10, b), 'dreh': 4 * math.sin(i / 10 * math.tau)} for b in (0, 180) for i in range(10)]  # 48-57 laufen nach vorn, 58-67 nach hinten
 GESICHT = {**{i: 'froh' for i in range(21, 29)}, 29: 'au', 30: 'au', 31: 'au', 47: 'au', 41: 'zu'}
 B, HH = 136, 168
+FEIN, GROSS = 1.5, 2.4                                             # Aufloesung der Bewegungsbilder im Spiel / auf Siegertreppe und Profil
+GROSSE = list(range(12, 18)) + list(range(21, 29))                   # stehen und jubeln
 
 def kamera(w, h, breite, mitte, tilt=12, x=0):
     s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = w, h; c = s.camera; c.data.ortho_scale = breite * max(w, h) / w; t = R(tilt)
@@ -210,8 +212,11 @@ def nur_kopf(r):
 
 for nr, t in enumerate(TIERE):
     if will(f'f{nr}_'):
-        szene(B, HH, 3.3, False, samples=24); DETAIL['falz'] = 0; r = baue(t); zeig('normal'); bpy.context.scene.render.use_persistent_data = True; kamera(B, HH, 3.3, 1.72)
+        szene(round(B * FEIN), round(HH * FEIN), 3.3, False, samples=24); DETAIL['falz'] = 0; r = baue(t); zeig('normal'); bpy.context.scene.render.use_persistent_data = True; kamera(round(B * FEIN), round(HH * FEIN), 3.3, 1.72)
         for i, b in enumerate(BILDER): zeig(GESICHT.get(i, 'normal')); pose(r, **b); bild(f'f{nr}_{i:02d}')
+    if will(f'p{nr}_'):
+        szene(round(B * GROSS), round(HH * GROSS), 3.3, False, samples=36); DETAIL['falz'] = .013; r = baue(t); zeig('normal'); bpy.context.scene.render.use_persistent_data = True; kamera(round(B * GROSS), round(HH * GROSS), 3.3, 1.72)
+        for i in GROSSE: zeig(GESICHT.get(i, 'normal')); pose(r, **BILDER[i]); bild(f'p{nr}_{i:02d}')
     if will(f'g{nr}_') or will(f'h{nr}_'):
         szene(360, 420, 3.35, False, samples=40); DETAIL['falz'] = .013; r = baue(t); zeig('normal'); sc = bpy.context.scene; sc.render.use_persistent_data = True; kamera(360, 420, 3.35, 1.72)
         pose(r, blick=24, als=16, ars=128, ar=-14, kopfs=5, kopf=-4, ohr=6, schwanz=14); bild(f'g{nr}_0')

@@ -10,7 +10,7 @@ def bogenpts(r, n=9, w0=0, w1=180): return [(math.cos(R(w0 + (w1 - w0) * i / (n 
 
 def buehne(himmel=('#BFE3F5', '#F6F3E2'), boden='#BFE0A8', haze='#F3F1E6', staerke=2.3, umgebung=.62, warm=(1, .96, .9), hoch=5.0, blick=2.9):
     """Kamera, Licht, gefalteter Himmel und Boden."""
-    global rnd; rnd = random.Random(7); s = szene(B, H, 20, False, samples=26); s.cycles.max_bounces = 3; c = s.camera; c.data.type = 'PERSP'; c.data.angle = R(56); c.location = (0, -15, hoch); c.rotation_euler = (Vector((0, 6, blick)) - c.location).to_track_quat('-Z', 'Y').to_euler()
+    global rnd; rnd = random.Random(7); s = szene(B, H, 20, False, samples=int(os.environ.get("PROBEN", 14))); s.cycles.max_bounces = 3; c = s.camera; c.data.type = 'PERSP'; c.data.angle = R(56); c.location = (0, -15, hoch); c.rotation_euler = (Vector((0, 6, blick)) - c.location).to_track_quat('-Z', 'Y').to_euler()
     for l in s.objects:
         if l.type == 'LIGHT': l.data.energy = staerke; l.data.color = warm; l.data.angle = .25; l.rotation_euler = Vector((.8, .75, -.95)).to_track_quat('-Z', 'Y').to_euler()
     s.world.node_tree.nodes['Background'].inputs[1].default_value = umgebung

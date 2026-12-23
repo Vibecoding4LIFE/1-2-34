@@ -11,6 +11,8 @@ export interface Profile {
   acc?: number;          // optional accessory 0..22 (absent = none)
   color: string;         // hex, one of AVATAR_COLORS
   hat?: string;          // cosmetic ids (see core/cosmetics.ts), purely visual
+  glasses?: string;
+  neck?: string;
   frame?: string;
   fx?: string;
   /** Anonymous per-device UUID (core/storage getDeviceId). Lets the host submit match results for everybody. Never set for bots. */
