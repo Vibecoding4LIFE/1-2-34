@@ -9,7 +9,7 @@ def el(n):
     if not f: fehlt.append(n); return ''
     k = int(k or {'pc_wimpel_rot': 8, 'pc_wimpel_blau': 8, 'pc_wimpel_gelb': 8, 'pc_ziel': 8, 'pc_windsack': 8, 'pa_muenze': 8, 'pa_stern': 8, 'pa_knall': 7, 'pc_fisch': 6, 'pc_falter': 6, 'moderator': 22}.get(n, 1)); shutil.copy(f, f'{Z}/e/{n}.webp'); w, h = Image.open(f).size; w //= k
     if k > 1: return f'<i class="a" style="--n:{k};aspect-ratio:{w}/{h};background-image:url(e/{n}.webp);animation-duration:{1 if k > 2 else 1.6}s"></i>'
-    return f'<img src="e/{n}.webp" alt="" loading="lazy" style="aspect-ratio:{w}/{h}">'
+    return f'<img class="{"breit" if n == "kleidung" else "pap" if n.startswith("papier_") else ""}" src="e/{n}.webp" alt="" loading="lazy" style="aspect-ratio:{w}/{h}">'
 def bild(q, g, a):
     f = next(iter(glob.glob(f'{q}/{g}-1.png')), None) if q else None
     if not f: return ''
