@@ -29,6 +29,8 @@ const LOBBY_GHOST_MS = 20_000;       // a disconnected player disappears from th
 const PLAY_GRACE_MS = 1500;          // safety net behind the game's own isOver()
 const INPUT_BURST = 30;              // host-side input limiter: burst size and refill per second
 const INPUT_PER_SEC = 60;
+/** Bots show what there is to unlock. */
+const BOT_CLOTHES: Partial<Profile>[] = [{ hat: 'hat-party' }, { neck: 'neck-scarf' }, { glasses: 'glasses-cool', neck: 'neck-bow' }, { hat: 'hat-cap' }, {}, { hat: 'hat-top', neck: 'neck-bow' }, { neck: 'neck-cape' }, { hat: 'hat-sun' }, { hat: 'hat-helm', neck: 'neck-scarf' }, {}, { hat: 'hat-grad', glasses: 'glasses-cool' }];
 const BOT_NAMES = ['Robo', 'Bleep', 'Klaus', 'Pixel', 'Turbo', 'Nuss', 'Blinki', 'Zack', 'Dosi', 'Fips', 'Bumm'];
 
 export interface EngineDeps {
@@ -648,7 +650,7 @@ export class HostEngine {
       const n = this.bots().length;
       const id = `bot-${Math.floor(Math.random() * 1e9).toString(36)}`;
       const face = (n * 5 + 1) % FACE_COUNT;
-      const profile = this.withFreeLook({ name: BOT_NAMES[n % BOT_NAMES.length], emoji: FACE_EMOJIS[face], face, shape: n % SHAPE_COUNT, color: AVATAR_COLORS[(n * 5 + 2) % AVATAR_COLORS.length] }, id);
+      const profile = this.withFreeLook({ name: BOT_NAMES[n % BOT_NAMES.length], emoji: FACE_EMOJIS[face], face, shape: n % SHAPE_COUNT, color: AVATAR_COLORS[(n * 5 + 2) % AVATAR_COLORS.length], ...BOT_CLOTHES[n % BOT_CLOTHES.length] }, id);
       s.players.push(this.newPlayer(id, profile, this.d.now(), true));
     }
     s.settings.fillWithBots = this.bots().length;
