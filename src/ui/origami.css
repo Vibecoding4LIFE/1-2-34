@@ -842,7 +842,7 @@ html.rm .tt-pu, html.rm .tt-pu img { animation:none; } html.rm .tt-pu.weg { opac
   .ds-e { font-size:2rem; } .ds-t small, .ds-t span { font-size:.82rem; }
   .lobby-cols { grid-template-columns:minmax(0,17rem) minmax(0,1fr) !important; gap:1rem; }
   .players { grid-auto-rows:minmax(5rem,8.6rem); align-content:start; gap:.7rem; } .players .add-bot { font-size:1.15rem; max-height:5rem; align-self:center; } .lobby-left > .set-card { flex:0 0 auto; padding:1rem; gap:.8rem; } .set-card h3 { font-size:1.15rem; }
-  .players:not(:has(> :nth-child(7))) .pc-av .avatar { width:6rem !important; height:6rem !important; } .players:not(:has(> :nth-child(7))) .pc-name { font-size:1.35rem; }
+  .players:not(:has(> :nth-child(7))) .pc-av .avatar { width:4.6rem !important; height:4.6rem !important; } .players .pc-name { font-size:1.15rem !important; line-height:1.15; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .players .pc-av .avatar { width:4rem !important; height:4rem !important; }
   .lb-btns .btn.big { min-height:3.6rem; font-size:1.2rem; } .react-b { width:3.1rem; height:3.1rem; }
 }

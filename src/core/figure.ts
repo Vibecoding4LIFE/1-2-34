@@ -56,4 +56,4 @@ export function freeLook(want: Look, taken: ReadonlySet<string>): Look {
 
 /** All faces have the same size. [enlargement, height of the middle of the face in the picture 0..1] per animal: the head pictures are
  *  trimmed to ears, mane and horn, so without this a rabbit or an elephant would look much smaller than a bear. */
-export const HEAD_FIT: readonly (readonly [number, number])[] = [[1.06, 0.69], [0.96, 0.58], [0.79, 0.53], [1.04, 0.55], [0.8, 0.56], [0.79, 0.53], [0.79, 0.57], [0.97, 0.57], [1.34, 0.4], [1.24, 0.47], [1.2, 0.63], [1.14, 0.5]];
+export const HEAD_FIT: readonly (readonly [number, number])[] = [[1.11, 0.69], [0.86, 0.58], [0.83, 0.53], [0.92, 0.55], [0.88, 0.56], [0.81, 0.53], [0.82, 0.57], [0.81, 0.57], [1.5, 0.4], [1.26, 0.47], [1.01, 0.63], [1.16, 0.5]];

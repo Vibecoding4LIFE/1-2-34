@@ -43,7 +43,7 @@ export function foldEl(text: string, h: number, color: string | string[], cls = 
   const el = document.createElement('span'); el.className = `falttext ${cls}`; el.setAttribute('role', 'img'); el.setAttribute('aria-label', text);
   const c = document.createElement('canvas'), w = foldWidth(text, h) + h * 0.3, d = Math.min(3, Math.max(2, sharp())); c.width = Math.ceil(w * d); c.height = Math.ceil(h * 1.62 * d); c.style.cssText = `width:${(w / h).toFixed(3)}em;height:1.62em`; el.style.fontSize = `${h}px`; c.setAttribute('aria-hidden', 'true');
   const g = c.getContext('2d')!; let tries = 0;
-  const go = (): void => { g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h * 2); if (!drawFold(g, text, w / 2, h * 0.92, h, color) && tries++ < 40) setTimeout(go, 60); };
+  const go = (): void => { g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h * 2); if (!drawFold(g, text, w / 2, h * 0.92, h, color) && tries++ < 400) setTimeout(go, tries < 40 ? 60 : 300); }; // slow net: keep waiting for the letters (2 min)
   go(); el.append(c); return el;
 }
 /** Strong paper colours for headlines: readable on every pastel ground. */

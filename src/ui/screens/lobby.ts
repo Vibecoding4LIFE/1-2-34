@@ -118,7 +118,7 @@ export function createLobbyScreen(session: Session, a: LobbyActions): Screen {
     el.className = `pcard${ready ? ' ready' : ''}${p.connected ? '' : ' off'}${p.id === session.me ? ' me' : ''}${p.spectator ? ' spec' : ''}`;
     el.style.setProperty('--c', p.color);
     const ping = pingClass(p);
-    const link = p.isBot ? 'BOT' : p.link === 'p2p' ? 'P2P' : p.link === 'relay' ? 'Relay' : '';
+    const link = p.isBot ? 'BOT' : '';
     setKids(el,
       h('div', { class: 'pc-av' }, avatar(p, 60), isHost ? h('span', { class: 'crown', title: 'Host' }, svgIcon(ICONS.crown)) : null,
         h('span', { class: `rdy ${ready ? 'y' : 'n'}`, 'aria-label': ready ? t('lobby.ready') : t('lobby.notReady') }, ready ? svgIcon(ICONS.check) : '…')),
