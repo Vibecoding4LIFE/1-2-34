@@ -1,0 +1,33 @@
+{
+  "name": "Place1",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "FallenPartsDestroyHeight": -100, "StreamingEnabled": false },
+      "Arena": { "$path": "arena.model.json" }
+    },
+    "ReplicatedStorage": {
+      "Config": { "$path": "src/shared/Config.luau" },
+      "Remotes": { "$className": "Folder", "Start": { "$className": "RemoteEvent" } }
+    },
+    "ServerScriptService": {
+      "Spiel": { "$path": "src/server/Spiel.server.luau" },
+      "Bot": { "$path": "src/server/Bot.luau" }
+    },
+    "StarterPlayer": {
+      "$properties": { "CameraMode": "LockFirstPerson", "EnableMouseLockOption": false },
+      "StarterPlayerScripts": {
+        "Bewegung": { "$path": "src/client/Bewegung.client.luau" },
+        "Anzeige": { "$path": "src/client/Anzeige.client.luau" }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 14, "Brightness": 2.5, "GlobalShadows": true,
+        "Ambient": [0.42, 0.46, 0.58], "OutdoorAmbient": [0.5, 0.56, 0.68]
+      },
+      "Leuchten": { "$className": "BloomEffect", "$properties": { "Intensity": 0.6, "Size": 20, "Threshold": 1.4 } },
+      "Farben": { "$className": "ColorCorrectionEffect", "$properties": { "Saturation": 0.2, "Contrast": 0.08 } }
+    }
+  }
+}
