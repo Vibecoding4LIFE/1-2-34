@@ -25,6 +25,7 @@ Neu bauen überschreibt `TagOrRun.rbxl`. Änderungen, die direkt in Studio gemac
 ## Design
 
 - [`design/DESIGN.md`](design/DESIGN.md): Design-Lexikon für den Stil „Noppen-Arena“. Vor jeder neuen Map, Animation, Anzeige oder Grafik lesen.
+- [`design/blueprint/BLUEPRINT.md`](design/blueprint/BLUEPRINT.md): Blueprint für andere KIs mit Figur, Elementen, Bildern und Entstehung (auch als PDF).
 - [`design/PROMPT.md`](design/PROMPT.md): fertiger Prompt für neue Chats, dazu Aufträge zum Einsetzen.
 - `design/schrift/`: eigene Schrift „Tag or Run Block“, `design/bilder/`: Zielbilder.
 

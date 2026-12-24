@@ -93,7 +93,7 @@ def r15(ort, blick, haut, hemd, hose, pose='stehen', haar=None, schuh='#f2f3f3',
         if n == 'HumanoidRootPart': continue
         farbe = haut if 'Hand' in n or 'LowerArm' in n else hemd if 'UpperTorso' in n or 'UpperArm' in n else schuh if 'Foot' in n else hose
         if n == 'Head': me, m, s = netz(f'{RBX}/content-avatar/heads/head.mesh', (1.25,) * 3 if False else (1, 1, 1), (1.2, 1.2, 1.2)), kopfmat(haut), 1
-        else: me, m = netz(f'{RBX}/mesh/{d["mesh"]}.mesh', groesse=d['size']), mat(farbe, .5, .05)
+        else: me, m = netz(f'{RBX}/mesh/{d["mesh"]}.mesh', groesse=[v * (1.012 if 'Lower' in n and 'Torso' not in n and pose != 'stehen' else 1) for v in d['size']]), mat(farbe, .5, .05)
         o = bpy.data.objects.new(n, me.copy()); o.data.materials.append(m); bpy.context.scene.collection.objects.link(o); o.matrix_world = R2B @ welt @ lage[n]; objekte.append(o)
     if haar:
         a = D['acc'][haar]; att = CF(T['Head']['att'][a['att'][0]])
