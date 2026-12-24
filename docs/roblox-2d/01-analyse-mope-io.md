@@ -234,6 +234,106 @@ Die über 60 Fähigkeiten sind Varianten weniger Grundtypen. Das ist für die Pl
 
 **Passive Eigenschaften:** Klettern auf Hügel, Felsen oder Bäume, schnell in Wasser, Schlamm oder Treibsand, Halt auf Eis, dauerhaft schneller, kürzere Sprintpause, Sprint bei Verletzung, Gift bei Biss, Immunität gegen Hitze.
 
+### 6.1 Jedes spielbare Tier einzeln
+
+Grundlage sind die Tierseiten im Wiki. Neue Änderungen am Spiel können dort noch fehlen. „-“ heißt: im Wiki nichts Besonderes genannt.
+
+| Stufe | Tier | Fähigkeit | Immer aktiv |
+|---|---|---|---|
+| 1 | Mouse | keine | klettert auf Bäume |
+| 1 | Shrimp | keine | sprintet bei Verletzung |
+| 1 | Chipmunk | keine | klettert auf Bäume |
+| 1 | Kangaroo Rat | keine | sprintet bei Verletzung |
+| 2 | Rabbit | gräbt ein kleines Loch | schnell im Schlamm |
+| 2 | Pigeon | fliegt kurz | klettert auf Hügel und Bäume |
+| 2 | Trout | Tempostoß | - |
+| 2 | Arctic Hare | gräbt ein kleines Loch | - |
+| 2 | Desert Chipmunk | spuckt Futter, das betäubt | klettert auf Bäume |
+| 3 | Mole | gräbt eine Schlammspur zum Abtauchen | schnell in Wasser und Schlamm |
+| 3 | Chicken | mehrere Sprints hintereinander | startet teils von selbst bei Verletzung |
+| 3 | Crab | zieht sich in die Schale zurück | klettert auf Hügel und Felsen |
+| 3 | Penguin | rutscht auf Eis | schneller im Wasser |
+| 3 | Meerkat | gräbt eine Schlammspur zum Abtauchen | schnell in Schlamm und Treibsand |
+| 4 | Pig | Gestankwolke | schnell in Wasser und Schlamm |
+| 4 | Woodpecker | pickt, fliegt vom Hügel aus | klettert auf Hügel und Bäume |
+| 4 | Sea Horse | Tempostoß | - |
+| 4 | Seal | rutscht auf Eis | schnell im Wasser, klettert auf Felsen |
+| 4 | Armadillo | rollt sich ein und rollt los | - |
+| 5 | Deer | gräbt Futter aus | - |
+| 5 | Squid | spritzt Tinte bei Verletzung | immun gegen Tinte |
+| 5 | Flamingo | sucht Futter im Wasser, fliegt vom Hügel | hält an Land länger durch |
+| 5 | Reindeer | gräbt Futter aus | Halt auf Eis |
+| 5 | Gazelle | hoher, lenkbarer Sprung | - |
+| 6 | Fox | zieht Tiere aus Löchern | klettert auf Bäume |
+| 6 | Hedgehog | Stacheln betäuben ringsum | - |
+| 6 | Peacock | Federrad hypnotisiert, fliegt vom Hügel | klettert auf Hügel |
+| 6 | Jellyfish | keine | Tentakel stechen |
+| 6 | Arctic Fox | zieht Tiere aus Löchern | klettert auf Bäume |
+| 6 | Fennec Fox | zwei Schallwolken | sieht Tiere in Löchern |
+| 7 | Zebra | tritt schräg nach hinten | - |
+| 7 | Donkey | tritt gerade nach hinten | schnell im Schlamm |
+| 7 | Macaw | tarnt sich als anderes Tier, fliegt | klettert auf Hügel und Bäume |
+| 7 | Turtle | zieht sich in den Panzer zurück | überlebt an Land |
+| 7 | Muskox | rammt | Halt auf Eis |
+| 7 | Warthog | rammt oder gräbt Futter aus | schnell im Schlamm |
+| 8 | Cobra | spuckt Gift | giftiger Biss, immun gegen Gift |
+| 8 | Cheetah | Tempostoß | sprintet öfter |
+| 8 | Stingray | Stromschlag im Kreis | - |
+| 8 | Wolf | Heulen als Schallgeschoss | Halt auf Eis |
+| 8 | Snowy Owl | fliegt ein markiertes Ziel an | klettert auf Hügel und Bäume |
+| 8 | Camel | spuckt | schnell in Treibsand und Schlamm |
+| 9 | Gorilla | wirft Obst | klettert auf Hügel und Bäume |
+| 9 | Toucan | fliegt und wirft Obst ab | klettert auf Hügel und Bäume |
+| 9 | Pufferfish | bläst sich auf doppelte Größe auf | - |
+| 9 | Snow Leopard | Tempostoß | klettert auf Bäume |
+| 9 | Rattlesnake | rasselt, Schallringe wachsen | giftiger Biss, schnell in Treibsand |
+| 10 | Bear | Prankenhieb | immun gegen Bienen |
+| 10 | Lion | Brüllen im Kreis | verträgt die Wüste |
+| 10 | Pelican | schöpft Wasser und Beute im Flug | klettert auf Hügel |
+| 10 | Swordfish | rammt | - |
+| 10 | Walrus | rutscht auf Eis | klettert, schnell im Wasser |
+| 10 | Hyena | Lachen als Schallwellen | frisst Kadaver |
+| 10 | Gobi Bear | Prankenhieb | klettert auf Hügel und Felsen |
+| 11 | Tiger | Ansprung, lässt einen Busch wachsen | verträgt die Arktis |
+| 11 | Crocodile | packt und zieht Beute | fast unsichtbar, wenn es still im Wasserloch liegt |
+| 11 | Falcon | Sturzflug auf einen Zielpunkt | klettert auf Hügel und Bäume |
+| 11 | Octopus | tarnt sich, spritzt bei Treffer Tinte | immun gegen Tinte |
+| 11 | Markhor | Kopfstoß, springt von Hügeln | klettert auf Hügel und Felsen |
+| 11 | Wolverine | Knurren im Kreis | Halt auf Eis, verträgt Land und Ozean |
+| 11 | Vulture | trägt Dinge im Flug und wirft sie ab | frisst Kadaver |
+| 12 | Rhino | rammt | schnell in Wasser und Schlamm |
+| 12 | Eagle | greift Beute und fliegt mit ihr | klettert auf Hügel und Bäume |
+| 12 | Giraffe | stampft abwechselnd | - |
+| 12 | Shark | packt und schüttelt, Opfer blutet | - |
+| 12 | Polar Bear | Prankenhieb | schnell im Wasser, immun gegen Bienen |
+| 12 | Bison | nimmt Tiere auf die Hörner und wirft sie hoch | - |
+| 13 | Hippo | Grollen im Kreis | schnell in Wasser und Schlamm |
+| 13 | Boa | würgt | klettert, immun gegen Gift |
+| 13 | Ostrich | legt Eier, schickt Babys los | schneller, verträgt die Wüste |
+| 13 | Orca | große Welle | atmet Futter aus |
+| 13 | Sabertooth Tiger | Hieb mit beiden Pranken | Halt auf Eis, schnell im Wasser |
+| 13 | Komodo Dragon | Biss lässt schwitzen | schnell in Schlamm und Treibsand |
+| 14 | Elephant | Rüsselschlag | spuckt schneller Wasser |
+| 14 | Cassowary | stürmt und tritt | schnell in Wasser und Schlamm |
+| 14 | Giant Spider | spinnt Netze | giftiger Biss |
+| 14 | Blue Whale | Schwanzschlag | atmet Futter aus |
+| 14 | Mammoth | rollt einen wachsenden Schneeball | Halt auf Eis |
+| 14 | Black Widow | spinnt Netze, tarnt sich | giftiger Biss, läuft auf Netzen |
+| 15 | Dragon | Feuerball | fliegt über alles, immun gegen Lava |
+| 15 | T-Rex | packt und schüttelt, Opfer blutet | frisst Kadaver |
+| 15 | Phoenix | Feuerwirbel, der ein Ziel beschießt | fliegt über alles, Biss brennt |
+| 15 | King Crab | Scherenschlag mit Welle | klettert, überlebt an Land |
+| 15 | Kraken | Strudel | immun gegen Tinte |
+| 15 | Yeti | Frostkreis, tarnt sich als Schneeball | Halt auf Eis |
+| 15 | Pterodactyl | greift Beute und fliegt mit ihr | Energie statt Wasser |
+| 16 | Dino Monster | rammt und wirft hoch | frisst Kadaver |
+| 16 | Lava Monster | Erdloch mit Sog | fliegt über alles, taucht in Lava |
+| 16 | Sea Monster | Strudel, der auch Jäger zieht | braucht Luft statt Wasser |
+| 16 | Ice Monster | Eiskristall als Geschoss | Halt auf Eis |
+| 16 | Giant Scorpion | greift und sticht, Opfer zittert | immun gegen Lava und Gift |
+| 17 | Black Dragon | zwei bis drei Feuerbälle | seit Oktober 2026 ohne freies Fliegen |
+| 17 | King Dragon | Feuerstrom und Schwanzschlag | fliegt über alles laut Wiki |
+
 ## 7. Karte und Gelände
 
 Rechteckige Karte. Land in der Mitte mit dem Vulkan im Zentrum, je ein Ozean links und rechts, Arktis und Wüste an gegenüberliegenden Rändern. Vier Flüsse verbinden die Ozeane und reichen in Arktis und Wüste.

@@ -1,6 +1,6 @@
 # Spielplan: TIDEFANG (Arbeitstitel)
 
-Ein eigenes 2D-Fressspiel für Roblox. Die Grundidee des Genres (klein anfangen, fressen, aufsteigen) kommt aus der [Analyse von mope.io](01-analyse-mope-io.md). Name, Tiere, Zeichenstil, Karte, Oberfläche und Skins sind neu.
+Ein eigenes 2D-Fressspiel für Roblox. Die Grundidee des Genres (klein anfangen, fressen, aufsteigen) kommt aus der [Analyse von mope.io](01-analyse-mope-io.md). Name, Tiere, Zeichenstil, Karte, Oberfläche und Skins sind neu. Alle Einzelheiten stehen im [Detailkatalog](03-detailkatalog-tidefang.md).
 
 **Status: nur Plan. Es ist noch nichts gebaut.** Alle Zahlen sind Startwerte zum Testen.
 
@@ -82,8 +82,8 @@ Fressbar sind Tiere, die **1 bis 4 Ränge** unter dir stehen. Tiefer ist neutral
 
 | Aktion | Wirkung |
 |---|---|
-| Biss (Kopf trifft Beute) | 34 Schaden, 0,8 s Pause |
-| Zwicken (Kopf trifft Schwachstelle eines Jägers) | 12 Schaden, klaut 2 % XP, 4 s Pause pro Gegner |
+| Biss (Kopf trifft Beute) | 34 Schaden auf Rang 1, plus 6 pro Rang, 0,8 s Pause |
+| Zwicken (Kopf trifft Schwachstelle eines Jägers) | 8 % vom vollen Leben des Jägers, klaut 2 % XP, 4 s Pause pro Gegner |
 | Wiederholtes Zwicken am selben Gegner | XP: 100 %, 40 %, 10 %, nach 45 s wieder voll |
 | Leben | 100 auf Rang 1, plus 15 pro Rang |
 | Heilung | 2 pro Sekunde, 6 s nach dem letzten Treffer |
@@ -249,7 +249,7 @@ Wattwurm, Strandfloh, Einsiedlerkrebs (Futter), Möwe (klaut Futter), Seekuh (fr
 | Papierarten | andere Papiermuster | Zeitungsotter, Karoluchs, Packpapier-Manta, Seidenpapier-Eisvogel |
 | Strandgut | aus Fundstücken | Seilmuräne, Korkkrabbe, Segeltuch-Löffler, Bojen-Mondfisch |
 | Küche | als Gebäck | Lebkuchen-Hermelin, Waffelkrabbe, Brezelmuräne, Mohn-Marienkäfer |
-| Nachtfahrt | leuchtende Ränder | Laternenfisch-Sepia, Neon-Nandu, Sternkarten-Manta, Leuchtturm-Luchs |
+| Nachtfahrt | leuchtende Ränder | Laternen-Sepia, Neon-Nandu, Sternkarten-Manta, Leuchtturm-Luchs |
 | Garten | Blätter und Blüten | Farnotter, Mohn-Oryx, Efeu-Moorhorn, Distel-Dornschwanz |
 | Werkstatt | Schrauben und Holz | Zahnrad-Krebs, Hobel-Widder, Blech-Barsch, Schrauben-Seenadel |
 
