@@ -1,0 +1,18 @@
+@font-face{font-family:M;font-weight:700;src:url(/f/montserrat-latin-700-normal.woff2)}
+@font-face{font-family:M;font-weight:800;src:url(/f/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:M;font-weight:900;src:url(/f/montserrat-latin-900-normal.woff2)}
+@font-face{font-family:M;font-weight:900;font-style:italic;src:url(/f/montserrat-latin-900-italic.woff2)}
+/* Nur Dinge, die Roblox auch kann: runde Ecken, Rand, Verlauf, Umrandung der Schrift, Bilder */
+:root{--nacht:#141a30;--glas:rgba(20,26,48,.78);--orange:#ff8a1f;--cyan:#22c8f5;--pink:#ff5fd2;--gelb:#ffc91f;--gruen:#2fd65b;--grau:#b9c4e2}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;position:relative;overflow:hidden;font:700 24px M;color:#fff;background:var(--nacht)}
+.voll{position:absolute;inset:0;width:100%;height:100%}
+.abs{position:absolute}
+.reihe{display:flex;align-items:center}
+.tafel{background:var(--glas);border-radius:20px}
+.dick{font-weight:900;font-style:italic}
+.kontur{paint-order:stroke fill;-webkit-text-stroke:10px var(--nacht)}
+.knopf{border-radius:24px;border:5px solid var(--nacht);background:linear-gradient(#6cf08a,#22b94a);box-shadow:inset 0 5px 0 rgba(255,255,255,.55),inset 0 -9px 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;gap:16px}
+.chip{background:#fff;color:var(--nacht);border-radius:10px;font-weight:900;font-size:20px;padding:5px 13px;box-shadow:inset 0 -4px 0 #c3cce4}
+.balken{height:18px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.balken i{display:block;height:100%;border-radius:9px}
+.av{border-radius:16px;overflow:hidden;position:relative;border:5px solid}

@@ -16,6 +16,7 @@
     "StarterPlayerScripts": {
       "$className": "Folder",
       "Bewegung": { "$path": "src/client/Bewegung.client.luau" },
+      "Haende": { "$path": "src/client/Haende.client.luau" },
       "Anzeige": { "$path": "src/client/Anzeige.client.luau" }
     },
     "Lighting": {

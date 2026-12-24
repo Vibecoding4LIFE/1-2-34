@@ -1,0 +1,16 @@
+<link rel=stylesheet href=/ui/stil.css><img class=voll src=/lobby.png>
+<div class="abs reihe" style="top:32px;left:50%;transform:translateX(-50%);gap:16px">
+ <div class="tafel reihe" style="padding:6px 26px 6px 10px;gap:10px;font-weight:900;font-size:32px"><img src=/sym/muenze.png width=58>1.250</div>
+ <div class="tafel reihe" style="padding:6px 26px 6px 10px;gap:10px;font-weight:900;font-size:32px"><img src=/sym/krone.png width=58>12 Siege</div>
+</div>
+<div class="abs dick kontur" style="top:26px;left:40px;font-size:66px;line-height:.95">TAG <span style="color:var(--gelb);font-size:44px">OR</span><br><span style="color:var(--orange)">RUN</span></div>
+<div class="abs tafel" style="right:40px;top:32px;width:330px;padding:16px 22px">
+ <div style="font-weight:900;font-size:22px;color:var(--grau)" class=reihe>Spieler<span style="margin-left:auto">Siege</span></div>
+ <div id=liste></div></div>
+<div class=abs style="left:50%;bottom:158px;transform:translateX(-50%);background:#fff;color:var(--nacht);border-radius:16px;padding:9px 24px;font-weight:800;font-size:23px;white-space:nowrap">Lauf in ein Tor oder drück hier</div>
+<div class="abs knopf" style="left:50%;bottom:36px;transform:translateX(-50%);width:430px;height:112px"><span class="dick kontur" style="font-size:58px">SPIELEN</span></div>
+<div class="abs reihe" style="left:40px;bottom:36px;gap:16px" id=ikonen></div>
+<script>
+liste.innerHTML=[['Du',12,1],['Mika',31],['Lena',24],['Jonas',9]].sort((a,b)=>b[1]-a[1]).map(([n,s,d])=>`<div class=reihe style="font-size:23px;margin-top:9px;${d?'color:var(--gelb);font-weight:900':''}">${n}<span style="margin-left:auto">${s}</span></div>`).join('')
+ikonen.innerHTML=[['garderobe','Garderobe'],['aufgaben','Aufgaben',2],['einstellungen','Einstellungen']].map(([b,t,z])=>`<div class="tafel" style="width:150px;height:150px;text-align:center;padding-top:10px;position:relative;font-size:18px"><img src=/sym/${b}.png width=96><br>${t}${z?`<b style="position:absolute;right:-8px;top:-8px;background:#f5423c;border:4px solid var(--nacht);border-radius:50%;width:44px;height:44px;line-height:36px;font-size:20px">${z}</b>`:''}</div>`).join('')
+</script>

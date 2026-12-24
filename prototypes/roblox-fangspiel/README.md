@@ -19,3 +19,8 @@ Neu bauen überschreibt `TagOrRun.rbxl`. Änderungen, die direkt in Studio gemac
 ## In eine bestehende Welt einbauen
 
 `TagOrRun_Baukasten.rbxm` in Studio in Workspace einfügen (Rechtsklick → Aus Datei einfügen), dann `einbauen.luau` im Bearbeitungsmodus ausführen.
+
+## Vorschauen für GUI, HUD und Bauteile
+
+Liegen in `vorschau/` (noch in Arbeit, nicht freigegeben). Hintergründe und Symbole kommen aus Blender (`vorschau/blender/`, Python-Paket `bpy`), die Anzeigen aus `vorschau/ui/`.
+Die Lobby und das neue HUD sind noch **nicht** im Spiel, nur die Arme und Hände (`src/client/Haende.client.luau`).
