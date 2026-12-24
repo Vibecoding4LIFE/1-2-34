@@ -13,7 +13,7 @@ Das ist die Grundlage für alles, was für das Spiel gebaut wird: Maps, Figuren,
    - **[Vorschlag]** Startwert, noch nicht ausprobiert. In Studio testen und danach hier eintragen.
 3. Bei Widersprüchen gilt: neueste Aussage des Nutzers → [Fest] → [Im Spiel] → [Bild] → [Vorschlag].
 4. Fehlt etwas im Lexikon: aus den vorhandenen Regeln ableiten, bauen, als [Vorschlag] hier nachtragen. Nur fragen, wenn eine Entscheidung den Stil ändert.
-5. Farben und Zeiten für den Code stehen in `design/Stil.luau`. Beide Dateien immer zusammen ändern.
+5. Farben und Zeiten für den Code stehen in `src/shared/Stil.luau`. Beide Dateien immer zusammen ändern.
 
 | Ich will … | Kapitel |
 |---|---|
@@ -164,12 +164,12 @@ Farbe steht nie allein: Slide und Klettern haben zusätzlich Pfeile, Teams zusä
 | Teil | Material in Roblox | Eigenschaft |
 |---|---|---|
 | Fast alles | `SmoothPlastic` | Reflectance 0–0,05 |
-| Noppenflächen | eigener `MaterialVariant` „Noppen“ | `StudsPerTile = 2`, Part-Farbe bleibt frei wählbar |
+| Noppenflächen | `Texture` auf den sichtbaren Seiten, klassische Noppen aus dem Roblox-Store (`rbxassetid://18878365966`) | `StudsPerTile = 4`, durchsichtig, die Part-Farbe scheint durch [Im Spiel] |
 | Hinweisstreifen | `Neon` | höchstens 0,5 Studs dick |
 | Rutschen | `SmoothPlastic`, Reflectance 0,1 | ohne Noppen, damit man „glatt“ sieht |
 
 **Noppe:** Quadrat mit runden Ecken, 0,5 × 0,5 Studs, Abstand 1 Stud, flach. Sie ist nur Textur und hat keine eigene Kollision.
-Eigene, kachelbare Dateien: `design/textur/noppen-farbe.png`, `noppen-normal.png`, `noppen-rauheit.png`.
+Eigene, kachelbare Dateien (Ersatz, falls die Store-Textur verschwindet): `design/textur/noppen-farbe.png`, `noppen-normal.png`, `noppen-rauheit.png`.
 
 | Noppen: ja | Noppen: nein |
 |---|---|
@@ -182,10 +182,10 @@ Eigene, kachelbare Dateien: `design/textur/noppen-farbe.png`, `noppen-normal.png
 | Einstellung | Wert | Stand |
 |---|---|---|
 | Lighting Technology | `Future` | [Im Spiel] |
-| Tageszeit | später Vormittag, Sonne schräg von vorn (rund 45°) | [Bild] |
+| Tageszeit | `ClockTime` 10,6, `GeographicLatitude` 25, `Brightness` 2,8 | [Im Spiel] |
 | Himmel | klares Roblox-Blau, wenige weiße Wolken | [Bild] |
 | Schatten | sichtbar, bläulich, nie schwarz | [Bild] |
-| Bloom | sehr wenig, nur Neon darf leicht leuchten | [Vorschlag] |
+| Bloom | 0,35 ab Schwelle 1,6, nur Neon leuchtet leicht | [Im Spiel] |
 | Nebel, Tiefenunschärfe | aus | [Vorschlag] |
 
 Regel: Der Läufer muss vor jeder Wand auf 60 Studs Abstand sofort erkennbar sein.
@@ -266,8 +266,8 @@ Block, Noppe, Bedeutungsfarben und Bewegungen bleiben. Es wechseln nur Grundton,
 
 - **Andere Spieler:** normale R15-Charaktere mit Haaren, Kleidung und Gesicht, nichts verändern.
 - **Eigene Sicht:** eigener Körper unsichtbar, dafür zwei lange Arme an der Kamera.
-- **Arm:** Querschnitt 0,62 × 0,62 Studs, Rundung 0,05. **[Im Spiel]** 2 Studs lang. **[Bild]** beginnt hinter der Kamera an der Schulter, damit kein Ende sichtbar ist.
-- **Farbe:** Hand aus `RightHand` / `LeftHand` des eigenen Charakters. **[Bild]** Ab etwa 1,25 Studs hinter der Handspitze folgt der Ärmel in der Farbe des Oberteils: nur Farbwechsel, keine Kante oder Lücke.
+- **Arm:** Querschnitt 0,62 × 0,62 Studs, Rundung 0,05. **[Im Spiel]** 6,7 Studs lang. Die Schulter liegt immer so tief, dass der Arm unter dem Bildrand ist, bevor er der Kamera zu nah kommt. So ist nie ein Ende sichtbar.
+- **Farbe:** Hand aus `RightHand` / `LeftHand` des eigenen Charakters. **[Im Spiel]** Ab 1,7 Studs hinter der Handspitze folgt der Ärmel in der Farbe des Oberteils: nur Farbwechsel, keine Kante oder Lücke. Im Menü „Avatar“ kann man eine eigene Ärmelfarbe wählen.
 - **Klassische Kleidung (Shirt-Textur)** auf die Arme zu übernehmen ist noch offen. Vorher in Studio ausprobieren.
 - **Kamera:** Arme immer an die ungedehnte Kamera hängen, sonst werden sie schief.
 - **Keine Faust und keine Finger.** Ausdruck kommt nur aus Lage, Drehung und Zeit.
@@ -285,11 +285,11 @@ Block, Noppe, Bedeutungsfarben und Bewegungen bleiben. Es wechseln nur Grundton,
 | Slide | C halten im Laufen | 42 → 24, Figur klein | [Im Spiel] |
 | Sprung | Leertaste | 7,2 hoch | [Im Spiel] |
 | Gedehnte Sicht | V | an/aus | [Im Spiel] |
-| **Hochlaufen** | Leertaste ×2 an einer Kletterwand | die Wand hoch, dann über die Kante | [Fest], Werte [Vorschlag] |
-| **Rutsche** | C auf einer Rutsche | Slide endet nicht, bis man unten ist, 45 Tempo | [Vorschlag] |
-| **Festhalten** | automatisch | Hand gleitet an nahen Flächen mit, ändert das Tempo nicht | [Fest] als Optik |
+| **Hochlaufen** | Leertaste ×2 an einer Kletterwand | die Wand hoch, dann über die Kante | [Fest], [Im Spiel] |
+| **Rutsche** | C auf einer Rutsche | Slide endet nicht, bis man unten ist, 46 Tempo | [Im Spiel] |
+| **Festhalten** | automatisch | Hand gleitet an nahen Flächen mit, ändert das Tempo nicht | [Fest] als Optik, [Im Spiel] |
 
-**Hochlaufen genau [Vorschlag]:** Erster Druck springt. Zweiter Druck in der Luft, höchstens 2,5 Studs vor einer Fläche mit Tag `Kletterwand` und mit Blick dorthin: 0,45 s lang 20 Studs pro Sekunde nach oben. Ist die Kante dann in Reichweite (2,5 Studs), zieht sich der Spieler in 0,3 s hoch. Sonst fällt er normal. Einmal pro Sprung, neu nach Bodenkontakt.
+**Hochlaufen genau [Im Spiel]:** Erster Druck springt. Zweiter Druck in der Luft, höchstens 3,4 Studs vor einer Fläche mit Tag `Kletterwand` und mit Blick dorthin: mit 34 Studs pro Sekunde nach oben, höchstens 0,75 s. Sobald die Füße über der Kante sind, zieht es den Spieler nach vorn auf die Wand. Einmal pro Sprung, neu nach Bodenkontakt.
 
 ### 10.2 Regeln für neue Skills
 
@@ -400,8 +400,8 @@ Kamerawackeln: Fangen 0,15 Studs für 0,12 s, Landen 0,08. Sonst keines.
 | Slide | 114° | [Im Spiel] |
 | Dehnung | 0,8 (Bild in die Breite gezogen) | [Im Spiel] |
 
-- Beim Slide sinkt die Kamera auf rund 2 Studs und kippt bis 7°. [Bild]
-- Beim Festhalten und in Kurven kippt sie bis 3° zur Wand. [Bild]
+- Beim Slide sinkt die Kamera auf rund 2 Studs und kippt bis 7°. [Im Spiel]
+- Beim Festhalten und in Kurven kippt sie bis 3° zur Wand. [Im Spiel] Abschaltbar im Menü „Optionen“.
 - Roblox erlaubt höchstens 120° Sichtfeld.
 - `V` schaltet die Dehnung ab, falls jemandem schlecht wird. Muss erhalten bleiben.
 
@@ -457,8 +457,8 @@ Kamerawackeln: Fangen 0,15 Studs für 0,12 s, Landen 0,08. Sonst keines.
 | `TagOrRun-Block.ttf` | die Schrift für Blender, Figma, Canva (nur Fläche) |
 | `TagOrRun-Noppen.ttf` | nur die Noppen, deckungsgleich darüberlegen |
 | `relief.py` | schreibt jedes Wort mit allen Ebenen als PNG |
-| `atlas-rand.png`, `-tiefe`, `-block`, `-relief`, `-noppen` | Buchstabenbilder für Roblox |
-| `BlockSchrift.luau` | setzt damit Text im Spiel |
+| `atlas-noppen.png`, `atlas-glatt.png`, `atlas-flach.png` | fertige Buchstabenbilder für Roblox, dazu `design/icons.png` |
+| `BlockSchrift.vorlage.luau` | Vorlage für `src/shared/BlockSchrift.luau`, das den Text im Spiel setzt |
 | `schrift_bauen.py`, `atlas_bauen.py` | bauen alles neu |
 
 Ein Wort als Bild (mit `ohne` am Ende ohne Noppen):
@@ -469,13 +469,13 @@ python design/schrift/relief.py "GEFANGEN!" ziel.png "#22b4f5" 200
 
 Das Logo baut `vorschau/blender/logo_koepfe.py`.
 
-**Wichtig:** Roblox bietet nach unserem Stand keinen Weg, eigene TTF-Dateien in ein Spiel hochzuladen. Darum der Umweg über Bilder: die fünf PNG hochladen, IDs oben in `BlockSchrift.luau` bei `BILD` eintragen, dann:
+**Wichtig:** Roblox bietet nach unserem Stand keinen Weg, eigene TTF-Dateien in ein Spiel hochzuladen. Darum der Umweg über Bilder. Sie stecken als Daten in `src/shared/Bilddaten/`, `Bilder.luau` macht daraus beim Start echte Bilder. Vor dem Veröffentlichen besser die vier PNG in Studio hochladen und die IDs oben in `Bilder.luau` eintragen: Sonst braucht das Spiel ein bestätigtes Konto und den Schalter „Allow Mesh / Image APIs“. Geht beides nicht, erscheint automatisch Builder Sans.
 
 ```lua
 local titel = BlockSchrift.neu("GEFANGEN!", {
-	Hoehe = 90,
+	Hoehe = 130,
 	Farbe = Stil.Farbe.Faenger,
-	-- Noppen = false → ohne Noppen, Flach = true → nur die Fläche
+	Art = "Noppen", -- oder "Glatt" (Knöpfe, Schilder), "Flach" (Uhr)
 })
 titel.Parent = gui
 ```
@@ -600,8 +600,10 @@ Die Cloud-Sitzung erreicht den PC des Nutzers normalerweise nicht. Sie baut Date
 | Ordner | Inhalt |
 |---|---|
 | `design/` | dieses Lexikon, Prompt, Stil-Werte, Schrift, Noppen-Textur |
-| `src/` | Spielcode |
+| `src/` | Spielcode. `client/Oberflaeche.luau` = Bausteine für Menüs, `shared/Stil.luau` = Farben und Zeiten |
 | `werkzeug/arena.mjs` | baut die Map als Daten |
+| `werkzeug/pruefen.mjs` | prüft die Map: alles erreichbar, Slide-Stellen nur geduckt, Kletterwände nur mit Leertaste ×2 |
+| `werkzeug/spieltest.mjs` | spielt Server und Client in einem nachgebauten Roblox durch, `gui_malen.mjs` zeichnet davon Bilder |
 | `vorschau/blender/` | `werk.py` Grundfunktionen, `roblox.py` Figur und Noppen, `szene.py` Map-Bilder, `symbole.py` Icons, `logo_koepfe.py` Logo |
 | `vorschau/ui/` | HUD- und Menüentwürfe |
 
@@ -678,11 +680,11 @@ Lexikon lesen → Vorschaubild → Freigabe vom Nutzer → bauen → prüfen (Ka
 
 | Thema | Stand |
 |---|---|
-| Runde, Bot, Sprint, Slide, Sprung, Arme, erste Arena | im Spiel (alter Look) |
-| Noppen-Look, neues HUD, Startbildschirm, lange Arme mit Ärmel | als Bild, noch nicht eingebaut |
-| Rutschen, Kletterwände, Hochlaufen, Festhalten | als Bild, noch nicht eingebaut |
-| Schrift (Fassung 3, flach mit Ebenen), Noppen-Textur | Dateien fertig, müssen noch zu Roblox hochgeladen werden |
-| 1vs1, 2vs2, 3vs3 mit echten Spielern | noch nicht gebaut |
+| Erste Map im Noppen-Look, Startbildschirm, HUD, Schrift, lange Arme | gebaut, im Nachbau getestet, in Studio noch nicht |
+| Rutschen, Kletterwände, Hochlaufen, Festhalten | gebaut, im Nachbau getestet, in Studio noch nicht |
+| Modi 1vs1, 2vs2, 3vs3 | Menschen fangen, Bots füllen auf. Läufer sind immer Bots |
+| Echte Spieler als Läufer | noch nicht gebaut |
+| Münzen, Siege, Aufgaben | zählen nur, solange man im Spiel ist. Speichern fehlt noch |
 | Skills aus 10.2, Themen aus 8.3 | Ideen, Nutzer entscheidet |
 
 ---

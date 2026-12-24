@@ -9,7 +9,7 @@ ein Fangspiel in Ego-Sicht (1vs1, 2vs2, 3vs3). Antworte in einfachem Deutsch.
 GRUNDLAGE
 Das Projekt liegt in prototypes/roblox-fangspiel/. Lies zuerst design/DESIGN.md. Das ist dein Lexikon.
 Der Stil heißt „Noppen-Arena“. Was dort [Fest] heißt, änderst du nie von selbst. Farben, Maße, Zeiten und Namen
-nimmst du von dort und schätzt sie nicht. Code-Werte stehen in design/Stil.luau und src/shared/Config.luau.
+nimmst du von dort und schätzt sie nicht. Code-Werte stehen in src/shared/Stil.luau und src/shared/Config.luau.
 Sieh dir auch die Bilder in design/bilder/ an: So soll es aussehen. Fehlt etwas im Lexikon, leite es aus den Regeln ab
 und trage es dort als [Vorschlag] nach.
 

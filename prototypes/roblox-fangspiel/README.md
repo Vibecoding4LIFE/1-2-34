@@ -8,6 +8,8 @@
 | Shift (halten) | Sprinten |
 | C (halten, im Laufen) | Sliden, auch durch den Tunnel und das Slide-Tor |
 | Leertaste | Springen |
+| Leertaste ×2 an einer Wand mit gelben Pfeilen | Hochlaufen |
+| C auf einer blauen Rutsche | bis unten durchsliden |
 | V | Gedehnte Sicht aus/an |
 
 - Tempo, Sichtfeld, Dehnung, Rundenzeit, Bot: `src/shared/Config.luau` (in Studio: ReplicatedStorage → Config)
@@ -18,7 +20,7 @@ Neu bauen überschreibt `TagOrRun.rbxl`. Änderungen, die direkt in Studio gemac
 
 ## In eine bestehende Welt einbauen
 
-`TagOrRun_Baukasten.rbxm` in Studio in Workspace einfügen (Rechtsklick → Aus Datei einfügen), dann `einbauen.luau` im Bearbeitungsmodus ausführen.
+`TagOrRun_Baukasten.rbxm` in Studio in Workspace einfügen (Rechtsklick → Aus Datei einfügen), dann `einbauen.luau` im Bearbeitungsmodus ausführen. Ältere Teile von Tag or Run landen dabei ausgeschaltet in ServerStorage, gelöscht wird nichts.
 
 ## Design
 
@@ -26,7 +28,18 @@ Neu bauen überschreibt `TagOrRun.rbxl`. Änderungen, die direkt in Studio gemac
 - [`design/PROMPT.md`](design/PROMPT.md): fertiger Prompt für neue Chats, dazu Aufträge zum Einsetzen.
 - `design/schrift/`: eigene Schrift „Tag or Run Block“, `design/bilder/`: Zielbilder.
 
-Der neue Look ist noch **nicht** im Spiel eingebaut.
+## Prüfen
+
+```bash
+node werkzeug/pruefen.mjs
+node werkzeug/spieltest.mjs <API-Dump.json> <Pfad zu luau-web>
+```
+
+`pruefen.mjs` prüft die Map, `spieltest.mjs` spielt ein ganzes Match ohne Roblox durch. Das ersetzt keinen Test in Studio.
+
+## Stand
+
+Die erste Map, Startbildschirm, HUD, Arme und alle Bewegungen sind gebaut. Läufer sind immer Bots, und Münzen werden noch nicht gespeichert.
 
 ## Vorschauen
 

@@ -3,32 +3,106 @@
   "tree": {
     "$className": "DataModel",
     "Workspace": {
-      "$properties": { "FallenPartsDestroyHeight": -100, "StreamingEnabled": false },
-      "Arena": { "$path": "arena.model.json" }
+      "$properties": {
+        "FallenPartsDestroyHeight": -100,
+        "StreamingEnabled": false
+      },
+      "Arena": {
+        "$path": "arena.model.json"
+      }
     },
     "ReplicatedStorage": {
-      "Config": { "$path": "src/shared/Config.luau" },
-      "Remotes": { "$className": "Folder", "Start": { "$className": "RemoteEvent" } }
+      "Config": {
+        "$path": "src/shared/Config.luau"
+      },
+      "Stil": {
+        "$path": "src/shared/Stil.luau"
+      },
+      "Bilder": {
+        "$path": "src/shared/Bilder.luau"
+      },
+      "BlockSchrift": {
+        "$path": "src/shared/BlockSchrift.luau"
+      },
+      "Bilddaten": {
+        "$path": "src/shared/Bilddaten"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "Start": {
+          "$className": "RemoteEvent"
+        }
+      }
     },
     "ServerScriptService": {
-      "Spiel": { "$path": "src/server/Spiel.server.luau" },
-      "Bot": { "$path": "src/server/Bot.luau" }
+      "Spiel": {
+        "$path": "src/server/Spiel.server.luau"
+      },
+      "Bot": {
+        "$path": "src/server/Bot.luau"
+      }
     },
     "StarterPlayer": {
-      "$properties": { "CameraMode": "LockFirstPerson", "EnableMouseLockOption": false },
+      "$properties": {
+        "CameraMode": "LockFirstPerson",
+        "EnableMouseLockOption": false
+      },
       "StarterPlayerScripts": {
-        "Bewegung": { "$path": "src/client/Bewegung.client.luau" },
-        "Haende": { "$path": "src/client/Haende.client.luau" },
-        "Anzeige": { "$path": "src/client/Anzeige.client.luau" }
+        "Bewegung": {
+          "$path": "src/client/Bewegung.client.luau"
+        },
+        "Haende": {
+          "$path": "src/client/Haende.client.luau"
+        },
+        "Anzeige": {
+          "$path": "src/client/Anzeige.client.luau"
+        },
+        "Geteilt": {
+          "$path": "src/client/Geteilt.luau"
+        },
+        "Effekte": {
+          "$path": "src/client/Effekte.luau"
+        },
+        "Oberflaeche": {
+          "$path": "src/client/Oberflaeche.luau"
+        }
       }
     },
     "Lighting": {
       "$properties": {
-        "Technology": "Future", "ClockTime": 14, "Brightness": 2.5, "GlobalShadows": true,
-        "Ambient": [0.42, 0.46, 0.58], "OutdoorAmbient": [0.5, 0.56, 0.68]
+        "Technology": "Future",
+        "ClockTime": 10.6,
+        "Brightness": 2.8,
+        "GlobalShadows": true,
+        "Ambient": [
+          0.45,
+          0.49,
+          0.62
+        ],
+        "OutdoorAmbient": [
+          0.55,
+          0.6,
+          0.74
+        ],
+        "GeographicLatitude": 25,
+        "EnvironmentDiffuseScale": 0.6,
+        "EnvironmentSpecularScale": 0.4
       },
-      "Leuchten": { "$className": "BloomEffect", "$properties": { "Intensity": 0.6, "Size": 20, "Threshold": 1.4 } },
-      "Farben": { "$className": "ColorCorrectionEffect", "$properties": { "Saturation": 0.2, "Contrast": 0.08 } }
+      "Leuchten": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.35,
+          "Size": 18,
+          "Threshold": 1.6
+        }
+      },
+      "Farben": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Saturation": 0.12,
+          "Contrast": 0.05
+        }
+      }
     }
   }
 }

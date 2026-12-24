@@ -2,27 +2,83 @@
   "name": "TagOrRun_Baukasten",
   "tree": {
     "$className": "Folder",
-    "Workspace": { "$className": "Folder", "Arena": { "$path": "arena.model.json" } },
+    "Workspace": {
+      "$className": "Folder",
+      "Arena": {
+        "$path": "arena.model.json"
+      }
+    },
     "ReplicatedStorage": {
       "$className": "Folder",
-      "Config": { "$path": "src/shared/Config.luau" },
-      "Remotes": { "$className": "Folder", "Start": { "$className": "RemoteEvent" } }
+      "Config": {
+        "$path": "src/shared/Config.luau"
+      },
+      "Stil": {
+        "$path": "src/shared/Stil.luau"
+      },
+      "Bilder": {
+        "$path": "src/shared/Bilder.luau"
+      },
+      "BlockSchrift": {
+        "$path": "src/shared/BlockSchrift.luau"
+      },
+      "Bilddaten": {
+        "$path": "src/shared/Bilddaten"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "Start": {
+          "$className": "RemoteEvent"
+        }
+      }
     },
     "ServerScriptService": {
       "$className": "Folder",
-      "Spiel": { "$path": "src/server/Spiel.server.luau" },
-      "Bot": { "$path": "src/server/Bot.luau" }
+      "Spiel": {
+        "$path": "src/server/Spiel.server.luau"
+      },
+      "Bot": {
+        "$path": "src/server/Bot.luau"
+      }
     },
     "StarterPlayerScripts": {
       "$className": "Folder",
-      "Bewegung": { "$path": "src/client/Bewegung.client.luau" },
-      "Haende": { "$path": "src/client/Haende.client.luau" },
-      "Anzeige": { "$path": "src/client/Anzeige.client.luau" }
+      "Bewegung": {
+        "$path": "src/client/Bewegung.client.luau"
+      },
+      "Haende": {
+        "$path": "src/client/Haende.client.luau"
+      },
+      "Anzeige": {
+        "$path": "src/client/Anzeige.client.luau"
+      },
+      "Geteilt": {
+        "$path": "src/client/Geteilt.luau"
+      },
+      "Effekte": {
+        "$path": "src/client/Effekte.luau"
+      },
+      "Oberflaeche": {
+        "$path": "src/client/Oberflaeche.luau"
+      }
     },
     "Lighting": {
       "$className": "Folder",
-      "Leuchten": { "$className": "BloomEffect", "$properties": { "Intensity": 0.6, "Size": 20, "Threshold": 1.4 } },
-      "Farben": { "$className": "ColorCorrectionEffect", "$properties": { "Saturation": 0.2, "Contrast": 0.08 } }
+      "Leuchten": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.35,
+          "Size": 18,
+          "Threshold": 1.6
+        }
+      },
+      "Farben": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Saturation": 0.12,
+          "Contrast": 0.05
+        }
+      }
     }
   }
 }

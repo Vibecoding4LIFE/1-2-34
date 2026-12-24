@@ -1,28 +1,29 @@
--- Der Bot, der wegrennt: sucht einen Fluchtpunkt der Arena und läuft per Pathfinding hin.
+-- Ein Bot. Team "Orange" rennt weg, Team "Blau" fängt mit dir zusammen. Beide laufen per Pathfinding.
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
-local ORANGE = Color3.fromRGB(255, 120, 30)
-local DUNKEL = Color3.fromRGB(35, 38, 50)
+local Stil = require(ReplicatedStorage:WaitForChild("Stil"))
+
+export type Aussehen = { Name: string, Team: string, Haut: Color3, Haar: string }
 
 local Bot = {}
 Bot.__index = Bot
 
 -- Notfall-Figur, falls Roblox gerade keine Standardfigur liefert (z. B. offline).
-local function einfacheFigur(): Model
+local function einfacheFigur(farbe: Color3): Model
 	local model = Instance.new("Model")
 	local root = Instance.new("Part")
 	root.Name = "HumanoidRootPart"
 	root.Size = Vector3.new(2, 2, 1)
-	root.Color = ORANGE
+	root.Color = farbe
 	root.Parent = model
 	local kopf = Instance.new("Part")
 	kopf.Name = "Head"
 	kopf.Size = Vector3.new(1.2, 1.2, 1.2)
-	kopf.Color = ORANGE
+	kopf.Color = farbe
 	kopf.CFrame = root.CFrame * CFrame.new(0, 1.6, 0)
 	kopf.Parent = model
 	local gelenk = Instance.new("Motor6D")
@@ -40,48 +41,72 @@ local function einfacheFigur(): Model
 	return model
 end
 
-local function baueFigur(): (Model, boolean)
+-- Echte R15-Figur von Roblox in Teamfarbe
+function Bot.figur(wer: Aussehen): (Model, boolean)
+	local farbe = if wer.Team == "Blau" then Stil.Farbe.Faenger else Stil.Farbe.Laeufer
+	local hose = Color3.fromHex("#2B3350")
 	local aussehen = Instance.new("HumanoidDescription")
-	aussehen.HeadColor = ORANGE
-	aussehen.LeftArmColor = ORANGE
-	aussehen.RightArmColor = ORANGE
-	aussehen.TorsoColor = DUNKEL
-	aussehen.LeftLegColor = DUNKEL
-	aussehen.RightLegColor = DUNKEL
+	aussehen.HeadColor = wer.Haut
+	aussehen.LeftArmColor = wer.Haut
+	aussehen.RightArmColor = wer.Haut
+	aussehen.TorsoColor = farbe
+	aussehen.LeftLegColor = hose
+	aussehen.RightLegColor = hose
+	aussehen.HairAccessory = wer.Haar
 	local ok, model = pcall(function()
-		return Players:CreateHumanoidModelFromDescription(aussehen, Enum.HumanoidRigType.R15)
+		return Players:CreateHumanoidModelFromDescriptionAsync(aussehen, Enum.HumanoidRigType.R15)
 	end)
-	if ok and model then
-		return model, true
+	if not ok or not model then
+		warn("[Bot] Standardfigur nicht verfügbar, nehme einfache Figur:", model)
+		model, ok = einfacheFigur(farbe), false
 	end
-	warn("[Bot] Standardfigur nicht verfügbar, nehme einfache Figur:", model)
-	return einfacheFigur(), false
+	-- Ärmel in Teamfarbe, Schuhe weiß. BodyColors würde das sonst zurücksetzen
+	local koerper = model:FindFirstChildOfClass("BodyColors")
+	if koerper then
+		koerper:Destroy()
+	end
+	for name, ton in { LeftUpperArm = farbe, RightUpperArm = farbe, LeftFoot = Stil.Farbe.Rahmen, RightFoot = Stil.Farbe.Rahmen } do
+		local teil = model:FindFirstChild(name)
+		if teil and teil:IsA("BasePart") then
+			teil.Color = ton
+		end
+	end
+	model.Name = wer.Name
+	model:SetAttribute("Team", wer.Team)
+	model:SetAttribute("Gefangen", false)
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	return model, ok
 end
 
-function Bot.new(fluchtpunkte: { Vector3 }, start: CFrame)
-	local model, animierbar = baueFigur()
-	model.Name = "Laeufer"
+function Bot.new(fluchtpunkte: { Vector3 }, start: CFrame, wer: Aussehen, ordner: Instance)
+	local model, animierbar = Bot.figur(wer)
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
-	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	humanoid.UseJumpPower = false
 	humanoid.JumpHeight = Config.Sprunghoehe
 	humanoid.BreakJointsOnDeath = false
 
-	-- Orange Umrandung, auch durch Wände sichtbar
+	-- Läufer haben eine orange Umrandung, auch durch Wände sichtbar
 	local umriss = Instance.new("Highlight")
 	umriss.FillTransparency = 1
-	umriss.OutlineColor = ORANGE
+	umriss.OutlineColor = Stil.Farbe.Laeufer
+	umriss.Enabled = false
 	umriss.Parent = model
 
 	model:PivotTo(start)
-	model.Parent = workspace
+	model.Parent = ordner
 	root:SetNetworkOwner(nil)
 
 	local self = setmetatable({
 		model = model,
 		humanoid = humanoid,
 		root = root,
+		umriss = umriss,
+		team = wer.Team,
+		gefangen = false,
+		vorhalt = 0.25, -- so viele Sekunden zielt ein Fänger vor den Läufer
+		tempo = if wer.Team == "Blau" then Config.JaegerTempo else Config.BotTempo,
 		punkte = fluchtpunkte,
 		pfad = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5.5, AgentCanJump = true }),
 		aktiv = false,
@@ -203,6 +228,29 @@ function Bot._plane(self, jaeger: Vector3)
 	return ersatz, ersatzZiel
 end
 
+-- Fänger: auf kurze Entfernung direkt vor den Läufer, sonst Weg suchen
+function Bot._jage(self, ziel: BasePart)
+	local hier = self.root.Position
+	local dort = ziel.Position + flach(ziel.AssemblyLinearVelocity) * self.vorhalt
+	local weg = dort - hier
+	if weg.Magnitude < 30 and math.abs(weg.Y) < 3 then
+		local filter = RaycastParams.new()
+		filter.FilterType = Enum.RaycastFilterType.Include
+		filter.FilterDescendantsInstances = { workspace:FindFirstChild("Arena") :: Instance }
+		filter.RespectCanCollide = true
+		if not workspace:Raycast(hier - Vector3.new(0, 2, 0), weg, filter) then
+			return { { Position = hier }, { Position = dort } }
+		end
+	end
+	local ok = pcall(function()
+		self.pfad:ComputeAsync(hier, dort)
+		if self.pfad.Status ~= Enum.PathStatus.Success then
+			self.pfad:ComputeAsync(hier, ziel.Position) -- vorausgedachter Punkt liegt in einer Wand
+		end
+	end)
+	return if ok and self.pfad.Status == Enum.PathStatus.Success then self.pfad:GetWaypoints() else nil
+end
+
 function Bot._folge(self)
 	local wege = self.wege
 	while wege[self.index] and (flach(wege[self.index].Position) - flach(self.root.Position)).Magnitude < 2.5 do
@@ -218,19 +266,25 @@ function Bot._folge(self)
 	end
 end
 
--- findeJaeger liefert die Position des nächsten Fängers oder nil
-function Bot.starte(self, findeJaeger: (Vector3) -> Vector3?)
+-- finde liefert den nächsten Gegner: für Läufer den nächsten Fänger, für Fänger den nächsten Läufer
+function Bot.starte(self, finde: (Vector3) -> BasePart?)
 	self:stoppe()
 	self.aktiv = true
-	self.humanoid.WalkSpeed = Config.BotTempo
+	self.humanoid.WalkSpeed = self.tempo
+	self.umriss.Enabled = self.team == "Orange"
 	local lauf = self.lauf
 
 	-- Planen
 	task.spawn(function()
 		while self.aktiv and self.lauf == lauf do
-			local jaeger = findeJaeger(self.root.Position)
-			if jaeger then
-				local wege, ziel = self:_plane(jaeger)
+			local gegner = finde(self.root.Position)
+			if gegner then
+				local wege, ziel
+				if self.team == "Blau" then
+					wege = self:_jage(gegner)
+				else
+					wege, ziel = self:_plane(gegner.Position)
+				end
 				if self.lauf ~= lauf then
 					return
 				end
@@ -238,7 +292,7 @@ function Bot.starte(self, findeJaeger: (Vector3) -> Vector3?)
 					self.wege, self.ziel, self.index = wege, ziel, 2
 				end
 			end
-			task.wait(Config.BotPlanAlle)
+			task.wait(if self.team == "Blau" then 0.2 else Config.BotPlanAlle)
 		end
 	end)
 
@@ -265,11 +319,25 @@ function Bot.stoppe(self)
 	self.aktiv = false
 	self.lauf += 1
 	self.wege, self.index, self.ziel = {}, 1, nil
+	self.umriss.Enabled = false
 	self.humanoid.WalkSpeed = 0
 	self.humanoid:MoveTo(self.root.Position)
 end
 
+function Bot.fange(self)
+	self:stoppe()
+	self.gefangen = true
+	self.model:SetAttribute("Gefangen", true)
+end
+
+function Bot.entferne(self)
+	self:stoppe()
+	self.model:Destroy()
+end
+
 function Bot.setzeAuf(self, ort: CFrame)
+	self.gefangen = false
+	self.model:SetAttribute("Gefangen", false)
 	self.root.AssemblyLinearVelocity = Vector3.zero
 	self.model:PivotTo(ort)
 end
