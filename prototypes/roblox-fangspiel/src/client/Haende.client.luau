@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local ARM = Vector3.new(0.62, 0.62, 2) -- Rechteck wie der R15-Arm, Hand und Arm in einem Stück
-local RUNDUNG = 0.08 -- wie stark die Kanten abgerundet sind (0.05 bis 0.2)
+local RUNDUNG = 0.05 -- Rundung der Kanten, etwa wie beim R15-Körper (größer = runder)
 local REICHWEITE = 16 -- ab diesem Abstand streckt sich die rechte Hand zum Läufer
 
 local modell = Instance.new("Model")

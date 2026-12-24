@@ -3,7 +3,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from werk import *
 from mathutils import Euler
-def arm(eltern, m, X=.62, Y=.62, Z=2., r=.08):
+def arm(eltern, m, X=.62, Y=.62, Z=2., r=.05):
     o0 = (0, 0, Z / 2 - .42); d = 2 * r; i = (X - d, Y - d, Z - d); h = [v / 2 for v in i]
     def setz(o, ort, rot=(0, 0, 0)):
         o.parent = eltern; o.location = [a + b for a, b in zip(ort, o0)]; o.rotation_euler = rot
