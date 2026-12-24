@@ -1,0 +1,7 @@
+S.uhr = 0; let letzt = 0;
+function lauf(ms) { requestAnimationFrame(lauf); const roh = (ms - letzt) / 1000; letzt = ms; const dt = Math.min(.05, roh || .016); S.uhr += dt;
+  if (!S.pause) { if (S.spieler) UI.eingabe(); const n = dt > .024 ? 2 : 1; for (let i = 0; i < n; i++) rechne(dt / n); } zeichne(S.pause ? 0 : dt); if (S.lauf) UI.hud(dt); UI.tierBilder();
+  // passt die Bodenschärfe an langsame Geräte an
+  if (roh < .3) bz.push(roh); if (bz.length > 70) { const m = bz.reduce((a, b) => a + b) / bz.length; bz = []; if (m > .026 && BQ > .45) { BQ = Math.max(.45, BQ * .78); groesse(); } else if (m > .03 && S.opt.fein && BQ <= .45) { S.opt.fein = false; $('#o-fein').checked = false; groesse(); } } }
+(async () => { const L = $('#laden b'); await new Promise(r => setTimeout(r, 30)); try { if (document.fonts) await Promise.all([document.fonts.load('700 20px Kanit'), document.fonts.load('500 20px Kanit')]); buildSprites(); L.textContent = 'Welten wachsen'; await new Promise(r => setTimeout(r, 20)); weltBauen(); boden = new Boden(cvB); } catch (e) { console.error(e); L.textContent = e.message === 'webgl2' ? 'Dein Browser kann hier keine 3D-Grafik (WebGL 2) anzeigen. Bitte nimm Chrome, Edge, Firefox oder Safari in einer aktuellen Version.' : 'Beim Laden ging etwas schief. Bitte lade die Seite neu.'; return; }
+  schatten = schattenBild(); groesse(); addEventListener('resize', groesse); UI.init(); document.body.dataset.modus = 'menue'; requestAnimationFrame(t => { letzt = t; lauf(t); }); })();

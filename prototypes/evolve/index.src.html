@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Evolve</title>
+<meta name="claude:search" content="Evolve ist ein spielbarer Prototyp eines 2D-Tierspiels mit Blick von oben. Vier Welten sind durch Wasser verbunden, Ebbe und Flut ändern die Wege. Man startet als kleines Tier, frisst, jagt und entwickelt sich durch 16 Tiere. Vorlage für die spätere Roblox-Version.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>/*CSS*/</style></head>
+<body data-modus="laden">
+<canvas id="boden"></canvas><canvas id="spiel"></canvas><div id="rot"></div>
+<div id="laden"><h1>Evolve</h1><b>Tiere werden gezeichnet</b></div>
+
+<main id="menue">
+  <h1>Evolve</h1>
+  <div class="tafel" id="startfeld">
+    <div class="zeile"><label for="name">Dein Name</label><input id="name" type="text" maxlength="14" autocomplete="off" placeholder="Du"></div>
+    <div id="starttiere" role="group" aria-label="Starttier"></div>
+    <p id="startinfo"></p>
+    <button id="los" class="haupt">Spielen</button>
+    <div class="neben"><button id="sammlung-auf">Alle 16 Tiere</button><button id="opt-auf">Einstellungen</button></div>
+  </div>
+  <p class="hinweis">Alle Gegner sind Computertiere.</p>
+</main>
+
+<div id="hud">
+  <section id="gezeiten" class="glas"><div class="glas-rohr"><i id="pegel"></i></div><div><b id="gz-name">Flut</b><span id="gz-rest"></span><div class="strich"><i id="gz-strich"></i></div></div></section>
+  <button id="pause" class="glas" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M6 4v12M14 4v12"/></svg></button>
+  <aside id="rechts"><div class="glas" id="kartenfeld"><canvas id="minikarte" width="96" height="96"></canvas><b id="ort"></b></div><div class="glas" id="rangliste"><ol></ol></div></aside>
+  <section id="konsole" class="glas">
+    <div class="bildfeld"><canvas id="portrait" data-tier="krabbe" data-kopf="1"></canvas></div>
+    <div class="werte"><header><b id="h-name"></b><span id="h-rang"></span></header>
+      <div class="balken" id="leben"><i class="spur" id="b-leben2"></i><i id="b-leben"></i><span>Leben</span><b id="z-leben"></b></div>
+      <div class="balken schmal" id="puste"><i id="b-puste"></i><span>Puste</span><b id="z-puste"></b></div>
+    </div>
+    <div class="xp"><i id="b-xp"></i><b id="z-xp"></b></div>
+  </section>
+  <button id="faehig" aria-label="Fähigkeit"><span id="f-ring"></span><span id="f-bild"></span><b id="f-zeit"></b><em id="f-name"></em><kbd>Leertaste</kbd></button>
+  <button id="rennen" aria-label="Rennen"><svg viewBox="0 0 60 60"><path d="M12 16l14 14-14 14M30 16l14 14-14 14"/></svg><em>Rennen</em></button>
+  <div id="luft" hidden><b id="z-luft"></b><div class="strich"><i id="b-luft"></i></div></div>
+  <div id="wahl" hidden></div><p id="tipp" hidden></p><div id="stick"><i id="knauf"></i></div>
+</div>
+<div id="meldung" role="status" hidden></div>
+
+<section id="tod" hidden><div class="tafel"><canvas id="t-bild" data-tier="krabbe"></canvas><p>Erwischt von</p><h2 id="t-von"></h2><dl id="t-werte"></dl><button id="nochmal" class="haupt"></button><p class="klein" id="t-klein"></p><div class="neben"><button id="zum-menue">Zum Menü</button></div></div></section>
+
+<div id="schleier" hidden></div>
+<section class="fenster tafel" id="pausiert" hidden><h2>Pause</h2><button id="weiter" class="haupt">Weiter</button><button id="p-samm">Alle 16 Tiere</button><button id="p-opt">Einstellungen</button><button id="aufgeben">Runde beenden</button></section>
+<section class="fenster tafel" id="optionen" hidden><h2>Einstellungen</h2>
+  <label class="schalter"><span>Ton</span><input id="o-ton" type="checkbox"></label><label class="schalter"><span>Namen anzeigen</span><input id="o-namen" type="checkbox"></label><label class="schalter"><span>Hohe Schärfe</span><input id="o-fein" type="checkbox"></label><label class="schalter"><span>Weniger Bewegung</span><input id="o-ruhig" type="checkbox"></label>
+  <button data-zu class="haupt">Fertig</button></section>
+<section class="fenster tafel" id="sammlung" hidden><header><h2>Alle 16 Tiere</h2><button data-zu aria-label="Schließen"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header><div class="spalten"><div id="samm-liste"></div><aside id="detail"></aside></div></section>
+<script>/*JS*/</script></body></html>

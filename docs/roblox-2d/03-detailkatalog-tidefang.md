@@ -1,3 +1,5 @@
+> **Alter Stand.** Name, Papierlook und Tierliste gelten nicht mehr. Gültig ist [04-evolve.md](04-evolve.md). Die weiteren Tiere und Ideen hier bleiben als Vorrat für später.
+
 # Detailkatalog: TIDEFANG
 
 Die ausführliche Fassung zum [Spielplan](02-spielplan-tidefang.md). Hier steht jede Zahl, jeder Bildschirm und jedes Tier einzeln.

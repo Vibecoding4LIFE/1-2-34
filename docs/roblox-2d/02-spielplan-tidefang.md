@@ -1,3 +1,5 @@
+> **Alter Stand.** Name, Papierlook und Tierliste gelten nicht mehr. Gültig ist [04-evolve.md](04-evolve.md). Die weiteren Tiere und Ideen hier bleiben als Vorrat für später.
+
 # Spielplan: TIDEFANG (Arbeitstitel)
 
 Ein eigenes 2D-Fressspiel für Roblox. Die Grundidee des Genres (klein anfangen, fressen, aufsteigen) kommt aus der [Analyse von mope.io](01-analyse-mope-io.md). Name, Tiere, Zeichenstil, Karte, Oberfläche und Skins sind neu. Alle Einzelheiten stehen im [Detailkatalog](03-detailkatalog-tidefang.md).
