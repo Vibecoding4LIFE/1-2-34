@@ -93,7 +93,7 @@ Auf dem Handy wandert das Tierfeld nach oben links. Links entsteht beim Berühre
 
 Fertig in `prototypes/evolve/roblox/`:
 
-- 133 Bilder: Körper und bewegliche Teile aller Tiere in normal, rot und gelb, dazu Pflanzen, Futter, Böden und die Karte in sechs Wasserständen. Kein Bild ist größer als 1024 × 1024.
+- 136 Bilder: Körper und bewegliche Teile aller Tiere in normal, rot und gelb, dazu Pflanzen, Futter, Böden und die Karte in sechs Wasserständen. Kein Bild ist größer als 1024 × 1024.
 - `EvolveDaten.luau`: alle Werte, Gelenkpunkte, Trefferkreise und Bildmaße.
 - `EvolveHoehe.luau`: die Höhenkarte. Server und Spieler rechnen damit aus, wo Wasser ist.
 
