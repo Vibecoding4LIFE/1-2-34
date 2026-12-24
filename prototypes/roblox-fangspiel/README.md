@@ -20,7 +20,15 @@ Neu bauen überschreibt `TagOrRun.rbxl`. Änderungen, die direkt in Studio gemac
 
 `TagOrRun_Baukasten.rbxm` in Studio in Workspace einfügen (Rechtsklick → Aus Datei einfügen), dann `einbauen.luau` im Bearbeitungsmodus ausführen.
 
-## Vorschauen für GUI, HUD und Bauteile
+## Design
 
-Liegen in `vorschau/` (noch in Arbeit, nicht freigegeben). Hintergründe und Symbole kommen aus Blender (`vorschau/blender/`, Python-Paket `bpy`), die Anzeigen aus `vorschau/ui/`.
-Die Lobby und das neue HUD sind noch **nicht** im Spiel, nur die Arme und Hände (`src/client/Haende.client.luau`).
+- [`design/DESIGN.md`](design/DESIGN.md): Design-Lexikon für den Stil „Noppen-Arena“. Vor jeder neuen Map, Animation, Anzeige oder Grafik lesen.
+- [`design/PROMPT.md`](design/PROMPT.md): fertiger Prompt für neue Chats, dazu Aufträge zum Einsetzen.
+- `design/schrift/`: eigene Schrift „Tag or Run Block“, `design/bilder/`: Zielbilder.
+
+Der neue Look ist noch **nicht** im Spiel eingebaut.
+
+## Vorschauen
+
+Liegen in `vorschau/`. Hintergründe und Symbole kommen aus Blender (`vorschau/blender/`, Python-Paket `bpy`), die Anzeigen aus `vorschau/ui/`.
+`roblox.py` und `szene.py` brauchen Original-Teile aus einer Roblox-Studio-Installation (Ordner in der Variable `RBX`). Die liegen absichtlich nicht hier.

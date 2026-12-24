@@ -1,0 +1,3 @@
+<link rel=stylesheet href=/ui/roblox.css><img class=voll src=/r_map.png><div id=z></div><script>
+const L=JSON.parse(new URLSearchParams(location.search).get('l'))
+z.innerHTML=L.map(([x,y,b,t,u])=>`<div class="a p r" style="left:${x}px;top:${y}px;transform:translate(-50%,-100%);padding:5px 16px 5px 6px;gap:8px;white-space:nowrap"><img src=/sym/${b}.png width=44><div><div class=k style="font-size:21px">${t}</div><div style="font-size:16px;color:#d5d8e2">${u}</div></div></div><div class=a style="left:${x-9}px;top:${y-1}px;border:9px solid transparent;border-top-color:#121215d0"></div>`).join('')</script>

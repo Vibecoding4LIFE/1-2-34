@@ -1,0 +1,14 @@
+<link rel=stylesheet href=/ui/roblox.css><script src=/ui/teile.js></script><img class=voll id=bg><div id=x></div>
+<div class="a r" id=t style="left:50%;top:12px;transform:translateX(-50%);gap:8px"></div>
+<div class="a p r" style="right:16px;top:12px;padding:6px 16px 6px 8px;gap:10px"><img src=/sym/griff.png width=50><div><div class=k style="font-size:24px;color:var(--cyan)">Du fängst</div><div style="font-size:16px">Noch 1 Läufer frei</div></div></div>
+<div class=a style="left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)"></div>
+<div class="a r" id=k style="left:50%;bottom:22px;transform:translateX(-50%);gap:10px"></div><div id=z></div>
+<script>
+const q=new URLSearchParams(location.search),n=q.get('b'),akt=q.get('a'),P=JSON.parse(q.get('p')||'null'),N=JSON.parse(q.get('n')||'null')
+bg.src=`/r_${n}.png`;x.innerHTML=topbar
+t.innerHTML=kopf('mika','var(--cyan)')+kopf('du','var(--cyan)')+`<div class=p style="width:150px;height:68px;text-align:center;padding-top:5px"><div class=t style="font-size:42px;line-height:38px">0:${q.get('s')||42}</div><div class=r style="justify-content:center;gap:5px;margin-top:6px">${['var(--cyan)','var(--cyan)','#5b5e69','#5b5e69','var(--orange)'].map(c=>`<i style="width:18px;height:8px;border-radius:4px;background:${c}"></i>`).join('')}</div></div>`+kopf('jonas','var(--orange)')+kopf('lena','var(--orange)',1)
+k.innerHTML=[['sprint','SHIFT','Sprint'],['slide','C','Slide'],['springen','SPACE','Sprung'],['klettern','SPACE ×2','Hochlaufen']].map(([b,c,d])=>`<div class="p r" style="height:64px;padding:0 14px 0 6px;gap:8px;${b==akt?'background:#fff;color:#121215':''}"><img src=/sym/${b}.png width=48><div style="font-size:16px"><div class=k style="font-size:18px">${d}</div>${c}</div></div>`).join('')
+// Hinweis im Aussehen des Roblox-ProximityPrompt
+if(P)z.innerHTML+=`<div class="a p r" style="left:${P[0]}px;top:${P[1]}px;transform:translate(-50%,-50%);padding:10px 20px 10px 12px;gap:12px"><div class=taste style="font-size:20px">${P[2]}</div><div><div class=k style="font-size:22px">${P[3]}</div><div style="font-size:16px;color:#c9ccd6">${P[4]}</div></div></div>`
+if(N)z.innerHTML+=`<div class="a s" style="left:${N[0]}px;top:${N[1]}px;transform:translate(-50%,-100%);text-align:center;font-size:22px;font-weight:800;-webkit-text-stroke-width:5px;color:var(--orange)">Jonas<br><span style="color:#fff;font-size:17px">${N[2]} m</span></div>`
+</script>

@@ -59,7 +59,14 @@ def schloss():
     form(rrect(1.6, 1.15, .22, 0, -.5), T + .1, G(GELB), rund=.09)
     form(kreis(.17, 40, 0, -.4), .06, G(DUNKEL), (0, -.34, 0), .02); form(rrect(.14, .42, .05, 0, -.62), .06, G(DUNKEL), (0, -.34, 0), .02)
 
-for name, bau in dict(fangen=hand, sprint=blitz, slide=slide, springen=sprung, krone=krone, muenze=muenze, uhr=uhr, serie=flamme, aufgaben=aufgaben, garderobe=hemd, einstellungen=zahnrad, schloss=schloss).items():
+def griff():
+    # Block-Arm wie in Roblox, tippt etwas an
+    e = kasten((.56, .56, 1.6), (.3, 0, -.3), mat('#eab892', .5, .1), .06, (0, -.6, 0)); kasten((.58, .58, .8), (.57, 0, -.7), G('#22b4f5'), .06, (0, -.6, 0))
+    for w in (150, 115, 80): form(rrect(.15, .34, .07), .2, G(GELB), (-.3 + .62 * math.cos(math.radians(w)), 0, .42 + .5 * math.sin(math.radians(w))), .05, (0, math.radians(90 - w), 0))
+def klettern():
+    kasten((1.5, .6, 1.9), (.2, .1, -.15), G('#8a6ff0'), .06); kasten((1.7, .75, .28), (.2, .1, .85), G(GELB), .06)
+    for z in (-.75, -.1): form([(-.45, -.1), (0, .25), (.45, -.1), (.45, .2), (0, .55), (-.45, .2)], .12, G(WEISS), (.2, -.25, z), .04)
+for name, bau in dict(griff=griff, klettern=klettern, fangen=hand, sprint=blitz, slide=slide, springen=sprung, krone=krone, muenze=muenze, uhr=uhr, serie=flamme, aufgaben=aufgaben, garderobe=hemd, einstellungen=zahnrad, schloss=schloss).items():
     if nur and name not in nur: continue
     s = leer(); import werk; werk._mat.clear()
     s.render.resolution_x = s.render.resolution_y = 512

@@ -1,0 +1,3 @@
+const I='/rbx/content-textures2/ui/MenuBar/'
+const topbar=`<div class="a r" style="left:16px;top:12px;gap:10px"><div class=top><img src=/rbx/content-textures2/loading/robloxTilt.png width=26></div><div class=top><img src=${I}icon_chat.png width=26></div></div>`
+const kopf=(n,f,g,w=68)=>`<div style="width:${w}px;height:${w}px;border-radius:12px;background:${f};border:4px solid ${g?'#55585f':f};overflow:hidden;position:relative;${g?'filter:grayscale(1) brightness(.55)':''}"><img src=/fig/${n}.png style="width:100%;position:absolute;bottom:0;left:0;filter:drop-shadow(0 0 3px rgba(0,0,0,.4))"></div>`
