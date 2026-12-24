@@ -7,7 +7,13 @@ Dieses Dokument beschreibt, was im spielbaren Browser-Prototyp steckt und wie da
 
 ## Aussehen
 
-Kräftiges, detailliertes 2D von oben. Kein Papier. Jedes Tier hat Fell, Schuppen oder Federn, Licht auf dem Rücken und eine dunkle Außenlinie. Alle Figuren, Böden und Geräusche sind selbst gemacht, nichts stammt aus mope.io. So kann das Spiel ohne Ärger auf Roblox stehen.
+Die Tiere stehen im Mittelpunkt, der Hintergrund bleibt ruhig.
+
+- **Tiere:** rund und pummelig, von oben gesehen. Glatte Farbflächen mit drei bis vier Tönen, große schwarze Augen mit Glanzpunkt, eine Außenlinie in der dunklen Tierfarbe. Jedes Tier hat ein oder zwei klare Merkmale, zum Beispiel Schere, Ringelschwanz oder Hörner. Keine einzelnen Haare oder Schuppen.
+- **Pflanzen und Felsen:** drei bis vier Flächen, gedämpfte Farben, feine Linie.
+- **Boden:** Muster auf 30 % abgeschwächt, wenig Glitzern auf dem Wasser.
+
+Die Malweise ist an mope.io angelehnt. Alle Figuren sind trotzdem selbst entworfen und gezeichnet, nichts ist kopiert oder nachgezeichnet. So kann das Spiel ohne Ärger auf Roblox stehen.
 
 ![Alle 16 Tiere](vorschau/evolve-0-tiere.jpg)
 
@@ -34,10 +40,10 @@ Kräftiges, detailliertes 2D von oben. Kein Papier. Jedes Tier hat Fell, Schuppe
 
 | Stufe | Länge | Leben | Biss | Tempo | Punkte nötig |
 |---|---|---|---|---|---|
-| 1 | 62 | 60 | 26 | 196 | 0 |
-| 2 | 88 | 95 | 38 | 190 | 150 |
-| 3 | 118 | 145 | 56 | 184 | 600 |
-| 4 | 158 | 220 | 82 | 176 | 1.700 |
+| 1 | 66 | 60 | 26 | 196 | 0 |
+| 2 | 92 | 95 | 38 | 190 | 150 |
+| 3 | 122 | 145 | 56 | 184 | 600 |
+| 4 | 160 | 220 | 82 | 176 | 1.700 |
 
 Rennen macht 1,75-mal so schnell und kostet Puste. Nach Stufe 4 folgen acht Alpha-Stufen zu je 700 Punkten: etwas größer, etwas mehr Leben.
 

@@ -1,248 +1,96 @@
-// 16 eigene Tiere. body = Streifen, der sich entlang der Wirbelsäule biegt; parts = Beine, Flügel, Flossen.
-// under/over: {p:Bildteil, x,y:Gelenk am Körper, kind:Bewegungsart, ph:Phase}
+// 16 eigene Tiere im flachen, runden Stil: wenige Farbflächen, große Augen, ein klares Merkmal je Tier.
+// body = Streifen, der sich entlang der Wirbelsäule biegt; under/over = Pfoten, Flügel, Flossen.
+// Gelenk {p:Bildteil, x,y:Ort am Körper, kind:Bewegungsart, ph:Phase}. Farben: [dunkel, mittel, hell]
 const ART = {};
-function legPart(len, w, cols, paw, seed, furry = true) { // Bein zeigt nach +y, Pfote am Ende leicht nach vorn
-  return part(-w - 9, -8, w + 13, len + 12, seed, (g, r) => {
-    const p = blob([[-w * .8, -5], [w * .8, -5], [w * .78, len * .5], [w * 1.0, len - 3], [w * 1.25, len + 4], [w * .4, len + 8], [-w * .7, len + 5], [-w * .75, len * .5]]);
-    const gr = g.createLinearGradient(-w, 0, w, 0); gr.addColorStop(0, mix(cols[0], '#000000', .35)); gr.addColorStop(.55, cols[0]); gr.addColorStop(1, mix(cols[0], '#000000', .2)); g.fillStyle = gr; g.fill(p);
-    if (furry) inClip(g, p, () => { for (let i = 0; i < 90; i++) { g.globalAlpha = .5; taper(g, (r() * 2 - 1) * w, r() * len, Math.PI / 2 + (r() - .5) * .5, 5, .6, cols[(r() * cols.length) | 0]); } g.globalAlpha = 1; });
-    if (paw) { const q = blob([[-w * .75, len - 1], [w * .9, len - 2], [w * 1.35, len + 4], [w * .5, len + 8], [-w * .7, len + 6]]); g.fillStyle = paw; g.fill(q); g.strokeStyle = mix(paw, '#000000', .5); g.lineWidth = .8; for (const t of [-.2, .25, .7]) { g.beginPath(); g.moveTo(w * t, len + 3); g.lineTo(w * t + 2, len + 7.4); g.stroke(); } }
-  });
-}
-const legs = (p, f, h, y1, y2) => [{ p, x: f, y: y1, kind: 'leg', ph: 0, s: 1 }, { p, x: f, y: -y1, kind: 'leg', ph: Math.PI, s: -1 }, { p, x: h, y: y2, kind: 'leg', ph: Math.PI, s: 1 }, { p, x: h, y: -y2, kind: 'leg', ph: 0, s: -1 }];
-function finPart(pts, cols, rays, seed, box) { // Flosse, Gelenk bei 0,0, zeigt nach +y
-  return part(...box, seed, (g) => { const p = blob(pts), gr = g.createLinearGradient(0, 0, 0, box[3]); gr.addColorStop(0, cols[0]); gr.addColorStop(1, cols[1]); g.fillStyle = gr; g.fill(p); inClip(g, p, () => { for (let i = 0; i < rays; i++) curve(g, [[0, 0], [lerp(box[0], box[2], i / (rays - 1)), box[3]]], .8, cols[2]); }); });
-}
+const dunkler = (c, t = .25) => mixHex(c, '#000000', t), heller = (c, t = .25) => mixHex(c, '#ffffff', t);
+function mixHex(a, b, t) { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, '0')).join(''); }
+const skal = (w, sx, sy, dx = 0) => w.map(q => [q[0] * sx + dx, q[1] * sy]);
+function fl(g, pts, col) { g.fillStyle = col; const p = pts instanceof Path2D ? pts : blob(pts); g.fill(p); return p; }
+// Umriss mit weichen Fellzacken, die nach hinten zeigen
+function zottel(w, n, amp) { const full = [...w, ...w.filter(q => q[1] > 0).reverse().map(q => [q[0], -q[1]])], N = full.length, P = u => { u = ((u % N) + N) % N; const i = u | 0, t = u - i, q = [-1, 0, 1, 2].map(k => full[(i + k + N) % N]); return [0, 1].map(j => .5 * (2 * q[1][j] + (q[2][j] - q[0][j]) * t + (2 * q[0][j] - 5 * q[1][j] + 4 * q[2][j] - q[3][j]) * t * t + (3 * q[1][j] - q[0][j] - 3 * q[2][j] + q[3][j]) * t ** 3)); };
+  const p = new Path2D(); for (let i = 0; i <= n; i++) { const a = P(i / n * N), b = P((i + .5) / n * N), y = b[1], l = Math.hypot(b[0], y) || 1, k = amp * Math.min(1, Math.abs(y) / 18) * (i % 3 ? .75 : 1.1); if (!i) p.moveTo(a[0], a[1]); else p.lineTo(a[0], a[1]); if (i < n) p.quadraticCurveTo((a[0] + b[0]) / 2 + b[0] / l * k * .4, (a[1] + y) / 2 + y / l * k * .4, b[0] + b[0] / l * k * .35 - k * .8, y + y / l * k); } p.closePath(); return p; }
+// Grundkörper: dunkler Rand, mittlere Fläche, heller Rücken
+function rumpf(g, w, c, o = {}) { const p = o.fell ? zottel(w, o.fell, o.amp || 5) : prof(w); g.fillStyle = c[0]; g.fill(p); inClip(g, p, () => { const q = skal(w, .95, .85, 3); g.fillStyle = c[1]; g.fill(o.fell ? zottel(q, o.fell, 4) : prof(q)); if (c[2]) { g.fillStyle = c[2]; g.fill(prof(skal(w, .62, .52, o.hx ?? -10))); } }); return p; }
+function falte(g, x, y, l, col, rot = 0) { mirror(g, () => { g.save(); g.translate(x, y); g.rotate(rot); fl(g, [[l, 0], [0, 4], [-l, 1], [0, -1]], col); g.restore(); }); }
+function auge(g, x, y, R, rand) { if (rand) { g.fillStyle = rand; g.beginPath(); g.arc(x, y, R * 1.2, 0, TAU); g.fill(); } g.fillStyle = '#0a0a0c'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + R * .34, y - R * .36, R * .31, 0, TAU); g.fill(); g.globalAlpha = .3; g.beginPath(); g.arc(x - R * .35, y + R * .4, R * .16, 0, TAU); g.fill(); g.globalAlpha = 1; }
+const augen = (g, x, y, R, rand) => { auge(g, x, y, R, rand); auge(g, x, -y, R, rand); };
+function pfote(c, zeh, k = 1) { return part(-20 * k, -14, 24 * k, 32 * k, 5, g => { g.scale(k, k); fl(g, [[-12, -10], [12, -10], [15, 10], [17, 22], [4, 27], [-11, 23], [-14, 8]], c[0]); fl(g, [[-9, -10], [9, -10], [11, 10], [13, 20], [3, 24], [-7, 20], [-9, 8]], c[1]); g.strokeStyle = zeh; g.lineWidth = 2.4; g.beginPath(); for (const x of [-2, 6]) { g.moveTo(x, 19); g.lineTo(x + 1, 25); } g.stroke(); }); }
+const beine = (p, f, h, y1, y2) => [{ p, x: f, y: y1, kind: 'leg', ph: 0, s: 1 }, { p, x: f, y: -y1, kind: 'leg', ph: Math.PI, s: -1 }, { p, x: h, y: y2, kind: 'leg', ph: Math.PI, s: 1 }, { p, x: h, y: -y2, kind: 'leg', ph: 0, s: -1 }];
+function flosse(pts, c, box) { return part(...box, 3, g => { const p = fl(g, pts, c[0]); inClip(g, p, () => { g.save(); g.scale(.78, .84); fl(g, pts, c[1]); g.restore(); g.strokeStyle = c[0]; g.lineWidth = 2; for (const t of [.3, .5, .7]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(lerp(box[0], box[2], t), box[3]); g.stroke(); } }); }); }
+function faecher(g, x, l, b, c, z = 3) { const p = fl(g, [[x + 12, 0], [x - l * .4, b * .6], [x - l, b], [x - l * .8, b * .3], [x - l * .86, 0], [x - l * .8, -b * .3], [x - l, -b], [x - l * .4, -b * .6]], c[0]); inClip(g, p, () => { for (let i = -z; i <= z; i++) { g.strokeStyle = c[1]; g.lineWidth = b / z * .55; g.beginPath(); g.moveTo(x + 8, i * 1.4); g.lineTo(x - l * 1.05, i * b / z); g.stroke(); } }); }
 
-ART.krabbe = () => {
-  const w = [[46, 0], [42, 30], [22, 56], [-8, 60], [-34, 40], [-44, 0]];
-  const body = part(-62, -72, 80, 72, 3, (g, r) => {
-    mirror(g, s => { curve(g, [[38, 17], [54, 21], [62, 22]], 5.5, '#7a2f4a'); });
-    const p = prof(w); g.fillStyle = '#8c2f55'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createRadialGradient(8, 0, 6, 0, 0, 64); gr.addColorStop(0, '#d9688a'); gr.addColorStop(.45, '#a83e66'); gr.addColorStop(1, '#4b1836'); g.fillStyle = gr; g.fillRect(-70, -80, 150, 160);
-      speck(g, r, w, ['#f7a7a0', '#ffd0b0', '#5a1c3e'], 420, .4, 1.5);
-      g.lineWidth = 2; g.strokeStyle = 'rgba(60,14,42,.55)'; mirror(g, () => { g.beginPath(); g.moveTo(24, 6); g.bezierCurveTo(6, 14, 6, 30, -22, 26); g.moveTo(34, 26); g.bezierCurveTo(16, 36, 4, 46, -12, 48); g.stroke(); });
-      g.strokeStyle = 'rgba(255,205,200,.6)'; g.lineWidth = 1.6; mirror(g, () => { g.beginPath(); g.moveTo(22, 9); g.bezierCurveTo(7, 17, 8, 32, -18, 29); g.stroke(); });
-      for (let i = 0; i < 7; i++) { g.fillStyle = 'rgba(255,226,190,.75)'; mirror(g, () => { g.beginPath(); g.arc(-2 - i * 5, 38 - i * 3.6, 1.9 - i * .15, 0, TAU); g.fill(); }); } });
-    for (let i = -3; i <= 3; i++) taper(g, 43 - Math.abs(i) * 1.3, i * 8, 0, 6, 2.6, '#c65a7c');
-    mirror(g, s => eye(g, 64, 22, 7, '#e8a13a', {}));
-  });
-  const claw = big => part(-14, -30, big ? 86 : 48, big ? 44 : 24, 5, (g, r) => { const k = big ? 1 : .52; g.scale(k, k);
-    curve(g, [[-4, 0], [14, 2], [28, 6]], 15, '#8a3050'); curve(g, [[-4, -3], [14, -1], [26, 2]], 4, '#c96a86');
-    const lo = blob([[22, -10], [44, -20], [62, -14], [80, -1], [60, -4], [48, 2], [40, 12], [24, 10]]), up = blob([[26, 4], [40, 24], [60, 28], [82, 14], [64, 14], [50, 8], [42, 0]]);
-    for (const p of [up, lo]) { const gr = g.createLinearGradient(20, -20, 60, 34); gr.addColorStop(0, '#ffd27a'); gr.addColorStop(.5, '#f08a3c'); gr.addColorStop(1, '#a83c2c'); g.fillStyle = gr; g.fill(p); inClip(g, p, () => { for (let i = 0; i < 90; i++) { g.fillStyle = r() > .5 ? 'rgba(255,240,190,.6)' : 'rgba(130,40,30,.4)'; g.beginPath(); g.arc(20 + r() * 62, -22 + r() * 54, .5 + r() * 1.4, 0, TAU); g.fill(); } }); g.strokeStyle = 'rgba(96,30,24,.65)'; g.lineWidth = 1.2; g.stroke(p); }
-    for (let i = 0; i < 5; i++) { g.fillStyle = '#fff2d8'; g.beginPath(); g.arc(50 + i * 6, 3 + i * .6, 2 - i * .2, 0, TAU); g.fill(); } });
-  return { body, w, wave: 0, flex: 0, crab: { col: '#8a3050', hi: '#d9788f' }, over: [{ p: claw(1), x: 34, y: 40, kind: 'claw', ph: 0, s: 1, a: .25 }, { p: claw(0), x: 34, y: -40, kind: 'claw', ph: 1, s: -1, a: .1 }] };
-};
+ART.krabbe = () => { const w = [[52, 0], [48, 30], [30, 58], [-4, 64], [-34, 46], [-48, 18], [-52, 0]], c = ['#8f2550', '#c23a68', '#d75680'];
+  const body = part(-62, -76, 76, 76, 3, g => { const p = rumpf(g, w, c, { hx: 0 }); inClip(g, p, () => { fl(g, [[56, 0], [50, 44], [30, 62], [30, 34], [36, 0], [30, -34], [30, -62], [50, -44]], '#e56f92'); falte(g, -14, 15, 15, c[0]); falte(g, -8, 40, 12, c[0], .3); }); mirror(g, () => { g.fillStyle = '#f3a0b4'; for (const [x, y, r] of [[-32, 12, 3], [-24, 30, 3.6], [6, 24, 2.6]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } }); mirror(g, () => { g.fillStyle = c[1]; g.beginPath(); g.arc(48, 22, 17, 0, TAU); g.fill(); }); augen(g, 51, 22, 13.5); });
+  const claw = gr => part(-16, -34, gr ? 78 : 50, gr ? 44 : 30, 5, g => { const k = gr ? .92 : .58; g.scale(k, k); g.strokeStyle = c[0]; g.lineWidth = 20; g.beginPath(); g.moveTo(-3, 0); g.lineTo(26, 5); g.stroke(); fl(g, [[20, 0], [30, 24], [54, 32], [80, 16], [58, 14], [46, 6]], '#d9662c'); fl(g, [[18, 6], [24, -20], [50, -30], [80, -8], [58, -8], [48, 2], [36, 12]], '#f58f3c'); fl(g, [[28, -12], [48, -22], [64, -16], [46, -14]], '#ffc07a'); });
+  return { ink: '#5e1435', body, w, wave: 0, flex: 0, crab: { col: '#a82e5a', hi: '#d75680' }, over: [{ p: claw(1), x: 30, y: 50, kind: 'claw', ph: 0, s: 1, a: .1 }, { p: claw(0), x: 34, y: -50, kind: 'claw', ph: 1, s: -1, a: .1 }] }; };
+ART.springer = () => { const w = [[90, 0], [85, 28], [66, 47], [34, 54], [-4, 47], [-36, 28], [-60, 13], [-72, 0]], c = ['#3c7263', '#56957c', '#6bac8e'];
+  const body = part(-114, -60, 100, 60, 11, g => { faecher(g, -64, 44, 32, ['#2f8f88', '#5fcabb']); const p = rumpf(g, w, c); inClip(g, p, () => { mirror(g, () => { for (const [x, l] of [[14, 24], [-10, 21], [-32, 16]]) fl(g, [[x + 7, 62], [x + 2, 62 - l * 1.4], [x - 7, 62]], c[0]); g.fillStyle = '#8ff0dc'; for (const [x, y, r] of [[18, 22, 3.4], [2, 30, 2.8], [-14, 14, 3], [30, 36, 2.6], [-34, 8, 2.4]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } }); fl(g, [[100, 0], [88, 40], [72, 34], [66, 0], [72, -34], [88, -40]], '#a9cf9f'); }); fl(g, [[26, 0], [8, 9], [-28, 7], [-46, 0], [-28, -7], [8, -9]], '#e0862c'); fl(g, [[20, 0], [6, 5], [-26, 3.6], [-38, 0], [-26, -3.6], [6, -5]], '#ffb84d'); mirror(g, () => { g.fillStyle = c[2]; g.beginPath(); g.arc(58, 31, 21, 0, TAU); g.fill(); }); augen(g, 61, 32, 15.5); });
+  const fin = flosse([[-10, -4], [10, -4], [16, 20], [6, 40], [-16, 38], [-20, 16]], ['#2f8f88', '#5fcabb'], [-26, -8, 22, 46]);
+  return { ink: '#1f443b', body, w, wave: 8, flex: .8, under: [{ p: fin, x: 22, y: 44, kind: 'fin', ph: 0, s: 1 }, { p: fin, x: 22, y: -44, kind: 'fin', ph: 0, s: -1 }] }; };
+function schnauze(g, x, c, nase, b = 22) { fl(g, [[x + 2, 0], [x - 4, b * .75], [x - 20, b], [x - 32, b * .5], [x - 34, 0], [x - 32, -b * .5], [x - 20, -b], [x - 4, -b * .75]], c); fl(g, [[x + 3, 0], [x, 9], [x - 8, 7], [x - 12, 0], [x - 8, -7], [x, -9]], nase); }
+function ohr(g, x, y, r, c, i) { mirror(g, () => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = i; g.beginPath(); g.arc(x + 2, y - 1, r * .58, 0, TAU); g.fill(); }); }
+ART.otter = () => { const w = [[95, 0], [91, 22], [74, 39], [48, 43], [24, 50], [-8, 60], [-42, 56], [-66, 34], [-78, 12], [-80, 0]], c = ['#62391f', '#875532', '#9a6540'];
+  const body = part(-138, -68, 106, 68, 21, g => { fl(g, [[-56, 0], [-64, 20], [-96, 16], [-132, 0], [-96, -16], [-64, -20]], c[0]); fl(g, [[-60, 0], [-70, 12], [-96, 9], [-122, 0], [-96, -9], [-70, -12]], c[1]); rumpf(g, w, c, { fell: 34, amp: 4 }); ohr(g, 40, 42, 11, c[0], '#c98f6a'); fl(g, [[97, 0], [90, 26], [68, 42], [40, 40], [26, 0], [40, -40], [68, -42], [90, -26]], '#a8724a'); mirror(g, () => fl(g, [[94, 4], [86, 28], [66, 40], [52, 34], [68, 20]], '#e8cba4')); schnauze(g, 97, '#f4e0c2', '#2a1710', 20); augen(g, 69, 23, 12.5); falte(g, -20, 30, 16, c[0], .15); });
+  return { ink: '#3a2010', body, w, wave: 9, flex: .8, bart: [88, 16], under: beine(pfote([c[0], '#75482a'], '#3a2010'), 30, -38, 44, 50) }; };
+const KATZE = [[97, 0], [93, 20], [78, 40], [52, 49], [26, 52], [-8, 61], [-42, 58], [-66, 38], [-78, 14], [-80, 0]];
+function katze({ c, k, wange, ohrC, ohrI, pinsel, bart, schwanz, muster, gesicht, pf, ink, rand = '#fff6e4', fell = 38 }) { const w = KATZE, lang = schwanz.lang;
+  const body = part(lang ? -150 : -112, -76, 108, 76, 31, g => { const e = lang ? -144 : -106; fl(g, [[-62, 0], [-70, 13], [(e - 70) / 2, 12], [e + 6, 11], [e, 0], [e + 6, -11], [(e - 70) / 2, -12], [-70, -13]], c[0]); fl(g, [[-62, 0], [-72, 8], [(e - 70) / 2, 7], [e + 9, 6], [e + 5, 0], [e + 9, -6], [(e - 70) / 2, -7], [-72, -8]], c[1]); schwanz.f(g, e);
+    const p = rumpf(g, w, c, { fell, amp: 5 }); inClip(g, p, () => muster && muster(g)); falte(g, -26, 34, 15, c[0], .2);
+    if (bart) mirror(g, () => { for (const [x, y, l, a] of [[56, 40, 26, 1.9], [44, 42, 24, 2.15], [66, 36, 22, 1.65]]) taper(g, x, y, a, l, 10, bart); });
+    mirror(g, () => { fl(g, [[48, 24], [47, 50], [30, 60], [18, 44], [24, 22]], ohrC); fl(g, [[43, 28], [42, 45], [31, 51], [25, 42], [28, 28]], ohrI); if (pinsel) taper(g, 33, 54, 2.0, 24, 5, pinsel); });
+    const h = zottel([[98, 0], [93, 22], [76, 42], [50, 46], [30, 34], [22, 0]], 26, 3.5); g.fillStyle = k; g.fill(h); inClip(g, h, () => { mirror(g, () => fl(g, [[96, 6], [88, 32], [70, 48], [54, 44], [66, 30], [78, 16]], wange)); gesicht && gesicht(g); });
+    mirror(g, () => { g.fillStyle = rand; g.beginPath(); g.ellipse(70, 23.5, 16, 15, 0, 0, TAU); g.fill(); }); schnauze(g, 99, wange, '#4a2a26', 19); augen(g, 71, 23, 12.5); });
+  return { ink, body, w, wave: lang ? 7 : 4, flex: .7, bart: [89, 14], under: beine(pfote([c[0], pf], ink), 24, -44, 46, 51) }; }
+const strich = (g, l, col, b = 3.4) => { for (const [x, y, x2, y2] of l) mirror(g, () => { const dx = x2 - x, dy = y2 - y, L = Math.hypot(dx, dy); taper(g, x, y, Math.atan2(dy, dx), L, b, col); }); };
+ART.parder = () => katze({ c: ['#b17c3e', '#d09a55', '#dfae6a'], k: '#e4b56f', wange: '#fff0d2', ohrC: '#5a3a1e', ohrI: '#f0c79a', pf: '#d9a662', ink: '#4c2f14', schwanz: { lang: 1, f: (g, e) => { for (let i = 0; i < 4; i++) fl(g, [[e + 14 + i * 16, 0], [e + 10 + i * 16, 13], [e + 3 + i * 16, 13], [e + 7 + i * 16, 0], [e + 3 + i * 16, -13], [e + 10 + i * 16, -13]], '#5a3a1e'); } },
+  muster(g) { mirror(g, () => { for (const [x, y, a, s] of [[4, 20, .2, 1], [-28, 17, -.1, 1.15], [-58, 14, .3, .8], [-6, 46, .5, .95], [-42, 42, .2, 1]]) { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); fl(g, [[14, 0], [8, 11], [-8, 12], [-14, 1], [-8, -10], [8, -10]], '#5a3a1e'); fl(g, [[9, 0], [5, 7], [-7, 8], [-9, 1], [-4, -6], [6, -6]], '#c48c49'); g.restore(); } }); },
+  gesicht(g) { mirror(g, () => { for (const [x, y] of [[54, 7], [44, 14], [42, 4], [34, 10]]) fl(g, ell(x, y, 4.4, 2.4, .3), '#5a3a1e'); }); strich(g, [[62, 38, 48, 44]], '#5a3a1e'); } });
+ART.luchs = () => katze({ c: ['#9b8a78', '#bfae99', '#cfc0ac'], k: '#d8cab6', wange: '#ffffff', ohrC: '#3a302b', ohrI: '#e9d9c6', pinsel: '#1e1816', bart: '#f2ebe0', pf: '#d0c2ae', ink: '#4a3f36', schwanz: { f: (g, e) => fl(g, [[e + 18, 0], [e + 14, 14], [e + 2, 12], [e - 1, 0], [e + 2, -12], [e + 14, -14]], '#1e1816') },
+  muster(g) { mirror(g, () => { for (const [x, y, r] of [[8, 14, 5], [-14, 26, 6], [-34, 12, 5.5], [-54, 24, 5], [0, 42, 5], [-28, 44, 5.5], [-60, 7, 3.6], [-14, 6, 4]]) fl(g, ell(x, y, r * 1.35, r * .85, .3), '#5f5146'); }); }, gesicht(g) { strich(g, [[56, 5, 32, 7], [54, 14, 32, 18], [66, 40, 50, 46]], '#5f5146', 3); } });
+ART.karakal = () => katze({ c: ['#a9582a', '#cc7640', '#db8a52'], k: '#e29359', wange: '#fff1dd', ohrC: '#2b1a14', ohrI: '#f0b48c', pinsel: '#140d0b', pf: '#d98a54', ink: '#5a2a12', schwanz: { f: (g, e) => fl(g, [[e + 14, 0], [e + 11, 13], [e + 2, 12], [e - 1, 0], [e + 2, -12], [e + 11, -13]], '#8f4720') }, muster(g) { fl(g, [[20, 0], [-10, 5], [-66, 0], [-10, -5]], '#b9652f'); }, gesicht(g) { strich(g, [[86, 12, 58, 6], [62, 38, 50, 44]], '#2b1a14', 3.4); } });
 
-ART.springer = () => {
-  const w = [[98, 0], [94, 17], [78, 28], [56, 29], [30, 23], [0, 18], [-40, 11], [-72, 6], [-84, 0]];
-  const body = part(-126, -44, 108, 44, 11, (g, r) => {
-    const t = blob([[-70, 0], [-90, 15], [-116, 19], [-122, 0], [-116, -19], [-90, -15]]); const tg = g.createLinearGradient(-70, 0, -122, 0); tg.addColorStop(0, '#3d6f68'); tg.addColorStop(1, '#69d3c4'); g.fillStyle = tg; g.fill(t);
-    for (let i = -6; i <= 6; i++) curve(g, [[-74, i * .5], [-120, i * 3]], .9, 'rgba(18,60,60,.55)');
-    const p = prof(w); g.fillStyle = '#5b7f5e'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(98, 0, -80, 0); gr.addColorStop(0, '#8fae74'); gr.addColorStop(.4, '#5f8a68'); gr.addColorStop(1, '#2f5b58'); g.fillStyle = gr; g.fillRect(-90, -40, 200, 80);
-      scales(g, w.slice(3), 5, ['#76a884', '#4d7a66', '#8fbf90'], r, .5);
-      for (let i = 0; i < 8; i++) { const x = 40 - i * 15; g.globalAlpha = .5; g.fillStyle = '#23413c'; const b = blob([[x, -26], [x + 6, 0], [x, 26], [x - 6, 24], [x - 2, 0], [x - 6, -24]]); g.fill(b); } g.globalAlpha = 1;
-      speck(g, r, w, ['#6ff0e0', '#b7fff0', '#1f3a34'], 260, .4, 1.2); volume(g, w, '#122b2a', '#e2f7c4', .9); });
-    const d = blob([[34, 0], [18, 6], [-10, 5], [-34, 0], [-10, -5], [18, -6]]); g.fillStyle = '#e99a3c'; g.fill(d); for (let i = 0; i < 11; i++) curve(g, [[30 - i * 5.6, 0], [22 - i * 5.6, 0]], 2.2, '#ffe08a'); 
-    curve(g, [[94, -13], [100, 0], [94, 13]], 1.8, '#2c4a3c');
-    mirror(g, () => { g.fillStyle = '#7fa070'; g.beginPath(); g.arc(68, 20, 14.5, 0, TAU); g.fill(); eye(g, 70, 21, 9.5, '#f0b23e', { slit: .42 }); g.fillStyle = '#2c4a3c'; g.beginPath(); g.arc(93, 6, 1.3, 0, TAU); g.fill(); });
-  });
-  const fin = finPart([[-6, 0], [8, 0], [16, 24], [6, 40], [-14, 38], [-16, 18]], ['#4a7d70', '#7fe6d2', 'rgba(16,62,60,.5)'], 8, 3, [-20, -4, 20, 42]);
-  return { body, w, wave: 12, flex: 1, under: [{ p: fin, x: 38, y: 18, kind: 'fin', ph: 0, s: 1 }, { p: fin, x: 38, y: -18, kind: 'fin', ph: 0, s: -1 }] };
-};
+ART.garnele = () => { const w = [[86, 0], [81, 26], [62, 43], [28, 49], [-6, 43], [-38, 30], [-62, 17], [-72, 0]], c = ['#b5242f', '#e2433f', '#ee5d50'];
+  const body = part(-116, -56, 100, 56, 41, g => { faecher(g, -62, 48, 30, ['#c42c36', '#ff9478'], 2); const p = rumpf(g, w, c); inClip(g, p, () => { for (let i = 0; i < 4; i++) { const x = 2 - i * 19; g.strokeStyle = c[0]; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 56); g.quadraticCurveTo(x - 15, 0, x, -56); g.stroke(); } fl(g, [[92, 0], [56, 11], [0, 11], [-50, 7], [-76, 0], [-50, -7], [0, -11], [56, -11]], '#fff1e2'); mirror(g, () => fl(g, [[58, 40], [20, 40], [-40, 22], [-40, 18], [20, 31], [58, 32]], '#ffc3a0')); }); taper(g, 78, 0, 0, 20, 6, '#ffe2cf'); augen(g, 60, 25, 13.5, c[0]); });
+  return { ink: '#6e101e', body, w, wave: 6, flex: .8, shrimp: 1 }; };
+ART.druecker = () => { const w = [[93, 0], [84, 18], [60, 40], [24, 58], [-14, 53], [-48, 29], [-68, 13], [-78, 0]], c = ['#cf8a22', '#f2b236', '#f9c654'];
+  const body = part(-122, -66, 102, 66, 51, g => { faecher(g, -68, 48, 34, ['#e07a22', '#ffae4a']); const p = rumpf(g, w, c); inClip(g, p, () => { fl(g, [[8, 70], [-4, 0], [8, -70], [-90, -60], [-90, 60]], '#2f86bd'); fl(g, [[-12, 70], [-24, 0], [-12, -70], [-34, -70], [-44, 0], [-34, 70]], '#1f669c'); fl(g, [[-50, 40], [-58, 0], [-50, -40], [-70, -30], [-76, 0], [-70, 30]], '#1f669c'); mirror(g, () => { fl(g, [[88, 12], [62, 22], [36, 60], [27, 56], [52, 18], [78, 7]], '#2f86bd'); }); }); fl(g, [[20, 0], [4, 7], [-34, 5], [-50, 0], [-34, -5], [4, -7]], '#164f7e'); fl(g, [[97, 0], [92, 9], [83, 8], [80, 0], [83, -8], [92, -9]], '#ff8f6b'); augen(g, 50, 29, 13, '#fff0b8'); });
+  const fin = flosse([[-10, -5], [10, -5], [12, 16], [-4, 34], [-22, 24]], ['#e07a22', '#ffcf7a'], [-28, -8, 16, 38]);
+  return { ink: '#6b3f0c', body, w, wave: 7, flex: .7, under: [{ p: fin, x: 14, y: 52, kind: 'fin', ph: 0, s: 1 }, { p: fin, x: 14, y: -52, kind: 'fin', ph: 0, s: -1 }] }; };
+ART.muraene = () => { const w = [[97, 0], [92, 20], [74, 31], [48, 30], [8, 29], [-40, 27], [-90, 20], [-138, 9], [-156, 0]], c = ['#75822a', '#9aa93c', '#b0be50'];
+  const body = part(-172, -46, 106, 46, 61, g => { fl(g, prof([[40, 0], [30, 35], [-36, 36], [-100, 28], [-152, 13], [-167, 0]]), '#d3dc63'); const p = rumpf(g, w, c); inClip(g, p, () => mirror(g, () => { for (const [x, y, r] of [[36, 14, 8], [14, 26, 9], [-6, 9, 8], [-28, 22, 9], [-48, 7, 7], [-66, 18, 7], [-88, 6, 6], [-108, 10, 5], [-126, 3, 4], [54, 5, 5]]) fl(g, [[x + r * 1.2, y], [x + r * .3, y + r * .8], [x - r, y + r * .5], [x - r * .8, y - r * .6], [x + r * .4, y - r * .8]], '#4e5a1a'); })); fl(g, [[99, 0], [92, 20], [78, 20], [72, 0], [78, -20], [92, -20]], '#c8d468'); augen(g, 72, 20, 11.5, '#d3dc63'); g.fillStyle = '#4e5a1a'; mirror(g, () => g.fill(ell(93, 6, 2.4, 1.6))); });
+  return { ink: '#3a4312', body, w, wave: 21, flex: 1.1, k: 1.9 }; };
+ART.manta = () => { const w = [[74, 0], [68, 28], [40, 44], [0, 46], [-38, 30], [-58, 10], [-64, 0]], c = ['#1e355c', '#2f4f80', '#3b5f94'];
+  const body = part(-146, -56, 108, 56, 71, g => { taper(g, -50, 0, Math.PI, 92, 7, c[0]); mirror(g, () => { fl(g, [[52, 18], [78, 18], [100, 24], [100, 34], [80, 37], [54, 38]], c[0]); fl(g, [[58, 23], [78, 23], [95, 28], [78, 31], [58, 32]], '#5f88bd'); }); rumpf(g, w, c); mirror(g, () => fl(g, [[34, 10], [26, 32], [0, 36], [-4, 22], [12, 10]], '#dcebf7')); falte(g, -30, 13, 13, c[0]); augen(g, 53, 29, 11.5, '#5f88bd'); });
+  const wing = part(-66, -12, 60, 96, 72, g => { const P = [[42, -6], [44, 18], [24, 50], [-14, 82], [-36, 90], [-34, 64], [-42, 38], [-58, 16], [-52, -6]], p = fl(g, P, c[0]); inClip(g, p, () => { g.save(); g.scale(.86, .84); fl(g, P, c[1]); g.restore(); fl(g, [[40, -8], [36, 12], [14, 30], [4, 14], [14, -8]], '#dcebf7'); }); });
+  return { ink: '#101f3c', body, w, wave: 7, flex: .6, k: 1.4, under: [{ p: wing, x: 4, y: 32, kind: 'manta', ph: 0, s: 1 }, { p: wing, x: 4, y: -32, kind: 'manta', ph: 0, s: -1 }] }; };
 
-ART.otter = () => {
-  const w = [[100, 0], [97, 13], [84, 22], [66, 25], [48, 23], [20, 29], [-20, 33], [-50, 28], [-72, 17], [-104, 10], [-140, 4], [-150, 0]];
-  const body = part(-154, -50, 122, 50, 21, (g, r) => {
-    mirror(g, () => { g.fillStyle = '#5a3720'; g.beginPath(); g.ellipse(62, 24, 8, 7, 0, 0, TAU); g.fill(); g.fillStyle = '#c08a62'; g.beginPath(); g.ellipse(63.5, 24.5, 4.3, 3.6, 0, 0, TAU); g.fill(); });
-    const p = prof(w); g.fillStyle = '#70452a'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(100, 0, -150, 0); gr.addColorStop(0, '#a87650'); gr.addColorStop(.25, '#80512f'); gr.addColorStop(.7, '#6a4024'); gr.addColorStop(1, '#3f2414'); g.fillStyle = gr; g.fillRect(-160, -50, 270, 100);
-      fur(g, r, w, ['#4b2c18', '#8e5d38', '#b07b4e', '#6b4125', '#d09a68'], 3600, 11, .8);
-      volume(g, w, '#1f0f07', '#f2c08a', .85); });
-    const m = blob([[101, 0], [98, 12], [88, 15], [80, 8], [80, -8], [88, -15], [98, -12]]); g.fillStyle = '#d9b48c'; g.fill(m); inClip(g, m, () => fur(g, r, [[101, 0], [96, 14], [80, 12], [78, 0]], ['#f0d8b6', '#b98c62'], 160, 5, .6));
-    g.fillStyle = '#21130d'; g.fill(blob([[103, 0], [101, 6], [95, 5], [93, 0], [95, -5], [101, -6]])); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(100, -2.4, 1.6, 1.1, 0, 0, TAU); g.fill();
-    mirror(g, () => { eye(g, 83, 14, 6, '#7a4a26', { ring: '#e0b98c' }); });
-  });
-  const leg = legPart(17, 8, ['#5f3b22', '#8e5d38', '#4b2c18'], '#3a2416', 5);
-  return { body, w, wave: 16, flex: 1, bart: [93, 9], under: legs(leg, 40, -42, 21, 23) };
-};
+ART.maus = () => { const w = [[96, 0], [86, 14], [66, 34], [34, 46], [-2, 60], [-38, 59], [-62, 38], [-72, 0]], c = ['#b9834a', '#dba866', '#e8bd80'];
+  const body = part(-84, -90, 108, 90, 81, g => { rumpf(g, w, c, { fell: 34, amp: 4 }); mirror(g, () => { fl(g, [[42, 22], [44, 58], [24, 82], [0, 74], [2, 44], [18, 24]], '#b9834a'); fl(g, [[37, 28], [37, 56], [22, 73], [8, 66], [10, 46], [21, 30]], '#f3b6a4'); }); fl(g, [[98, 0], [86, 18], [64, 36], [38, 36], [22, 0], [38, -36], [64, -36], [86, -18]], '#efc88e'); mirror(g, () => fl(g, [[92, 5], [80, 22], [62, 36], [50, 32], [64, 20], [80, 7]], '#fff3da')); g.fillStyle = '#e8837f'; g.fill(ell(97, 0, 5.5, 5)); augen(g, 62, 23, 14, '#fff3da'); });
+  const hind = part(-34, -14, 40, 30, 6, g => { fl(g, [[-20, -12], [18, -12], [34, 8], [32, 20], [-6, 24], [-26, 8]], c[0]); fl(g, [[-14, -12], [16, -10], [28, 9], [26, 16], [-6, 19], [-19, 6]], c[1]); fl(g, ell(27, 15, 9, 6, .3), '#f3c4ac'); });
+  return { ink: '#64401c', body, w, wave: 3, flex: .5, bart: [86, 9], tailLine: { x: -66, len: 96, col: '#c89055', w: 7, tuft: 1 }, under: [{ p: pfote([c[0], '#f3c4ac'], '#64401c', .72), x: 34, y: 42, kind: 'leg', ph: 0, s: 1 }, { p: pfote([c[0], '#f3c4ac'], '#64401c', .72), x: 34, y: -42, kind: 'leg', ph: .4, s: -1 }, { p: hind, x: -26, y: 52, kind: 'leg', ph: Math.PI, s: 1 }, { p: hind, x: -26, y: -52, kind: 'leg', ph: Math.PI + .4, s: -1 }] }; };
+// Flügel zeigt nach +y; drei Reihen großer, glatter Federn
+function fluegel(c, L = 1) { return part(-80, -14, 42, 112 * L + 6, 91, g => { g.scale(1, L); const reihe = (n, x0, y0, x1, y1, l0, l1, b, col, a0, a1) => { for (let i = 0; i < n; i++) { const t = i / (n - 1), x = lerp(x0, x1, t), y = lerp(y0, y1, t); g.save(); g.translate(x, y); g.rotate(lerp(a0, a1, t)); fl(g, [[-6, 0], [6, b], [lerp(l0, l1, t) * .75, b], [lerp(l0, l1, t), 0], [lerp(l0, l1, t) * .75, -b], [6, -b]], col); g.restore(); } }; reihe(7, -8, 6, 14, 66, 58, 42, 9, c[0], 2.95, 2.0); reihe(5, 0, 8, 16, 54, 38, 30, 9.5, c[1], 2.9, 2.05); fl(g, [[26, -10], [31, 20], [28, 50], [18, 68], [6, 56], [2, 26], [-10, -8]], c[2]); }); }
+ART.loeffler = () => { const w = [[70, 0], [64, 24], [44, 34], [16, 46], [-22, 50], [-52, 34], [-68, 14], [-74, 0]], c = ['#e58aa0', '#f7bcc6', '#fbd3d8'];
+  const body = part(-108, -58, 126, 58, 91, g => { for (const [y, a] of [[14, .28], [-14, -.28], [0, 0]]) { g.save(); g.translate(-56, y); g.rotate(Math.PI - a); fl(g, [[0, 0], [10, 11], [38, 11], [47, 0], [38, -11], [10, -11]], y ? '#e0708d' : '#f08fa6'); g.restore(); } rumpf(g, w, c); fl(g, [[56, 9], [82, 6], [96, 16], [114, 15], [121, 0], [114, -15], [96, -16], [82, -6], [56, -9]], '#4a4650'); fl(g, [[92, 0], [100, 11], [112, 10], [116, 0], [112, -10], [100, -11]], '#e8b63e'); fl(g, [[72, 0], [64, 26], [44, 34], [24, 24], [18, 0], [24, -24], [44, -34], [64, -26]], '#fff2f0'); mirror(g, () => fl(g, [[70, 4], [66, 20], [56, 12], [58, 4]], '#f2a93a')); augen(g, 48, 19, 12, '#f7bcc6'); });
+  const wing = fluegel(['#cf5478', '#ee8ba4', '#fbc6cf']); return { ink: '#7a2c46', body, w, wave: 2, flex: .4, bird: { col: '#e0763a', x: -14 }, over: [{ p: wing, x: 8, y: 30, kind: 'wing', ph: 0, s: 1 }, { p: wing, x: 8, y: -30, kind: 'wing', ph: 0, s: -1 }] }; };
+ART.taucher = () => { const w = [[68, 0], [63, 28], [44, 42], [14, 50], [-22, 52], [-52, 36], [-66, 14], [-72, 0]], c = ['#1c222d', '#2b3340', '#36404f'];
+  const body = part(-102, -60, 112, 60, 131, g => { for (const [y, a] of [[14, .28], [-14, -.28], [0, 0]]) { g.save(); g.translate(-54, y); g.rotate(Math.PI - a); fl(g, [[0, 0], [10, 11], [32, 11], [41, 0], [32, -11], [10, -11]], y ? '#12161e' : '#262e3a'); g.restore(); } rumpf(g, w, c); const b = fl(g, [[54, 18], [76, 16], [96, 7], [105, 0], [96, -7], [76, -16], [54, -18]], '#e8522a'); inClip(g, b, () => { g.fillStyle = '#48617f'; g.fillRect(40, -30, 29, 60); g.fillStyle = '#ffd04a'; g.fillRect(69, -30, 7, 60); g.fillRect(84, -30, 4, 60); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(40, -4, 70, 5); }); mirror(g, () => { fl(g, [[64, 8], [62, 30], [44, 42], [24, 34], [24, 18], [42, 7]], '#f7f3ec'); fl(g, [[44, 26], [30, 40], [22, 34], [32, 24]], '#cfc9c2'); }); augen(g, 48, 23, 12, '#e8622e'); });
+  const wing = fluegel(['#12161e', '#29313e', '#3f4a5b'], .92); return { ink: '#0a0d13', body, w, wave: 2, flex: .4, bird: { col: '#f0762e', x: -18 }, over: [{ p: wing, x: 8, y: 32, kind: 'wing', ph: 0, s: 1 }, { p: wing, x: 8, y: -32, kind: 'wing', ph: 0, s: -1 }] }; };
+ART.oryx = () => { const w = [[98, 0], [94, 14], [78, 26], [54, 34], [26, 48], [-10, 60], [-44, 56], [-66, 34], [-76, 0]], c = ['#b39466', '#d9c096', '#e6d2ae'];
+  const body = part(-118, -70, 110, 70, 111, g => { fl(g, [[-60, 0], [-74, 8], [-96, 11], [-114, 0], [-96, -11], [-74, -8]], '#2a1e18'); const p = rumpf(g, w, c, { fell: 34, amp: 3.5 }); inClip(g, p, () => { mirror(g, () => fl(g, [[26, 44], [-10, 53], [-46, 48], [-60, 58], [-10, 74], [30, 60]], '#3a2a21')); fl(g, [[24, 0], [0, 6], [-80, 5], [-80, -5], [0, -6]], '#3a2a21'); });
+    mirror(g, () => { fl(g, [[52, 22], [50, 46], [34, 62], [26, 46], [34, 24]], c[0]); fl(g, [[47, 28], [45, 44], [35, 53], [31, 44], [37, 29]], '#f4e2c4'); }); fl(g, [[100, 0], [94, 16], [74, 32], [46, 32], [32, 0], [46, -32], [74, -32], [94, -16]], '#fbf4e4'); fl(g, [[88, 0], [78, 12], [56, 9], [44, 0], [56, -9], [78, -12]], '#33241c'); mirror(g, () => fl(g, [[90, 12], [70, 30], [52, 30], [66, 20], [82, 10]], '#33241c')); fl(g, [[102, 0], [98, 9], [91, 8], [88, 0], [91, -8], [98, -9]], '#4a3a34'); augen(g, 67, 23, 12, '#fbf4e4');
+    mirror(g, () => { taper(g, 46, 9, Math.PI - .2, 132, 6.5, '#241b17', 4); g.strokeStyle = '#66564b'; g.lineWidth = 2.6; for (let i = 0; i < 6; i++) { const x = 34 - i * 10, y = 11.5 + i * 2; g.beginPath(); g.moveTo(x + 1, y - 4.4 + i * .4); g.lineTo(x - 1, y + 4.6 - i * .4); g.stroke(); } }); });
+  return { ink: '#4a3820', body, w, wave: 3, flex: .5, under: beine(pfote(['#c9b088', '#f6ead2'], '#3a2a21', .9), 20, -44, 46, 50) }; };
 
-ART.parder = () => catArt({ seed: 31, cols: ['#c99a5c', '#e2bb7f', '#a87840', '#f0d3a0', '#8b6233'], base: ['#e4bd82', '#c8985a', '#a97a45'], iris: '#9fc06a', tail: 1, pattern(g, r, w) {
-  for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { const x = 34 - i * 14 + (k ? 6 : 0), s = k ? 1 : -1, h = halfAt(w, x), y = s * h * (.5 + (i % 2) * .1), R = 10 + r() * 3; if (h < 15) continue; const pts = []; for (let j = 0; j < 8; j++) { const a = j / 8 * TAU, q = R * (.8 + r() * .42); pts.push([x + Math.cos(a) * q * .82, y + Math.sin(a) * q]); } const p = blob(pts); g.fillStyle = 'rgba(120,80,40,.5)'; g.fill(p); g.strokeStyle = '#2a1a10'; g.lineWidth = 2.6; g.setLineDash([9 + r() * 6, 4]); g.stroke(p); g.setLineDash([]); g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(x + r() * 5 - 2, y + r() * 5 - 2, 1.7, 0, TAU); g.fill(); }
-  for (let i = 0; i < 9; i++) { const x = 40 - i * 13; g.fillStyle = '#2a1a10'; g.fill(ell(x, (i % 2 ? 2.5 : -2.5), 5, 1.9, .1)); }
-  for (let i = 0; i < 9; i++) { const x = -86 - i * 13; curve(g, [[x, -12], [x - 4, 0], [x, 12]], 5, '#2a1a10'); }
-  mirror(g, () => { for (let i = 0; i < 4; i++) g.fill(ell(70 - i * 6, 5 + i * 3.2, 2.6, 1.4, .5)); });
-} });
-function muskel(g, xs, xh, y) { mirror(g, () => { for (const [x, a, b] of [[xs, 19, 11], [xh, 21, 12]]) { const q = g.createRadialGradient(x + 3, y, 2, x, y, a); q.addColorStop(0, 'rgba(255,240,205,.3)'); q.addColorStop(.6, 'rgba(255,240,205,.08)'); q.addColorStop(1, 'rgba(255,240,205,0)'); g.fillStyle = q; g.fill(ell(x, y, a, b + 4)); g.lineCap = 'round'; curve(g, [[x - a * .7, y - b * .5], [x - a * 1.05, y + 2], [x - a * .5, y + b]], 4.5, 'rgba(38,18,8,.2)'); } }); }
-function catArt({ seed, cols, base, iris, tail, pattern, tufts, ruff, belly = '#fbeed6', earBack = '#4a2f1c', legCol }) {
-  const T = tail ? [[-74, 18], [-90, 9], [-150, 8], [-196, 6], [-204, 0]] : [[-76, 19], [-86, 8], [-104, 6], [-111, 0]];
-  const w = [[99, 0], [96, 12], [84, 24], [68, 29], [58, 25], [47, 17], [33, 27], [14, 30], [-14, 25], [-44, 33], [-62, 30], ...T];
-  const body = part(tail ? -210 : -118, -56, 112, 56, seed, (g, r) => {
-    if (ruff) mirror(g, () => { for (let i = 0; i < 26; i++) taper(g, 74 - r() * 26, 20 + r() * 5, 2.0 + r() * .7, 17, 2.4, cols[(r() * cols.length) | 0]); });
-    mirror(g, () => { const e = blob([[70, 15], [72, 33], [60, 41], [48, 33], [50, 16]]); g.fillStyle = earBack; g.fill(e); const f = blob([[68, 18], [68, 30], [60, 35], [54, 30], [55, 19]]); g.fillStyle = '#d8a184'; g.fill(f); for (let i = 0; i < 16; i++) taper(g, 56 + r() * 11, 20 + r() * 5, 1.4 + r() * .5, 11, .7, belly);
-      if (tufts) for (let i = 0; i < 7; i++) taper(g, 60 + r() * 4, 37, 1.5 + r() * .5, 15 + r() * 4, 1.4, '#1d1410'); });
-    const p = prof(w); g.fillStyle = base[1]; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(99, 0, -110, 0); gr.addColorStop(0, base[0]); gr.addColorStop(.5, base[1]); gr.addColorStop(1, base[2]); g.fillStyle = gr; g.fillRect(-220, -60, 330, 120);
-      fur(g, r, w, cols, 3400, 10, .8); pattern(g, r, w);
-      fur(g, r, w, cols, 900, 9, .6); volume(g, w, '#2a1508', '#fff0cc', .72); muskel(g, 30, -48, 15); });
-    if (!tail) { const q = prof([[-96, 0], [-97, 7], [-107, 6], [-112, 0]]); g.fillStyle = '#1d1410'; g.fill(q); }
-    const m = blob([[101, 0], [98, 10], [88, 14], [78, 7], [78, -7], [88, -14], [98, -10]]); g.fillStyle = belly; g.fill(m); inClip(g, m, () => fur(g, r, [[101, 0], [96, 14], [80, 12], [77, 0]], ['#ffffff', mix(cols[0], cols[0], 0)], 140, 5, .5));
-    g.fillStyle = '#b9605a'; g.fill(blob([[102, 0], [101, 4.6], [96, 3.6], [94, 0], [96, -3.6], [101, -4.6]])); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(100, -1.6, 1.3, .9, 0, 0, TAU); g.fill();
-    mirror(g, () => { eye(g, 82, 14.5, 6.4, iris, { slit: .36 }); curve(g, [[76, 11], [82, 6.5], [90, 11]], 1.2, belly); for (let i = 0; i < 4; i++) { g.fillStyle = '#4b3220'; g.beginPath(); g.arc(93 - i * 2.6, 8 + i, .6, 0, TAU); g.fill(); } });
-  });
-  const leg = legPart(20, 10, [legCol || base[1], cols[1], cols[2]], base[0], seed + 1);
-  return { body, w, wave: tail ? 13 : 6, flex: .8, bart: [92, 9], under: legs(leg, 34, -50, 24, 24) };
-}
-
-ART.garnele = () => {
-  const w = [[72, 0], [66, 11], [44, 19], [16, 21], [-14, 18], [-44, 13], [-70, 8], [-78, 0]];
-  const body = part(-108, -34, 104, 34, 41, (g, r) => {
-    mirror(g, () => { const f = blob([[-70, 2], [-84, 8], [-102, 20], [-104, 8], [-88, 0]]); const fg = g.createLinearGradient(-70, 0, -104, 0); fg.addColorStop(0, '#d8303a'); fg.addColorStop(.6, '#ff7d62'); fg.addColorStop(1, '#fff0e6'); g.fillStyle = fg; g.fill(f); curve(g, [[-72, 3], [-98, 13]], 1, 'rgba(120,10,30,.6)'); });
-    const c = blob([[-66, 5], [-104, 6], [-106, 0], [-104, -6], [-66, -5]]); g.fillStyle = '#e8453f'; g.fill(c);
-    const p = prof(w); g.fillStyle = '#e23b3b'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(74, 0, -78, 0); gr.addColorStop(0, '#ff8763'); gr.addColorStop(.45, '#ea3f42'); gr.addColorStop(1, '#b31f38'); g.fillStyle = gr; g.fillRect(-90, -40, 180, 80);
-      g.fillStyle = '#fff3e4'; g.fill(prof([[74, 0], [60, 5], [0, 6], [-78, 3.2], [-80, 0]])); mirror(g, () => { g.fillStyle = '#ffd9a8'; g.fill(blob([[60, 13], [10, 17], [-44, 11], [-44, 9], [10, 14], [58, 10]])); });
-      for (let i = 0; i < 6; i++) { const x = 4 - i * 13; curve(g, [[x, -22], [x - 7, 0], [x, 22]], 1.6, 'rgba(110,8,30,.55)'); curve(g, [[x + 2.2, -20], [x - 4.6, 0], [x + 2.2, 20]], 1, 'rgba(255,240,220,.6)'); }
-      speck(g, r, w, ['#ffffff', '#ffb39a', '#8c1230'], 200, .3, 1); volume(g, w, '#5a0620', '#ffffff', .75); });
-    taper(g, 64, 0, 0, 34, 4, '#ff9d7a'); for (let i = 0; i < 5; i++) taper(g, 72 + i * 5, 0, -.9, 4, 1, '#ffe2cf');
-    mirror(g, () => { curve(g, [[62, 9], [72, 13]], 3, '#c22a3c'); eye(g, 74, 13.5, 5.6, '#3c5f8a'); });
-  });
-  return { body, w, wave: 7, flex: 1, shrimp: 1 };
-};
-ART.druecker = () => {
-  const w = [[96, 0], [90, 8], [66, 22], [30, 34], [-10, 33], [-50, 18], [-78, 9], [-88, 0]];
-  const body = part(-128, -50, 104, 50, 51, (g, r) => {
-    const t = blob([[-78, 0], [-92, 14], [-122, 28], [-112, 10], [-114, 0], [-112, -10], [-122, -28], [-92, -14]]), tg = g.createLinearGradient(-78, 0, -124, 0); tg.addColorStop(0, '#f2b331'); tg.addColorStop(.7, '#ff8a2a'); tg.addColorStop(1, '#1f5fae'); g.fillStyle = tg; g.fill(t); for (let i = -7; i <= 7; i++) curve(g, [[-82, i], [-118, i * 3.6]], .8, 'rgba(130,52,10,.5)');
-    const p = prof(w); g.fillStyle = '#f0a92e'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(98, 0, -88, 0); gr.addColorStop(0, '#ffe07a'); gr.addColorStop(.35, '#f6b335'); gr.addColorStop(.75, '#2f86b8'); gr.addColorStop(1, '#1b4f92'); g.fillStyle = gr; g.fillRect(-130, -50, 240, 100);
-      scales(g, w.slice(2), 6.5, ['#ffd261', '#e2922a', '#56b7d6', '#ffe9a0'], r, .55);
-      mirror(g, () => { for (let i = 0; i < 3; i++) { curve(g, [[92 - i * 4, 5 + i], [70 - i * 6, 11 + i * 6], [46 - i * 8, 32]], 3, '#1d62b4'); curve(g, [[91 - i * 4, 5 + i], [70 - i * 6, 10 + i * 6], [47 - i * 8, 30]], 1, '#8fe3ff'); } });
-      for (let i = 0; i < 4; i++) { const x = -6 - i * 17; g.fillStyle = 'rgba(18,40,96,.55)'; g.fill(blob([[x, -40], [x + 7, 0], [x, 40], [x - 8, 38], [x - 2, 0], [x - 8, -38]])); }
-      volume(g, w, '#3a1c08', '#fffbe0', .75); });
-    const d = blob([[16, 0], [4, 4.5], [-26, 3.5], [-60, 0], [-26, -3.5], [4, -4.5]]); g.fillStyle = '#1d4f97'; g.fill(d); for (let i = 0; i < 9; i++) curve(g, [[10 - i * 7, 0], [4 - i * 7, 0]], 1.4, '#7fd4f2');
-    curve(g, [[94, -5], [99, 0], [94, 5]], 3, '#ff7f5c'); mirror(g, () => eye(g, 52, 21, 6.4, '#f7d44e'));
-  });
-  const fin = finPart([[-6, 0], [7, 0], [8, 20], [-6, 32], [-20, 24]], ['#f2a32e', '#ffe9a0', 'rgba(150,70,10,.45)'], 9, 3, [-24, -3, 12, 34]);
-  return { body, w, wave: 9, flex: .8, under: [{ p: fin, x: 26, y: 29, kind: 'fin', ph: 0, s: 1 }, { p: fin, x: 26, y: -29, kind: 'fin', ph: 0, s: -1 }] };
-};
-ART.muraene = () => {
-  const w = [[104, 0], [101, 9], [88, 16], [66, 18], [40, 19], [0, 19], [-60, 17], [-120, 12], [-170, 5], [-184, 0]];
-  const body = part(-192, -34, 112, 34, 61, (g, r) => {
-    const f = prof([[52, 0], [40, 25], [-60, 26], [-140, 19], [-184, 8], [-190, 0]]), fg = g.createLinearGradient(50, 0, -190, 0); fg.addColorStop(0, '#6d7a26'); fg.addColorStop(1, '#d9e05a'); g.fillStyle = fg; g.fill(f); inClip(g, f, () => { for (let x = 46; x > -192; x -= 4) mirror(g, () => curve(g, [[x, 10], [x - 9, 28]], .8, 'rgba(40,48,10,.5)')); });
-    const p = prof(w); g.fillStyle = '#7f8f2e'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(104, 0, -184, 0); gr.addColorStop(0, '#c9cf5c'); gr.addColorStop(.4, '#8a9a34'); gr.addColorStop(1, '#56671f'); g.fillStyle = gr; g.fillRect(-200, -40, 320, 80);
-      for (let i = 0; i < 270; i++) { const x = 100 - r() * 284, h = halfAt(w, x), y = (r() * 2 - 1) * h, R = 1.2 + r() * 3.4, pts = []; for (let j = 0; j < 6; j++) { const a = j / 6 * TAU, q = R * (.7 + r() * .6); pts.push([x + Math.cos(a) * q * 1.2, y + Math.sin(a) * q]); } g.globalAlpha = .75; g.fillStyle = r() > .32 ? '#2f3a12' : '#e8ea86'; g.fill(blob(pts)); } g.globalAlpha = 1;
-      volume(g, w, '#141a05', '#fbffc0', .85); });
-    const d = blob([[56, 0], [40, 3], [-100, 3], [-184, 0], [-100, -3], [40, -3]]); g.fillStyle = 'rgba(216,226,96,.85)'; g.fill(d); for (let x = 48; x > -180; x -= 5) curve(g, [[x, 0], [x - 5, 1.6]], .8, 'rgba(60,72,16,.7)');
-    mirror(g, () => { curve(g, [[103, 3], [94, 10], [76, 15]], 1.6, '#2a320c'); eye(g, 86, 11, 5, '#ffcf3f'); g.fillStyle = '#d9d255'; g.fill(ell(103, 4.5, 3, 1.7, .4)); g.fillStyle = '#3a4412'; g.beginPath(); g.arc(50, 14, 2.4, 0, TAU); g.fill(); });
-  });
-  return { body, w, wave: 26, flex: 1.3, k: 2.1 };
-};
-ART.manta = () => {
-  const w = [[66, 0], [62, 20], [40, 34], [0, 36], [-40, 24], [-62, 9], [-120, 3], [-186, 1.4], [-190, 0]];
-  const body = part(-194, -48, 104, 48, 71, (g, r) => {
-    mirror(g, () => { const h = blob([[56, 20], [78, 17], [98, 21], [101, 28], [88, 31], [66, 33], [52, 32]]), hg = g.createLinearGradient(56, 0, 100, 0); hg.addColorStop(0, '#22385c'); hg.addColorStop(1, '#111f3a'); g.fillStyle = hg; g.fill(h); curve(g, [[62, 25], [80, 22], [97, 25]], 1.6, 'rgba(150,190,230,.55)'); });
-    const p = prof(w); g.fillStyle = '#1d3152'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(66, 0, -190, 0); gr.addColorStop(0, '#3c5f8c'); gr.addColorStop(.3, '#243d66'); gr.addColorStop(1, '#101b33'); g.fillStyle = gr; g.fillRect(-200, -50, 280, 100);
-      speck(g, r, w, ['#7fa7cf', '#0c1730', '#a9c9e6'], 700, .3, 1.2); mirror(g, () => { g.fillStyle = 'rgba(222,236,248,.9)'; g.fill(blob([[46, 14], [40, 32], [12, 35], [6, 24], [24, 15]])); for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(80,110,150,.5)'; g.beginPath(); g.arc(8 + r() * 38, 14 + r() * 22, .5 + r(), 0, TAU); g.fill(); } });
-      volume(g, w, '#040a18', '#b8d8f4', .7); });
-    mirror(g, () => eye(g, 56, 31, 5, '#d9c27a')); curve(g, [[64, -14], [68, 0], [64, 14]], 2.4, '#0d1830');
-  });
-  const wing = part(-66, -10, 62, 112, 72, (g, r) => {
-    const p = blob([[44, -4], [46, 18], [28, 56], [-14, 98], [-40, 108], [-34, 80], [-40, 44], [-56, 18], [-52, -4]]), gr = g.createLinearGradient(30, 0, -20, 108); gr.addColorStop(0, '#2b4872'); gr.addColorStop(.55, '#1c3156'); gr.addColorStop(1, '#0c1630'); g.fillStyle = gr; g.fill(p);
-    inClip(g, p, () => { for (let i = 0; i < 26; i++) curve(g, [[30 - i * 3, 0], [20 - i * 2.6, 50], [-34, 108]], .7, 'rgba(140,180,220,.17)'); for (let i = 0; i < 380; i++) { g.fillStyle = r() > .5 ? 'rgba(160,195,230,.35)' : 'rgba(6,12,30,.4)'; g.beginPath(); g.arc(-60 + r() * 115, r() * 108, .4 + r() * 1.1, 0, TAU); g.fill(); }
-      g.fillStyle = 'rgba(222,236,248,.88)'; g.fill(blob([[40, -4], [36, 16], [14, 34], [-6, 30], [2, 10], [14, -4]])); curve(g, [[46, 6], [34, 52], [-20, 104]], 5, 'rgba(120,165,210,.35)'); curve(g, [[-44, 20], [-34, 60], [-36, 104]], 6, 'rgba(4,8,22,.4)'); });
-  });
-  return { body, w, wave: 9, flex: .7, k: 1.4, under: [{ p: wing, x: 6, y: 24, kind: 'manta', ph: 0, s: 1 }, { p: wing, x: 6, y: -24, kind: 'manta', ph: 0, s: -1 }] };
-};
-
-ART.maus = () => {
-  const w = [[76, 0], [72, 9], [58, 20], [38, 25], [14, 28], [-20, 35], [-46, 31], [-62, 14], [-68, 0]];
-  const body = part(-74, -66, 92, 66, 81, (g, r) => {
-    mirror(g, () => { const e = blob([[46, 14], [44, 40], [26, 60], [8, 54], [14, 32], [30, 16]]), eg = g.createLinearGradient(40, 14, 14, 58); eg.addColorStop(0, '#d9a070'); eg.addColorStop(1, '#a9724a'); g.fillStyle = eg; g.fill(e); const i = blob([[41, 20], [38, 40], [24, 53], [15, 48], [20, 33], [32, 21]]); g.fillStyle = '#f4b7a2'; g.fill(i); inClip(g, i, () => { for (let k = 0; k < 7; k++) curve(g, [[38, 20], [30 - k, 36], [40 - k * 5, 58]], .6, 'rgba(180,80,80,.45)'); }); });
-    const p = prof(w); g.fillStyle = '#d6a164'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(76, 0, -68, 0); gr.addColorStop(0, '#efc793'); gr.addColorStop(.5, '#d9a566'); gr.addColorStop(1, '#b67e45'); g.fillStyle = gr; g.fillRect(-80, -40, 170, 80); fur(g, r, w, ['#f6dab0', '#c18a50', '#9c6a3a', '#e6b77c', '#fff0d2'], 2800, 9, .8); volume(g, w, '#5a3414', '#fff6dc', .8); });
-    mirror(g, () => { g.fillStyle = 'rgba(255,248,232,.85)'; g.fill(blob([[68, 9], [54, 20], [46, 16], [56, 8]])); eye(g, 55, 16.5, 7.4, '#5a321c', { ring: '#fff0d6' }); });
-    g.fillStyle = '#e88a86'; g.beginPath(); g.ellipse(77, 0, 3.6, 3.2, 0, 0, TAU); g.fill();
-  });
-  const leg = legPart(12, 6, ['#c58f56', '#e6b77c', '#9c6a3a'], '#f2c3a4', 5), hind = part(-34, -8, 34, 22, 6, (g, r) => { const p = blob([[-14, -4], [16, -6], [24, 6], [30, 12], [22, 17], [-8, 14], [-22, 6]]); g.fillStyle = '#c99257'; g.fill(p); inClip(g, p, () => { for (let i = 0; i < 80; i++) taper(g, -20 + r() * 40, -4 + r() * 16, 2.8 + r() * .5, 7, .7, ['#e6b77c', '#a5703c'][r() * 2 | 0]); }); g.fillStyle = '#f2c3a4'; g.fill(ell(24, 13, 8, 3.4, .1)); });
-  return { body, w, wave: 3, flex: .5, bart: [69, 6], tailLine: { x: -64, len: 150, col: '#c08e5c', w: 4, tuft: 1 }, under: [{ p: leg, x: 40, y: 17, kind: 'leg', ph: 0, s: 1 }, { p: leg, x: 40, y: -17, kind: 'leg', ph: .4, s: -1 }, { p: hind, x: -22, y: 28, kind: 'leg', ph: Math.PI, s: 1 }, { p: hind, x: -22, y: -28, kind: 'leg', ph: Math.PI + .4, s: -1 }] };
-};
-function birdWing(cols, seed, big = 1) { return part(-92, -10, 46, 118, seed, (g, r) => { for (let i = 10; i >= 0; i--) { const t = i / 10; feather(g, lerp(14, -14, t), lerp(66, 8, t) * big, lerp(2.0, 2.95, t), lerp(66, 60, t) * big, 7.5, cols[0], cols[1], cols[3]); } for (let i = 9; i >= 0; i--) { const t = i / 9; feather(g, lerp(18, -2, t), lerp(60, 4, t) * big, lerp(1.95, 2.9, t), 36 * big, 7, cols[2], mix(cols[2], cols[0], .4), cols[3]); } const p = blob([[22, -4], [26, 20], [26, 46 * big], [18, 70 * big], [8, 64 * big], [6, 30], [-8, 0]]); g.fillStyle = cols[2]; g.fill(p); inClip(g, p, () => { for (let i = 0; i < 150; i++) taper(g, 4 + r() * 24, r() * 70, 2.3 + r() * .5, 9, 1.8, mix(cols[2], r() > .5 ? '#ffffff' : cols[3], .22)); }); }); }
-ART.loeffler = () => {
-  const w = [[58, 0], [54, 10], [42, 13], [24, 12], [6, 22], [-26, 28], [-56, 18], [-72, 8], [-76, 0]];
-  const body = part(-112, -34, 124, 34, 91, (g, r) => {
-    for (let i = -3; i <= 3; i++) feather(g, -62, i * 4, Math.PI - i * .11, 46, 6, '#ffd9dd', '#f58fa6', '#8a3050');
-    const b = blob([[52, 5], [84, 4], [98, 10], [114, 12], [121, 0], [114, -12], [98, -10], [84, -4], [52, -5]]), bg = g.createLinearGradient(52, 0, 120, 0); bg.addColorStop(0, '#2c2a30'); bg.addColorStop(.6, '#4a474f'); bg.addColorStop(1, '#e0b13c'); g.fillStyle = bg; g.fill(b); inClip(g, b, () => { for (let i = 0; i < 12; i++) curve(g, [[56 + i * 5, -12], [58 + i * 5, 12]], .7, 'rgba(255,255,255,.18)'); curve(g, [[54, 0], [112, 0]], 1.4, 'rgba(255,235,180,.55)'); });
-    const p = prof(w); g.fillStyle = '#fbdde0'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(58, 0, -76, 0); gr.addColorStop(0, '#fffaf4'); gr.addColorStop(.4, '#ffe9ea'); gr.addColorStop(1, '#f7a9b8'); g.fillStyle = gr; g.fillRect(-80, -34, 150, 68); fur(g, r, w, ['#ffffff', '#f7c3cb', '#ee93a8', '#fff2ee'], 1300, 13, 1.7); volume(g, w, '#a8506a', '#ffffff', .6); });
-    for (let i = 0; i < 9; i++) taper(g, 38, (i - 4) * 1.6, Math.PI + (i - 4) * .1, 24, 1.8, i % 2 ? '#ffffff' : '#f3b2be');
-    mirror(g, () => { g.fillStyle = '#f2b03c'; g.fill(ell(52, 7.5, 7, 4)); eye(g, 49, 8.5, 4.7, '#d8322e'); });
-  });
-  const wing = birdWing(['#f48ea6', '#c8486c', '#ffd3d8', '#8a2f50'], 93);
-  return { body, w, wave: 2, flex: .5, bird: { col: '#d8763c', x: -20 }, over: [{ p: wing, x: 10, y: 14, kind: 'wing', ph: 0, s: 1 }, { p: wing, x: 10, y: -14, kind: 'wing', ph: 0, s: -1 }] };
-};
-ART.karakal = () => catArt({ seed: 101, cols: ['#c4713c', '#de8f55', '#a4572a', '#efb07c', '#7f411f'], base: ['#e8a269', '#c97642', '#a6592c'], iris: '#d8b13c', tail: 0, tufts: 1, earBack: '#2a1a14', pattern(g, r, w) { for (let i = 0; i < 8; i++) curve(g, [[50 - i * 2, 0], [20 - i * 8, 0]], 1.3, 'rgba(90,40,16,.25)'); mirror(g, () => { curve(g, [[90, 9], [82, 6], [72, 7]], 2.2, '#2a1a14'); for (let i = 0; i < 26; i++) { g.fillStyle = 'rgba(110,52,24,.4)'; g.beginPath(); g.arc(20 - r() * 100, 18 + r() * 14, 1 + r() * 1.2, 0, TAU); g.fill(); } }); } });
-ART.oryx = () => {
-  const w = [[104, 0], [101, 8], [84, 13], [62, 15], [42, 15], [22, 26], [-20, 33], [-54, 30], [-74, 18], [-82, 0]];
-  const body = part(-118, -52, 110, 52, 111, (g, r) => {
-    for (let i = 0; i < 60; i++) taper(g, -78, (r() - .5) * 5, Math.PI + (r() - .5) * .35, 28 + r() * 10, 1.2, ['#211813', '#3c2c22', '#0f0b09'][r() * 3 | 0]);
-    mirror(g, () => { const e = blob([[62, 12], [58, 34], [46, 42], [44, 28], [50, 13]]); g.fillStyle = '#d9c3a2'; g.fill(e); g.fillStyle = '#6b4a3a'; g.fill(blob([[59, 17], [55, 32], [49, 36], [49, 26], [54, 17]])); });
-    const p = prof(w); g.fillStyle = '#d8bf98'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(104, 0, -82, 0); gr.addColorStop(0, '#f2e6d0'); gr.addColorStop(.4, '#dcc39c'); gr.addColorStop(1, '#bb9a70'); g.fillStyle = gr; g.fillRect(-90, -50, 200, 100); fur(g, r, w, ['#f7ecd6', '#c6a87e', '#a98a62', '#e6d2b0'], 3300, 9, .75);
-      g.fillStyle = 'rgba(30,20,15,.82)'; g.fill(blob([[48, 3], [20, 4], [-50, 3.4], [-84, 5], [-84, -5], [-50, -3.4], [20, -4], [48, -3]])); mirror(g, () => { g.globalAlpha = .75; g.fill(blob([[16, 27], [-20, 31], [-54, 27], [-54, 34], [-20, 40], [18, 34]])); g.globalAlpha = 1; });
-      volume(g, w, '#3b2614', '#fffaf0', .75); });
-    g.fillStyle = '#221712'; g.fill(blob([[96, 0], [90, 8], [74, 7], [66, 0], [74, -7], [90, -8]])); mirror(g, () => { g.fillStyle = '#221712'; g.fill(blob([[92, 9], [78, 14], [64, 13], [78, 9]])); eye(g, 77, 13, 5.2, '#8a5a30', { ring: '#f3e6cf' }); }); g.fillStyle = '#fbf3e6'; g.fill(blob([[105, 0], [102, 7], [95, 6], [93, 0], [95, -6], [102, -7]])); g.fillStyle = '#2a1c18'; mirror(g, () => g.fill(ell(102, 3, 1.8, 1.1, .5)));
-    mirror(g, () => { taper(g, 66, 6, Math.PI - .24, 150, 4.6, '#17110e', 3); for (let i = 0; i < 17; i++) { const t = i / 26, x = 64 - 146 * t, y = 6 + 36 * t; curve(g, [[x, y - 4 + t * 3], [x - 1.6, y + 4 - t * 3]], 1.5, 'rgba(150,130,112,.75)'); } curve(g, [[62, 5], [0, 19], [-60, 36]], .9, 'rgba(240,225,205,.5)'); });
-  });
-  const leg = legPart(17, 6.5, ['#e6d5b8', '#fbf3e4', '#bfa27a'], '#241914', 5);
-  return { body, w, wave: 3, flex: .5, under: legs(leg, 28, -46, 19, 21) };
-};
-
-ART.eidechse = () => {
-  const w = [[100, 0], [96, 9], [82, 17], [66, 19], [52, 14], [30, 20], [0, 23], [-30, 19], [-50, 11], [-90, 7], [-150, 2.6], [-170, 0]];
-  const body = part(-174, -30, 108, 30, 121, (g, r) => {
-    const p = prof(w); g.fillStyle = '#4f8a3a'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(100, 0, -170, 0); gr.addColorStop(0, '#5fb8a0'); gr.addColorStop(.25, '#7cc04a'); gr.addColorStop(.6, '#4c8a38'); gr.addColorStop(1, '#8a6a3a'); g.fillStyle = gr; g.fillRect(-180, -30, 290, 60);
-      scales(g, w, 4.6, ['#9be06a', '#3f7a34', '#c5f08a', '#2f6430', '#72c8a8'], r, .6);
-      for (let i = 0; i < 14; i++) { const x = 40 - i * 13, h = halfAt(w, x); g.fillStyle = 'rgba(26,48,18,.75)'; g.fill(blob([[x + 5, 0], [x, h * .42], [x - 5, 0], [x, -h * .42]])); mirror(g, () => { g.fillStyle = 'rgba(240,250,190,.8)'; g.beginPath(); g.arc(x - 6, h * .62, 1.7, 0, TAU); g.fill(); g.fillStyle = 'rgba(26,48,18,.55)'; g.fill(ell(x, h * .66, 3.6, 2.3)); }); }
-      volume(g, w, '#0e2208', '#f4ffc8', .8); });
-    g.strokeStyle = 'rgba(16,54,50,.55)'; g.lineWidth = 1; g.beginPath(); for (const [a, b] of [[88, 0], [76, 6], [76, -6], [66, 0]]) { g.moveTo(a + 6, b); g.lineTo(a, b + 5); g.lineTo(a - 6, b); g.lineTo(a, b - 5); g.closePath(); } g.stroke();
-    mirror(g, () => { eye(g, 80, 14, 5.4, '#f0a030', { slit: .6 }); g.fillStyle = '#12322c'; g.beginPath(); g.arc(96, 4, 1.1, 0, TAU); g.fill(); g.fillStyle = '#2c4a2a'; g.fill(ell(62, 16.5, 2.2, 3)); });
-  });
-  const leg = part(-10, -7, 28, 34, 6, (g, r) => { curve(g, [[0, -2], [-5, 13], [6, 22]], 8.5, '#4d8a3c'); for (let i = 0; i < 5; i++) curve(g, [[5, 21], [10 + i * 2.6, 20 + (i - 1) * 3.4], [17 - Math.abs(i - 1.5) * 1.5, 14 + i * 4.4]], 2, '#79b64f'); for (let i = 0; i < 40; i++) { g.fillStyle = r() > .5 ? 'rgba(200,245,150,.6)' : 'rgba(30,70,24,.5)'; g.beginPath(); g.arc(-6 + r() * 9, r() * 20, .9, 0, TAU); g.fill(); } });
-  return { body, w, wave: 20, flex: 1.2, k: 1.7, under: legs(leg, 40, -34, 13, 12) };
-};
-ART.taucher = () => {
-  const w = [[60, 0], [56, 15], [40, 22], [20, 23], [-10, 29], [-44, 23], [-66, 11], [-72, 0]];
-  const body = part(-98, -36, 104, 36, 131, (g, r) => {
-    for (let i = -3; i <= 3; i++) feather(g, -56, i * 4.4, Math.PI - i * .13, 36, 6, '#20252e', '#0c0e14', '#6b7686');
-    const p = prof(w); g.fillStyle = '#1b2029'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(60, 0, -72, 0); gr.addColorStop(0, '#343c4a'); gr.addColorStop(.5, '#1d232e'); gr.addColorStop(1, '#0c0f16'); g.fillStyle = gr; g.fillRect(-80, -36, 150, 72); fur(g, r, w, ['#465163', '#0c0f16', '#2a3240', '#5a6880'], 1400, 11, 1.4); volume(g, w, '#000006', '#8fa4c4', .6); });
-    mirror(g, () => { const f = blob([[62, 7], [57, 20], [40, 23], [28, 16], [38, 7]]); g.fillStyle = '#f3efe8'; g.fill(f); inClip(g, f, () => { for (let i = 0; i < 90; i++) taper(g, 28 + r() * 34, 6 + r() * 17, 2.9 + r() * .4, 7, .8, r() > .5 ? '#ffffff' : '#c9c4bd'); }); curve(g, [[50, 15], [38, 18], [28, 16]], 1.6, '#2b303a'); g.fillStyle = '#e2572e'; g.beginPath(); g.arc(50, 15.5, 6.6, 0, TAU); g.fill(); eye(g, 50, 15.5, 4.6, '#6b4a34'); });
-    const b = blob([[56, 10], [74, 9.5], [92, 5], [101, 0], [92, -5], [74, -9.5], [56, -10]]), bg = g.createLinearGradient(56, 0, 101, 0); bg.addColorStop(0, '#39506e'); bg.addColorStop(.3, '#4c6a8e'); bg.addColorStop(.34, '#ffd45a'); bg.addColorStop(.44, '#ffc13a'); bg.addColorStop(.48, '#f2602c'); bg.addColorStop(1, '#d8321e'); g.fillStyle = bg; g.fill(b); inClip(g, b, () => { for (const x of [80, 87]) curve(g, [[x, -12], [x + 4, 0], [x, 12]], 1.8, '#ffd45a'); const h = g.createLinearGradient(0, -10, 0, 10); h.addColorStop(0, 'rgba(60,0,0,.45)'); h.addColorStop(.5, 'rgba(255,255,255,.45)'); h.addColorStop(1, 'rgba(60,0,0,.45)'); g.fillStyle = h; g.fillRect(50, -12, 60, 24); });
-  });
-  const wing = birdWing(['#1a1f29', '#07090d', '#333c4b', '#8494ac'], 133, .86);
-  return { body, w, wave: 2, flex: .5, bird: { col: '#f0762e', x: -26 }, over: [{ p: wing, x: 14, y: 16, kind: 'wing', ph: 0, s: 1 }, { p: wing, x: 14, y: -16, kind: 'wing', ph: 0, s: -1 }] };
-};
-ART.luchs = () => catArt({ seed: 141, cols: ['#b9a58c', '#dccbb2', '#8f7a62', '#efe4d2', '#c79f72'], base: ['#e4d3ba', '#c2a987', '#a18a6e'], iris: '#c9b03e', tail: 0, tufts: 1, ruff: 1, belly: '#ffffff', earBack: '#2a231f', pattern(g, r, w) { for (let i = 0; i < 80; i++) { const x = 44 - r() * 120, h = halfAt(w, x), y = (r() * 2 - 1) * h * .92; g.globalAlpha = .7; g.fillStyle = '#41322a'; g.fill(ell(x, y, 2 + r() * 2.6, 1.4 + r() * 1.4, r())); } g.globalAlpha = 1; mirror(g, () => { for (let i = 0; i < 3; i++) curve(g, [[78 - i * 3, 3 + i * 3], [66, 3 + i * 3.6], [54, 4 + i * 5]], 1.8, '#41322a'); }); } });
-ART.steinbock = () => {
-  const w = [[98, 0], [95, 10], [80, 17], [62, 18], [44, 19], [22, 33], [-14, 37], [-52, 34], [-72, 20], [-80, 0]];
-  const body = part(-94, -70, 108, 70, 151, (g, r) => {
-    taper(g, -74, 0, Math.PI, 20, 7, '#2a1f19');
-    mirror(g, () => { const e = blob([[64, 14], [60, 34], [48, 40], [48, 24], [54, 14]]); g.fillStyle = '#8b7460'; g.fill(e); g.fillStyle = '#d8b49a'; g.fill(blob([[61, 18], [57, 32], [52, 34], [52, 24], [56, 18]])); });
-    const p = prof(w); g.fillStyle = '#7d6a5a'; g.fill(p);
-    inClip(g, p, () => { const gr = g.createLinearGradient(98, 0, -80, 0); gr.addColorStop(0, '#a8917a'); gr.addColorStop(.4, '#85705d'); gr.addColorStop(1, '#5a493d'); g.fillStyle = gr; g.fillRect(-90, -60, 200, 120); fur(g, r, w, ['#a99480', '#5c4b3f', '#c8b49c', '#3f332b', '#8b7663'], 4200, 12, .95); g.globalAlpha = .6; g.fillStyle = '#2f241e'; g.fill(blob([[40, 4], [-70, 5], [-84, 0], [-70, -5], [40, -4]])); g.globalAlpha = 1; volume(g, w, '#1a100a', '#fff0d8', .75); });
-    const m = blob([[100, 0], [97, 9], [86, 11], [78, 0], [86, -11], [97, -9]]); g.fillStyle = '#d6c2aa'; g.fill(m); inClip(g, m, () => fur(g, r, [[100, 0], [95, 11], [80, 9], [77, 0]], ['#efe0ca', '#a08a74'], 120, 5, .6)); g.fillStyle = '#2a1c18'; mirror(g, () => { g.fill(ell(97, 3.4, 2.1, 1.3, .5)); eye(g, 78, 16, 5.4, '#d59a3a', { slit: .34 }); });
-    mirror(g, () => { const c = [[70, 7], [58, 20], [34, 40], [2, 53], [-34, 52], [-60, 42]], P = i => { const k = Math.min(4.999, i * 5), a = k | 0, t = k - a, q = [c[Math.max(0, a - 1)], c[a], c[a + 1], c[Math.min(5, a + 2)]]; return [0, 1].map(j => .5 * (2 * q[1][j] + (q[2][j] - q[0][j]) * t + (2 * q[0][j] - 5 * q[1][j] + 4 * q[2][j] - q[3][j]) * t * t + (3 * q[1][j] - q[0][j] - 3 * q[2][j] + q[3][j]) * t ** 3)); };
-      for (let i = 100; i >= 0; i--) { const t = i / 100, [x, y] = P(t), R = lerp(10, 2.4, t), gr = g.createRadialGradient(x + R * .2, y - R * .35, R * .1, x, y, R); gr.addColorStop(0, '#d8bd92'); gr.addColorStop(.6, '#8d6c49'); gr.addColorStop(1, '#4a3322'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); }
-      for (let i = 1; i < 15; i++) { const t = i / 16, [x, y] = P(t), [x2, y2] = P(t + .02), R = lerp(10.6, 3, t), a = Math.atan2(y2 - y, x2 - x) + Math.PI / 2; curve(g, [[x + Math.cos(a) * R, y + Math.sin(a) * R], [x - Math.cos(a) * R, y - Math.sin(a) * R]], 2.5, '#3a2718'); curve(g, [[x + 1.5 + Math.cos(a) * R * .8, y + Math.sin(a) * R * .8], [x + 1.5 - Math.cos(a) * R * .8, y - Math.sin(a) * R * .8]], 1, 'rgba(245,220,175,.7)'); } });
-  });
-  const leg = legPart(18, 8, ['#6b5748', '#8b7663', '#4a3a30'], '#1f1712', 5);
-  return { body, w, wave: 3, flex: .5, under: legs(leg, 26, -44, 24, 24) };
-};
+ART.eidechse = () => { const w = [[95, 0], [89, 23], [68, 38], [42, 38], [14, 46], [-18, 46], [-48, 30], [-68, 14], [-74, 0]], c = ['#3f8038', '#62ab47', '#7cc25a'];
+  const body = part(-150, -56, 106, 56, 121, g => { fl(g, [[-46, 0], [-54, 20], [-90, 14], [-145, 0], [-90, -14], [-54, -20]], c[0]); fl(g, [[-50, 0], [-60, 13], [-92, 8], [-134, 0], [-92, -8], [-60, -13]], c[1]); for (let i = 0; i < 4; i++) fl(g, [[-74 - i * 15, 0], [-78 - i * 15, 9 - i * 1.6], [-84 - i * 15, 0], [-78 - i * 15, -9 + i * 1.6]], c[0]); const p = rumpf(g, w, c); inClip(g, p, () => { for (let i = 0; i < 5; i++) { const x = 20 - i * 19; fl(g, [[x + 9, 0], [x, 9], [x - 9, 0], [x, -9]], '#2e6330'); mirror(g, () => { fl(g, ell(x - 6, 27 - Math.abs(i - 1) * 3, 6, 4), '#2e6330'); fl(g, ell(x + 3, 38 - i * 4, 3, 3), '#d9f29a'); }); } }); fl(g, [[97, 0], [90, 24], [68, 38], [46, 34], [34, 0], [46, -34], [68, -38], [90, -24]], '#59b89c'); mirror(g, () => fl(g, [[96, 5], [88, 26], [70, 37], [76, 24], [88, 8]], '#a5e2c6')); strich(g, [[56, 5, 40, 8], [52, 18, 40, 24]], '#3a8c76', 3); augen(g, 68, 24, 12.5, '#ffc451'); g.fillStyle = '#2a6a59'; mirror(g, () => g.fill(ell(91, 5, 2, 1.5))); });
+  const leg = part(-18, -12, 32, 40, 6, g => { g.strokeStyle = c[0]; g.lineWidth = 15; g.beginPath(); g.moveTo(0, -4); g.quadraticCurveTo(-7, 12, 5, 22); g.stroke(); g.lineWidth = 6; for (const [x, y] of [[19, 17], [21, 26], [15, 33]]) { g.beginPath(); g.moveTo(5, 22); g.lineTo(x, y); g.stroke(); } g.strokeStyle = c[1]; g.lineWidth = 8; g.beginPath(); g.moveTo(0, -4); g.quadraticCurveTo(-6, 12, 5, 21); g.stroke(); });
+  return { ink: '#1f4520', body, w, wave: 12, flex: .9, k: 1.7, under: beine(leg, 28, -34, 34, 34) }; };
+ART.steinbock = () => { const w = [[97, 0], [93, 18], [76, 33], [50, 38], [24, 52], [-10, 64], [-46, 60], [-68, 38], [-78, 0]], c = ['#5c493b', '#806958', '#927a67'];
+  const body = part(-102, -84, 110, 84, 151, g => { taper(g, -66, 0, Math.PI, 32, 12, '#3a2c23'); const p = rumpf(g, w, c, { fell: 30, amp: 8 }); inClip(g, p, () => fl(g, [[24, 0], [0, 8], [-76, 6], [-76, -6], [0, -8]], c[0])); falte(g, -34, 36, 16, c[0], .2);
+    mirror(g, () => { fl(g, [[54, 24], [54, 50], [38, 64], [28, 48], [36, 26]], c[0]); fl(g, [[49, 31], [48, 47], [39, 55], [34, 46], [39, 32]], '#d3b39a'); }); fl(g, [[99, 0], [92, 20], [74, 34], [46, 32], [32, 0], [46, -32], [74, -34], [92, -20]], '#a78e79'); mirror(g, () => fl(g, [[96, 6], [88, 24], [72, 34], [60, 32], [74, 18]], '#d9c5ae')); fl(g, [[101, 0], [96, 14], [84, 14], [78, 0], [84, -14], [96, -14]], '#e6d5bf'); g.fillStyle = '#3a2c23'; mirror(g, () => g.fill(ell(97, 5, 3.4, 2.2, .5))); augen(g, 71, 23.5, 12, '#d9c5ae');
+    mirror(g, () => { const P = t => { const m = 1 - t, a = [50, 10], b = [16, 34], d = [-22, 74], e = [-62, 44]; return [0, 1].map(j => m ** 3 * a[j] + 3 * m * m * t * b[j] + 3 * m * t * t * d[j] + t ** 3 * e[j]); }, zug = (col, k, dy) => { g.fillStyle = col; for (let i = 0; i <= 90; i++) { const t = i / 90, q = P(t); g.beginPath(); g.arc(q[0], q[1] + dy, lerp(12, 3, t) * k, 0, TAU); g.fill(); } }; zug('#4c3a2c', 1.12, 0); zug('#a38560', .8, -1); for (let i = 1; i < 9; i++) { const t = i / 10, q = P(t), z = P(t + .03), a = Math.atan2(z[1] - q[1], z[0] - q[0]) + Math.PI / 2, R = lerp(12, 3.4, t); curve(g, [[q[0] + Math.cos(a) * R, q[1] + Math.sin(a) * R], [q[0] - Math.cos(a) * R, q[1] - Math.sin(a) * R]], 4, '#4c3a2c'); } }); });
+  return { ink: '#33261d', body, w, wave: 3, flex: .4, under: beine(pfote(['#4c3b30', '#6e5949'], '#241a14', .95), 18, -46, 48, 54) }; };
 
 // Spielwerte. geh: L Land, W Wasser, B beides, F fliegt. hit: Kopf, Körper, Schwachstelle in Einheiten [x, Radius]
 const WELT = [
@@ -250,23 +98,23 @@ const WELT = [
   { id: 'klippen', name: 'Klippen', farbe: '#a77bc0', info: 'Heide und Felsen, gute Sicht. Mittel.', tiere: ['eidechse', 'taucher', 'luchs', 'steinbock'] },
   { id: 'riff', name: 'Riff', farbe: '#25b3c4', info: 'Korallen, immer Wasser. Leicht.', tiere: ['garnele', 'druecker', 'muraene', 'manta'] },
   { id: 'salz', name: 'Salzpfanne', farbe: '#e79a6b', info: 'Weit und offen, viel Futter. Schwer.', tiere: ['maus', 'loeffler', 'karakal', 'oryx'] }];
-const RANG = [null, { len: 62, hp: 60, v: 196, xp: 0, sicht: 600 }, { len: 88, hp: 95, v: 190, xp: 150, sicht: 690 }, { len: 118, hp: 145, v: 184, xp: 600, sicht: 800 }, { len: 158, hp: 220, v: 176, xp: 1700, sicht: 930 }];
+const RANG = [null, { len: 66, hp: 60, v: 196, xp: 0, sicht: 560 }, { len: 92, hp: 95, v: 190, xp: 150, sicht: 650 }, { len: 122, hp: 145, v: 184, xp: 600, sicht: 750 }, { len: 160, hp: 220, v: 176, xp: 1700, sicht: 870 }];
 const T = {
-  krabbe: { name: 'Winkerkrabbe', geh: 'B', f: 'Winken', art: 'kegel', cd: 6, txt: 'Schwingt die große Schere. Wer davorsteht, läuft kurz falsch herum.', hit: [[52, 30], [[0, 52]], [-36, 32]] },
-  springer: { name: 'Schlammspringer', geh: 'B', f: 'Hüpfer', art: 'sprung', cd: 4, txt: 'Weiter Sprung über Tiere und Steine.', hit: [[74, 28], [[24, 27], [-20, 20]], [-76, 28]] },
-  otter: { name: 'Fischotter', geh: 'B', f: 'Rolle', art: 'rolle', cd: 5, txt: 'Schnelle Rolle. Dabei trifft dich niemand.', hit: [[80, 25], [[24, 30], [-26, 33]], [-78, 26]] },
-  parder: { name: 'Nebelparder', geh: 'L', f: 'Ansprung', art: 'griff', cd: 8, txt: 'Springt vor und hält das erste Ziel fest.', hit: [[78, 28], [[20, 32], [-34, 34]], [-84, 27]] },
-  garnele: { name: 'Putzergarnele', geh: 'W', f: 'Putzen', art: 'heilen', cd: 9, txt: 'Heilt dich. Jäger lassen dich 4 Sekunden in Ruhe.', hit: [[62, 22], [[14, 24], [-28, 20]], [-72, 24]] },
-  druecker: { name: 'Drückerfisch', geh: 'W', f: 'Verkeilen', art: 'schild', cd: 8, txt: 'Stellt die Stacheln auf. Kaum Schaden für 2,5 Sekunden.', hit: [[74, 25], [[16, 35], [-28, 26]], [-86, 26]] },
-  muraene: { name: 'Muräne', geh: 'W', f: 'Hinterhalt', art: 'stoss', cd: 5, txt: 'Blitzschneller Biss geradeaus.', hit: [[88, 20], [[40, 22], [-10, 22], [-64, 20]], [-126, 24]] },
-  manta: { name: 'Manta', geh: 'W', f: 'Wendeschlag', art: 'ring', cd: 7, txt: 'Dreht sich und stößt alles ringsum weg.', hit: [[70, 32], [[8, 44], [-6, 40, 62], [-6, 40, -62]], [-62, 30]] },
-  maus: { name: 'Springmaus', geh: 'L', f: 'Hakenschlag', art: 'haken', cd: 3.5, txt: 'Blitzschnelle Wende zum Zeiger.', hit: [[56, 26], [[0, 34]], [-48, 30]] },
-  loeffler: { name: 'Löffler', geh: 'F', f: 'Seihen', art: 'sammeln', cd: 6, txt: 'Zieht alles Futter vor dir heran.', hit: [[60, 24], [[-6, 30]], [-66, 27]] },
-  karakal: { name: 'Karakal', geh: 'L', f: 'Hochsprung', art: 'sprung', cd: 6, txt: 'Hoher Sprung. Die Landung trifft alles darunter.', dmg: 1, hit: [[78, 28], [[20, 32], [-34, 34]], [-84, 27]] },
-  oryx: { name: 'Oryx', geh: 'L', f: 'Hornfront', art: 'schild', cd: 8, txt: 'Senkt die Hörner. Wer dich beißt, verletzt sich.', hit: [[82, 25], [[20, 29], [-34, 34]], [-80, 27]] },
-  eidechse: { name: 'Felseidechse', geh: 'L', f: 'Schwanz abwerfen', art: 'koeder', cd: 9, txt: 'Lässt den Schwanz zurück und wird kurz unsichtbar.', hit: [[80, 21], [[34, 22], [-8, 23]], [-66, 22]] },
-  taucher: { name: 'Papageitaucher', geh: 'F', f: 'Sturzflug', art: 'stoss', cd: 6, txt: 'Schießt nach vorn und trifft mit dem Schnabel.', hit: [[64, 24], [[0, 32]], [-60, 27]] },
-  luchs: { name: 'Luchs', geh: 'L', f: 'Lauern', art: 'lauern', cd: 9, txt: 'Fast unsichtbar für 4 Sekunden. Erster Biss doppelt so stark.', hit: [[78, 28], [[20, 32], [-34, 34]], [-84, 27]] },
-  steinbock: { name: 'Steinbock', geh: 'L', f: 'Kopfstoß', art: 'stoss', cd: 6, txt: 'Rammt mit den Hörnern und stößt weit weg.', kick: 1, hit: [[78, 27], [[18, 36], [-34, 38]], [-76, 28]] },
+  krabbe: { name: 'Winkerkrabbe', geh: 'B', f: 'Winken', art: 'kegel', cd: 6, txt: 'Schwingt die große Schere. Wer davorsteht, läuft kurz falsch herum.', hit: [[44, 34], [[0, 60]], [-42, 30]] },
+  springer: { name: 'Schlammspringer', geh: 'B', f: 'Hüpfer', art: 'sprung', cd: 4, txt: 'Weiter Sprung über Tiere und Steine.', hit: [[66, 36], [[24, 50], [-20, 38]], [-82, 28]] },
+  otter: { name: 'Fischotter', geh: 'B', f: 'Rolle', art: 'rolle', cd: 5, txt: 'Schnelle Rolle. Dabei trifft dich niemand.', hit: [[72, 34], [[20, 50], [-26, 56]], [-94, 26]] },
+  parder: { name: 'Nebelparder', geh: 'L', f: 'Ansprung', art: 'griff', cd: 8, txt: 'Springt vor und hält das erste Ziel fest.', hit: [[72, 36], [[16, 52], [-30, 58]], [-98, 26]] },
+  garnele: { name: 'Putzergarnele', geh: 'W', f: 'Putzen', art: 'heilen', cd: 9, txt: 'Heilt dich. Jäger lassen dich 4 Sekunden in Ruhe.', hit: [[64, 34], [[20, 47], [-28, 34]], [-84, 26]] },
+  druecker: { name: 'Drückerfisch', geh: 'W', f: 'Verkeilen', art: 'schild', cd: 8, txt: 'Stellt die Stacheln auf. Kaum Schaden für 2,5 Sekunden.', hit: [[68, 30], [[20, 55], [-26, 44]], [-88, 28]] },
+  muraene: { name: 'Muräne', geh: 'W', f: 'Hinterhalt', art: 'stoss', cd: 5, txt: 'Blitzschneller Biss geradeaus.', hit: [[74, 29], [[34, 31], [-14, 30], [-66, 26]], [-132, 24]] },
+  manta: { name: 'Manta', geh: 'W', f: 'Wendeschlag', art: 'ring', cd: 7, txt: 'Dreht sich und stößt alles ringsum weg.', hit: [[62, 36], [[4, 46], [-8, 32, 72], [-8, 32, -72]], [-72, 28]] },
+  maus: { name: 'Springmaus', geh: 'L', f: 'Hakenschlag', art: 'haken', cd: 3.5, txt: 'Blitzschnelle Wende zum Zeiger.', hit: [[70, 32], [[12, 50], [-28, 58]], [-74, 26]] },
+  loeffler: { name: 'Löffler', geh: 'F', f: 'Seihen', art: 'sammeln', cd: 6, txt: 'Zieht alles Futter vor dir heran.', hit: [[66, 30], [[20, 44], [-20, 50]], [-78, 28]] },
+  karakal: { name: 'Karakal', geh: 'L', f: 'Hochsprung', art: 'sprung', cd: 6, txt: 'Hoher Sprung. Die Landung trifft alles darunter.', dmg: 1, hit: [[72, 36], [[16, 52], [-30, 58]], [-88, 26]] },
+  oryx: { name: 'Oryx', geh: 'L', f: 'Hornfront', art: 'schild', cd: 8, txt: 'Senkt die Hörner. Wer dich beißt, verletzt sich.', hit: [[74, 32], [[20, 48], [-26, 58]], [-86, 27]] },
+  eidechse: { name: 'Felseidechse', geh: 'L', f: 'Schwanz abwerfen', art: 'koeder', cd: 9, txt: 'Lässt den Schwanz zurück und wird kurz unsichtbar.', hit: [[70, 34], [[20, 44], [-24, 44]], [-86, 26]] },
+  taucher: { name: 'Papageitaucher', geh: 'F', f: 'Sturzflug', art: 'stoss', cd: 6, txt: 'Schießt nach vorn und trifft mit dem Schnabel.', hit: [[64, 34], [[20, 48], [-22, 52]], [-76, 28]] },
+  luchs: { name: 'Luchs', geh: 'L', f: 'Lauern', art: 'lauern', cd: 9, txt: 'Fast unsichtbar für 4 Sekunden. Erster Biss doppelt so stark.', hit: [[72, 36], [[16, 52], [-30, 58]], [-88, 26]] },
+  steinbock: { name: 'Steinbock', geh: 'L', f: 'Kopfstoß', art: 'stoss', cd: 6, txt: 'Rammt mit den Hörnern und stößt weit weg.', kick: 1, hit: [[72, 34], [[20, 50], [-28, 62]], [-80, 28]] },
 };
 WELT.forEach((w, i) => w.tiere.forEach((k, r) => { T[k].id = k; T[k].welt = i; T[k].rang = r + 1; }));
