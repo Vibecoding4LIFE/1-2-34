@@ -89,24 +89,20 @@ Maße in Pixeln bei großem Bildschirm. Schrift: Kanit, in Roblox als `Enum.Font
 
 Auf dem Handy wandert das Tierfeld nach oben links. Links entsteht beim Berühren ein Steuerkreis, rechts liegen „Rennen“ und die Fähigkeit.
 
+## Grober Grundbaustein (aktueller Stand in Roblox)
+
+Jedes Tier ist ein Kreis mit zwei bis drei klaren Merkmalen, Pflanzen und Steine sind einfache Formen mit dunkler Kontur. Alle Figuren sind eigene Entwürfe. Karte, Ebbe und Flut sind unverändert. Bilder: `vorschau/grob-0` bis `grob-6`.
+
+Die groben Formen stehen in `prototypes/evolve/src/grob.js`. Die feineren Tiere gibt es weiter: `node export-roblox.mjs --fein`.
+
 ## Weg nach Roblox
 
-Fertig in `prototypes/evolve/roblox/`:
+`prototypes/evolve/roblox/Evolve.rbxl` in Roblox Studio öffnen und auf Play drücken. Es müssen keine Bilder hochgeladen werden, das Spiel erzeugt sie selbst.
 
-- 136 Bilder: Körper und bewegliche Teile aller Tiere in normal, rot und gelb, dazu Pflanzen, Futter, Böden und die Karte in sechs Wasserständen. Kein Bild ist größer als 1024 × 1024.
-- `EvolveDaten.luau`: alle Werte, Gelenkpunkte, Trefferkreise und Bildmaße.
-- `EvolveHoehe.luau`: die Höhenkarte. Server und Spieler rechnen damit aus, wo Wasser ist.
+- `src/server`: Regeln, Computertiere, Prüfung der Eingaben. Der Server entscheidet alles.
+- `src/client`: Zeichnen, Anzeige, Steuerung für Maus, Tastatur und Handy.
+- `src/gemeinsam`: Werte, Karte, Bewegung, Bilddaten.
 
-| Im Prototyp | In Roblox |
-|---|---|
-| Körper biegt sich in 26 schmalen Streifen | `ImageLabel` je Streifen mit `ImageRectOffset`; weniger Streifen bei fernen Tieren |
-| Beine, Flügel, Flossen | eigene `ImageLabel` mit `Rotation` am Gelenkpunkt |
-| Wasser aus einem Grafikprogramm | sechs Kartenbilder, die ineinander überblenden, dazu bewegtes Wasserlicht. Roblox erlaubt keine eigenen Grafikprogramme, deshalb wird das Wasser dort etwas einfacher. |
-| Regeln im Browser | Server entscheidet über Leben, Punkte und Bisse; Spieler senden nur Richtung, Rennen und Fähigkeit |
+Vor dem Veröffentlichen muss in den Spieleinstellungen "Allow Mesh / Image APIs" eingeschaltet sein. Alternativ Bilder aus `roblox/bilder` hochladen und die Nummern in `Daten.luau` bei `asset` eintragen.
 
-Noch offen:
-
-1. Bilder mit dem eigenen Roblox-Konto hochladen und die Nummern in `EvolveDaten.luau` eintragen.
-2. Spiel in Roblox Studio aufbauen: Server, Zeichnung, HUD, Speichern.
-3. Mit echten Spielern testen. Der Prototyp hat nur Computertiere.
-4. Den Namen prüfen. „Evolve“ heißt schon ein Spiel von 2015.
+Geprüft mit Typprüfung und einer nachgebauten Roblox-Umgebung, noch nicht in Roblox Studio. Es fehlen: Ton, Speichern, Einstellungen.

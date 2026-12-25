@@ -1,10 +1,10 @@
-// Erzeugt für Roblox: Bildbögen, Karte, Höhen und Werte. Aufruf: node export-roblox.mjs (braucht Playwright)
+// Erzeugt für Roblox: Bildbögen, Karte, Höhen und Werte. Aufruf: node export-roblox.mjs [--fein] (braucht Playwright). Ohne --fein: grobe Formen aus src/grob.js
 import { createRequire } from 'node:module'; import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'; import { execSync } from 'node:child_process'; import { zstdCompressSync, constants as Z } from 'node:zlib';
 const req = createRequire(import.meta.url); let pw; try { pw = req('playwright'); } catch { pw = req(execSync('npm root -g').toString().trim() + '/playwright'); }
 const d = new URL('.', import.meta.url).pathname, ziel = d + 'roblox/', b = await pw.chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log(e.stack)); await p.setContent('<body></body>');
-for (const f of ['art', 'tiere', 'rig', 'welt', 'spiel']) await p.addScriptTag({ content: readFileSync(`${d}src/${f}.js`, 'utf8') });
+const fein = process.argv.includes('--fein'); for (const f of ['art', 'tiere', 'rig', 'welt', 'spiel', ...(fein ? [] : ['grob'])]) await p.addScriptTag({ content: readFileSync(`${d}src/${f}.js`, 'utf8') });
 const r = await p.evaluate(() => {
-  buildSprites(); weltBauen(); const liste = [], tiere = {};
+  buildSprites(); weltBauen(); if (typeof grobeWelt === 'function') grobeWelt(); const liste = [], tiere = {};
   const b64 = c => { const g = c.getContext('2d', { willReadFrequently: true }), D = g.getImageData(0, 0, c.width, c.height).data; return bin(D); }, bin = D => { let s = ''; for (let i = 0; i < D.length; i += 32768) s += String.fromCharCode.apply(null, D.subarray(i, i + 32768)); return btoa(s); };
   // s: Pixel je Einheit; spiegel: an der Längsachse gespiegelt (Roblox dreht nur, spiegelt nicht)
   const dazu = (name, q, s, spiegel) => { const w = Math.ceil((q.x1 - q.x0) * s), h = Math.ceil((q.y1 - q.y0) * s), c = canvas(w, h), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (spiegel) { g.translate(0, h); g.scale(1, -1); } g.drawImage(q.c, 0, 0, q.c.width, q.c.height, 0, 0, w, h); liste.push({ name, c, w, h, x0: q.x0, y0: spiegel ? -q.y0 - h / s : q.y0, s }); };
